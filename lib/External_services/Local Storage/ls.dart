@@ -2,10 +2,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Gateway to on-device key-value storage (SharedPreferences).
 ///
-/// The offline prototype keeps every record here until the Firebase project
-/// is created; `External_services/Firebase/…` will then sit alongside it and
-/// `LocalDatabaseService` / `LocalAuthService` will be replaced by Firestore /
-/// Firebase Authentication services.
+/// Every record is kept here so the app works offline. When a Firebase
+/// project is configured, the cloud sync service mirrors the signed-in
+/// user's records to Cloud Firestore.
 class LocalStorageExternal {
   final SharedPreferences preferences;
 

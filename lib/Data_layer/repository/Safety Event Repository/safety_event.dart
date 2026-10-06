@@ -1,16 +1,34 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
 import '../../service/Local Database Service/local_database.dart';
+import '../Alert Delivery Repository/alert_delivery.dart';
+import '../Alert Delivery Repository/alert_delivery_model.dart';
 import 'safety_event_model.dart';
 
 /// Stores safety events: manual and possible-fall emergencies and confirmed
 /// Safe-Zone exits.
 ///
-/// Remote caregiver alerts (`AlertDelivery` through Firebase Cloud
-/// Messaging) need linked caregiver accounts and a Firebase project; until
-/// then events are recorded on the device only.
+/// Events are always recorded on the device first, so an emergency never
+/// waits for the network (constraint C5). With Firebase configured
+/// ([alertDeliveryRepository] is set) each event is then published and
+/// alert deliveries are created for linked caregivers in the background.
 class SafetyEventRepository {
   final LocalDatabaseService localDatabaseService;
+  final AlertDeliveryRepository? alertDeliveryRepository;
 
-  SafetyEventRepository(this.localDatabaseService);
+  /// Name shown to caregivers for the signed-in elderly user.
+  final String Function() elderlyName;
+
+  SafetyEventRepository(
+    this.localDatabaseService, {
+    this.alertDeliveryRepository,
+    String Function()? elderlyName,
+  }) : elderlyName = elderlyName ?? (() => '');
+
+  /// Whether alerts can reach linked caregiver accounts.
+  bool get hasCloudAlerts => alertDeliveryRepository != null;
 
   static const String _collection = 'safety_events';
 
@@ -25,8 +43,45 @@ class SafetyEventRepository {
       for (final e in all) e.toMap(),
       event.toMap(),
     ]);
+    final alerts = alertDeliveryRepository;
+    if (alerts != null) {
+      unawaited(
+        alerts.publish(event, elderlyName: elderlyName()).catchError((
+          Object e,
+        ) {
+          debugPrint('Safety alert not published yet: $e');
+          return <AlertDelivery>[];
+        }),
+      );
+    }
     return event;
   }
+
+  /// Publishes recent events again, e.g. ones recorded while offline
+  /// (UC-01 E1.5). Publishing is idempotent, so nothing is duplicated and
+  /// caregivers already alerted are not alerted again (E1.6).
+  Future<void> republishRecent(
+    String elderlyUserId, {
+    Duration within = const Duration(days: 1),
+  }) async {
+    final alerts = alertDeliveryRepository;
+    if (alerts == null) return;
+    final since = DateTime.now().subtract(within);
+    for (final event in _eventsFor(elderlyUserId)) {
+      if (event.triggeredAt.isBefore(since)) continue;
+      try {
+        await alerts.publish(event, elderlyName: elderlyName());
+      } catch (e) {
+        debugPrint('Safety alert retry failed: $e');
+        return;
+      }
+    }
+  }
+
+  /// Delivery states of an event's caregiver alerts (empty without
+  /// Firebase).
+  Stream<List<AlertDelivery>> watchDeliveries(String eventId) =>
+      alertDeliveryRepository?.watchForEvent(eventId) ?? Stream.value(const []);
 
   /// Marks the event as resolved (e.g. the elderly user is safe again).
   Future<SafetyEvent?> resolveEvent(String eventId, DateTime at) async {
@@ -41,6 +96,11 @@ class SafetyEventRepository {
     await localDatabaseService.setCollection(_collection, [
       for (final e in all) e.toMap(),
     ]);
+    unawaited(
+      alertDeliveryRepository?.publishResolved(resolved).catchError((Object e) {
+        debugPrint('Resolution not published yet: $e');
+      }),
+    );
     return resolved;
   }
 

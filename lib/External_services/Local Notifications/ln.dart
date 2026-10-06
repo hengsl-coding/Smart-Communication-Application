@@ -50,6 +50,21 @@ class LocalNotificationsExternal {
       ),
     );
 
+    // Created up front so FCM safety alerts (sent while the app is closed)
+    // use the high-importance channel too.
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(
+          const AndroidNotificationChannel(
+            'safety_alerts',
+            'Safety alerts',
+            description: 'Safe-Zone and emergency warnings',
+            importance: Importance.max,
+          ),
+        );
+
     final launch = await _plugin.getNotificationAppLaunchDetails();
     final response = launch?.notificationResponse;
     if (launch?.didNotificationLaunchApp != true || response == null) {

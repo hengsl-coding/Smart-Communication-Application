@@ -5,7 +5,10 @@ import '../Shared Widgets/app_snack_bar.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../../Data_layer/repository/Contact Repository/contact.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
+import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
+import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
+import '../Caregiver Link View/link_caregiver_view.dart';
 import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 import 'contact_form_view.dart';
 import 'widgets/contact_card.dart';
@@ -17,6 +20,7 @@ class ContactListView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final viewModel = context.watch<ContactListViewModel>();
+    final links = context.watch<CaregiverLinkViewModel>();
     final userId = viewModel.elderlyUserId;
 
     return Scaffold(
@@ -41,8 +45,16 @@ class ContactListView extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final contact = viewModel.contacts[index];
+                final link = links.linkFor(contact);
                 return ContactCard(
                   contact: contact,
+                  link: link,
+                  onLinkCaregiver: links.isAvailable
+                      ? () => openLinkCaregiverView(context, contact)
+                      : null,
+                  onRevokeLink: link == null
+                      ? null
+                      : () => _revokeLink(context, links, link),
                   onCall: () => _call(context, viewModel, contact),
                   onEdit: () => openContactForm(
                     context,
@@ -61,6 +73,39 @@ class ContactListView extends StatelessWidget {
                 );
               },
             ),
+    );
+  }
+
+  Future<void> _revokeLink(
+    BuildContext context,
+    CaregiverLinkViewModel links,
+    CaregiverLink link,
+  ) async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.revokeLinkButton),
+        content: Text(l10n.revokeLinkConfirm(link.caregiverName)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancelButton),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.revokeLinkButton),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    final error = await links.revoke(link);
+    if (!context.mounted) return;
+    showAppSnackBar(
+      context,
+      error == null ? l10n.linkRevoked : l10n.linkErrorUnavailable,
+      isError: error != null,
     );
   }
 

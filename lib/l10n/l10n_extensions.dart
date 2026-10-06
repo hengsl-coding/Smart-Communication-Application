@@ -28,6 +28,8 @@ extension AuthErrorText on AuthError {
   String message(AppLocalizations l10n) => switch (this) {
     AuthError.emailInUse => l10n.errorEmailInUse,
     AuthError.invalidCredentials => l10n.errorInvalidCredentials,
+    AuthError.weakPassword => l10n.errorWeakPassword,
+    AuthError.network => l10n.errorNetwork,
   };
 }
 

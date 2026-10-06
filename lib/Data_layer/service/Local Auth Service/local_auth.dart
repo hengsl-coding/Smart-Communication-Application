@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:uuid/uuid.dart';
 
+import '../Auth Service/auth_service.dart';
 import '../Local Database Service/local_database.dart';
 
-/// Device-only sign-in for the offline prototype, to be replaced by a
-/// Firebase Authentication service. Passwords are stored as salted SHA-256
-/// hashes, never in plain text.
-class LocalAuthService {
+/// Device-only sign-in, used when no Firebase project is configured.
+/// Passwords are stored as salted SHA-256 hashes, never in plain text.
+class LocalAuthService implements AuthService {
   final LocalDatabaseService localDatabaseService;
   final Uuid _uuid;
 
@@ -18,6 +18,12 @@ class LocalAuthService {
   static const String _sessionKey = 'session_user_id';
 
   String? get currentUserId => localDatabaseService.getValue(_sessionKey);
+
+  @override
+  Future<Map<String, dynamic>?> currentAccount() async {
+    final userId = currentUserId;
+    return userId == null ? null : getAccount(userId);
+  }
 
   Map<String, dynamic>? getAccount(String userId) {
     for (final record in _records()) {
@@ -34,11 +40,15 @@ class LocalAuthService {
 
   /// Creates the account, signs it in and returns the stored account map
   /// ([profile] plus the generated `userId` and normalised `email`).
+  @override
   Future<Map<String, dynamic>> signUp({
     required String email,
     required String password,
     required Map<String, dynamic> profile,
   }) async {
+    if (emailExists(email)) {
+      throw const AuthServiceException(AuthFailure.emailInUse);
+    }
     final account = {
       ...profile,
       'userId': _uuid.v4(),
@@ -56,8 +66,8 @@ class LocalAuthService {
     return account;
   }
 
-  /// Returns the account map, or `null` when the credentials do not match.
-  Future<Map<String, dynamic>?> signIn({
+  @override
+  Future<Map<String, dynamic>> signIn({
     required String email,
     required String password,
   }) async {
@@ -73,9 +83,10 @@ class LocalAuthService {
         return account;
       }
     }
-    return null;
+    throw const AuthServiceException(AuthFailure.invalidCredentials);
   }
 
+  @override
   Future<void> signOut() => localDatabaseService.removeValue(_sessionKey);
 
   List<Map<String, dynamic>> _records() =>

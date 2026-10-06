@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'l10n/app_localizations.dart';
 
 import 'External_services/AI Subsystem/ai_subsystem.dart';
+import 'External_services/Firebase/firebase.dart';
 import 'External_services/Local Storage/ls.dart';
 import 'External_services/Local Notifications/ln.dart';
 import 'External_services/Location Services/gl.dart';
@@ -14,6 +17,10 @@ import 'External_services/Text To Speech/tts.dart';
 
 import 'Data_layer/service/Local Database Service/local_database.dart';
 import 'Data_layer/service/Local Auth Service/local_auth.dart';
+import 'Data_layer/service/Auth Service/auth_service.dart';
+import 'Data_layer/service/Firebase Auth Service/firebase_auth_service.dart';
+import 'Data_layer/service/Cloud Database Service/cloud_database.dart';
+import 'Data_layer/service/Cloud Sync Service/cloud_sync.dart';
 import 'Data_layer/service/Dialler Service/dialler.dart';
 import 'Data_layer/service/Notification Service/notification.dart';
 import 'Data_layer/service/Location Service/location.dart';
@@ -32,6 +39,9 @@ import 'Data_layer/repository/Reminder Repository/reminder_model.dart';
 import 'Data_layer/repository/Safe Zone Repository/safe_zone.dart';
 import 'Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
 import 'Data_layer/repository/Safety Event Repository/safety_event.dart';
+import 'Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
+import 'Data_layer/repository/Alert Delivery Repository/alert_delivery.dart';
+import 'Data_layer/repository/Device Repository/registered_device.dart';
 
 import 'UI_layer/viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import 'UI_layer/viewmodel/Language ViewModel/language_viewmodel.dart';
@@ -44,19 +54,22 @@ import 'UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import 'UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_form_viewmodel.dart';
 import 'UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import 'UI_layer/viewmodel/Voice Command ViewModel/voice_command_viewmodel.dart';
+import 'UI_layer/viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
+import 'UI_layer/viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
+import 'UI_layer/viewmodel/Cloud Sync ViewModel/cloud_sync_viewmodel.dart';
 
 /// Wires the external services, data-layer services, repositories and the
 /// app-wide ViewModels:
 ///
 ///   View → ViewModel → Repository → Service → External service
 ///
-/// No cloud API is used yet: data is stored on the device, reminders use
-/// Android local notifications, speech uses the device TTS engine and the
-/// Safe Zone and emergency location use the phone's own GPS (no map API) and
-/// fall detection uses the phone's motion sensors.
-/// Moving to Firebase later means adding `External_services/Firebase…`
-/// gateways plus Firestore / Firebase Auth services and handing those to the
-/// repositories here; ViewModels and Views stay unchanged.
+/// Records are always kept on the device, so reminders, fall detection and
+/// the Safe Zone work offline. When a Firebase project is configured
+/// ([firebaseExternal] is not `null`):
+/// - accounts use Firebase Authentication;
+/// - the signed-in user's records are synced to Cloud Firestore;
+/// - caregiver linking, remote safety alerts and acknowledgement work.
+/// Without it the app runs fully on the device (on-device mode).
 ///
 /// The device gateways can be replaced (e.g. by fakes in tests).
 class AppDependencies {
@@ -68,11 +81,25 @@ class AppDependencies {
     MotionSensorsExternal? motionSensorsExternal,
     AiSubsystemExternal? aiSubsystemExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
+    this.firebaseExternal,
   }) {
     final localStorageExternal = LocalStorageExternal(preferences);
 
     final localDatabaseService = LocalDatabaseService(localStorageExternal);
-    final localAuthService = LocalAuthService(localDatabaseService);
+    final firebase = firebaseExternal;
+    final cloudDatabaseService = firebase == null
+        ? null
+        : CloudDatabaseService(firebase);
+    final AuthService authService = firebase == null
+        ? LocalAuthService(localDatabaseService)
+        : FirebaseAuthService(
+            firebase,
+            cloudDatabaseService!,
+            localDatabaseService,
+          );
+    _cloudSyncService = cloudDatabaseService == null
+        ? null
+        : CloudSyncService(localDatabaseService, cloudDatabaseService);
     final diallerService = DiallerService(phoneDiallerExternal);
     notificationService = NotificationService(
       localNotificationsExternal ?? LocalNotificationsExternal(),
@@ -90,10 +117,31 @@ class AppDependencies {
       aiSubsystemExternal ?? SimulatedAiSubsystemExternal(),
     );
 
-    final userRepository = UserRepository(localAuthService);
+    final caregiverLinkRepository = cloudDatabaseService == null
+        ? null
+        : CaregiverLinkRepository(cloudDatabaseService);
+    final alertDeliveryRepository = cloudDatabaseService == null
+        ? null
+        : AlertDeliveryRepository(
+            cloudDatabaseService,
+            caregiverLinkRepository!,
+          );
+    final deviceRepository = firebase == null
+        ? null
+        : DeviceRepository(
+            firebase,
+            cloudDatabaseService!,
+            localDatabaseService,
+          );
+    final userRepository = UserRepository(authService);
     final settingsRepository = SettingsRepository(localDatabaseService);
     final profileRepository = ProfileRepository(localDatabaseService);
-    final safetyEventRepository = SafetyEventRepository(localDatabaseService);
+    _safetyEventRepository = SafetyEventRepository(
+      localDatabaseService,
+      alertDeliveryRepository: alertDeliveryRepository,
+      elderlyName: () => authViewModel.currentUser?.name ?? '',
+    );
+    final safetyEventRepository = _safetyEventRepository;
     _safeZoneRepository = SafeZoneRepository(localDatabaseService);
     _contactRepository = ContactRepository(localDatabaseService);
     _reminderRepository = ReminderRepository(
@@ -145,6 +193,15 @@ class AppDependencies {
       strings: () => lookupAppLocalizations(languageViewModel.locale),
       languageCode: () => languageViewModel.language.code,
     );
+    caregiverLinkViewModel = CaregiverLinkViewModel(caregiverLinkRepository);
+    caregiverHomeViewModel = CaregiverHomeViewModel(
+      linkRepository: caregiverLinkRepository,
+      deliveryRepository: alertDeliveryRepository,
+      deviceRepository: deviceRepository,
+      notificationService: notificationService,
+      strings: () => lookupAppLocalizations(languageViewModel.locale),
+    );
+    cloudSyncViewModel = CloudSyncViewModel(isEnabled: firebase != null);
 
     // Session-scoped ViewModels follow the signed-in user.
     authViewModel.addListener(_syncSignedInUser);
@@ -160,8 +217,12 @@ class AppDependencies {
     MotionSensorsExternal? motionSensorsExternal,
     AiSubsystemExternal? aiSubsystemExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
+    bool connectFirebase = true,
   }) async {
     await initializeDateFormatting();
+    final firebase = connectFirebase
+        ? await FirebaseExternal.initialise()
+        : null;
     final dependencies = AppDependencies(
       await SharedPreferences.getInstance(),
       localNotificationsExternal: localNotificationsExternal,
@@ -170,6 +231,7 @@ class AppDependencies {
       motionSensorsExternal: motionSensorsExternal,
       aiSubsystemExternal: aiSubsystemExternal,
       phoneDiallerExternal: phoneDiallerExternal,
+      firebaseExternal: firebase,
     );
     try {
       await dependencies.notificationService.initialise();
@@ -191,11 +253,21 @@ class AppDependencies {
   late final SafeZoneViewModel safeZoneViewModel;
   late final EmergencyViewModel emergencyViewModel;
   late final VoiceCommandViewModel voiceCommandViewModel;
+  late final CaregiverLinkViewModel caregiverLinkViewModel;
+  late final CaregiverHomeViewModel caregiverHomeViewModel;
+  late final CloudSyncViewModel cloudSyncViewModel;
+
+  /// `null` in on-device mode.
+  final FirebaseExternal? firebaseExternal;
+  bool get isCloudEnabled => firebaseExternal != null;
 
   late final ContactRepository _contactRepository;
   late final ReminderRepository _reminderRepository;
   late final SafeZoneRepository _safeZoneRepository;
   late final LocationService _locationService;
+  late final SafetyEventRepository _safetyEventRepository;
+  late final CloudSyncService? _cloudSyncService;
+  String? _attachedUserId;
   AppLanguage? _syncedLanguage;
 
   ContactFormViewModel createContactFormViewModel({
@@ -240,14 +312,38 @@ class AppDependencies {
     );
   }
 
-  void _syncSignedInUser() {
+  void _syncSignedInUser() => unawaited(_attachSignedInUser());
+
+  /// Attaches the session-scoped ViewModels to the signed-in user. With
+  /// Firebase, the user's cloud records are downloaded first so a new phone
+  /// does not briefly look empty.
+  Future<void> _attachSignedInUser() async {
     final user = authViewModel.currentUser;
+    if (user?.userId == _attachedUserId) return;
+    _attachedUserId = user?.userId;
+    final sync = _cloudSyncService;
+    if (sync != null) {
+      cloudSyncViewModel.setRestoring(user != null);
+      await sync.attachUser(user?.userId);
+      cloudSyncViewModel.setRestoring(false);
+      if (authViewModel.currentUser?.userId != user?.userId) return;
+    }
     final elderlyUserId = user != null && user.isElderly ? user.userId : null;
+    final caregiverUserId = user != null && !user.isElderly
+        ? user.userId
+        : null;
+    caregiverLinkViewModel.attachUser(elderlyUserId, name: user?.name ?? '');
+    caregiverHomeViewModel.attachUser(caregiverUserId);
     contactListViewModel.attachUser(elderlyUserId);
     reminderViewModel.attachUser(elderlyUserId);
     safeZoneViewModel.attachUser(elderlyUserId);
     emergencyViewModel.attachUser(elderlyUserId);
     voiceAssistanceViewModel.attachUser(user?.userId);
+    if (sync != null && elderlyUserId != null) {
+      // Reminders restored from the cloud need notifications on this phone.
+      unawaited(reminderViewModel.rescheduleNotifications());
+      unawaited(_safetyEventRepository.republishRecent(elderlyUserId));
+    }
   }
 
   Future<void> _syncLanguage() async {

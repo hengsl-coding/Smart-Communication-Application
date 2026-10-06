@@ -563,5 +563,139 @@
         "type": "String"
       }
     }
-  }
+  },
+  "errorNetwork": "No internet connection. Please try again.",
+  "alertAcknowledgedBy": "Emergency alert acknowledged by {name}.",
+  "@alertAcknowledgedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alertNoLinkedCaregivers": "No linked caregiver account received this alert. Please call your contact.",
+  "alertStatusPending": "Alert to {name} is waiting to be delivered.",
+  "@alertStatusPending": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alertStatusSubmitted": "Alert delivered to {name}'s phone. Waiting for {name} to acknowledge.",
+  "@alertStatusSubmitted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alertStatusFailed": "The alert to {name} could not be delivered. Please call them.",
+  "@alertStatusFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alertStatusAcknowledged": "{name} has acknowledged your alert.",
+  "@alertStatusAcknowledged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "caregiverAlertEmergency": "{name} needs help (SOS)",
+  "@caregiverAlertEmergency": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "caregiverAlertFall": "Possible fall: {name}",
+  "@caregiverAlertFall": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "caregiverAlertSafeZone": "{name} has left the Safe Zone",
+  "@caregiverAlertSafeZone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "caregiverAlertBody": "Open the app to see the details and acknowledge the alert.",
+  "caregiverNeedsCloud": "Caregiver features need cloud sync (Firebase), which is not set up in this version of the app.",
+  "pushNotRegistered": "Notifications are off on this phone, so alerts only appear while the app is open.",
+  "invitationsTitle": "Invitations",
+  "invitationText": "{name} wants to link with you as their {relationship}. You will receive their safety alerts.",
+  "@invitationText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptButton": "Accept",
+  "declineButton": "Decline",
+  "safetyAlertsTitle": "Safety alerts",
+  "noSafetyAlerts": "No safety alerts.",
+  "linkedElderlyTitle": "People you look after",
+  "noLinkedElderly": "No one has linked you yet. Ask them to send an invitation to your email from their Contacts screen.",
+  "acknowledgeButton": "Acknowledge",
+  "alertAcknowledgedSnack": "Alert acknowledged. They have been told.",
+  "acknowledgedAtLabel": "Acknowledged at {time}",
+  "@acknowledgedAtLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alertMarkedSafe": "They marked themselves as safe.",
+  "openLocationButton": "Open location in Maps",
+  "noLocationLabel": "Location not available",
+  "emergencyAlertsSwitch": "Emergency alerts",
+  "safeZoneAlertsSwitch": "Safe-Zone alerts",
+  "caregiverLinkedBadge": "Caregiver app linked",
+  "invitationPendingBadge": "Invitation pending",
+  "linkCaregiverButton": "Link caregiver account",
+  "linkCaregiverIntro": "{name} needs a caregiver account in this app. Enter the email address they registered with. They will be asked to accept.",
+  "@linkCaregiverIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkCaregiverPrivacy": "Once they accept, they receive your emergency and Safe-Zone alerts, including your location at that moment. You can remove the link at any time.",
+  "caregiverEmailLabel": "Caregiver's email",
+  "sendInvitationButton": "Send invitation",
+  "invitationSent": "Invitation sent. Waiting for them to accept.",
+  "revokeLinkButton": "Remove caregiver link",
+  "revokeLinkConfirm": "{name} will no longer receive your safety alerts. They stay in your contacts for calling.",
+  "@revokeLinkConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkRevoked": "Caregiver link removed.",
+  "linkErrorNotFound": "No account uses that email address.",
+  "linkErrorNotCaregiver": "That account is not a caregiver account.",
+  "linkErrorOwnAccount": "You cannot link your own account.",
+  "linkErrorAlreadyLinked": "This caregiver is already linked or invited.",
+  "linkErrorUnavailable": "Could not do that. Please check the internet connection and try again.",
+  "cloudSyncOn": "Cloud sync is on. Your records are backed up to your account.",
+  "cloudSyncOff": "On-device mode. Records stay on this phone only."
 }

@@ -28,8 +28,13 @@ Smart Communication Application for Elderly Users — TAR UMT Final Year Project
       voice emergencies. A simulated AI subsystem stands in until Heng Siang
       Lun's speech and intent recognition is connected — see
       [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md)
-- [ ] Firebase (Auth, Firestore, FCM, Cloud Functions) — data is stored on the
-      device until the Firebase project is created
+- [x] Firebase code: Authentication, Cloud Firestore sync, caregiver linking
+      (Pending / Accepted / Rejected / Revoked), safety-alert deliveries with
+      explicit caregiver acknowledgement, FCM device registration, security
+      rules (tested on the Firestore emulator) and the `submitSafetyAlert`
+      Cloud Function
+- [ ] Connect the Firebase project (see [Firebase setup](#firebase-setup)) —
+      until then the app runs in on-device mode
 
 ## Architecture (MVVM)
 
@@ -107,13 +112,66 @@ means adding `External_services/Firebase…` gateways and Firestore / Firebase
 Auth services, then passing them to the repositories in
 `app_dependencies.dart` — ViewModels and Views stay unchanged.
 
-## No cloud APIs needed yet
+## On-device mode and cloud mode
 
-Everything runs on the device: accounts and records in local storage, reminders
-as Android local notifications, speech from the phone's own Text-to-Speech
-engine. If an emulator has no offline voice installed, the app shows
+Records are always kept on the phone, so reminders, fall detection, the Safe
+Zone and emergencies work without internet. Without a Firebase project the app
+runs fully on the device (accounts included). With Firebase connected:
+
+- accounts use Firebase Authentication;
+- the signed-in user's contacts, reminders, Safe Zone and voice settings are
+  mirrored to Cloud Firestore and restored on a new phone;
+- an elderly user can link a trusted contact to a caregiver account; the
+  caregiver accepts in their app and then receives emergency and Safe-Zone
+  alerts, and their acknowledgement is announced to the elderly user.
+
+Speech comes from the phone's own Text-to-Speech engine. If an emulator has no offline voice installed, the app shows
 "Voice Assistance is currently unavailable" and keeps the text on screen
 (install a voice under Settings → System → Languages → Text-to-speech).
+
+## Firebase setup
+
+One-time steps in the [Firebase console](https://console.firebase.google.com):
+
+1. **Add project** (Google Analytics is not needed).
+2. **Build → Authentication → Get started → Email/Password → Enable.**
+3. **Build → Firestore Database → Create database**, location
+   **asia-southeast1 (Singapore)**, production mode.
+
+Then in a terminal in this folder:
+
+```bash
+firebase login
+flutterfire configure --project=<project-id> --platforms=android --android-package-name=my.edu.tarumt.smart_communication_app
+firebase use <project-id>
+firebase deploy --only firestore
+```
+
+`flutterfire configure` replaces the placeholder `lib/firebase_options.dart`;
+the next build runs in cloud mode. `firebase deploy --only firestore` installs
+the security rules and the collection-group index for caregiver alerts.
+
+**Push notifications to a closed caregiver app** need the `submitSafetyAlert`
+Cloud Function, which requires the Blaze (pay-as-you-go) plan:
+
+```bash
+cd functions && npm install && firebase deploy --only functions
+```
+
+Without it, deliveries stay *Pending* and caregivers still see alerts live
+while their app is open.
+
+**Security-rule tests** (Firestore emulator, no project needed; uses Android
+Studio's Java):
+
+```bash
+cd firestore-tests && npm install && JAVA_HOME="/c/Program Files/Android/Android Studio/jbr" npm test
+```
+
+Firestore layout follows Chapter 4, Table 4.2.5.1, except that reminder
+occurrences are stored at `users/{uid}/reminder_occurrences` (flat, for
+simpler sync) and voice preferences at `users/{uid}/voice_profile` so they never
+overwrite the AI subsystem's `user_profiles`.
 
 ## Known prototype limitations
 
@@ -133,10 +191,11 @@ engine. If an emulator has no offline voice installed, the app shows
 - **Speech recognition belongs to the AI subsystem.** Until it is connected,
   the voice assistant takes typed phrases (or example chips) and a keyword
   simulator produces the same JSON requests the AI subsystem will send.
-- **Caregiver alerts** (FCM) need linked caregiver accounts and Firebase.
-  Emergencies and Safe-Zone exits are recorded as SafetyEvents on the device
-  until then, and the emergency screen says that no remote alert was sent and
-  offers one-tap calls to the emergency contacts instead.
+- **Caregiver alerts** need Firebase and an accepted caregiver link. In
+  on-device mode the emergency screen says that no remote alert was sent and
+  offers one-tap calls to the emergency contacts instead. Events recorded
+  offline are published when the user next opens the app online (no
+  duplicates).
 
 ## Demo on the emulator
 

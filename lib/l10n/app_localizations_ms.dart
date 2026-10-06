@@ -969,4 +969,181 @@ class AppLocalizationsMs extends AppLocalizations {
   String reminderNamedNotFound(String name) {
     return 'Saya tidak dapat mencari peringatan bernama \"$name\".';
   }
+
+  @override
+  String get errorNetwork => 'Tiada sambungan internet. Sila cuba lagi.';
+
+  @override
+  String alertAcknowledgedBy(String name) {
+    return 'Amaran kecemasan telah diakui oleh $name.';
+  }
+
+  @override
+  String get alertNoLinkedCaregivers =>
+      'Tiada akaun penjaga yang dipautkan menerima amaran ini. Sila hubungi kenalan anda.';
+
+  @override
+  String alertStatusPending(String name) {
+    return 'Amaran kepada $name sedang menunggu untuk dihantar.';
+  }
+
+  @override
+  String alertStatusSubmitted(String name) {
+    return 'Amaran telah sampai ke telefon $name. Menunggu $name mengakuinya.';
+  }
+
+  @override
+  String alertStatusFailed(String name) {
+    return 'Amaran kepada $name tidak dapat dihantar. Sila telefon mereka.';
+  }
+
+  @override
+  String alertStatusAcknowledged(String name) {
+    return '$name telah mengakui amaran anda.';
+  }
+
+  @override
+  String caregiverAlertEmergency(String name) {
+    return '$name memerlukan bantuan (SOS)';
+  }
+
+  @override
+  String caregiverAlertFall(String name) {
+    return 'Kemungkinan jatuh: $name';
+  }
+
+  @override
+  String caregiverAlertSafeZone(String name) {
+    return '$name telah meninggalkan Zon Selamat';
+  }
+
+  @override
+  String get caregiverAlertBody =>
+      'Buka aplikasi untuk melihat butiran dan mengakui amaran.';
+
+  @override
+  String get caregiverNeedsCloud =>
+      'Ciri penjaga memerlukan penyegerakan awan (Firebase), yang belum disediakan dalam versi aplikasi ini.';
+
+  @override
+  String get pushNotRegistered =>
+      'Pemberitahuan dimatikan pada telefon ini, jadi amaran hanya muncul semasa aplikasi dibuka.';
+
+  @override
+  String get invitationsTitle => 'Jemputan';
+
+  @override
+  String invitationText(String name, String relationship) {
+    return '$name mahu memautkan anda sebagai $relationship mereka. Anda akan menerima amaran keselamatan mereka.';
+  }
+
+  @override
+  String get acceptButton => 'Terima';
+
+  @override
+  String get declineButton => 'Tolak';
+
+  @override
+  String get safetyAlertsTitle => 'Amaran keselamatan';
+
+  @override
+  String get noSafetyAlerts => 'Tiada amaran keselamatan.';
+
+  @override
+  String get linkedElderlyTitle => 'Orang yang anda jaga';
+
+  @override
+  String get noLinkedElderly =>
+      'Belum ada sesiapa memautkan anda. Minta mereka menghantar jemputan ke e-mel anda dari skrin Kenalan mereka.';
+
+  @override
+  String get acknowledgeButton => 'Akui';
+
+  @override
+  String get alertAcknowledgedSnack =>
+      'Amaran diakui. Mereka telah dimaklumkan.';
+
+  @override
+  String acknowledgedAtLabel(String time) {
+    return 'Diakui pada $time';
+  }
+
+  @override
+  String get alertMarkedSafe => 'Mereka telah menandakan diri mereka selamat.';
+
+  @override
+  String get openLocationButton => 'Buka lokasi dalam Peta';
+
+  @override
+  String get noLocationLabel => 'Lokasi tidak tersedia';
+
+  @override
+  String get emergencyAlertsSwitch => 'Amaran kecemasan';
+
+  @override
+  String get safeZoneAlertsSwitch => 'Amaran Zon Selamat';
+
+  @override
+  String get caregiverLinkedBadge => 'Aplikasi penjaga dipautkan';
+
+  @override
+  String get invitationPendingBadge => 'Jemputan belum dijawab';
+
+  @override
+  String get linkCaregiverButton => 'Pautkan akaun penjaga';
+
+  @override
+  String linkCaregiverIntro(String name) {
+    return '$name perlu mempunyai akaun penjaga dalam aplikasi ini. Masukkan alamat e-mel yang mereka daftarkan. Mereka akan diminta untuk menerima.';
+  }
+
+  @override
+  String get linkCaregiverPrivacy =>
+      'Selepas mereka menerima, mereka akan menerima amaran kecemasan dan Zon Selamat anda, termasuk lokasi anda pada masa itu. Anda boleh membuang pautan pada bila-bila masa.';
+
+  @override
+  String get caregiverEmailLabel => 'E-mel penjaga';
+
+  @override
+  String get sendInvitationButton => 'Hantar jemputan';
+
+  @override
+  String get invitationSent => 'Jemputan dihantar. Menunggu mereka menerima.';
+
+  @override
+  String get revokeLinkButton => 'Buang pautan penjaga';
+
+  @override
+  String revokeLinkConfirm(String name) {
+    return '$name tidak lagi akan menerima amaran keselamatan anda. Mereka kekal dalam kenalan anda untuk dihubungi.';
+  }
+
+  @override
+  String get linkRevoked => 'Pautan penjaga dibuang.';
+
+  @override
+  String get linkErrorNotFound => 'Tiada akaun menggunakan alamat e-mel itu.';
+
+  @override
+  String get linkErrorNotCaregiver => 'Akaun itu bukan akaun penjaga.';
+
+  @override
+  String get linkErrorOwnAccount =>
+      'Anda tidak boleh memautkan akaun anda sendiri.';
+
+  @override
+  String get linkErrorAlreadyLinked =>
+      'Penjaga ini sudah dipautkan atau dijemput.';
+
+  @override
+  String get linkErrorUnavailable =>
+      'Tidak dapat melakukannya. Sila semak sambungan internet dan cuba lagi.';
+
+  @override
+  String get cloudSyncOn =>
+      'Penyegerakan awan dihidupkan. Rekod anda disandarkan ke akaun anda.';
+
+  @override
+  String get cloudSyncOff =>
+      'Mod peranti. Rekod hanya disimpan pada telefon ini.';
 }

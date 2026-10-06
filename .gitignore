@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Firebase
+functions/node_modules/
+.firebase/
+firebase-debug.log
+firestore-debug.log
+firestore-tests/node_modules/

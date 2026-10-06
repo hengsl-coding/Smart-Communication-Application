@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import '../../service/Local Database Service/local_database.dart';
 import '../../service/Notification Service/notification.dart';
@@ -68,6 +69,26 @@ class ReminderRepository {
       _remindersFor(elderlyUserId);
 
   /// Reserves a notification id for a new reminder.
+  /// Reminders restored from the cloud keep the notification ids allocated
+  /// on another phone; new ids must not reuse them.
+  Future<void> _keepCounterAboveExistingIds() async {
+    final highest = _readReminders().fold(
+      0,
+      (highest, r) => math.max(highest, r.notificationId),
+    );
+    final next =
+        int.tryParse(
+          localDatabaseService.getValue(_notificationCounterKey) ?? '',
+        ) ??
+        1;
+    if (next <= highest) {
+      await localDatabaseService.setValue(
+        _notificationCounterKey,
+        '${highest + 1}',
+      );
+    }
+  }
+
   Future<int> allocateNotificationId() async {
     final next =
         int.tryParse(
@@ -157,6 +178,7 @@ class ReminderRepository {
     String elderlyUserId,
     NotificationContent Function(Reminder reminder) contentFor,
   ) async {
+    await _keepCounterAboveExistingIds();
     var failures = 0;
     for (final reminder in _remindersFor(elderlyUserId)) {
       try {

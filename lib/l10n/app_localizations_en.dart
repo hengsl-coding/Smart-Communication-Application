@@ -968,4 +968,180 @@ class AppLocalizationsEn extends AppLocalizations {
   String reminderNamedNotFound(String name) {
     return 'I cannot find a reminder called \"$name\".';
   }
+
+  @override
+  String get errorNetwork => 'No internet connection. Please try again.';
+
+  @override
+  String alertAcknowledgedBy(String name) {
+    return 'Emergency alert acknowledged by $name.';
+  }
+
+  @override
+  String get alertNoLinkedCaregivers =>
+      'No linked caregiver account received this alert. Please call your contact.';
+
+  @override
+  String alertStatusPending(String name) {
+    return 'Alert to $name is waiting to be delivered.';
+  }
+
+  @override
+  String alertStatusSubmitted(String name) {
+    return 'Alert delivered to $name\'s phone. Waiting for $name to acknowledge.';
+  }
+
+  @override
+  String alertStatusFailed(String name) {
+    return 'The alert to $name could not be delivered. Please call them.';
+  }
+
+  @override
+  String alertStatusAcknowledged(String name) {
+    return '$name has acknowledged your alert.';
+  }
+
+  @override
+  String caregiverAlertEmergency(String name) {
+    return '$name needs help (SOS)';
+  }
+
+  @override
+  String caregiverAlertFall(String name) {
+    return 'Possible fall: $name';
+  }
+
+  @override
+  String caregiverAlertSafeZone(String name) {
+    return '$name has left the Safe Zone';
+  }
+
+  @override
+  String get caregiverAlertBody =>
+      'Open the app to see the details and acknowledge the alert.';
+
+  @override
+  String get caregiverNeedsCloud =>
+      'Caregiver features need cloud sync (Firebase), which is not set up in this version of the app.';
+
+  @override
+  String get pushNotRegistered =>
+      'Notifications are off on this phone, so alerts only appear while the app is open.';
+
+  @override
+  String get invitationsTitle => 'Invitations';
+
+  @override
+  String invitationText(String name, String relationship) {
+    return '$name wants to link with you as their $relationship. You will receive their safety alerts.';
+  }
+
+  @override
+  String get acceptButton => 'Accept';
+
+  @override
+  String get declineButton => 'Decline';
+
+  @override
+  String get safetyAlertsTitle => 'Safety alerts';
+
+  @override
+  String get noSafetyAlerts => 'No safety alerts.';
+
+  @override
+  String get linkedElderlyTitle => 'People you look after';
+
+  @override
+  String get noLinkedElderly =>
+      'No one has linked you yet. Ask them to send an invitation to your email from their Contacts screen.';
+
+  @override
+  String get acknowledgeButton => 'Acknowledge';
+
+  @override
+  String get alertAcknowledgedSnack =>
+      'Alert acknowledged. They have been told.';
+
+  @override
+  String acknowledgedAtLabel(String time) {
+    return 'Acknowledged at $time';
+  }
+
+  @override
+  String get alertMarkedSafe => 'They marked themselves as safe.';
+
+  @override
+  String get openLocationButton => 'Open location in Maps';
+
+  @override
+  String get noLocationLabel => 'Location not available';
+
+  @override
+  String get emergencyAlertsSwitch => 'Emergency alerts';
+
+  @override
+  String get safeZoneAlertsSwitch => 'Safe-Zone alerts';
+
+  @override
+  String get caregiverLinkedBadge => 'Caregiver app linked';
+
+  @override
+  String get invitationPendingBadge => 'Invitation pending';
+
+  @override
+  String get linkCaregiverButton => 'Link caregiver account';
+
+  @override
+  String linkCaregiverIntro(String name) {
+    return '$name needs a caregiver account in this app. Enter the email address they registered with. They will be asked to accept.';
+  }
+
+  @override
+  String get linkCaregiverPrivacy =>
+      'Once they accept, they receive your emergency and Safe-Zone alerts, including your location at that moment. You can remove the link at any time.';
+
+  @override
+  String get caregiverEmailLabel => 'Caregiver\'s email';
+
+  @override
+  String get sendInvitationButton => 'Send invitation';
+
+  @override
+  String get invitationSent => 'Invitation sent. Waiting for them to accept.';
+
+  @override
+  String get revokeLinkButton => 'Remove caregiver link';
+
+  @override
+  String revokeLinkConfirm(String name) {
+    return '$name will no longer receive your safety alerts. They stay in your contacts for calling.';
+  }
+
+  @override
+  String get linkRevoked => 'Caregiver link removed.';
+
+  @override
+  String get linkErrorNotFound => 'No account uses that email address.';
+
+  @override
+  String get linkErrorNotCaregiver =>
+      'That account is not a caregiver account.';
+
+  @override
+  String get linkErrorOwnAccount => 'You cannot link your own account.';
+
+  @override
+  String get linkErrorAlreadyLinked =>
+      'This caregiver is already linked or invited.';
+
+  @override
+  String get linkErrorUnavailable =>
+      'Could not do that. Please check the internet connection and try again.';
+
+  @override
+  String get cloudSyncOn =>
+      'Cloud sync is on. Your records are backed up to your account.';
+
+  @override
+  String get cloudSyncOff => 'On-device mode. Records stay on this phone only.';
 }

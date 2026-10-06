@@ -26,6 +26,7 @@ void main() {
     sensors = FakeMotionSensorsExternal();
     dialler = FakePhoneDiallerExternal();
     dependencies = await AppDependencies.initialise(
+      connectFirebase: false,
       localNotificationsExternal: notifications,
       textToSpeechExternal: tts,
       locationExternal: gps,

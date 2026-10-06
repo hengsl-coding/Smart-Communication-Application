@@ -1,7 +1,7 @@
-import '../../service/Local Auth Service/local_auth.dart';
+import '../../service/Auth Service/auth_service.dart';
 import 'user_account.dart';
 
-enum AuthError { emailInUse, invalidCredentials }
+enum AuthError { emailInUse, invalidCredentials, weakPassword, network }
 
 class AuthException implements Exception {
   const AuthException(this.error);
@@ -12,18 +12,15 @@ class AuthException implements Exception {
   String toString() => 'AuthException($error)';
 }
 
-/// Account and session data for both roles. Built on [LocalAuthService] for
-/// the offline prototype; switching to Firebase Authentication only changes
-/// the service this repository depends on.
+/// Account and session data for both roles, on the device or with Firebase
+/// Authentication depending on the [AuthService] it is given.
 class UserRepository {
-  final LocalAuthService localAuthService;
+  final AuthService authService;
 
-  UserRepository(this.localAuthService);
+  UserRepository(this.authService);
 
   Future<UserAccount?> currentUser() async {
-    final userId = localAuthService.currentUserId;
-    if (userId == null) return null;
-    final account = localAuthService.getAccount(userId);
+    final account = await authService.currentAccount();
     return account == null ? null : UserAccount.fromMap(account);
   }
 
@@ -33,11 +30,8 @@ class UserRepository {
     required UserRole role,
     required String email,
     required String password,
-  }) async {
-    if (localAuthService.emailExists(email)) {
-      throw const AuthException(AuthError.emailInUse);
-    }
-    final account = await localAuthService.signUp(
+  }) => _guard(() async {
+    final account = await authService.signUp(
       email: email,
       password: password,
       profile: {
@@ -49,21 +43,28 @@ class UserRepository {
       },
     );
     return UserAccount.fromMap(account);
-  }
+  });
 
   Future<UserAccount> signIn({
     required String email,
     required String password,
-  }) async {
-    final account = await localAuthService.signIn(
-      email: email,
-      password: password,
-    );
-    if (account == null) {
-      throw const AuthException(AuthError.invalidCredentials);
-    }
+  }) => _guard(() async {
+    final account = await authService.signIn(email: email, password: password);
     return UserAccount.fromMap(account);
-  }
+  });
 
-  Future<void> signOut() => localAuthService.signOut();
+  Future<void> signOut() => authService.signOut();
+
+  Future<T> _guard<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on AuthServiceException catch (e) {
+      throw AuthException(switch (e.failure) {
+        AuthFailure.emailInUse => AuthError.emailInUse,
+        AuthFailure.invalidCredentials => AuthError.invalidCredentials,
+        AuthFailure.weakPassword => AuthError.weakPassword,
+        AuthFailure.network => AuthError.network,
+      });
+    }
+  }
 }

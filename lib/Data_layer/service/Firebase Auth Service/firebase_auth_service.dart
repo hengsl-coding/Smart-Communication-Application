@@ -1,0 +1,148 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+
+import '../../../External_services/Firebase/firebase.dart';
+import '../Auth Service/auth_service.dart';
+import '../Cloud Database Service/cloud_database.dart';
+import '../Local Database Service/local_database.dart';
+
+/// Sign-up and sign-in with Firebase Authentication (email and password).
+///
+/// The account details live in `users/{uid}` (Chapter 4, Table 4.2.5.1) and
+/// a copy is cached on the device so a signed-in user can open the app
+/// offline. `user_directory/{email}` lets an elderly user find a registered
+/// caregiver by email when sending a link invitation, without exposing the
+/// full user list.
+class FirebaseAuthService implements AuthService {
+  FirebaseAuthService(
+    this.firebaseExternal,
+    this.cloudDatabaseService,
+    this.localDatabaseService,
+  );
+
+  final FirebaseExternal firebaseExternal;
+  final CloudDatabaseService cloudDatabaseService;
+  final LocalDatabaseService localDatabaseService;
+
+  static const Duration _serverTimeLimit = Duration(seconds: 8);
+
+  FirebaseAuth get _auth => firebaseExternal.auth;
+
+  static String directoryPath(String email) =>
+      'user_directory/${normaliseEmail(email)}';
+
+  static String normaliseEmail(String email) => email.trim().toLowerCase();
+
+  @override
+  Future<Map<String, dynamic>?> currentAccount() async {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+    final cached = _cachedAccount(user.uid);
+    if (cached != null) {
+      // Refresh in the background; the cached copy opens the app offline.
+      unawaited(_fetchAccount(user.uid).catchError((_) => null));
+      return cached;
+    }
+    try {
+      return await _fetchAccount(user.uid) ?? _fallbackAccount(user);
+    } catch (e) {
+      debugPrint('Account details unavailable: $e');
+      return _fallbackAccount(user);
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> signUp({
+    required String email,
+    required String password,
+    required Map<String, dynamic> profile,
+  }) => _guard(() async {
+    final credential = await _auth.createUserWithEmailAndPassword(
+      email: normaliseEmail(email),
+      password: password,
+    );
+    final uid = credential.user!.uid;
+    final account = {...profile, 'userId': uid, 'email': normaliseEmail(email)};
+    await _cacheAccount(account);
+    await cloudDatabaseService.setDocument('users/$uid', account);
+    await _publishDirectoryEntry(account);
+    return account;
+  });
+
+  @override
+  Future<Map<String, dynamic>> signIn({
+    required String email,
+    required String password,
+  }) => _guard(() async {
+    final credential = await _auth.signInWithEmailAndPassword(
+      email: normaliseEmail(email),
+      password: password,
+    );
+    final user = credential.user!;
+    final account =
+        await _fetchAccount(user.uid).catchError((_) => null) ??
+        _cachedAccount(user.uid) ??
+        _fallbackAccount(user);
+    unawaited(_publishDirectoryEntry(account).catchError((_) {}));
+    return account;
+  });
+
+  @override
+  Future<void> signOut() => _auth.signOut();
+
+  Future<Map<String, dynamic>?> _fetchAccount(String uid) async {
+    final account = await cloudDatabaseService
+        .getDocument('users/$uid')
+        .timeout(_serverTimeLimit);
+    if (account != null) await _cacheAccount(account);
+    return account;
+  }
+
+  /// Account created outside the app (e.g. in the Firebase console).
+  Map<String, dynamic> _fallbackAccount(User user) => {
+    'userId': user.uid,
+    'email': user.email ?? '',
+    'name': user.displayName ?? user.email ?? '',
+    'age': 0,
+    'role': 'elderly',
+    'createdAt': DateTime.now().toIso8601String(),
+    'isActive': true,
+  };
+
+  Future<void> _publishDirectoryEntry(Map<String, dynamic> account) =>
+      cloudDatabaseService.setDocument(
+        directoryPath(account['email'] as String),
+        {
+          'userId': account['userId'],
+          'name': account['name'],
+          'role': account['role'],
+        },
+      );
+
+  Map<String, dynamic>? _cachedAccount(String uid) {
+    final raw = localDatabaseService.getValue('cloud_account_$uid');
+    return raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
+  }
+
+  Future<void> _cacheAccount(Map<String, dynamic> account) =>
+      localDatabaseService.setValue(
+        'cloud_account_${account['userId']}',
+        jsonEncode(account),
+      );
+
+  Future<T> _guard<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on FirebaseAuthException catch (e) {
+      throw AuthServiceException(switch (e.code) {
+        'email-already-in-use' => AuthFailure.emailInUse,
+        'weak-password' => AuthFailure.weakPassword,
+        'network-request-failed' || 'too-many-requests' => AuthFailure.network,
+        _ => AuthFailure.invalidCredentials,
+      });
+    }
+  }
+}

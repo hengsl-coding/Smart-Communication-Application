@@ -242,7 +242,11 @@ class ReminderViewModel extends ChangeNotifier {
   }
 
   /// Re-creates notifications so they use the newly selected language.
-  Future<void> onLanguageChanged() async {
+  Future<void> onLanguageChanged() => rescheduleNotifications();
+
+  /// Schedules every reminder again, e.g. after reminders were restored
+  /// from the cloud onto this phone.
+  Future<void> rescheduleNotifications() async {
     final userId = _elderlyUserId;
     if (userId == null) return;
     await _reminderRepository.rescheduleAll(userId, notificationContentFor);

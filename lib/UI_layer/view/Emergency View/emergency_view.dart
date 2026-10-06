@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app_theme.dart';
+import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
 import '../../../l10n/l10n_extensions.dart';
@@ -235,11 +236,7 @@ class _EmergencyStatusScreen extends StatelessWidget {
                         _ => l10n.emergencyLocationUnavailable,
                       },
               ),
-              _StatusLine(
-                icon: Icons.cloud_off,
-                color: Theme.of(context).colorScheme.outline,
-                text: l10n.emergencyAlertNotSent,
-              ),
+              ..._alertLines(context, emergency),
               const SizedBox(height: 16),
               if (primary == null)
                 Text(l10n.emergencyNoContact, style: textTheme.titleMedium)
@@ -288,6 +285,57 @@ class _EmergencyStatusScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Remote alert state per caregiver (Figure 4.5.3). Submission is shown
+/// separately from acknowledgement, and nothing says help is on the way
+/// before a caregiver acknowledges.
+List<Widget> _alertLines(BuildContext context, EmergencyViewModel emergency) {
+  final l10n = context.l10n;
+  final muted = Theme.of(context).colorScheme.outline;
+  if (!emergency.cloudAlertsAvailable) {
+    return [
+      _StatusLine(
+        icon: Icons.cloud_off,
+        color: muted,
+        text: l10n.emergencyAlertNotSent,
+      ),
+    ];
+  }
+  if (emergency.deliveries.isEmpty) {
+    return [
+      _StatusLine(
+        icon: Icons.notifications_off,
+        color: muted,
+        text: l10n.alertNoLinkedCaregivers,
+      ),
+    ];
+  }
+  return [
+    for (final d in emergency.deliveries)
+      switch (d.deliveryStatus) {
+        DeliveryStatus.pending => _StatusLine(
+          icon: Icons.schedule_send,
+          color: muted,
+          text: l10n.alertStatusPending(d.caregiverName),
+        ),
+        DeliveryStatus.submitted => _StatusLine(
+          icon: Icons.mark_email_read,
+          color: Theme.of(context).colorScheme.primary,
+          text: l10n.alertStatusSubmitted(d.caregiverName),
+        ),
+        DeliveryStatus.failed => _StatusLine(
+          icon: Icons.error,
+          color: Theme.of(context).colorScheme.error,
+          text: l10n.alertStatusFailed(d.caregiverName),
+        ),
+        DeliveryStatus.acknowledged => _StatusLine(
+          icon: Icons.verified,
+          color: AppTheme.safeGreen,
+          text: l10n.alertStatusAcknowledged(d.caregiverName),
+        ),
+      },
+  ];
 }
 
 class _StatusLine extends StatelessWidget {

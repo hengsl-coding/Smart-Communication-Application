@@ -1783,6 +1783,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I cannot find a reminder called \"{name}\".'**
   String reminderNamedNotFound(String name);
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Please try again.'**
+  String get errorNetwork;
+
+  /// No description provided for @alertAcknowledgedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency alert acknowledged by {name}.'**
+  String alertAcknowledgedBy(String name);
+
+  /// No description provided for @alertNoLinkedCaregivers.
+  ///
+  /// In en, this message translates to:
+  /// **'No linked caregiver account received this alert. Please call your contact.'**
+  String get alertNoLinkedCaregivers;
+
+  /// No description provided for @alertStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert to {name} is waiting to be delivered.'**
+  String alertStatusPending(String name);
+
+  /// No description provided for @alertStatusSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert delivered to {name}\'s phone. Waiting for {name} to acknowledge.'**
+  String alertStatusSubmitted(String name);
+
+  /// No description provided for @alertStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The alert to {name} could not be delivered. Please call them.'**
+  String alertStatusFailed(String name);
+
+  /// No description provided for @alertStatusAcknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has acknowledged your alert.'**
+  String alertStatusAcknowledged(String name);
+
+  /// No description provided for @caregiverAlertEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} needs help (SOS)'**
+  String caregiverAlertEmergency(String name);
+
+  /// No description provided for @caregiverAlertFall.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible fall: {name}'**
+  String caregiverAlertFall(String name);
+
+  /// No description provided for @caregiverAlertSafeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has left the Safe Zone'**
+  String caregiverAlertSafeZone(String name);
+
+  /// No description provided for @caregiverAlertBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app to see the details and acknowledge the alert.'**
+  String get caregiverAlertBody;
+
+  /// No description provided for @caregiverNeedsCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver features need cloud sync (Firebase), which is not set up in this version of the app.'**
+  String get caregiverNeedsCloud;
+
+  /// No description provided for @pushNotRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off on this phone, so alerts only appear while the app is open.'**
+  String get pushNotRegistered;
+
+  /// No description provided for @invitationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get invitationsTitle;
+
+  /// No description provided for @invitationText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to link with you as their {relationship}. You will receive their safety alerts.'**
+  String invitationText(String name, String relationship);
+
+  /// No description provided for @acceptButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get acceptButton;
+
+  /// No description provided for @declineButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get declineButton;
+
+  /// No description provided for @safetyAlertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety alerts'**
+  String get safetyAlertsTitle;
+
+  /// No description provided for @noSafetyAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'No safety alerts.'**
+  String get noSafetyAlerts;
+
+  /// No description provided for @linkedElderlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'People you look after'**
+  String get linkedElderlyTitle;
+
+  /// No description provided for @noLinkedElderly.
+  ///
+  /// In en, this message translates to:
+  /// **'No one has linked you yet. Ask them to send an invitation to your email from their Contacts screen.'**
+  String get noLinkedElderly;
+
+  /// No description provided for @acknowledgeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledge'**
+  String get acknowledgeButton;
+
+  /// No description provided for @alertAcknowledgedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert acknowledged. They have been told.'**
+  String get alertAcknowledgedSnack;
+
+  /// No description provided for @acknowledgedAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledged at {time}'**
+  String acknowledgedAtLabel(String time);
+
+  /// No description provided for @alertMarkedSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'They marked themselves as safe.'**
+  String get alertMarkedSafe;
+
+  /// No description provided for @openLocationButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open location in Maps'**
+  String get openLocationButton;
+
+  /// No description provided for @noLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location not available'**
+  String get noLocationLabel;
+
+  /// No description provided for @emergencyAlertsSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency alerts'**
+  String get emergencyAlertsSwitch;
+
+  /// No description provided for @safeZoneAlertsSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe-Zone alerts'**
+  String get safeZoneAlertsSwitch;
+
+  /// No description provided for @caregiverLinkedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver app linked'**
+  String get caregiverLinkedBadge;
+
+  /// No description provided for @invitationPendingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation pending'**
+  String get invitationPendingBadge;
+
+  /// No description provided for @linkCaregiverButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Link caregiver account'**
+  String get linkCaregiverButton;
+
+  /// No description provided for @linkCaregiverIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} needs a caregiver account in this app. Enter the email address they registered with. They will be asked to accept.'**
+  String linkCaregiverIntro(String name);
+
+  /// No description provided for @linkCaregiverPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Once they accept, they receive your emergency and Safe-Zone alerts, including your location at that moment. You can remove the link at any time.'**
+  String get linkCaregiverPrivacy;
+
+  /// No description provided for @caregiverEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver\'s email'**
+  String get caregiverEmailLabel;
+
+  /// No description provided for @sendInvitationButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send invitation'**
+  String get sendInvitationButton;
+
+  /// No description provided for @invitationSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent. Waiting for them to accept.'**
+  String get invitationSent;
+
+  /// No description provided for @revokeLinkButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove caregiver link'**
+  String get revokeLinkButton;
+
+  /// No description provided for @revokeLinkConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will no longer receive your safety alerts. They stay in your contacts for calling.'**
+  String revokeLinkConfirm(String name);
+
+  /// No description provided for @linkRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver link removed.'**
+  String get linkRevoked;
+
+  /// No description provided for @linkErrorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No account uses that email address.'**
+  String get linkErrorNotFound;
+
+  /// No description provided for @linkErrorNotCaregiver.
+  ///
+  /// In en, this message translates to:
+  /// **'That account is not a caregiver account.'**
+  String get linkErrorNotCaregiver;
+
+  /// No description provided for @linkErrorOwnAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot link your own account.'**
+  String get linkErrorOwnAccount;
+
+  /// No description provided for @linkErrorAlreadyLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'This caregiver is already linked or invited.'**
+  String get linkErrorAlreadyLinked;
+
+  /// No description provided for @linkErrorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not do that. Please check the internet connection and try again.'**
+  String get linkErrorUnavailable;
+
+  /// No description provided for @cloudSyncOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sync is on. Your records are backed up to your account.'**
+  String get cloudSyncOn;
+
+  /// No description provided for @cloudSyncOff.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device mode. Records stay on this phone only.'**
+  String get cloudSyncOff;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app_theme.dart';
 import '../../../../l10n/l10n_extensions.dart';
+import '../../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
 import '../../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 
 class ContactCard extends StatelessWidget {
@@ -13,6 +14,9 @@ class ContactCard extends StatelessWidget {
     required this.onRemove,
     required this.onSetPrimary,
     required this.onReadName,
+    this.link,
+    this.onLinkCaregiver,
+    this.onRevokeLink,
   });
 
   final TrustedContact contact;
@@ -22,10 +26,19 @@ class ContactCard extends StatelessWidget {
   final VoidCallback onSetPrimary;
   final VoidCallback onReadName;
 
+  /// The caregiver-account link for this contact, if any.
+  final CaregiverLink? link;
+
+  /// `null` when caregiver linking is unavailable (on-device mode).
+  final VoidCallback? onLinkCaregiver;
+  final VoidCallback? onRevokeLink;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
+    final link = this.link;
+    final isLinked = link != null && (link.isAccepted || link.isPending);
 
     return Card(
       child: Padding(
@@ -52,13 +65,25 @@ class ContactCard extends StatelessWidget {
                     Icons.emergency,
                     Colors.orange.shade900,
                   ),
-                // Caregiver-account linking needs Firebase; until then every
-                // contact is phone-only (callable, but no remote alerts).
-                _Badge(
-                  l10n.phoneOnlyBadge,
-                  Icons.phone,
-                  Colors.blueGrey.shade700,
-                ),
+                // A phone-only contact can be called but gets no app alerts.
+                if (link != null && link.isAccepted)
+                  _Badge(
+                    l10n.caregiverLinkedBadge,
+                    Icons.notifications_active,
+                    AppTheme.safeGreen,
+                  )
+                else if (link != null && link.isPending)
+                  _Badge(
+                    l10n.invitationPendingBadge,
+                    Icons.hourglass_top,
+                    Colors.blueGrey.shade700,
+                  )
+                else
+                  _Badge(
+                    l10n.phoneOnlyBadge,
+                    Icons.phone,
+                    Colors.blueGrey.shade700,
+                  ),
               ],
             ),
             const SizedBox(height: 12),
@@ -97,6 +122,18 @@ class ContactCard extends StatelessWidget {
                   icon: const Icon(Icons.delete_outline),
                   label: Text(l10n.removeButton),
                 ),
+                if (onLinkCaregiver != null && !isLinked)
+                  OutlinedButton.icon(
+                    onPressed: onLinkCaregiver,
+                    icon: const Icon(Icons.link),
+                    label: Text(l10n.linkCaregiverButton),
+                  ),
+                if (onRevokeLink != null && isLinked)
+                  OutlinedButton.icon(
+                    onPressed: onRevokeLink,
+                    icon: const Icon(Icons.link_off),
+                    label: Text(l10n.revokeLinkButton),
+                  ),
               ],
             ),
           ],

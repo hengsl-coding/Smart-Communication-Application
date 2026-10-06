@@ -19,6 +19,10 @@
         android:label="Smart Communication"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- FCM safety alerts use the high-importance channel. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="safety_alerts"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -70,6 +74,11 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Lets a caregiver open an alert's location in a maps app or browser. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
         <!-- Lets url_launcher open the phone dialler for trusted contacts. -->
         <intent>
             <action android:name="android.intent.action.DIAL"/>

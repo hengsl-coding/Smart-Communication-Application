@@ -12,6 +12,7 @@ import 'UI_layer/viewmodel/Language ViewModel/language_viewmodel.dart';
 import 'UI_layer/viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
 import 'UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import 'UI_layer/viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
+import 'UI_layer/viewmodel/Cloud Sync ViewModel/cloud_sync_viewmodel.dart';
 
 import 'UI_layer/view/Language Selection View/language_selection_view.dart';
 import 'UI_layer/view/Authentication Login View/login_view.dart';
@@ -47,6 +48,13 @@ class SmartCommunicationApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.safeZoneViewModel),
         ChangeNotifierProvider.value(value: dependencies.emergencyViewModel),
         ChangeNotifierProvider.value(value: dependencies.voiceCommandViewModel),
+        ChangeNotifierProvider.value(
+          value: dependencies.caregiverLinkViewModel,
+        ),
+        ChangeNotifierProvider.value(
+          value: dependencies.caregiverHomeViewModel,
+        ),
+        ChangeNotifierProvider.value(value: dependencies.cloudSyncViewModel),
         ChangeNotifierProvider.value(
           value: dependencies.voiceAssistanceViewModel,
         ),
@@ -103,8 +111,8 @@ class _AppFrame extends StatelessWidget {
   }
 }
 
-/// Decides the first screen: language → sign-in → (elderly) emergency
-/// contact → optional Safe Zone → role-based home.
+/// Decides the first screen: language → sign-in → (cloud restore) →
+/// (elderly) emergency contact → optional Safe Zone → role-based home.
 class AppGate extends StatelessWidget {
   const AppGate({super.key});
 
@@ -118,6 +126,10 @@ class AppGate extends StatelessWidget {
     final user = auth.currentUser;
     if (auth.isInitialising) return const _LoadingView();
     if (user == null) return const LoginView();
+    // The user's cloud records arrive first, so setup is not offered again.
+    if (context.watch<CloudSyncViewModel>().isRestoring) {
+      return const _LoadingView();
+    }
     if (user.role == UserRole.caregiver) return const CaregiverHomeView();
 
     final contacts = context.watch<ContactListViewModel>();

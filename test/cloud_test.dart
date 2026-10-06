@@ -1,0 +1,449 @@
+import 'dart:async';
+
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:mock_exceptions/mock_exceptions.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery.dart';
+import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
+import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
+import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
+import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event_model.dart';
+import 'package:smart_communication_app/Data_layer/repository/User Repository/user.dart';
+import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
+import 'package:smart_communication_app/Data_layer/service/Cloud Database Service/cloud_database.dart';
+import 'package:smart_communication_app/Data_layer/service/Notification Service/notification.dart';
+import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
+import 'package:smart_communication_app/l10n/app_localizations.dart';
+import 'package:smart_communication_app/app_dependencies.dart';
+
+import 'fakes.dart';
+
+/// One phone running the app against a shared (in-memory) Firestore.
+class _Phone {
+  _Phone(this.firestore, {MockFirebaseAuth? auth})
+    : auth = auth ?? MockFirebaseAuth();
+
+  final FakeFirebaseFirestore firestore;
+  final MockFirebaseAuth auth;
+  final tts = FakeTextToSpeechExternal(autoComplete: true);
+  final notifications = FakeLocalNotificationsExternal();
+  late final AppDependencies app;
+
+  String get uid => app.authViewModel.currentUser!.userId;
+
+  Future<void> start() async {
+    await initializeDateFormatting();
+    SharedPreferences.setMockInitialValues({});
+    app = AppDependencies(
+      await SharedPreferences.getInstance(),
+      localNotificationsExternal: notifications,
+      textToSpeechExternal: tts,
+      locationExternal: FakeLocationExternal()..current = readingNear(),
+      motionSensorsExternal: FakeMotionSensorsExternal(),
+      firebaseExternal: FirebaseExternal(auth: auth, firestore: firestore),
+    );
+  }
+
+  Future<void> register(String name, String email, UserRole role) async {
+    expect(
+      await app.authViewModel.register(
+        name: name,
+        age: role == UserRole.elderly ? 75 : 45,
+        role: role,
+        email: email,
+        password: 'secret1',
+      ),
+      isTrue,
+    );
+    await settle();
+  }
+
+  Future<void> addContact(
+    String name,
+    String relationship,
+    String phone,
+  ) async {
+    final form =
+        app.createContactFormViewModel(elderlyUserId: uid, isInitialSetup: true)
+          ..name = name
+          ..phone = phone
+          ..setRelationship(relationship)
+          ..setPrimary(true);
+    expect(await form.save(), isTrue);
+    await settle();
+  }
+}
+
+void main() {
+  late FakeFirebaseFirestore firestore;
+
+  setUp(() => firestore = FakeFirebaseFirestore());
+
+  caregiverNotificationTests();
+
+  group('accounts (Firebase Authentication)', () {
+    test('registration stores users/{uid} and a directory entry', () async {
+      final phone = _Phone(firestore);
+      await phone.start();
+      await phone.register('Ah Kow', 'AhKow@Example.com ', UserRole.elderly);
+
+      final account = (await firestore.doc('users/${phone.uid}').get()).data();
+      expect(account!['name'], 'Ah Kow');
+      expect(account['email'], 'ahkow@example.com');
+      final directory = await firestore
+          .doc('user_directory/ahkow@example.com')
+          .get();
+      expect(directory.data(), {
+        'userId': phone.uid,
+        'name': 'Ah Kow',
+        'role': 'elderly',
+      });
+      await phone.app.authViewModel.logout();
+    });
+
+    test('Firebase errors become the app\'s own errors', () async {
+      final mockAuth = MockFirebaseAuth();
+      whenCalling(Invocation.method(#signInWithEmailAndPassword, null))
+          .on(mockAuth)
+          .thenThrow(FirebaseAuthException(code: 'invalid-credential'));
+      whenCalling(Invocation.method(#createUserWithEmailAndPassword, null))
+          .on(mockAuth)
+          .thenThrow(FirebaseAuthException(code: 'email-already-in-use'));
+      final phone = _Phone(firestore, auth: mockAuth);
+      await phone.start();
+      final auth = phone.app.authViewModel;
+      expect(await auth.login(email: 'a@b.com', password: 'wrong1'), isFalse);
+      expect(auth.error, AuthError.invalidCredentials);
+      expect(
+        await auth.register(
+          name: 'A',
+          age: 70,
+          role: UserRole.elderly,
+          email: 'a@b.com',
+          password: 'secret1',
+        ),
+        isFalse,
+      );
+      expect(auth.error, AuthError.emailInUse);
+    });
+  });
+
+  test('records sync to Firestore and come back on a new phone', () async {
+    final auth = MockFirebaseAuth();
+    final first = _Phone(firestore, auth: auth);
+    await first.start();
+    await first.register('Ah Kow', 'ahkow@example.com', UserRole.elderly);
+    await first.addContact('Mei Ling', 'Daughter', '0123456789');
+    final uid = first.uid;
+
+    final contacts = await firestore
+        .collection('users/$uid/trusted_contacts')
+        .get();
+    expect(contacts.docs.single.data()['name'], 'Mei Ling');
+
+    // Same account, new phone with an empty device database.
+    final second = _Phone(firestore, auth: auth);
+    await second.start();
+    await second.app.authViewModel.restoreSession();
+    await settle();
+    expect(second.app.contactListViewModel.contacts.single.name, 'Mei Ling');
+    expect(second.app.contactListViewModel.hasEmergencyContact, isTrue);
+    await second.app.authViewModel.logout();
+  });
+
+  group('caregiver links (UC-04 A10, A11)', () {
+    late _Phone elderly;
+    late _Phone caregiver;
+
+    setUp(() async {
+      elderly = _Phone(firestore);
+      await elderly.start();
+      await elderly.register('Ah Kow', 'ahkow@example.com', UserRole.elderly);
+      await elderly.addContact('Mei Ling', 'Daughter', '0123456789');
+      caregiver = _Phone(firestore);
+      await caregiver.start();
+      await caregiver.register(
+        'Mei Ling',
+        'meiling@example.com',
+        UserRole.caregiver,
+      );
+    });
+
+    tearDown(() async {
+      await elderly.app.authViewModel.logout();
+      await caregiver.app.authViewModel.logout();
+    });
+
+    test('invitation errors are reported, not guessed', () async {
+      final links = elderly.app.caregiverLinkViewModel;
+      final contact = elderly.app.contactListViewModel.contacts.single;
+      expect(
+        await links.invite(contact, 'nobody@example.com'),
+        CaregiverLinkError.accountNotFound,
+      );
+      expect(
+        await links.invite(contact, 'ahkow@example.com'),
+        CaregiverLinkError.ownAccount,
+      );
+      final other = _Phone(firestore);
+      await other.start();
+      await other.register('Ali', 'ali@example.com', UserRole.elderly);
+      expect(
+        await links.invite(contact, 'ali@example.com'),
+        CaregiverLinkError.notCaregiverAccount,
+      );
+      await other.app.authViewModel.logout();
+    });
+
+    test('pending → accepted → revoked', () async {
+      final links = elderly.app.caregiverLinkViewModel;
+      final contact = elderly.app.contactListViewModel.contacts.single;
+      expect(await links.invite(contact, 'MeiLing@example.com'), isNull);
+      await settle();
+      expect(links.linkFor(contact)!.status, CaregiverLinkStatus.pending);
+      expect(
+        await links.invite(contact, 'meiling@example.com'),
+        CaregiverLinkError.alreadyLinked,
+      );
+
+      final home = caregiver.app.caregiverHomeViewModel;
+      expect(home.invitations.single.elderlyName, 'Ah Kow');
+      await home.respond(home.invitations.single, accept: true);
+      await settle();
+      expect(home.linkedElderly.single.elderlyName, 'Ah Kow');
+      expect(links.linkFor(contact)!.status, CaregiverLinkStatus.accepted);
+
+      await links.revoke(links.linkFor(contact)!);
+      await settle();
+      expect(home.linkedElderly, isEmpty);
+      expect(links.linkFor(contact)!.status, CaregiverLinkStatus.revoked);
+    });
+
+    test('an SOS reaches the caregiver, who acknowledges it (M1)', () async {
+      final contact = elderly.app.contactListViewModel.contacts.single;
+      await elderly.app.caregiverLinkViewModel.invite(
+        contact,
+        'meiling@example.com',
+      );
+      await settle();
+      final home = caregiver.app.caregiverHomeViewModel;
+      await home.respond(home.invitations.single, accept: true);
+      await settle();
+
+      final emergency = elderly.app.emergencyViewModel;
+      await emergency.triggerManualSos();
+      await settle();
+
+      // Stored for the caregiver, with a delivery record per link.
+      final event = emergency.event!;
+      final stored = await firestore
+          .doc('safety_events/${event.eventId}')
+          .get();
+      expect(stored.data()!['eventType'], 'manualEmergency');
+      expect(
+        emergency.deliveries.single.deliveryStatus,
+        DeliveryStatus.pending,
+      );
+
+      // The caregiver opens the app. (The in-memory Firestore does not push
+      // live collection-group updates, so the listener is restarted; real
+      // Firestore delivers them while the app is open.)
+      final caregiverId = caregiver.uid;
+      Future<void> reopen() async {
+        home.attachUser(null);
+        home.attachUser(caregiverId);
+        await settle();
+      }
+
+      await reopen();
+      expect(home.openAlerts.single.elderlyName, 'Ah Kow');
+      expect(
+        CaregiverHomeViewModel.alertTitle(
+          lookupAppLocalizations(const Locale('en')),
+          home.openAlerts.single,
+        ),
+        'Ah Kow needs help (SOS)',
+      );
+
+      await home.acknowledge(home.openAlerts.single);
+      await settle();
+      expect(emergency.deliveries.single.isAcknowledged, isTrue);
+      expect(
+        elderly.tts.spoken,
+        contains('Emergency alert acknowledged by Mei Ling.'),
+      );
+      await reopen();
+      expect(home.openAlerts, isEmpty);
+
+      await emergency.resolve();
+      await settle();
+      await reopen();
+      expect(home.alerts.single.eventResolvedAt, isNotNull);
+    });
+
+    test(
+      'alerts respect the caregiver\'s preferences and are never duplicated',
+      () async {
+        final contact = elderly.app.contactListViewModel.contacts.single;
+        await elderly.app.caregiverLinkViewModel.invite(
+          contact,
+          'meiling@example.com',
+        );
+        await settle();
+        final home = caregiver.app.caregiverHomeViewModel;
+        await home.respond(home.invitations.single, accept: true);
+        await settle();
+        await home.setAlertPreferences(
+          home.linkedElderly.single,
+          safeZoneAlerts: false,
+        );
+        await settle();
+
+        final cloud = CloudDatabaseService(
+          FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore),
+        );
+        final repo = AlertDeliveryRepository(
+          cloud,
+          CaregiverLinkRepository(cloud),
+        );
+        final exit = SafetyEvent(
+          eventId: 'exit-1',
+          elderlyUserId: elderly.uid,
+          eventType: SafetyEventType.safeZoneExit,
+          triggerSource: 'location_monitor',
+          triggeredAt: DateTime(2030, 1, 1, 9),
+          idempotencyKey: 'exit-1',
+        );
+        expect(
+          await repo.publish(exit, elderlyName: 'Ah Kow'),
+          isEmpty,
+          reason: 'Safe-Zone alerts off',
+        );
+
+        final sos = SafetyEvent(
+          eventId: 'sos-1',
+          elderlyUserId: elderly.uid,
+          eventType: SafetyEventType.manualEmergency,
+          triggerSource: 'manual_sos',
+          triggeredAt: DateTime(2030, 1, 1, 9),
+          idempotencyKey: 'sos-1',
+        );
+        expect(await repo.publish(sos, elderlyName: 'Ah Kow'), hasLength(1));
+        expect(
+          await repo.publish(sos, elderlyName: 'Ah Kow'),
+          isEmpty,
+          reason: 'retry: no duplicate',
+        );
+        final deliveries = await firestore
+            .collection('safety_events/sos-1/deliveries')
+            .get();
+        expect(deliveries.docs, hasLength(1));
+      },
+    );
+  });
+
+  test('without Firebase the emergency still works on the device', () async {
+    SharedPreferences.setMockInitialValues({});
+    await initializeDateFormatting();
+    final app = AppDependencies(
+      await SharedPreferences.getInstance(),
+      localNotificationsExternal: FakeLocalNotificationsExternal(),
+      textToSpeechExternal: FakeTextToSpeechExternal(autoComplete: true),
+      locationExternal: FakeLocationExternal(),
+      motionSensorsExternal: FakeMotionSensorsExternal(),
+    );
+    expect(app.isCloudEnabled, isFalse);
+    expect(app.caregiverLinkViewModel.isAvailable, isFalse);
+    await app.authViewModel.register(
+      name: 'A',
+      age: 70,
+      role: UserRole.elderly,
+      email: 'a@b.com',
+      password: 'secret1',
+    );
+    await app.emergencyViewModel.triggerManualSos();
+    await settle();
+    expect(app.emergencyViewModel.phase, EmergencyPhase.active);
+    expect(app.emergencyViewModel.cloudAlertsAvailable, isFalse);
+    await app.emergencyViewModel.resolve();
+    await app.authViewModel.logout();
+  });
+}
+
+/// Alert stream the test controls (live updates for the caregiver's app).
+class _ControlledDeliveries extends AlertDeliveryRepository {
+  _ControlledDeliveries(
+    super.cloudDatabaseService,
+    super.caregiverLinkRepository,
+  );
+
+  final controller = StreamController<List<AlertDelivery>>.broadcast();
+
+  @override
+  Stream<List<AlertDelivery>> watchForCaregiver(String caregiverUserId) =>
+      controller.stream;
+}
+
+void caregiverNotificationTests() {
+  test('a caregiver is notified once per new open alert', () async {
+    final cloud = CloudDatabaseService(
+      FirebaseExternal(
+        auth: MockFirebaseAuth(),
+        firestore: FakeFirebaseFirestore(),
+      ),
+    );
+    final links = CaregiverLinkRepository(cloud);
+    final deliveries = _ControlledDeliveries(cloud, links);
+    final notifications = FakeLocalNotificationsExternal();
+    final home = CaregiverHomeViewModel(
+      linkRepository: links,
+      deliveryRepository: deliveries,
+      deviceRepository: null,
+      notificationService: NotificationService(notifications),
+      strings: () => lookupAppLocalizations(const Locale('en')),
+    )..attachUser('carer-1');
+    await settle();
+
+    AlertDelivery alert(
+      String id, {
+      DeliveryStatus status = DeliveryStatus.pending,
+    }) => AlertDelivery(
+      eventId: id,
+      caregiverLinkId: 'elder-1_carer-1',
+      caregiverUserId: 'carer-1',
+      caregiverName: 'Mei Ling',
+      elderlyUserId: 'elder-1',
+      elderlyName: 'Ah Kow',
+      eventType: SafetyEventType.fallEmergency,
+      triggeredAt: DateTime(2030),
+      deliveryStatus: status,
+      createdAt: DateTime(2030),
+      updatedAt: DateTime(2030),
+    );
+
+    // History on opening the app is not announced again.
+    deliveries.controller.add([alert('old')]);
+    await settle();
+    expect(notifications.safetyAlerts, isEmpty);
+
+    deliveries.controller.add([alert('old'), alert('new')]);
+    await settle();
+    expect(notifications.safetyAlerts.single.title, 'Possible fall: Ah Kow');
+
+    deliveries.controller.add([
+      alert('old'),
+      alert('new'),
+      alert('done', status: DeliveryStatus.acknowledged),
+    ]);
+    await settle();
+    expect(notifications.safetyAlerts, hasLength(1));
+    home.dispose();
+  });
+}

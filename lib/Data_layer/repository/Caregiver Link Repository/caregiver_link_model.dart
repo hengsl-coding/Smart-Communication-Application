@@ -1,0 +1,108 @@
+enum CaregiverLinkStatus { pending, accepted, rejected, revoked }
+
+/// `CaregiverLink` entity (Chapter 4, Table 4.2.2.1): connects an elderly
+/// user, a registered caregiver or family-member account and one of the
+/// elderly user's trusted contacts. Only an accepted link with the matching
+/// alert preference receives safety alerts.
+///
+/// The id is `{elderlyUserId}_{caregiverUserId}`, so a pair has one link
+/// whose status changes over time, and security rules can find it directly.
+class CaregiverLink {
+  const CaregiverLink({
+    required this.elderlyUserId,
+    required this.elderlyName,
+    required this.caregiverUserId,
+    required this.caregiverName,
+    required this.caregiverEmail,
+    required this.trustedContactId,
+    required this.relationshipType,
+    required this.status,
+    required this.createdAt,
+    this.emergencyAlertEnabled = true,
+    this.safeZoneAlertEnabled = true,
+    this.acceptedAt,
+    this.revokedAt,
+  });
+
+  static String idFor(String elderlyUserId, String caregiverUserId) =>
+      '${elderlyUserId}_$caregiverUserId';
+
+  final String elderlyUserId;
+  final String elderlyName;
+  final String caregiverUserId;
+  final String caregiverName;
+  final String caregiverEmail;
+  final String trustedContactId;
+  final String relationshipType;
+  final CaregiverLinkStatus status;
+  final bool emergencyAlertEnabled;
+  final bool safeZoneAlertEnabled;
+  final DateTime createdAt;
+  final DateTime? acceptedAt;
+  final DateTime? revokedAt;
+
+  String get linkId => idFor(elderlyUserId, caregiverUserId);
+  bool get isAccepted => status == CaregiverLinkStatus.accepted;
+  bool get isPending => status == CaregiverLinkStatus.pending;
+
+  CaregiverLink copyWith({
+    CaregiverLinkStatus? status,
+    bool? emergencyAlertEnabled,
+    bool? safeZoneAlertEnabled,
+    String? trustedContactId,
+    String? relationshipType,
+    DateTime? createdAt,
+    DateTime? acceptedAt,
+    DateTime? revokedAt,
+  }) => CaregiverLink(
+    elderlyUserId: elderlyUserId,
+    elderlyName: elderlyName,
+    caregiverUserId: caregiverUserId,
+    caregiverName: caregiverName,
+    caregiverEmail: caregiverEmail,
+    trustedContactId: trustedContactId ?? this.trustedContactId,
+    relationshipType: relationshipType ?? this.relationshipType,
+    status: status ?? this.status,
+    emergencyAlertEnabled: emergencyAlertEnabled ?? this.emergencyAlertEnabled,
+    safeZoneAlertEnabled: safeZoneAlertEnabled ?? this.safeZoneAlertEnabled,
+    createdAt: createdAt ?? this.createdAt,
+    acceptedAt: acceptedAt ?? this.acceptedAt,
+    revokedAt: revokedAt ?? this.revokedAt,
+  );
+
+  Map<String, dynamic> toMap() => {
+    'linkId': linkId,
+    'elderlyUserId': elderlyUserId,
+    'elderlyName': elderlyName,
+    'caregiverUserId': caregiverUserId,
+    'caregiverName': caregiverName,
+    'caregiverEmail': caregiverEmail,
+    'trustedContactId': trustedContactId,
+    'relationshipType': relationshipType,
+    'status': status.name,
+    'emergencyAlertEnabled': emergencyAlertEnabled,
+    'safeZoneAlertEnabled': safeZoneAlertEnabled,
+    'createdAt': createdAt.toIso8601String(),
+    'acceptedAt': acceptedAt?.toIso8601String(),
+    'revokedAt': revokedAt?.toIso8601String(),
+  };
+
+  factory CaregiverLink.fromMap(Map<String, dynamic> map) => CaregiverLink(
+    elderlyUserId: map['elderlyUserId'] as String,
+    elderlyName: map['elderlyName'] as String? ?? '',
+    caregiverUserId: map['caregiverUserId'] as String,
+    caregiverName: map['caregiverName'] as String? ?? '',
+    caregiverEmail: map['caregiverEmail'] as String? ?? '',
+    trustedContactId: map['trustedContactId'] as String? ?? '',
+    relationshipType: map['relationshipType'] as String? ?? '',
+    status: CaregiverLinkStatus.values.byName(map['status'] as String),
+    emergencyAlertEnabled: map['emergencyAlertEnabled'] as bool? ?? true,
+    safeZoneAlertEnabled: map['safeZoneAlertEnabled'] as bool? ?? true,
+    createdAt: DateTime.parse(map['createdAt'] as String),
+    acceptedAt: _date(map['acceptedAt']),
+    revokedAt: _date(map['revokedAt']),
+  );
+
+  static DateTime? _date(Object? value) =>
+      value == null ? null : DateTime.parse(value as String);
+}

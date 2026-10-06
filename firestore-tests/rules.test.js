@@ -1,0 +1,161 @@
+// Security-rule tests (Chapter 4, Table 4.2.6.1). Run with `npm test`,
+// which starts the Firestore emulator for a demo project (no login needed).
+const {test, before, beforeEach, after} = require("node:test");
+const fs = require("node:fs");
+const path = require("node:path");
+const {
+  initializeTestEnvironment,
+  assertFails,
+  assertSucceeds,
+} = require("@firebase/rules-unit-testing");
+const {doc, getDoc, setDoc, updateDoc, collection, collectionGroup, getDocs, query, where} =
+  require("firebase/firestore");
+
+let env;
+
+const ELDER = "elder1";
+const CARER = "carer1";
+const STRANGER = "stranger1";
+const LINK = `${ELDER}_${CARER}`;
+
+const db = (uid, email) =>
+  env.authenticatedContext(uid, email ? {email} : {}).firestore();
+
+function link(status, extra = {}) {
+  return {
+    linkId: LINK,
+    elderlyUserId: ELDER,
+    elderlyName: "Ah Kow",
+    caregiverUserId: CARER,
+    caregiverName: "Mei Ling",
+    status,
+    emergencyAlertEnabled: true,
+    safeZoneAlertEnabled: true,
+    ...extra,
+  };
+}
+
+function delivery(extra = {}) {
+  return {
+    deliveryId: LINK,
+    eventId: "e1",
+    caregiverLinkId: LINK,
+    caregiverUserId: CARER,
+    elderlyUserId: ELDER,
+    elderlyName: "Ah Kow",
+    eventType: "manualEmergency",
+    deliveryStatus: "pending",
+    ...extra,
+  };
+}
+
+/** Writes setup data with rules disabled. */
+async function seed(data) {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    for (const [p, value] of Object.entries(data)) {
+      await setDoc(doc(ctx.firestore(), p), value);
+    }
+  });
+}
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: "demo-smart-communication",
+    firestore: {rules: fs.readFileSync(path.join(__dirname, "..", "firestore.rules"), "utf8")},
+  });
+});
+
+beforeEach(() => env.clearFirestore());
+after(() => env.cleanup());
+
+test("users can only reach their own records", async () => {
+  await seed({[`users/${ELDER}/trusted_contacts/c1`]: {name: "Mei Ling"}});
+  await assertSucceeds(getDoc(doc(db(ELDER), `users/${ELDER}/trusted_contacts/c1`)));
+  await assertFails(getDoc(doc(db(STRANGER), `users/${ELDER}/trusted_contacts/c1`)));
+  await assertFails(getDoc(doc(db(CARER), `users/${ELDER}/trusted_contacts/c1`)));
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), `users/${ELDER}`)));
+});
+
+test("directory: look up one email, never list, only publish your own", async () => {
+  await seed({"user_directory/meiling@example.com": {userId: CARER, role: "caregiver"}});
+  await assertSucceeds(getDoc(doc(db(ELDER), "user_directory/meiling@example.com")));
+  await assertFails(getDocs(collection(db(ELDER), "user_directory")));
+  await assertSucceeds(setDoc(doc(db(ELDER, "ahkow@example.com"), "user_directory/ahkow@example.com"),
+    {userId: ELDER, name: "Ah Kow", role: "elderly"}));
+  // Claiming someone else's email (to intercept invitations) is refused.
+  await assertFails(setDoc(doc(db(STRANGER, "x@example.com"), "user_directory/meiling@example.com"),
+    {userId: STRANGER, name: "X", role: "caregiver"}));
+});
+
+test("links start pending and only the caregiver can accept", async () => {
+  const elder = db(ELDER);
+  await assertFails(setDoc(doc(elder, `caregiver_links/${LINK}`), link("accepted")));
+  await assertSucceeds(setDoc(doc(elder, `caregiver_links/${LINK}`), link("pending")));
+  await assertFails(updateDoc(doc(elder, `caregiver_links/${LINK}`), {status: "accepted"}));
+  await assertFails(updateDoc(doc(db(STRANGER), `caregiver_links/${LINK}`), {status: "accepted"}));
+  await assertSucceeds(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {status: "accepted"}));
+  // The caregiver cannot rewrite who the link connects.
+  await assertFails(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {elderlyName: "Someone"}));
+  await assertSucceeds(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {safeZoneAlertEnabled: false}));
+  await assertSucceeds(updateDoc(doc(elder, `caregiver_links/${LINK}`), {status: "revoked"}));
+  await assertFails(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {status: "accepted"}));
+});
+
+test("each side lists only its own links", async () => {
+  await seed({[`caregiver_links/${LINK}`]: link("pending")});
+  await assertSucceeds(getDocs(query(collection(db(CARER), "caregiver_links"),
+    where("caregiverUserId", "==", CARER))));
+  await assertSucceeds(getDocs(query(collection(db(ELDER), "caregiver_links"),
+    where("elderlyUserId", "==", ELDER))));
+  await assertFails(getDocs(query(collection(db(STRANGER), "caregiver_links"),
+    where("elderlyUserId", "==", ELDER))));
+});
+
+test("safety events are visible to accepted caregivers only", async () => {
+  await seed({"safety_events/e1": {elderlyUserId: ELDER, eventType: "manualEmergency"}});
+  await assertSucceeds(getDoc(doc(db(ELDER), "safety_events/e1")));
+  await assertFails(getDoc(doc(db(CARER), "safety_events/e1")));
+  await seed({[`caregiver_links/${LINK}`]: link("accepted")});
+  await assertSucceeds(getDoc(doc(db(CARER), "safety_events/e1")));
+  await seed({[`caregiver_links/${LINK}`]: link("revoked")});
+  await assertFails(getDoc(doc(db(CARER), "safety_events/e1")));
+  await assertFails(setDoc(doc(db(STRANGER), "safety_events/e2"), {elderlyUserId: ELDER}));
+});
+
+test("deliveries: created pending for accepted links, acknowledged only by that caregiver", async () => {
+  await seed({"safety_events/e1": {elderlyUserId: ELDER, eventType: "manualEmergency"}});
+  const path = `safety_events/e1/deliveries/${LINK}`;
+
+  // No delivery for a link that is not accepted.
+  await seed({[`caregiver_links/${LINK}`]: link("pending")});
+  await assertFails(setDoc(doc(db(ELDER), path), delivery()));
+
+  await seed({[`caregiver_links/${LINK}`]: link("accepted")});
+  await assertFails(setDoc(doc(db(ELDER), path), delivery({deliveryStatus: "submitted"})));
+  await assertSucceeds(setDoc(doc(db(ELDER), path), delivery()));
+
+  // The elderly user lists their event's deliveries; the caregiver theirs.
+  await assertSucceeds(getDocs(collection(db(ELDER), "safety_events/e1/deliveries")));
+  await assertSucceeds(getDocs(query(collectionGroup(db(CARER), "deliveries"),
+    where("caregiverUserId", "==", CARER))));
+  await assertFails(getDocs(query(collectionGroup(db(STRANGER), "deliveries"),
+    where("caregiverUserId", "==", CARER))));
+
+  // Submission states belong to the Cloud Function, not to any app.
+  await assertFails(updateDoc(doc(db(CARER), path), {deliveryStatus: "submitted"}));
+  await assertFails(updateDoc(doc(db(ELDER), path), {deliveryStatus: "acknowledged"}));
+  await assertFails(updateDoc(doc(db(STRANGER), path), {deliveryStatus: "acknowledged"}));
+  await assertSucceeds(updateDoc(doc(db(CARER), path),
+    {deliveryStatus: "acknowledged", acknowledgedAt: "2030-01-01T09:00:00", updatedAt: "2030-01-01T09:00:00"}));
+  await assertSucceeds(updateDoc(doc(db(ELDER), path), {eventResolvedAt: "2030-01-01T09:05:00"}));
+});
+
+test("a revoked caregiver can no longer acknowledge", async () => {
+  await seed({
+    "safety_events/e1": {elderlyUserId: ELDER, eventType: "manualEmergency"},
+    [`caregiver_links/${LINK}`]: link("revoked"),
+    [`safety_events/e1/deliveries/${LINK}`]: delivery(),
+  });
+  await assertFails(updateDoc(doc(db(CARER), `safety_events/e1/deliveries/${LINK}`),
+    {deliveryStatus: "acknowledged", acknowledgedAt: "x", updatedAt: "x"}));
+});

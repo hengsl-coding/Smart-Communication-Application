@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../Data_layer/repository/Contact Repository/contact.dart';
+import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../../Data_layer/repository/Emergency Repository/fall_detector.dart';
 import '../../../Data_layer/repository/Safety Event Repository/safety_event.dart';
@@ -80,6 +81,9 @@ class EmergencyViewModel extends ChangeNotifier {
 
   StreamSubscription<MotionSample>? _accelerometerSubscription;
   StreamSubscription<MotionSample>? _gyroscopeSubscription;
+  StreamSubscription<List<AlertDelivery>>? _deliveriesSubscription;
+  List<AlertDelivery> _deliveries = const [];
+  final Set<String> _announcedAcknowledgements = {};
   final StreamController<MotionLevels> _motionLevels =
       StreamController<MotionLevels>.broadcast();
   double _lastRotation = 0;
@@ -107,6 +111,12 @@ class EmergencyViewModel extends ChangeNotifier {
 
   /// The stored emergency event once recorded.
   SafetyEvent? get event => _event;
+
+  /// Whether alerts can reach linked caregiver accounts (Firebase set up).
+  bool get cloudAlertsAvailable => _safetyEventRepository.hasCloudAlerts;
+
+  /// Caregiver alert states for the current emergency (FR1.12, FR1.15).
+  List<AlertDelivery> get deliveries => _deliveries;
 
   /// Active emergency contacts, primary contact first (FR1.9, FR1.17).
   List<TrustedContact> get emergencyContacts => _emergencyContacts;
@@ -266,6 +276,7 @@ class EmergencyViewModel extends ChangeNotifier {
       if (_elderlyUserId != userId || _phase != EmergencyPhase.active) return;
       _emergencyContacts = contacts;
       _event = event;
+      _watchDeliveries(event.eventId);
     } finally {
       _isProcessing = false;
       notifyListeners();
@@ -314,7 +325,32 @@ class EmergencyViewModel extends ChangeNotifier {
     ].join(' ');
   }
 
+  void _watchDeliveries(String eventId) {
+    _deliveriesSubscription?.cancel();
+    _deliveriesSubscription = _safetyEventRepository
+        .watchDeliveries(eventId)
+        .listen((deliveries) {
+          if (_event?.eventId != eventId) return;
+          _deliveries = deliveries;
+          notifyListeners();
+          for (final delivery in deliveries) {
+            if (delivery.isAcknowledged &&
+                _announcedAcknowledgements.add(delivery.deliveryId)) {
+              // M1: never claimed before a caregiver really acknowledges.
+              _voiceAssistanceService.speak(
+                _strings().alertAcknowledgedBy(delivery.caregiverName),
+                priority: SpeechPriority.emergency,
+              );
+            }
+          }
+        }, onError: (Object e) => debugPrint('Alert status unavailable: $e'));
+  }
+
   void _resetEmergency() {
+    _deliveriesSubscription?.cancel();
+    _deliveriesSubscription = null;
+    _deliveries = const [];
+    _announcedAcknowledgements.clear();
     _phase = EmergencyPhase.idle;
     _type = null;
     _secondsRemaining = 0;
@@ -370,6 +406,7 @@ class EmergencyViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _deliveriesSubscription?.cancel();
     _stopMonitoring();
     _countdown?.cancel();
     unawaited(_alarmService.stop());

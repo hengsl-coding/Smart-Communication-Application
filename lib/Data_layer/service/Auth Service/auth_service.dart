@@ -1,0 +1,38 @@
+/// Why sign-up or sign-in failed.
+enum AuthFailure { emailInUse, invalidCredentials, weakPassword, network }
+
+class AuthServiceException implements Exception {
+  const AuthServiceException(this.failure);
+
+  final AuthFailure failure;
+
+  @override
+  String toString() => 'AuthServiceException($failure)';
+}
+
+/// Account sign-up, sign-in and session. Implemented on the device
+/// (`LocalAuthService`) and with Firebase Authentication
+/// (`FirebaseAuthService`).
+///
+/// Accounts are maps with `userId`, `email`, `name`, `age`, `role`,
+/// `createdAt` and `isActive`.
+abstract interface class AuthService {
+  /// The signed-in account, or `null`.
+  Future<Map<String, dynamic>?> currentAccount();
+
+  /// Creates the account from [profile], signs it in and returns it.
+  /// Throws [AuthServiceException].
+  Future<Map<String, dynamic>> signUp({
+    required String email,
+    required String password,
+    required Map<String, dynamic> profile,
+  });
+
+  /// Throws [AuthServiceException] when the credentials do not match.
+  Future<Map<String, dynamic>> signIn({
+    required String email,
+    required String password,
+  });
+
+  Future<void> signOut();
+}

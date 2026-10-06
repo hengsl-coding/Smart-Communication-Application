@@ -1,0 +1,12 @@
+{
+  "name": "firestore-rules-tests",
+  "private": true,
+  "description": "Checks firestore.rules against the Firestore emulator",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-smart-communication \"node --test rules.test.js\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.0"
+  }
+}
