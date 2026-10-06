@@ -289,7 +289,7 @@ void main() {
     });
 
     test(
-      'the elderly user can turn off a caregiver\'s emergency alerts (FR4.10)',
+      'the elderly user can turn off a caregiver\'s emergency alerts (FR4.6)',
       () async {
         final links = elderly.app.caregiverLinkViewModel;
         final contact = elderly.app.contactListViewModel.contacts.single;

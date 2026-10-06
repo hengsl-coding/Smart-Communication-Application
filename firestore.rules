@@ -79,7 +79,7 @@ service cloud.firestore {
             && resource.data.status in ['rejected', 'revoked']));
 
       // The elderly user chooses which alerts an accepted caregiver gets
-      // (FR4.10).
+      // (FR4.6).
       allow update: if isUser(resource.data.elderlyUserId)
         && resource.data.status == 'accepted'
         && request.resource.data.status == 'accepted'

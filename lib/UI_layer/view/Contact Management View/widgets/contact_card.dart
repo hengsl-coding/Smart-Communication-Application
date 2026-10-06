@@ -34,7 +34,7 @@ class ContactCard extends StatelessWidget {
   final VoidCallback? onLinkCaregiver;
   final VoidCallback? onRevokeLink;
 
-  /// Changes which alerts an accepted caregiver receives (FR4.10).
+  /// Changes which alerts an accepted caregiver receives (FR4.6).
   final void Function({bool? emergencyAlerts, bool? safeZoneAlerts})?
   onAlertPreferencesChanged;
 

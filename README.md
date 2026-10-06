@@ -166,6 +166,9 @@ while their app is open.
 [docs/EMULATOR_DEMO.md](docs/EMULATOR_DEMO.md) (local Firebase emulators, two demo
 accounts).
 
+**Test evidence for the report:** [docs/TEST_TRACEABILITY.md](docs/TEST_TRACEABILITY.md) maps
+every functional requirement to its automated tests and emulator checks.
+
 **Security-rule tests** (Firestore emulator, no project needed; uses Android
 Studio's Java):
 

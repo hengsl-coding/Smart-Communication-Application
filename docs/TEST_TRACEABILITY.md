@@ -1,0 +1,129 @@
+# Requirements-to-test traceability
+
+Siah Soon Kang's subsystem, Voice-Assisted Communication and Safety Support,
+traced against the functional requirements of Chapter 4.
+
+**Test types**
+- **Automated:** test files in `test/`, run with `flutter test`.
+- **Rules:** security-rule tests in `firestore-tests/`, run with `npm test` on
+  the Firestore emulator.
+- **Emulator:** checks run on the Android 16 emulator
+  (`Medium_Phone_API_36.1`). Sensors and GPS were simulated with
+  `adb emu sensor` and `adb emu geo fix`. Cloud features used the local
+  Firebase emulators (`docs/EMULATOR_DEMO.md`).
+
+**Abbreviations used in the table**
+- **Flow:** `app_flow_test.dart` (end-to-end through the real screens).
+- **EVM:** `emergency_viewmodel_test.dart`.
+- **Cloud:** `cloud_test.dart`.
+- **VCVM:** `voice_command_viewmodel_test.dart`.
+- **Contract:** `ai_integration_contract_test.dart`.
+
+**Results at the time of writing:** 142 automated tests pass and 8
+security-rule tests pass.
+
+## Module 1: Emergency and Fall Response
+
+| FR | Requirement | Automated | Emulator |
+|---|---|---|---|
+| FR1.1 | SOS button on the main screen | Flow: *SOS: holding the button for two seconds…* | SOS on home |
+| FR1.2 | Hold SOS for 2 s | Flow: a short tap does nothing; a 2 s hold activates | Hold via `input swipe … 2600` |
+| FR1.3 | Monitor accelerometer and gyroscope when enabled | EVM: *falls are ignored while fall detection is off*; `background_monitoring_test` | Live levels; background service type *health* |
+| FR1.4 | Motion magnitudes | `fall_detector_test`: *magnitude combines the three axes* | Motion check shows m/s² and rad/s |
+| FR1.5 | Detect a possible fall from the configured conditions | `fall_detector_test` (9 cases: impact + rotation + stillness, put down hard, dropped and picked up, thresholds) | Simulated fall detected, in the foreground and with the app in the background |
+| FR1.6 | 15-second countdown | EVM: *a possible fall starts the 15-second countdown*; Flow | Countdown screen |
+| FR1.7 | "I am OK" cancels | EVM: *"I am OK" cancels: no event and no alarm*; Flow | Tested |
+| FR1.8 | Countdown expiry starts the response | EVM: *no answer: alarm sounds and the emergency is activated* | Expired with the app in the background |
+| FR1.9 | Retrieve active emergency contacts | EVM: contacts listed, non-emergency contacts excluded | Emergency screen lists contacts |
+| FR1.10 | Retrieve location when available | EVM: event has location when granted | — |
+| FR1.11 | Continue without location | EVM: *missing location never stops the emergency (C5)* | "Location permission is not granted…" shown |
+| FR1.12 | Alerts to eligible linked caregivers | Cloud: *an SOS reaches the caregiver…*; *alerts respect the caregiver's preferences…*; Rules: deliveries only for accepted links | Alert reached the caregiver (local Firebase emulators) |
+| FR1.13 | Store event, timestamp, location, status | EVM; `safe_zone_viewmodel_test`: *events with the same key are stored once* | "Emergency recorded at …" |
+| FR1.14 | Caregiver acknowledges | Cloud; Rules: *only that caregiver can acknowledge; a revoked one cannot* | Acknowledge tapped |
+| FR1.15 | Inform the elderly user of acknowledgement | Cloud: *…who acknowledges it (M1)* (spoken) | Needs two devices at once |
+| FR1.16 | Audible alarm on expiry | EVM: alarm on, Stop alarm | Alarm on `STREAM_ALARM` (`dumpsys audio`) |
+| FR1.17 | Primary contact first | EVM: *SOS records … primary contact first* | "Your primary emergency contact" |
+| UC-01 E1 | Delivery failure shown and spoken (M4); retry without duplicates | Cloud: *a failed delivery is announced (M4) once*; *never duplicated* | — |
+
+## Module 2: Safe-Zone and Location Monitoring
+
+| FR | Requirement | Automated | Emulator |
+|---|---|---|---|
+| FR2.1–2.2 | Define the zone and change its radius | `safe_zone_viewmodel_test`: form; Flow | Set up "Home", 200 m |
+| FR2.3 | Enable or disable monitoring | `safe_zone_viewmodel_test`: *turning monitoring off…*; `background_monitoring_test` | Switch |
+| FR2.4 | Request location permission | `safe_zone_viewmodel_test` (denied, denied forever, service off) | Permission prompt |
+| FR2.5 | Retrieve location while monitoring | Flow | Readings every 15 s, also in the background (service type *location*) |
+| FR2.6 | Distance to the centre | `safe_zone_monitor_test`: *distance is accurate…* | "About 0 m from the centre" |
+| FR2.7 | Show inside or outside | `safe_zone_monitor_test`; Flow | Status card |
+| FR2.8 | Three consecutive valid outside readings | `safe_zone_monitor_test`: *three consecutive…*, *GPS jump resets*, *inaccurate readings ignored (C7)* | Confirmed after the 3rd reading |
+| FR2.9 | Alert after a confirmed exit | `safe_zone_viewmodel_test`: *a confirmed exit records one event, speaks and notifies* | "You have left Home", also in the background |
+| FR2.10 | Submit to eligible caregivers | Cloud: preferences test (Safe-Zone alerts off means no delivery) | Safe Zone screen names the recipients |
+| FR2.11 | Include available location | Event and delivery carry latitude and longitude | Caregiver "Open location in Maps" |
+
+## Module 3: Smart Reminder Notification
+
+| FR | Requirement | Automated | Emulator |
+|---|---|---|---|
+| FR3.1–3.4 | Create; categories; date and time; one-time and recurring | `reminder_schedule_test` (once, daily, weekly, month and year boundaries); `reminder_viewmodel_test`: form | Form |
+| FR3.5 | Edit and delete | `reminder_repository_test`: *editing replaces the notification; deleting cancels it* | — |
+| FR3.6 | Local notification per active reminder | `reminder_repository_test`; Flow: *…schedules it* | Fired on time in the background |
+| FR3.7 | Show at the scheduled time | `reminder_viewmodel_test`: *…is due* | Due now |
+| FR3.8–3.9 | Taken or Completed | `reminder_repository_test`; `reminder_viewmodel_test`: *the Taken button on a notification…* | Taken |
+| FR3.10 | Snooze | `reminder_repository_test`; `reminder_viewmodel_test`: *a snoozed reminder returns…* | — |
+| FR3.11–3.12 | Cancel and reschedule on edit; cancel on delete | `reminder_repository_test` | — |
+| FR3.13 | Read aloud | `reminder_viewmodel_test` (speech text); VCVM: READ_REMINDER | Read aloud |
+| FR3.14 | Next reminder on the main screen | `reminder_viewmodel_test`: *…next is tomorrow* | Home card |
+
+## Module 4: Contact Management
+
+| FR | Requirement | Automated | Emulator |
+|---|---|---|---|
+| FR4.1–4.4 | Add, store, edit, remove | `contact_repository_test`; `phone_number_test` | Contacts |
+| FR4.5 | One primary contact | `contact_repository_test`: *at most one primary* | Primary badge |
+| FR4.6 | Elderly user sets a caregiver's Emergency and Safe-Zone alert preferences | Cloud: *the elderly user can turn off a caregiver's emergency alerts (FR4.6)*; Rules | Switches on the contact card |
+| FR4.7 | Show active contacts | `contact_repository_test` | — |
+| FR4.8 | Call a contact | VCVM: CALL_CONTACT opens the dialler | Dialler opened with the number |
+| FR4.9 | Alerts only to eligible accounts | Cloud; Rules | — |
+| FR4.10 | Read the contact name aloud | VCVM: READ_CONTACT_NAME | Read name |
+| FR4.11 | At least one emergency contact at setup | `contact_repository_test`: *cannot remove the last emergency contact*; Flow | Safety setup |
+| FR4.12 | Primary contact for emergency handling | EVM | — |
+| FR4.13–4.16 | Invite, accept or reject, status, revoke | Cloud: *pending → accepted → revoked*, *invitation errors…*; Rules: *links start pending and only the caregiver can accept* | Invite, accept |
+| FR4.17 | Register device and FCM token | `registered_device` used by Cloud tests | Token registered after allowing notifications |
+
+## Module 5: Voice Assistance
+
+| FR | Requirement | Automated | Emulator |
+|---|---|---|---|
+| FR5.1–5.2 | Read messages and notifications | VCVM: READ_MESSAGE (selected text) | — (chat messages are the AI subsystem's) |
+| FR5.3 | Read contact names | VCVM: READ_CONTACT_NAME | — |
+| FR5.4–5.5 | Spoken emergency and Safe-Zone feedback | EVM; `safe_zone_viewmodel_test` | No offline voice on the emulator; "Voice unavailable" shown |
+| FR5.6–5.7 | Stop and replay | `voice_assistance_test`: *stop clears the queue; replay repeats…* | Speaking bar |
+| FR5.8 | Speech rate | `voice_assistance_test`; VCVM: SET_SPEECH_RATE | Settings |
+| FR5.9 | Safety speech first | `voice_assistance_test`: *a safety warning interrupts…* | — |
+| FR5.10 | Scam warning before the content | `voice_assistance_test`; VCVM: SCAM_WARNING | Simulate a scam warning |
+| FR5.11 | Spoken reminders | VCVM: READ_REMINDER | — |
+| FR5.12 | English or Bahasa Melayu speech | `voice_assistance_test`: *falls back to English when no Malay voice…*; Flow: BM UI | BM UI |
+| FR5.13 | Automatic reading on or off | `voice_assistance_test` | Settings |
+
+## AI subsystem integration
+
+| FR | Requirement | Automated |
+|---|---|---|
+| FR6.1 | Receive action codes | Contract: *parses the JSON sent by the AI subsystem* |
+| FR6.2 | Validate | Contract: validation group; VCVM: *unsupported actions are rejected* |
+| FR6.3 | Map to modules | VCVM: one group per module |
+| FR6.4 | Confirm critical actions | VCVM: TRIGGER_EMERGENCY (yes, no, 20 s timeout); Flow: *confirmed emergency* |
+| FR6.5 | Return the result | VCVM: `reportedResults` checked; Contract: *results serialise…* |
+| FR6.6 | Show or speak the result | VCVM: spoken results |
+| FR6.7 | Language from the profile | Requests carry `languageCode` |
+| FR6.8 | All agreed codes | Contract: *every agreed action code is supported* |
+
+## Non-functional checks
+
+| Area | Evidence |
+|---|---|
+| Accessibility | `accessibility_test.dart`: 14 screens at 100 %, 150 % and 200 % text checked for layout overflow, tap targets of at least 48 dp, TalkBack labels and WCAG text contrast |
+| Security and privacy | `firestore-tests/rules.test.js` (8 tests): owner-only records, directory lookups only, link state changes, accepted-only caregiver access, caregiver-only acknowledgement, revocation |
+| Offline operation | Cloud: *without Firebase the emergency still works on the device*; events recorded offline are republished without duplicates |
+| Background operation | `background_monitoring_test.dart`, plus the background fall and Safe-Zone checks on the emulator. The app stops when it is swiped away from the recent-apps list. |
+| Fall-detection accuracy (≥ 90 % detection, ≤ 10 % false alarms) | **To be measured on a real phone** with Fall detection → Calibration trials (20 falls and 40 normal activities per set), then exported as CSV |
