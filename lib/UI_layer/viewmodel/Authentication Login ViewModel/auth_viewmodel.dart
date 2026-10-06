@@ -59,6 +59,10 @@ class AuthenticationViewModel extends ChangeNotifier {
   // LOGOUT
   // =========================
 
+  /// Updates the signed-in user's name and age (FR5.3).
+  Future<bool> updateDetails({required String name, required int age}) =>
+      _run(() => _userRepository.updateDetails(name: name, age: age));
+
   Future<void> logout() async {
     await _userRepository.signOut();
     _currentUser = null;

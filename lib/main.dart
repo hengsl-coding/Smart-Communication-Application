@@ -13,6 +13,7 @@ import 'UI_layer/viewmodel/Contact Management ViewModel/contact_list_viewmodel.d
 import 'UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import 'UI_layer/viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 import 'UI_layer/viewmodel/Cloud Sync ViewModel/cloud_sync_viewmodel.dart';
+import 'UI_layer/viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 
 import 'UI_layer/view/Language Selection View/language_selection_view.dart';
 import 'UI_layer/view/Authentication Login View/login_view.dart';
@@ -55,6 +56,7 @@ class SmartCommunicationApp extends StatelessWidget {
           value: dependencies.caregiverHomeViewModel,
         ),
         ChangeNotifierProvider.value(value: dependencies.cloudSyncViewModel),
+        ChangeNotifierProvider.value(value: dependencies.userProfileViewModel),
         ChangeNotifierProvider.value(
           value: dependencies.voiceAssistanceViewModel,
         ),
@@ -63,7 +65,9 @@ class SmartCommunicationApp extends StatelessWidget {
         builder: (context, language, _) => MaterialApp(
           title: 'Smart Communication',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(),
+          theme: AppTheme.light(
+            highContrast: context.watch<UserProfileViewModel>().highContrast,
+          ),
           locale: language.locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -93,20 +97,31 @@ class _AppFrame extends StatelessWidget {
     final barBelow =
         showVoiceBar || voice.isSpeaking || voice.showUnavailableNotice;
 
-    return Column(
-      children: [
-        Expanded(
-          // The bars below keep clear of the system navigation area, so the
-          // screens above them do not need to.
-          child: MediaQuery.removePadding(
-            context: context,
-            removeBottom: barBelow,
-            child: child,
+    // The profile's text size applies on top of the phone's font size.
+    final media = MediaQuery.of(context);
+    final textScale = context.watch<UserProfileViewModel>().textScale;
+    final scaled = media.copyWith(
+      textScaler: textScale == 1.0
+          ? media.textScaler
+          : TextScaler.linear(media.textScaler.scale(1) * textScale),
+    );
+    return MediaQuery(
+      data: scaled,
+      child: Column(
+        children: [
+          Expanded(
+            // The bars below keep clear of the system navigation area, so the
+            // screens above them do not need to. Built from [scaled] so the
+            // text size is kept.
+            child: MediaQuery(
+              data: scaled.removePadding(removeBottom: barBelow),
+              child: child,
+            ),
           ),
-        ),
-        if (showVoiceBar) VoiceCommandBar(navigatorKey: _navigatorKey),
-        const SpeakingBanner(),
-      ],
+          if (showVoiceBar) VoiceCommandBar(navigatorKey: _navigatorKey),
+          const SpeakingBanner(),
+        ],
+      ),
     );
   }
 }

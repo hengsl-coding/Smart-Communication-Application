@@ -1,7 +1,9 @@
 import '../../service/Local Database Service/local_database.dart';
 import 'user_profile.dart';
 
-/// Reads and updates the signed-in user's voice preferences.
+/// Profile and personalisation (Heng Siang Lun's User Profile Management,
+/// FR5.1 – FR5.5). Stored on the device in `user_profiles` and synced to
+/// Cloud Firestore `user_profiles/{uid}` when Firebase is configured.
 class ProfileRepository {
   final LocalDatabaseService localDatabaseService;
 
@@ -15,6 +17,15 @@ class ProfileRepository {
       if (map['userId'] == userId) return UserProfile.fromMap(map);
     }
     return UserProfile(userId: userId);
+  }
+
+  /// The profile now and after every change (e.g. edited on another screen
+  /// or restored from the cloud).
+  Stream<UserProfile> watchProfile(String userId) async* {
+    yield getProfile(userId);
+    yield* localDatabaseService
+        .collectionChanges(_collection)
+        .map((_) => getProfile(userId));
   }
 
   Future<void> saveProfile(UserProfile profile) =>

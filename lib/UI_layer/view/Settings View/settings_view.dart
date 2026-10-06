@@ -1,32 +1,68 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../../../Data_layer/repository/Settings Repository/settings.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Cloud Sync ViewModel/cloud_sync_viewmodel.dart';
 import '../../viewmodel/Language ViewModel/language_viewmodel.dart';
+import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
+import '../Shared Widgets/app_snack_bar.dart';
 import '../Voice Assistance View/voice_settings_section.dart';
 
-class SettingsView extends StatelessWidget {
+/// Profile & Accessibility (Heng Siang Lun's User Profile Management,
+/// Figure 4.5.6, UC-05): personal details, language, voice, display,
+/// chatbot and scam-warning preferences, favourite commands and the device
+/// permission status.
+class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
+
+  @override
+  State<SettingsView> createState() => _SettingsViewState();
+}
+
+class _SettingsViewState extends State<SettingsView> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<UserProfileViewModel>().refreshPermissions();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
     final language = context.watch<LanguageViewModel>();
-    final isSignedIn =
-        context.watch<AuthenticationViewModel>().currentUser != null;
+    final user = context.watch<AuthenticationViewModel>().currentUser;
+    final profile = context.watch<UserProfileViewModel>();
+    final isElderly = user != null && user.isElderly;
+
+    Widget heading(String text) => Padding(
+      padding: const EdgeInsets.only(top: 24, bottom: 8),
+      child: Text(text, style: textTheme.titleLarge),
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(
-            l10n.languageSetting,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          if (user != null) ...[
+            Text(l10n.profileDetailsTitle, style: textTheme.titleLarge),
+            const SizedBox(height: 8),
+            _AccountCard(
+              key: ValueKey(user.userId),
+              name: user.name,
+              age: user.age,
+              preferredName: profile.preferredName ?? '',
+              showPreferredName: isElderly,
+            ),
+          ],
+          heading(l10n.languageSetting),
           RadioGroup<AppLanguage>(
             groupValue: language.language,
             onChanged: (value) => language.selectLanguage(value!),
@@ -43,11 +79,75 @@ class SettingsView extends StatelessWidget {
               ],
             ),
           ),
-          if (isSignedIn) ...[
-            const Divider(height: 48),
+          if (user != null) ...[
+            const SizedBox(height: 16),
             const VoiceSettingsSection(),
+            heading(l10n.displaySettingsTitle),
+            Text(l10n.textSizeLabel, style: textTheme.titleMedium),
+            const SizedBox(height: 8),
+            SegmentedButton<TextSizePreference>(
+              segments: [
+                for (final size in TextSizePreference.values)
+                  ButtonSegment(
+                    value: size,
+                    label: Text(_textSizeLabel(l10n, size)),
+                  ),
+              ],
+              selected: {
+                profile.profile?.textSize ?? TextSizePreference.standard,
+              },
+              onSelectionChanged: (s) => profile.setTextSize(s.single),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.highContrastSwitch),
+              subtitle: Text(l10n.highContrastHint),
+              value: profile.highContrast,
+              onChanged: profile.setHighContrast,
+            ),
           ],
-          const SizedBox(height: 32),
+          if (isElderly) ...[
+            heading(l10n.chatbotSettingsTitle),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.chatbotAloudSwitch),
+              value: profile.profile?.chatbotRepliesAloud ?? true,
+              onChanged: profile.setChatbotRepliesAloud,
+            ),
+            heading(l10n.scamSettingsTitle),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.scamAloudSwitch),
+              value: profile.profile?.scamWarningsAloud ?? true,
+              onChanged: profile.setScamWarningsAloud,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.scamCaregiverSwitch),
+              value: profile.profile?.scamSuggestCaregiver ?? true,
+              onChanged: profile.setScamSuggestCaregiver,
+            ),
+            heading(l10n.commonCommandsTitle),
+            Text(l10n.commonCommandsHint, style: textTheme.bodyMedium),
+            for (final command in profile.commonCommands)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.mic),
+                title: Text(command),
+                trailing: IconButton(
+                  tooltip: l10n.removeButton,
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => profile.removeCommonCommand(command),
+                ),
+              ),
+            const _AddCommandField(),
+          ],
+          if (user != null) ...[
+            heading(l10n.permissionsTitle),
+            for (final permission in AppPermission.values)
+              _PermissionTile(permission: permission),
+          ],
+          const SizedBox(height: 24),
           Row(
             children: [
               Icon(
@@ -61,7 +161,7 @@ class SettingsView extends StatelessWidget {
                   context.watch<CloudSyncViewModel>().isEnabled
                       ? l10n.cloudSyncOn
                       : l10n.cloudSyncOff,
-                  style: Theme.of(context).textTheme.bodyMedium,
+                  style: textTheme.bodyMedium,
                 ),
               ),
             ],
@@ -78,6 +178,213 @@ class SettingsView extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  static String _textSizeLabel(AppLocalizations l10n, TextSizePreference s) =>
+      switch (s) {
+        TextSizePreference.standard => l10n.textSizeStandard,
+        TextSizePreference.large => l10n.textSizeLarge,
+        TextSizePreference.extraLarge => l10n.textSizeExtraLarge,
+      };
+}
+
+/// Name, age and the name the chatbot uses (FR5.1, FR5.3).
+class _AccountCard extends StatefulWidget {
+  const _AccountCard({
+    super.key,
+    required this.name,
+    required this.age,
+    required this.preferredName,
+    required this.showPreferredName,
+  });
+
+  final String name;
+  final int age;
+  final String preferredName;
+  final bool showPreferredName;
+
+  @override
+  State<_AccountCard> createState() => _AccountCardState();
+}
+
+class _AccountCardState extends State<_AccountCard> {
+  final _formKey = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.name);
+  late final _age = TextEditingController(
+    text: widget.age > 0 ? '${widget.age}' : '',
+  );
+  late final _preferredName = TextEditingController(text: widget.preferredName);
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _age.dispose();
+    _preferredName.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) {
+      showAppSnackBar(context, context.l10n.profileInvalid, isError: true);
+      return;
+    }
+    final l10n = context.l10n;
+    final auth = context.read<AuthenticationViewModel>();
+    final profile = context.read<UserProfileViewModel>();
+    final ok = await auth.updateDetails(
+      name: _name.text,
+      age: int.parse(_age.text.trim()),
+    );
+    if (widget.showPreferredName) {
+      await profile.setPreferredName(_preferredName.text);
+    }
+    if (!mounted) return;
+    showAppSnackBar(
+      context,
+      ok ? l10n.profileSaved : l10n.profileSaveFailed,
+      isError: !ok,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextFormField(
+            controller: _name,
+            decoration: InputDecoration(labelText: l10n.nameLabel),
+            validator: (v) =>
+                (v ?? '').trim().isEmpty ? l10n.errorRequired : null,
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _age,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: l10n.ageLabel),
+            validator: (v) {
+              final age = int.tryParse((v ?? '').trim());
+              return age == null || age < 1 || age > 120
+                  ? l10n.errorInvalidAge
+                  : null;
+            },
+          ),
+          if (widget.showPreferredName) ...[
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _preferredName,
+              decoration: InputDecoration(
+                labelText: l10n.preferredNameLabel,
+                helperText: l10n.preferredNameHint,
+                helperMaxLines: 3,
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: _save,
+            icon: const Icon(Icons.save),
+            label: Text(l10n.saveButton),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AddCommandField extends StatefulWidget {
+  const _AddCommandField();
+
+  @override
+  State<_AddCommandField> createState() => _AddCommandFieldState();
+}
+
+class _AddCommandFieldState extends State<_AddCommandField> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    final added = await context.read<UserProfileViewModel>().addCommonCommand(
+      _controller.text,
+    );
+    if (!mounted) return;
+    if (added) {
+      _controller.clear();
+    } else if (_controller.text.trim().isNotEmpty) {
+      showAppSnackBar(
+        context,
+        context.l10n.commonCommandNotAdded,
+        isError: true,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        Expanded(
+          child: TextField(
+            controller: _controller,
+            decoration: InputDecoration(hintText: l10n.exampleCallDaughter),
+            onSubmitted: (_) => _add(),
+          ),
+        ),
+        const SizedBox(width: 8),
+        IconButton.filled(
+          tooltip: l10n.addCommonCommandButton,
+          onPressed: _add,
+          icon: const Icon(Icons.add),
+        ),
+      ],
+    );
+  }
+}
+
+class _PermissionTile extends StatelessWidget {
+  const _PermissionTile({required this.permission});
+
+  final AppPermission permission;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final profile = context.watch<UserProfileViewModel>();
+    final granted = profile.isGranted(permission);
+    final (icon, label) = switch (permission) {
+      AppPermission.notifications => (
+        Icons.notifications,
+        l10n.permissionNotifications,
+      ),
+      AppPermission.location => (Icons.location_on, l10n.permissionLocation),
+      AppPermission.microphone => (Icons.mic, l10n.permissionMicrophone),
+    };
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon),
+      title: Text(label),
+      subtitle: Text(
+        granted ? l10n.permissionAllowed : l10n.permissionNotAllowed,
+      ),
+      trailing: granted
+          ? Icon(
+              Icons.check_circle,
+              color: Theme.of(context).colorScheme.primary,
+            )
+          : TextButton(
+              onPressed: () => profile.requestPermission(permission),
+              child: Text(l10n.allowButton),
+            ),
     );
   }
 }

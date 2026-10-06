@@ -2287,6 +2287,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If you leave, {names} will get an alert in their app.'**
   String safeZoneCaregiverAlerts(String names);
+
+  /// No description provided for @profileDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get profileDetailsTitle;
+
+  /// No description provided for @preferredNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What should the chatbot call you?'**
+  String get preferredNameLabel;
+
+  /// No description provided for @preferredNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example \"Uncle Kow\". Leave empty to use your name.'**
+  String get preferredNameHint;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile has been updated successfully.'**
+  String get profileSaved;
+
+  /// No description provided for @profileInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the profile information and correct the invalid or missing details.'**
+  String get profileInvalid;
+
+  /// No description provided for @profileSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save the profile changes. Please try again.'**
+  String get profileSaveFailed;
+
+  /// No description provided for @displaySettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get displaySettingsTitle;
+
+  /// No description provided for @textSizeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get textSizeLabel;
+
+  /// No description provided for @textSizeStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get textSizeStandard;
+
+  /// No description provided for @textSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get textSizeLarge;
+
+  /// No description provided for @textSizeExtraLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra large'**
+  String get textSizeExtraLarge;
+
+  /// No description provided for @highContrastSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get highContrastSwitch;
+
+  /// No description provided for @highContrastHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stronger colours and darker text'**
+  String get highContrastHint;
+
+  /// No description provided for @chatbotSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Well-being chat'**
+  String get chatbotSettingsTitle;
+
+  /// No description provided for @chatbotAloudSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Read chat replies aloud'**
+  String get chatbotAloudSwitch;
+
+  /// No description provided for @scamSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scam warnings'**
+  String get scamSettingsTitle;
+
+  /// No description provided for @scamAloudSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak scam warnings aloud'**
+  String get scamAloudSwitch;
+
+  /// No description provided for @scamCaregiverSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest calling a trusted contact when a scam is likely'**
+  String get scamCaregiverSwitch;
+
+  /// No description provided for @commonCommandsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My favourite commands'**
+  String get commonCommandsTitle;
+
+  /// No description provided for @commonCommandsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These appear as quick buttons in the voice assistant.'**
+  String get commonCommandsHint;
+
+  /// No description provided for @commonCommandNotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'This command is already in the list, or the list is full (6).'**
+  String get commonCommandNotAdded;
+
+  /// No description provided for @addCommonCommandButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add command'**
+  String get addCommonCommandButton;
+
+  /// No description provided for @permissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone permissions'**
+  String get permissionsTitle;
+
+  /// No description provided for @permissionNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get permissionNotifications;
+
+  /// No description provided for @permissionLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get permissionLocation;
+
+  /// No description provided for @permissionMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get permissionMicrophone;
+
+  /// No description provided for @permissionAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get permissionAllowed;
+
+  /// No description provided for @permissionNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed'**
+  String get permissionNotAllowed;
+
+  /// No description provided for @allowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get allowButton;
 }
 
 class _AppLocalizationsDelegate

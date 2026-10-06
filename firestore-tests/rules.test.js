@@ -76,6 +76,14 @@ test("users can only reach their own records", async () => {
   await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), `users/${ELDER}`)));
 });
 
+test("profiles are private to their owner (FR5.6)", async () => {
+  await seed({[`user_profiles/${ELDER}`]: {userId: ELDER, textSize: "large"}});
+  await assertSucceeds(getDoc(doc(db(ELDER), `user_profiles/${ELDER}`)));
+  await assertSucceeds(setDoc(doc(db(ELDER), `user_profiles/${ELDER}`), {userId: ELDER, highContrast: true}));
+  await assertFails(getDoc(doc(db(CARER), `user_profiles/${ELDER}`)));
+  await assertFails(setDoc(doc(db(STRANGER), `user_profiles/${ELDER}`), {userId: ELDER}));
+});
+
 test("directory: look up one email, never list, only publish your own", async () => {
   await seed({"user_directory/meiling@example.com": {userId: CARER, role: "caregiver"}});
   await assertSucceeds(getDoc(doc(db(ELDER), "user_directory/meiling@example.com")));

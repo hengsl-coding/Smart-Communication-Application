@@ -55,6 +55,16 @@ class UserRepository {
 
   Future<void> signOut() => authService.signOut();
 
+  /// Updates the name and age of the signed-in account (FR5.3).
+  Future<UserAccount> updateDetails({required String name, required int age}) =>
+      _guard(() async {
+        final account = await authService.updateAccount({
+          'name': name.trim(),
+          'age': age,
+        });
+        return UserAccount.fromMap(account);
+      });
+
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {
       return await action();

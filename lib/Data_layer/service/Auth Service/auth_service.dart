@@ -35,4 +35,8 @@ abstract interface class AuthService {
   });
 
   Future<void> signOut();
+
+  /// Updates the signed-in account's [changes] (e.g. name, age) and returns
+  /// the updated account.
+  Future<Map<String, dynamic>> updateAccount(Map<String, dynamic> changes);
 }

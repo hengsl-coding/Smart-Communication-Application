@@ -45,6 +45,11 @@ service cloud.firestore {
       }
     }
 
+    // Shared UserProfile (User Profile Management, FR5.6): only its owner.
+    match /user_profiles/{uid} {
+      allow read, write: if isUser(uid);
+    }
+
     // Lets an elderly user find a caregiver account by email when inviting
     // it. Single lookups only (no listing), and each user may only publish
     // the entry for their own sign-in email.

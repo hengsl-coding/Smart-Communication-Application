@@ -1277,4 +1277,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String safeZoneCaregiverAlerts(String names) {
     return 'If you leave, $names will get an alert in their app.';
   }
+
+  @override
+  String get profileDetailsTitle => 'My profile';
+
+  @override
+  String get preferredNameLabel => 'What should the chatbot call you?';
+
+  @override
+  String get preferredNameHint =>
+      'For example \"Uncle Kow\". Leave empty to use your name.';
+
+  @override
+  String get profileSaved => 'Your profile has been updated successfully.';
+
+  @override
+  String get profileInvalid =>
+      'Please check the profile information and correct the invalid or missing details.';
+
+  @override
+  String get profileSaveFailed =>
+      'Unable to save the profile changes. Please try again.';
+
+  @override
+  String get displaySettingsTitle => 'Display';
+
+  @override
+  String get textSizeLabel => 'Text size';
+
+  @override
+  String get textSizeStandard => 'Standard';
+
+  @override
+  String get textSizeLarge => 'Large';
+
+  @override
+  String get textSizeExtraLarge => 'Extra large';
+
+  @override
+  String get highContrastSwitch => 'High contrast';
+
+  @override
+  String get highContrastHint => 'Stronger colours and darker text';
+
+  @override
+  String get chatbotSettingsTitle => 'Well-being chat';
+
+  @override
+  String get chatbotAloudSwitch => 'Read chat replies aloud';
+
+  @override
+  String get scamSettingsTitle => 'Scam warnings';
+
+  @override
+  String get scamAloudSwitch => 'Speak scam warnings aloud';
+
+  @override
+  String get scamCaregiverSwitch =>
+      'Suggest calling a trusted contact when a scam is likely';
+
+  @override
+  String get commonCommandsTitle => 'My favourite commands';
+
+  @override
+  String get commonCommandsHint =>
+      'These appear as quick buttons in the voice assistant.';
+
+  @override
+  String get commonCommandNotAdded =>
+      'This command is already in the list, or the list is full (6).';
+
+  @override
+  String get addCommonCommandButton => 'Add command';
+
+  @override
+  String get permissionsTitle => 'Phone permissions';
+
+  @override
+  String get permissionNotifications => 'Notifications';
+
+  @override
+  String get permissionLocation => 'Location';
+
+  @override
+  String get permissionMicrophone => 'Microphone';
+
+  @override
+  String get permissionAllowed => 'Allowed';
+
+  @override
+  String get permissionNotAllowed => 'Not allowed';
+
+  @override
+  String get allowButton => 'Allow';
 }

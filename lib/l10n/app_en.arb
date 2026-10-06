@@ -814,5 +814,34 @@
         "type": "String"
       }
     }
-  }
+  },
+  "profileDetailsTitle": "My profile",
+  "preferredNameLabel": "What should the chatbot call you?",
+  "preferredNameHint": "For example \"Uncle Kow\". Leave empty to use your name.",
+  "profileSaved": "Your profile has been updated successfully.",
+  "profileInvalid": "Please check the profile information and correct the invalid or missing details.",
+  "profileSaveFailed": "Unable to save the profile changes. Please try again.",
+  "displaySettingsTitle": "Display",
+  "textSizeLabel": "Text size",
+  "textSizeStandard": "Standard",
+  "textSizeLarge": "Large",
+  "textSizeExtraLarge": "Extra large",
+  "highContrastSwitch": "High contrast",
+  "highContrastHint": "Stronger colours and darker text",
+  "chatbotSettingsTitle": "Well-being chat",
+  "chatbotAloudSwitch": "Read chat replies aloud",
+  "scamSettingsTitle": "Scam warnings",
+  "scamAloudSwitch": "Speak scam warnings aloud",
+  "scamCaregiverSwitch": "Suggest calling a trusted contact when a scam is likely",
+  "commonCommandsTitle": "My favourite commands",
+  "commonCommandsHint": "These appear as quick buttons in the voice assistant.",
+  "commonCommandNotAdded": "This command is already in the list, or the list is full (6).",
+  "addCommonCommandButton": "Add command",
+  "permissionsTitle": "Phone permissions",
+  "permissionNotifications": "Notifications",
+  "permissionLocation": "Location",
+  "permissionMicrophone": "Microphone",
+  "permissionAllowed": "Allowed",
+  "permissionNotAllowed": "Not allowed",
+  "allowButton": "Allow"
 }

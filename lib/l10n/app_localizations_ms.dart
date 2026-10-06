@@ -1279,4 +1279,97 @@ class AppLocalizationsMs extends AppLocalizations {
   String safeZoneCaregiverAlerts(String names) {
     return 'Jika anda keluar, $names akan menerima amaran dalam aplikasi mereka.';
   }
+
+  @override
+  String get profileDetailsTitle => 'Profil saya';
+
+  @override
+  String get preferredNameLabel => 'Apakah nama panggilan anda untuk chatbot?';
+
+  @override
+  String get preferredNameHint =>
+      'Contohnya \"Pak Cik Kow\". Biarkan kosong untuk menggunakan nama anda.';
+
+  @override
+  String get profileSaved => 'Profil anda telah berjaya dikemas kini.';
+
+  @override
+  String get profileInvalid =>
+      'Sila semak maklumat profil dan betulkan butiran yang tidak sah atau tiada.';
+
+  @override
+  String get profileSaveFailed =>
+      'Tidak dapat menyimpan perubahan profil. Sila cuba lagi.';
+
+  @override
+  String get displaySettingsTitle => 'Paparan';
+
+  @override
+  String get textSizeLabel => 'Saiz teks';
+
+  @override
+  String get textSizeStandard => 'Biasa';
+
+  @override
+  String get textSizeLarge => 'Besar';
+
+  @override
+  String get textSizeExtraLarge => 'Sangat besar';
+
+  @override
+  String get highContrastSwitch => 'Kontras tinggi';
+
+  @override
+  String get highContrastHint => 'Warna lebih kuat dan teks lebih gelap';
+
+  @override
+  String get chatbotSettingsTitle => 'Sembang kesejahteraan';
+
+  @override
+  String get chatbotAloudSwitch => 'Bacakan balasan sembang';
+
+  @override
+  String get scamSettingsTitle => 'Amaran penipuan';
+
+  @override
+  String get scamAloudSwitch => 'Sebut amaran penipuan';
+
+  @override
+  String get scamCaregiverSwitch =>
+      'Cadangkan menelefon kenalan dipercayai apabila penipuan berkemungkinan';
+
+  @override
+  String get commonCommandsTitle => 'Arahan kegemaran saya';
+
+  @override
+  String get commonCommandsHint =>
+      'Arahan ini dipaparkan sebagai butang pantas dalam pembantu suara.';
+
+  @override
+  String get commonCommandNotAdded =>
+      'Arahan ini sudah ada dalam senarai, atau senarai sudah penuh (6).';
+
+  @override
+  String get addCommonCommandButton => 'Tambah arahan';
+
+  @override
+  String get permissionsTitle => 'Kebenaran telefon';
+
+  @override
+  String get permissionNotifications => 'Pemberitahuan';
+
+  @override
+  String get permissionLocation => 'Lokasi';
+
+  @override
+  String get permissionMicrophone => 'Mikrofon';
+
+  @override
+  String get permissionAllowed => 'Dibenarkan';
+
+  @override
+  String get permissionNotAllowed => 'Tidak dibenarkan';
+
+  @override
+  String get allowButton => 'Benarkan';
 }

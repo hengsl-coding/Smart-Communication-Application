@@ -13,8 +13,13 @@ abstract final class AppTheme {
     fontWeight: FontWeight.w600,
   );
 
-  static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF0D47A1));
+  /// [highContrast] (Profile & Accessibility) uses the strongest contrast
+  /// level of the same colour scheme.
+  static ThemeData light({bool highContrast = false}) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF0D47A1),
+      contrastLevel: highContrast ? 1.0 : 0.0,
+    );
     final base = ThemeData(colorScheme: scheme, useMaterial3: true);
     final text = base.textTheme;
 

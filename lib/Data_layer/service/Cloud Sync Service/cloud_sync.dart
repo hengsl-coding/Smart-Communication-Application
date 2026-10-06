@@ -36,9 +36,8 @@ class CloudSyncService {
   final LocalDatabaseService localDatabaseService;
   final CloudDatabaseService cloudDatabaseService;
 
-  /// Paths follow Chapter 4, Table 4.2.5.1. Voice preferences are stored
-  /// under the user rather than in `user_profiles`, which belongs to the AI
-  /// subsystem's User Profile module.
+  /// Paths follow Chapter 4, Table 4.2.5.1. The profile is the shared
+  /// `user_profiles/{uid}` document of User Profile Management.
   static final List<SyncedCollection> collections = [
     SyncedCollection(
       localName: 'trusted_contacts',
@@ -68,7 +67,7 @@ class CloudSyncService {
       localName: 'user_profiles',
       idField: 'userId',
       ownerField: 'userId',
-      remotePath: (uid) => 'users/$uid/voice_profile',
+      remotePath: (uid) => 'user_profiles',
     ),
   ];
 

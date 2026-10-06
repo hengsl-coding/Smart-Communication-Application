@@ -93,6 +93,25 @@ class FirebaseAuthService implements AuthService {
   @override
   Future<void> signOut() => _auth.signOut();
 
+  @override
+  Future<Map<String, dynamic>> updateAccount(
+    Map<String, dynamic> changes,
+  ) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw const AuthServiceException(AuthFailure.invalidCredentials);
+    }
+    final account = {...?await currentAccount(), ...changes};
+    await _cacheAccount(account);
+    await cloudDatabaseService.setDocument(
+      'users/${user.uid}',
+      changes,
+      merge: true,
+    );
+    unawaited(_publishDirectoryEntry(account).catchError((_) {}));
+    return account;
+  }
+
   Future<Map<String, dynamic>?> _fetchAccount(String uid) async {
     final account = await cloudDatabaseService
         .getDocument('users/$uid')

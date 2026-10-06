@@ -10,6 +10,7 @@ import 'l10n/app_localizations.dart';
 import 'External_services/AI Subsystem/ai_subsystem.dart';
 import 'External_services/Firebase/firebase.dart';
 import 'External_services/Foreground Service/fs.dart';
+import 'External_services/Permissions/permissions.dart';
 import 'External_services/Local Storage/ls.dart';
 import 'External_services/Local Notifications/ln.dart';
 import 'External_services/Location Services/gl.dart';
@@ -29,6 +30,7 @@ import 'Data_layer/service/Location Service/location.dart';
 import 'Data_layer/service/Motion Sensor Service/motion_sensor.dart';
 import 'Data_layer/service/Alarm Service/alarm.dart';
 import 'Data_layer/service/Background Monitoring Service/background_monitoring.dart';
+import 'Data_layer/service/Permission Service/permission.dart';
 import 'Data_layer/service/AI Integration Service/ai_integration.dart';
 import 'Data_layer/service/Voice Assistance Service/voice_assistance.dart';
 
@@ -62,6 +64,7 @@ import 'UI_layer/viewmodel/Voice Command ViewModel/voice_command_viewmodel.dart'
 import 'UI_layer/viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import 'UI_layer/viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
 import 'UI_layer/viewmodel/Cloud Sync ViewModel/cloud_sync_viewmodel.dart';
+import 'UI_layer/viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 
 /// Wires the external services, data-layer services, repositories and the
 /// app-wide ViewModels:
@@ -86,6 +89,7 @@ class AppDependencies {
     MotionSensorsExternal? motionSensorsExternal,
     AiSubsystemExternal? aiSubsystemExternal,
     ForegroundServiceExternal? foregroundServiceExternal,
+    PermissionsExternal? permissionsExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
     this.firebaseExternal,
   }) {
@@ -175,6 +179,10 @@ class AppDependencies {
     voiceAssistanceViewModel = VoiceAssistanceViewModel(
       voiceAssistanceService,
       profileRepository,
+    );
+    userProfileViewModel = UserProfileViewModel(
+      profileRepository,
+      PermissionService(permissionsExternal ?? PermissionsExternal()),
     );
     safeZoneViewModel = SafeZoneViewModel(
       safeZoneRepository: _safeZoneRepository,
@@ -277,6 +285,7 @@ class AppDependencies {
   late final CaregiverLinkViewModel caregiverLinkViewModel;
   late final CaregiverHomeViewModel caregiverHomeViewModel;
   late final CloudSyncViewModel cloudSyncViewModel;
+  late final UserProfileViewModel userProfileViewModel;
 
   /// `null` in on-device mode.
   final FirebaseExternal? firebaseExternal;
@@ -367,6 +376,7 @@ class AppDependencies {
     safeZoneViewModel.attachUser(elderlyUserId);
     emergencyViewModel.attachUser(elderlyUserId);
     voiceAssistanceViewModel.attachUser(user?.userId);
+    userProfileViewModel.attachUser(user?.userId);
     if (sync != null && elderlyUserId != null) {
       // Reminders restored from the cloud need notifications on this phone.
       unawaited(reminderViewModel.rescheduleNotifications());

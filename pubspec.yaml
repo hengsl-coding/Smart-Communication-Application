@@ -22,6 +22,7 @@ dependencies:
   flutter_tts: ^4.2.5
   geolocator: ^14.1.1
   intl: any
+  permission_handler: ^13.0.2
   provider: ^6.1.5+1
   sensors_plus: ^7.1.1
   shared_preferences: ^2.5.6

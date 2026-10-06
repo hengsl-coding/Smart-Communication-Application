@@ -87,6 +87,32 @@ class LocalAuthService implements AuthService {
   }
 
   @override
+  Future<Map<String, dynamic>> updateAccount(
+    Map<String, dynamic> changes,
+  ) async {
+    final userId = currentUserId;
+    if (userId == null) {
+      throw const AuthServiceException(AuthFailure.invalidCredentials);
+    }
+    Map<String, dynamic>? updated;
+    final records = [
+      for (final record in _records())
+        if ((record['account'] as Map<String, dynamic>)['userId'] == userId)
+          {
+            ...record,
+            'account': updated = {
+              ...record['account'] as Map<String, dynamic>,
+              ...changes,
+            },
+          }
+        else
+          record,
+    ];
+    await localDatabaseService.setCollection(_accountsCollection, records);
+    return updated!;
+  }
+
+  @override
   Future<void> signOut() => localDatabaseService.removeValue(_sessionKey);
 
   List<Map<String, dynamic>> _records() =>

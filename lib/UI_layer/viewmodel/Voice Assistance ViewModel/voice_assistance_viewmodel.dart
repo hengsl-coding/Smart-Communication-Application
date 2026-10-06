@@ -24,6 +24,7 @@ class VoiceAssistanceViewModel extends ChangeNotifier {
   }
 
   late final StreamSubscription<void> _subscription;
+  StreamSubscription<UserProfile>? _profileSubscription;
   String? _userId;
   UserProfile? _profile;
   bool _unavailableNoticeDismissed = false;
@@ -50,10 +51,25 @@ class VoiceAssistanceViewModel extends ChangeNotifier {
   /// Loads the signed-in user's voice preferences (`null` when signed out).
   void attachUser(String? userId) {
     if (userId == _userId) return;
+    _profileSubscription?.cancel();
+    _profileSubscription = null;
     _userId = userId;
     _profile = userId == null ? null : _profileRepository.getProfile(userId);
     unawaited(_voiceService.setSpeechRate(speechRate.engineRate));
     notifyListeners();
+    if (userId == null) return;
+    // Follows changes made on the Profile & Accessibility screen or
+    // restored from the cloud.
+    _profileSubscription = _profileRepository.watchProfile(userId).listen((
+      profile,
+    ) {
+      final rateChanged = profile.speechRate != _profile?.speechRate;
+      _profile = profile;
+      if (rateChanged) {
+        unawaited(_voiceService.setSpeechRate(profile.speechRate.engineRate));
+      }
+      notifyListeners();
+    });
   }
 
   Future<void> setLanguage(AppLanguage language) =>
@@ -95,6 +111,7 @@ class VoiceAssistanceViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _profileSubscription?.cancel();
     _subscription.cancel();
     super.dispose();
   }
