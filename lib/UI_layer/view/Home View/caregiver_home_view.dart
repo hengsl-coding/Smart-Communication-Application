@@ -245,7 +245,7 @@ class _LinkedElderlyCard extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.elderly, size: 36),
             title: Text(link.elderlyName),
-            subtitle: Text(link.relationshipType),
+            subtitle: Text(l10n.linkedAsRelationship(link.relationshipType)),
           ),
           SwitchListTile(
             title: Text(l10n.emergencyAlertsSwitch),

@@ -1919,7 +1919,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertAcknowledgedSnack.
   ///
   /// In en, this message translates to:
-  /// **'Alert acknowledged. They have been told.'**
+  /// **'Alert acknowledged. Their app will show that you responded.'**
   String get alertAcknowledgedSnack;
 
   /// No description provided for @acknowledgedAtLabel.
@@ -2065,6 +2065,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On-device mode. Records stay on this phone only.'**
   String get cloudSyncOff;
+
+  /// No description provided for @linkedAsRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'You are their {relationship}'**
+  String linkedAsRelationship(String relationship);
 }
 
 class _AppLocalizationsDelegate

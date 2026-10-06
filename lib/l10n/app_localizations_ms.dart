@@ -1061,7 +1061,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get alertAcknowledgedSnack =>
-      'Amaran diakui. Mereka telah dimaklumkan.';
+      'Amaran diakui. Aplikasi mereka akan menunjukkan bahawa anda telah memberi respons.';
 
   @override
   String acknowledgedAtLabel(String time) {
@@ -1146,4 +1146,9 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get cloudSyncOff =>
       'Mod peranti. Rekod hanya disimpan pada telefon ini.';
+
+  @override
+  String linkedAsRelationship(String relationship) {
+    return 'Anda ialah $relationship mereka';
+  }
 }

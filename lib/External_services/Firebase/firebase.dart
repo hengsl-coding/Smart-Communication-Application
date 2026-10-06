@@ -25,11 +25,27 @@ class FirebaseExternal {
   /// `null` in tests and where push messaging is unavailable.
   final FirebaseMessaging? messaging;
 
+  /// Development only: `--dart-define=USE_FIREBASE_EMULATOR=true` uses the
+  /// Auth and Firestore emulators on the development PC (10.0.2.2 from the
+  /// Android emulator) instead of the live project.
+  static const bool useEmulators = bool.fromEnvironment(
+    'USE_FIREBASE_EMULATOR',
+  );
+  static const String _emulatorHost = String.fromEnvironment(
+    'FIREBASE_EMULATOR_HOST',
+    defaultValue: '10.0.2.2',
+  );
+
   static Future<FirebaseExternal?> initialise() async {
     try {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
+      if (useEmulators && kDebugMode) {
+        await FirebaseAuth.instance.useAuthEmulator(_emulatorHost, 9099);
+        FirebaseFirestore.instance.useFirestoreEmulator(_emulatorHost, 8080);
+        debugPrint('Using the local Firebase emulators at $_emulatorHost');
+      }
     } catch (e) {
       debugPrint('Firebase not available, using on-device mode: $e');
       return null;

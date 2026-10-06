@@ -652,7 +652,7 @@
   "linkedElderlyTitle": "People you look after",
   "noLinkedElderly": "No one has linked you yet. Ask them to send an invitation to your email from their Contacts screen.",
   "acknowledgeButton": "Acknowledge",
-  "alertAcknowledgedSnack": "Alert acknowledged. They have been told.",
+  "alertAcknowledgedSnack": "Alert acknowledged. Their app will show that you responded.",
   "acknowledgedAtLabel": "Acknowledged at {time}",
   "@acknowledgedAtLabel": {
     "placeholders": {
@@ -697,5 +697,13 @@
   "linkErrorAlreadyLinked": "This caregiver is already linked or invited.",
   "linkErrorUnavailable": "Could not do that. Please check the internet connection and try again.",
   "cloudSyncOn": "Cloud sync is on. Your records are backed up to your account.",
-  "cloudSyncOff": "On-device mode. Records stay on this phone only."
+  "cloudSyncOff": "On-device mode. Records stay on this phone only.",
+  "linkedAsRelationship": "You are their {relationship}",
+  "@linkedAsRelationship": {
+    "placeholders": {
+      "relationship": {
+        "type": "String"
+      }
+    }
+  }
 }

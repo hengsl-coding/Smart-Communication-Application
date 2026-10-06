@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "574065288476",
+    "project_id": "smart-communication-fyp",
+    "storage_bucket": "smart-communication-fyp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:574065288476:android:ddf572f1f70ef4044386d9",
+        "android_client_info": {
+          "package_name": "my.edu.tarumt.smart_communication_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgLD1OKAotdyt8z-BMe9tjpXvjl0XO6lM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

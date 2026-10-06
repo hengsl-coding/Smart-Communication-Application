@@ -33,8 +33,9 @@ Smart Communication Application for Elderly Users — TAR UMT Final Year Project
       explicit caregiver acknowledgement, FCM device registration, security
       rules (tested on the Firestore emulator) and the `submitSafetyAlert`
       Cloud Function
-- [ ] Connect the Firebase project (see [Firebase setup](#firebase-setup)) —
-      until then the app runs in on-device mode
+- [x] Connected to Firebase project `smart-communication-fyp` (rules and index
+      deployed). Push to a closed caregiver app still needs the Cloud Function
+      (Blaze plan)
 
 ## Architecture (MVVM)
 
@@ -160,6 +161,10 @@ cd functions && npm install && firebase deploy --only functions
 
 Without it, deliveries stay *Pending* and caregivers still see alerts live
 while their app is open.
+
+**Trying the cloud features without the live project:** see
+[docs/EMULATOR_DEMO.md](docs/EMULATOR_DEMO.md) (local Firebase emulators, two demo
+accounts).
 
 **Security-rule tests** (Firestore emulator, no project needed; uses Android
 Studio's Java):

@@ -1060,7 +1060,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertAcknowledgedSnack =>
-      'Alert acknowledged. They have been told.';
+      'Alert acknowledged. Their app will show that you responded.';
 
   @override
   String acknowledgedAtLabel(String time) {
@@ -1144,4 +1144,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudSyncOff => 'On-device mode. Records stay on this phone only.';
+
+  @override
+  String linkedAsRelationship(String relationship) {
+    return 'You are their $relationship';
+  }
 }

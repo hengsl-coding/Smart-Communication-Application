@@ -303,7 +303,7 @@
   "linkedElderlyTitle": "Orang yang anda jaga",
   "noLinkedElderly": "Belum ada sesiapa memautkan anda. Minta mereka menghantar jemputan ke e-mel anda dari skrin Kenalan mereka.",
   "acknowledgeButton": "Akui",
-  "alertAcknowledgedSnack": "Amaran diakui. Mereka telah dimaklumkan.",
+  "alertAcknowledgedSnack": "Amaran diakui. Aplikasi mereka akan menunjukkan bahawa anda telah memberi respons.",
   "acknowledgedAtLabel": "Diakui pada {time}",
   "alertMarkedSafe": "Mereka telah menandakan diri mereka selamat.",
   "openLocationButton": "Buka lokasi dalam Peta",
@@ -327,5 +327,6 @@
   "linkErrorAlreadyLinked": "Penjaga ini sudah dipautkan atau dijemput.",
   "linkErrorUnavailable": "Tidak dapat melakukannya. Sila semak sambungan internet dan cuba lagi.",
   "cloudSyncOn": "Penyegerakan awan dihidupkan. Rekod anda disandarkan ke akaun anda.",
-  "cloudSyncOff": "Mod peranti. Rekod hanya disimpan pada telefon ini."
+  "cloudSyncOff": "Mod peranti. Rekod hanya disimpan pada telefon ini.",
+  "linkedAsRelationship": "Anda ialah {relationship} mereka"
 }
