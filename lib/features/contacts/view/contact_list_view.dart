@@ -1,0 +1,177 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/widgets/app_snack_bar.dart';
+import '../../../l10n/l10n_extensions.dart';
+import '../data/contact_repository.dart';
+import '../data/trusted_contact.dart';
+import '../viewmodel/contact_list_view_model.dart';
+import 'contact_form_view.dart';
+import 'widgets/contact_card.dart';
+
+class ContactListView extends StatelessWidget {
+  const ContactListView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final viewModel = context.watch<ContactListViewModel>();
+    final userId = viewModel.elderlyUserId;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.contactsTitle)),
+      floatingActionButton: userId == null
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => openContactForm(context, elderlyUserId: userId),
+              icon: const Icon(Icons.person_add),
+              label: Text(l10n.addContact, style: const TextStyle(fontSize: 18)),
+            ),
+      body: viewModel.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : viewModel.contacts.isEmpty
+              ? Center(child: Text(l10n.noContacts))
+              : ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                  itemCount: viewModel.contacts.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final contact = viewModel.contacts[index];
+                    return ContactCard(
+                      contact: contact,
+                      onCall: () => _call(context, viewModel, contact),
+                      onEdit: () => openContactForm(context,
+                          elderlyUserId: contact.elderlyUserId,
+                          existing: contact),
+                      onSetPrimary: () =>
+                          _setPrimary(context, viewModel, contact),
+                      onRemove: () => _remove(context, viewModel, contact),
+                    );
+                  },
+                ),
+    );
+  }
+
+  Future<void> _call(BuildContext context, ContactListViewModel viewModel,
+      TrustedContact contact) async {
+    final opened = await viewModel.call(contact);
+    if (!opened && context.mounted) {
+      showAppSnackBar(context, context.l10n.dialFailed, isError: true);
+    }
+  }
+
+  Future<void> _setPrimary(BuildContext context,
+      ContactListViewModel viewModel, TrustedContact contact) async {
+    final error = await viewModel.setPrimary(contact);
+    if (context.mounted) _report(context, error, context.l10n.primaryUpdated);
+  }
+
+  Future<void> _remove(BuildContext context, ContactListViewModel viewModel,
+      TrustedContact contact) async {
+    final l10n = context.l10n;
+    if (viewModel.isLastEmergencyContact(contact)) {
+      _report(context, ContactError.lastEmergencyContact, '');
+      return;
+    }
+
+    final TrustedContact? newPrimary;
+    if (contact.isPrimary) {
+      newPrimary = await showDialog<TrustedContact>(
+        context: context,
+        builder: (_) => _ChooseNewPrimaryDialog(
+          contact: contact,
+          candidates: viewModel.primaryReplacementsFor(contact),
+        ),
+      );
+      if (newPrimary == null) return;
+    } else {
+      newPrimary = null;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.removeContactTitle),
+          content: Text(l10n.removeContactBody(contact.name)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.cancelButton),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.removeButton),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+
+    final error = await viewModel.remove(contact, newPrimary: newPrimary);
+    if (context.mounted) _report(context, error, l10n.contactRemoved);
+  }
+
+  void _report(BuildContext context, ContactError? error, String success) {
+    final l10n = context.l10n;
+    if (error == null) {
+      showAppSnackBar(context, success);
+    } else {
+      showAppSnackBar(context, error.message(l10n), isError: true);
+    }
+  }
+}
+
+/// Removing the primary contact requires choosing a replacement first.
+class _ChooseNewPrimaryDialog extends StatefulWidget {
+  const _ChooseNewPrimaryDialog({
+    required this.contact,
+    required this.candidates,
+  });
+
+  final TrustedContact contact;
+  final List<TrustedContact> candidates;
+
+  @override
+  State<_ChooseNewPrimaryDialog> createState() =>
+      _ChooseNewPrimaryDialogState();
+}
+
+class _ChooseNewPrimaryDialogState extends State<_ChooseNewPrimaryDialog> {
+  late TrustedContact _selected = widget.candidates.first;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.removeContactTitle),
+      content: SingleChildScrollView(
+        child: RadioGroup<TrustedContact>(
+          groupValue: _selected,
+          onChanged: (c) => setState(() => _selected = c!),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.removePrimaryBody(widget.contact.name)),
+              for (final c in widget.candidates)
+                RadioListTile<TrustedContact>(
+                  value: c,
+                  title: Text(c.name),
+                  subtitle: Text(c.relationshipLabel),
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancelButton),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _selected),
+          child: Text(l10n.removeButton),
+        ),
+      ],
+    );
+  }
+}

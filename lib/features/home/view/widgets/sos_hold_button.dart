@@ -1,0 +1,103 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../core/theme/app_theme.dart';
+
+/// Large SOS control that only activates after being held for
+/// [holdDuration] (FR1.2) to reduce accidental activation. A ring shows the
+/// hold progress; releasing early cancels.
+class SosHoldButton extends StatefulWidget {
+  const SosHoldButton({
+    super.key,
+    required this.label,
+    required this.hint,
+    required this.onActivated,
+    this.holdDuration = const Duration(seconds: 2),
+  });
+
+  final String label;
+  final String hint;
+  final VoidCallback onActivated;
+  final Duration holdDuration;
+
+  @override
+  State<SosHoldButton> createState() => _SosHoldButtonState();
+}
+
+class _SosHoldButtonState extends State<SosHoldButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller =
+      AnimationController(vsync: this, duration: widget.holdDuration)
+        ..addStatusListener((status) {
+          if (status == AnimationStatus.completed) {
+            HapticFeedback.heavyImpact();
+            widget.onActivated();
+            _controller.reset();
+          }
+        });
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _cancel() {
+    if (_controller.isAnimating) _controller.reverse();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '${widget.label}. ${widget.hint}',
+      child: Column(
+        children: [
+          GestureDetector(
+            onTapDown: (_) => _controller.forward(),
+            onTapUp: (_) => _cancel(),
+            onTapCancel: _cancel,
+            child: SizedBox.square(
+              dimension: 160,
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) => Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CircularProgressIndicator(
+                      value: _controller.value,
+                      strokeWidth: 10,
+                      color: Colors.white,
+                      backgroundColor: AppTheme.sosRed.withValues(alpha: 0.25),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(
+                          color: AppTheme.sosRed,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: Text(
+                            widget.label,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 40,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(widget.hint, style: Theme.of(context).textTheme.bodyMedium),
+        ],
+      ),
+    );
+  }
+}
