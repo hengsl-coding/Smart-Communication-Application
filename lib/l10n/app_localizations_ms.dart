@@ -1151,4 +1151,108 @@ class AppLocalizationsMs extends AppLocalizations {
   String linkedAsRelationship(String relationship) {
     return 'Anda ialah $relationship mereka';
   }
+
+  @override
+  String get calibrationTitle => 'Ujian penentukuran';
+
+  @override
+  String get calibrationIntro =>
+      'Untuk penguji pembangunan sahaja. Pilih set, aktiviti dan kedudukan telefon, tekan Rakam, kemudian lakukan gerakan. Kekalkan model dan kedudukan telefon yang sama. Peserta warga emas tidak boleh melakukan simulasi jatuh.';
+
+  @override
+  String get copyCsvButton => 'Salin semua ujian sebagai CSV';
+
+  @override
+  String get csvCopied =>
+      'Ujian disalin sebagai CSV. Tampalkan ke dalam hamparan.';
+
+  @override
+  String get trialSetCalibration => 'Set penentukuran';
+
+  @override
+  String get trialSetValidation => 'Set pengesahan';
+
+  @override
+  String get trialActivityLabel => 'Aktiviti';
+
+  @override
+  String get trialPlacementLabel => 'Kedudukan telefon';
+
+  @override
+  String recordTrialButton(int seconds) {
+    return 'Rakam ujian ($seconds s)';
+  }
+
+  @override
+  String trialRecording(int seconds) {
+    return 'Merakam… lakukan gerakan sekarang ($seconds)';
+  }
+
+  @override
+  String get trialDetected => 'Kemungkinan jatuh dikesan';
+
+  @override
+  String get trialNotDetected => 'Tiada jatuh dikesan';
+
+  @override
+  String trialPeaks(String acceleration, String rotation) {
+    return 'Puncak $acceleration m/s², $rotation rad/s';
+  }
+
+  @override
+  String get trialHistoryTitle => 'Ujian yang dirakam';
+
+  @override
+  String summaryDetection(int detected, int total, String rate) {
+    return 'Jatuh dikesan: $detected/$total ($rate) — sasaran sekurang-kurangnya 90%';
+  }
+
+  @override
+  String summaryFalseAlarms(int alarms, int total, String rate) {
+    return 'Amaran palsu: $alarms/$total ($rate) — sasaran paling banyak 10%';
+  }
+
+  @override
+  String summaryTrialCount(int falls, int minFalls, int normal, int minNormal) {
+    return 'Ujian: $falls/$minFalls jatuh, $normal/$minNormal aktiviti biasa';
+  }
+
+  @override
+  String get activityWalking => 'Berjalan';
+
+  @override
+  String get activitySittingDown => 'Duduk';
+
+  @override
+  String get activityStandingUp => 'Bangun berdiri';
+
+  @override
+  String get activityLyingDown => 'Berbaring';
+
+  @override
+  String get activityPhoneMoved => 'Menggerakkan telefon';
+
+  @override
+  String get activityPhonePutDown => 'Meletakkan telefon';
+
+  @override
+  String get activityFallForward => 'Simulasi jatuh (ke hadapan)';
+
+  @override
+  String get activityFallBackward => 'Simulasi jatuh (ke belakang)';
+
+  @override
+  String get activityFallSideways => 'Simulasi jatuh (ke sisi)';
+
+  @override
+  String get placementTrouserPocket => 'Poket seluar';
+
+  @override
+  String get placementHand => 'Di tangan';
+
+  @override
+  String get placementWaistBag => 'Beg pinggang';
+
+  @override
+  String get placementShirtPocket => 'Poket baju';
 }

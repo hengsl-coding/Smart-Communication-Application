@@ -38,6 +38,15 @@ enum EmergencyLocationProblem {
 /// detection screen to support the threshold calibration trials.
 typedef MotionLevels = ({double acceleration, double rotation});
 
+/// Readings collected during one calibration trial.
+class TrialCapture {
+  double peakAcceleration = 0;
+  double peakRotation = 0;
+
+  /// Whether the detector reported a possible fall during the trial.
+  bool detected = false;
+}
+
 /// Emergency and Fall Response for the signed-in elderly user (UC-01,
 /// FR1.1 – FR1.17).
 ///
@@ -371,6 +380,31 @@ class EmergencyViewModel extends ChangeNotifier {
     _fallDetector.reset();
   }
 
+  TrialCapture? _capture;
+
+  /// `true` while a calibration trial is being recorded.
+  bool get isCapturing => _capture != null;
+
+  /// Starts recording a calibration trial (Chapter 3 §3.1.1). While
+  /// recording, a detected possible fall is only noted: the countdown and
+  /// emergency response do not start. Needs fall detection to be on.
+  bool startCapture() {
+    if (!isMonitoringFalls || _phase != EmergencyPhase.idle) return false;
+    _fallDetector.reset();
+    _capture = TrialCapture();
+    notifyListeners();
+    return true;
+  }
+
+  /// Ends the trial and returns what was measured.
+  TrialCapture? stopCapture() {
+    final capture = _capture;
+    _capture = null;
+    _fallDetector.reset();
+    notifyListeners();
+    return capture;
+  }
+
   void _startMonitoring() {
     if (_accelerometerSubscription != null) return;
     _sensorsUnavailable = false;
@@ -385,6 +419,10 @@ class EmergencyViewModel extends ChangeNotifier {
 
     _gyroscopeSubscription = _motionSensorService.gyroscope().listen((sample) {
       _lastRotation = magnitudeOf(sample);
+      final capture = _capture;
+      if (capture != null && _lastRotation > capture.peakRotation) {
+        capture.peakRotation = _lastRotation;
+      }
       if (_phase == EmergencyPhase.idle) _fallDetector.addGyroscope(sample);
     }, onError: onSensorError);
     _accelerometerSubscription = _motionSensorService.accelerometer().listen((
@@ -399,14 +437,26 @@ class EmergencyViewModel extends ChangeNotifier {
           rotation: _lastRotation,
         ));
       }
+      final capture = _capture;
+      if (capture != null) {
+        final magnitude = magnitudeOf(sample);
+        if (magnitude > capture.peakAcceleration) {
+          capture.peakAcceleration = magnitude;
+        }
+      }
       if (_phase == EmergencyPhase.idle &&
           _fallDetector.addAccelerometer(sample)) {
-        _onPossibleFall();
+        if (capture != null) {
+          capture.detected = true;
+        } else {
+          _onPossibleFall();
+        }
       }
     }, onError: onSensorError);
   }
 
   void _stopMonitoring() {
+    _capture = null;
     _accelerometerSubscription?.cancel();
     _gyroscopeSubscription?.cancel();
     _accelerometerSubscription = null;

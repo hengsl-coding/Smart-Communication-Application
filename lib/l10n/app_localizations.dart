@@ -2071,6 +2071,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are their {relationship}'**
   String linkedAsRelationship(String relationship);
+
+  /// No description provided for @calibrationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibration trials'**
+  String get calibrationTitle;
+
+  /// No description provided for @calibrationIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'For development testers only. Choose the set, activity and phone placement, tap Record, then perform the movement. Keep the phone model and placement the same across trials. Elderly participants must not perform simulated falls.'**
+  String get calibrationIntro;
+
+  /// No description provided for @copyCsvButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all trials as CSV'**
+  String get copyCsvButton;
+
+  /// No description provided for @csvCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Trials copied as CSV. Paste them into a spreadsheet.'**
+  String get csvCopied;
+
+  /// No description provided for @trialSetCalibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibration set'**
+  String get trialSetCalibration;
+
+  /// No description provided for @trialSetValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Validation set'**
+  String get trialSetValidation;
+
+  /// No description provided for @trialActivityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get trialActivityLabel;
+
+  /// No description provided for @trialPlacementLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone placement'**
+  String get trialPlacementLabel;
+
+  /// No description provided for @recordTrialButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Record trial ({seconds} s)'**
+  String recordTrialButton(int seconds);
+
+  /// No description provided for @trialRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording… perform the movement now ({seconds})'**
+  String trialRecording(int seconds);
+
+  /// No description provided for @trialDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible fall detected'**
+  String get trialDetected;
+
+  /// No description provided for @trialNotDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'No fall detected'**
+  String get trialNotDetected;
+
+  /// No description provided for @trialPeaks.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak {acceleration} m/s², {rotation} rad/s'**
+  String trialPeaks(String acceleration, String rotation);
+
+  /// No description provided for @trialHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded trials'**
+  String get trialHistoryTitle;
+
+  /// No description provided for @summaryDetection.
+  ///
+  /// In en, this message translates to:
+  /// **'Falls detected: {detected}/{total} ({rate}) — target at least 90%'**
+  String summaryDetection(int detected, int total, String rate);
+
+  /// No description provided for @summaryFalseAlarms.
+  ///
+  /// In en, this message translates to:
+  /// **'False alarms: {alarms}/{total} ({rate}) — target at most 10%'**
+  String summaryFalseAlarms(int alarms, int total, String rate);
+
+  /// No description provided for @summaryTrialCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Trials: {falls}/{minFalls} falls, {normal}/{minNormal} normal activities'**
+  String summaryTrialCount(int falls, int minFalls, int normal, int minNormal);
+
+  /// No description provided for @activityWalking.
+  ///
+  /// In en, this message translates to:
+  /// **'Walking'**
+  String get activityWalking;
+
+  /// No description provided for @activitySittingDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Sitting down'**
+  String get activitySittingDown;
+
+  /// No description provided for @activityStandingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Standing up'**
+  String get activityStandingUp;
+
+  /// No description provided for @activityLyingDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Lying down'**
+  String get activityLyingDown;
+
+  /// No description provided for @activityPhoneMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving the phone'**
+  String get activityPhoneMoved;
+
+  /// No description provided for @activityPhonePutDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Putting the phone down'**
+  String get activityPhonePutDown;
+
+  /// No description provided for @activityFallForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated fall (forward)'**
+  String get activityFallForward;
+
+  /// No description provided for @activityFallBackward.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated fall (backward)'**
+  String get activityFallBackward;
+
+  /// No description provided for @activityFallSideways.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated fall (sideways)'**
+  String get activityFallSideways;
+
+  /// No description provided for @placementTrouserPocket.
+  ///
+  /// In en, this message translates to:
+  /// **'Trouser pocket'**
+  String get placementTrouserPocket;
+
+  /// No description provided for @placementHand.
+  ///
+  /// In en, this message translates to:
+  /// **'In the hand'**
+  String get placementHand;
+
+  /// No description provided for @placementWaistBag.
+  ///
+  /// In en, this message translates to:
+  /// **'Waist bag'**
+  String get placementWaistBag;
+
+  /// No description provided for @placementShirtPocket.
+  ///
+  /// In en, this message translates to:
+  /// **'Shirt pocket'**
+  String get placementShirtPocket;
 }
 
 class _AppLocalizationsDelegate

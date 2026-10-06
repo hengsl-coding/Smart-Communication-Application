@@ -191,8 +191,10 @@ overwrite the AI subsystem's `user_profiles`.
 - **Fall thresholds are starting values** (impact 24.5 m/s² ≈ 2.5 g, rotation
   3 rad/s within 1 s, then 2 s of reduced movement). They are meant to be
   calibrated with the controlled trials of Chapter 3 §3.1.1; the Fall detection
-  screen shows live and highest motion levels for this, and the values live in
-  `FallDetectionConfig`.
+  screen shows live and highest motion levels, and **Fall detection → Calibration
+  trials** records each trial (set, activity, placement, peaks, detected or
+  not), scores each set against the 90% / 10% targets and copies all trials as
+  CSV for the testing chapter. The values live in `FallDetectionConfig`.
 - **Speech recognition belongs to the AI subsystem.** Until it is connected,
   the voice assistant takes typed phrases (or example chips) and a keyword
   simulator produces the same JSON requests the AI subsystem will send.
