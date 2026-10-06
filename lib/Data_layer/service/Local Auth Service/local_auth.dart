@@ -1,0 +1,88 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:uuid/uuid.dart';
+
+import '../Local Database Service/local_database.dart';
+
+/// Device-only sign-in for the offline prototype, to be replaced by a
+/// Firebase Authentication service. Passwords are stored as salted SHA-256
+/// hashes, never in plain text.
+class LocalAuthService {
+  final LocalDatabaseService localDatabaseService;
+  final Uuid _uuid;
+
+  LocalAuthService(this.localDatabaseService, {this._uuid = const Uuid()});
+
+  static const String _accountsCollection = 'local_accounts';
+  static const String _sessionKey = 'session_user_id';
+
+  String? get currentUserId => localDatabaseService.getValue(_sessionKey);
+
+  Map<String, dynamic>? getAccount(String userId) {
+    for (final record in _records()) {
+      final account = record['account'] as Map<String, dynamic>;
+      if (account['userId'] == userId) return account;
+    }
+    return null;
+  }
+
+  bool emailExists(String email) {
+    final normalised = _normaliseEmail(email);
+    return _records().any((r) => r['account']['email'] == normalised);
+  }
+
+  /// Creates the account, signs it in and returns the stored account map
+  /// ([profile] plus the generated `userId` and normalised `email`).
+  Future<Map<String, dynamic>> signUp({
+    required String email,
+    required String password,
+    required Map<String, dynamic> profile,
+  }) async {
+    final account = {
+      ...profile,
+      'userId': _uuid.v4(),
+      'email': _normaliseEmail(email),
+    };
+    final salt = _uuid.v4();
+    await localDatabaseService.setCollection(_accountsCollection, [
+      ..._records(),
+      {'account': account, 'salt': salt, 'passwordHash': _hash(password, salt)},
+    ]);
+    await localDatabaseService.setValue(
+      _sessionKey,
+      account['userId'] as String,
+    );
+    return account;
+  }
+
+  /// Returns the account map, or `null` when the credentials do not match.
+  Future<Map<String, dynamic>?> signIn({
+    required String email,
+    required String password,
+  }) async {
+    final normalised = _normaliseEmail(email);
+    for (final record in _records()) {
+      final account = record['account'] as Map<String, dynamic>;
+      if (account['email'] == normalised &&
+          record['passwordHash'] == _hash(password, record['salt'] as String)) {
+        await localDatabaseService.setValue(
+          _sessionKey,
+          account['userId'] as String,
+        );
+        return account;
+      }
+    }
+    return null;
+  }
+
+  Future<void> signOut() => localDatabaseService.removeValue(_sessionKey);
+
+  List<Map<String, dynamic>> _records() =>
+      localDatabaseService.getCollection(_accountsCollection);
+
+  String _normaliseEmail(String email) => email.trim().toLowerCase();
+
+  String _hash(String password, String salt) =>
+      sha256.convert(utf8.encode('$salt:$password')).toString();
+}

@@ -1,22 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_communication_app/app.dart';
-import 'package:smart_communication_app/core/storage/local_store.dart';
-import 'package:smart_communication_app/features/auth/data/local_auth_repository.dart';
-import 'package:smart_communication_app/features/contacts/data/local_contact_repository.dart';
+import 'package:smart_communication_app/app_dependencies.dart';
+import 'package:smart_communication_app/main.dart';
 
 void main() {
   Future<void> pumpApp(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
-    final store = LocalStore(await SharedPreferences.getInstance());
-    await tester.pumpWidget(
-      SmartCommunicationApp(
-        store: store,
-        authRepository: LocalAuthRepository(store),
-        contactRepository: LocalContactRepository(store),
-      ),
-    );
+    final dependencies = await AppDependencies.initialise();
+    await tester.pumpWidget(SmartCommunicationApp(dependencies: dependencies));
     await tester.pumpAndSettle();
   }
 
