@@ -182,6 +182,9 @@ class _EmergencyStatusScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
         backgroundColor: AppTheme.sosRed,
         foregroundColor: Colors.white,
+        // The theme's title style sets its own colour.
+        titleTextStyle: Theme.of(context).appBarTheme.titleTextStyle
+            ?.copyWith(color: Colors.white),
         title: Text(l10n.emergencyTitle),
       ),
       body: SafeArea(
