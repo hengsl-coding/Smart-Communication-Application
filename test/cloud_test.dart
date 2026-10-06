@@ -289,6 +289,68 @@ void main() {
     });
 
     test(
+      'the elderly user can turn off a caregiver\'s emergency alerts (FR4.10)',
+      () async {
+        final links = elderly.app.caregiverLinkViewModel;
+        final contact = elderly.app.contactListViewModel.contacts.single;
+        await links.invite(contact, 'meiling@example.com');
+        await settle();
+        final home = caregiver.app.caregiverHomeViewModel;
+        await home.respond(home.invitations.single, accept: true);
+        await settle();
+
+        expect(
+          await links.setAlertPreferences(
+            links.linkFor(contact)!,
+            emergencyAlerts: false,
+          ),
+          isNull,
+        );
+        await settle();
+        expect(links.linkFor(contact)!.emergencyAlertEnabled, isFalse);
+
+        final emergency = elderly.app.emergencyViewModel;
+        await emergency.triggerManualSos();
+        await settle();
+        expect(emergency.deliveries, isEmpty);
+        await emergency.resolve();
+      },
+    );
+
+    test('a failed delivery is announced (M4) once', () async {
+      final contact = elderly.app.contactListViewModel.contacts.single;
+      await elderly.app.caregiverLinkViewModel.invite(
+        contact,
+        'meiling@example.com',
+      );
+      await settle();
+      final home = caregiver.app.caregiverHomeViewModel;
+      await home.respond(home.invitations.single, accept: true);
+      await settle();
+
+      final emergency = elderly.app.emergencyViewModel;
+      await emergency.triggerManualSos();
+      await settle();
+      final delivery = emergency.deliveries.single;
+
+      // What the Cloud Function records when no device can be reached.
+      final path =
+          'safety_events/${delivery.eventId}/deliveries/${delivery.deliveryId}';
+      await firestore.doc(path).update({
+        'deliveryStatus': 'failed',
+        'failureReason': 'noActiveDevice',
+      });
+      await settle();
+      const m4 =
+          'The alert to Mei Ling could not be delivered. Please call them.';
+      expect(elderly.tts.spoken.where((t) => t == m4), hasLength(1));
+      await firestore.doc(path).update({'attemptCount': 2});
+      await settle();
+      expect(elderly.tts.spoken.where((t) => t == m4), hasLength(1));
+      await emergency.resolve();
+    });
+
+    test(
       'alerts respect the caregiver\'s preferences and are never duplicated',
       () async {
         final contact = elderly.app.contactListViewModel.contacts.single;

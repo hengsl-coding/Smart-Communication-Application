@@ -17,6 +17,7 @@ class ContactCard extends StatelessWidget {
     this.link,
     this.onLinkCaregiver,
     this.onRevokeLink,
+    this.onAlertPreferencesChanged,
   });
 
   final TrustedContact contact;
@@ -32,6 +33,10 @@ class ContactCard extends StatelessWidget {
   /// `null` when caregiver linking is unavailable (on-device mode).
   final VoidCallback? onLinkCaregiver;
   final VoidCallback? onRevokeLink;
+
+  /// Changes which alerts an accepted caregiver receives (FR4.10).
+  final void Function({bool? emergencyAlerts, bool? safeZoneAlerts})?
+  onAlertPreferencesChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +91,24 @@ class ContactCard extends StatelessWidget {
                   ),
               ],
             ),
+            if (link != null &&
+                link.isAccepted &&
+                onAlertPreferencesChanged != null) ...[
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.emergencyAlertsSwitch),
+                value: link.emergencyAlertEnabled,
+                onChanged: (value) =>
+                    onAlertPreferencesChanged!(emergencyAlerts: value),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.safeZoneAlertsSwitch),
+                value: link.safeZoneAlertEnabled,
+                onChanged: (value) =>
+                    onAlertPreferencesChanged!(safeZoneAlerts: value),
+              ),
+            ],
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: onCall,

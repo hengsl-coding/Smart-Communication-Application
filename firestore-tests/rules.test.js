@@ -101,6 +101,18 @@ test("links start pending and only the caregiver can accept", async () => {
   await assertFails(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {status: "accepted"}));
 });
 
+test("the elderly user sets alert preferences only on an accepted link", async () => {
+  await seed({[`caregiver_links/${LINK}`]: link("pending")});
+  await assertFails(updateDoc(doc(db(ELDER), `caregiver_links/${LINK}`), {emergencyAlertEnabled: false}));
+  await seed({[`caregiver_links/${LINK}`]: link("accepted")});
+  await assertSucceeds(updateDoc(doc(db(ELDER), `caregiver_links/${LINK}`), {emergencyAlertEnabled: false}));
+  await assertSucceeds(updateDoc(doc(db(ELDER), `caregiver_links/${LINK}`), {safeZoneAlertEnabled: false}));
+  // Not combined with anything else, e.g. renaming the caregiver.
+  await assertFails(updateDoc(doc(db(ELDER), `caregiver_links/${LINK}`),
+    {safeZoneAlertEnabled: true, caregiverName: "Someone"}));
+  await assertFails(updateDoc(doc(db(STRANGER), `caregiver_links/${LINK}`), {safeZoneAlertEnabled: true}));
+});
+
 test("each side lists only its own links", async () => {
   await seed({[`caregiver_links/${LINK}`]: link("pending")});
   await assertSucceeds(getDocs(query(collection(db(CARER), "caregiver_links"),

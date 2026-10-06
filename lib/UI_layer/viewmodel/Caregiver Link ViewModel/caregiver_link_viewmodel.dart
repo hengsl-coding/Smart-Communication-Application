@@ -65,6 +65,19 @@ class CaregiverLinkViewModel extends ChangeNotifier {
   Future<CaregiverLinkError?> revoke(CaregiverLink link) =>
       _run(() => _repository!.revoke(link));
 
+  /// Which alerts an accepted caregiver receives (FR4.10).
+  Future<CaregiverLinkError?> setAlertPreferences(
+    CaregiverLink link, {
+    bool? emergencyAlerts,
+    bool? safeZoneAlerts,
+  }) => _run(
+    () => _repository!.setAlertPreferences(
+      link,
+      emergencyAlerts: emergencyAlerts,
+      safeZoneAlerts: safeZoneAlerts,
+    ),
+  );
+
   Future<CaregiverLinkError?> _run(Future<void> Function() action) async {
     if (_repository == null || _elderlyUserId == null) {
       return CaregiverLinkError.unavailable;

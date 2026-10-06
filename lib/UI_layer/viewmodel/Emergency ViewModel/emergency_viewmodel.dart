@@ -84,6 +84,7 @@ class EmergencyViewModel extends ChangeNotifier {
   StreamSubscription<List<AlertDelivery>>? _deliveriesSubscription;
   List<AlertDelivery> _deliveries = const [];
   final Set<String> _announcedAcknowledgements = {};
+  final Set<String> _announcedFailures = {};
   final StreamController<MotionLevels> _motionLevels =
       StreamController<MotionLevels>.broadcast();
   double _lastRotation = 0;
@@ -341,6 +342,14 @@ class EmergencyViewModel extends ChangeNotifier {
                 _strings().alertAcknowledgedBy(delivery.caregiverName),
                 priority: SpeechPriority.emergency,
               );
+            } else if (delivery.deliveryStatus == DeliveryStatus.failed &&
+                _announcedFailures.add(delivery.deliveryId)) {
+              // M4 (UC-01 E1.2): displayed and spoken, with the phone call
+              // as the way to reach that caregiver now.
+              _voiceAssistanceService.speak(
+                _strings().alertStatusFailed(delivery.caregiverName),
+                priority: SpeechPriority.emergency,
+              );
             }
           }
         }, onError: (Object e) => debugPrint('Alert status unavailable: $e'));
@@ -351,6 +360,7 @@ class EmergencyViewModel extends ChangeNotifier {
     _deliveriesSubscription = null;
     _deliveries = const [];
     _announcedAcknowledgements.clear();
+    _announcedFailures.clear();
     _phase = EmergencyPhase.idle;
     _type = null;
     _secondsRemaining = 0;

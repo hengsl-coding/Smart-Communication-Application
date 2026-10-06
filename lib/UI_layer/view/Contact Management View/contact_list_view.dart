@@ -55,6 +55,22 @@ class ContactListView extends StatelessWidget {
                   onRevokeLink: link == null
                       ? null
                       : () => _revokeLink(context, links, link),
+                  onAlertPreferencesChanged: link == null
+                      ? null
+                      : ({emergencyAlerts, safeZoneAlerts}) async {
+                          final error = await links.setAlertPreferences(
+                            link,
+                            emergencyAlerts: emergencyAlerts,
+                            safeZoneAlerts: safeZoneAlerts,
+                          );
+                          if (error != null && context.mounted) {
+                            showAppSnackBar(
+                              context,
+                              l10n.linkErrorUnavailable,
+                              isError: true,
+                            );
+                          }
+                        },
                   onCall: () => _call(context, viewModel, contact),
                   onEdit: () => openContactForm(
                     context,
