@@ -1,0 +1,134 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+// latest_all includes alias zones such as GMT and Asia/Kuala_Lumpur.
+import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
+
+/// How a scheduled notification repeats. Repeating is handled by Android, so
+/// reminders keep firing even when the app is closed.
+enum NotificationRepeat { none, daily, weekly }
+
+/// A notification (or one of its action buttons) the user tapped.
+class NotificationTap {
+  const NotificationTap({this.payload, this.actionId});
+
+  final String? payload;
+
+  /// `null` when the notification body itself was tapped.
+  final String? actionId;
+}
+
+/// Gateway to Android local notifications (flutter_local_notifications).
+class LocalNotificationsExternal {
+  late final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
+
+  static const String _channelId = 'smart_reminders';
+  static const String _channelName = 'Reminders';
+  static const String _fallbackTimezone = 'Asia/Kuala_Lumpur';
+
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
+
+  /// Initialises the plugin and time zones. [onTap] receives taps while the
+  /// app is running; the returned tap (if any) is the one that launched it.
+  Future<NotificationTap?> initialise(
+    void Function(NotificationTap tap) onTap,
+  ) async {
+    tz_data.initializeTimeZones();
+    tz.setLocalLocation(await _deviceLocation());
+
+    await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      ),
+      onDidReceiveNotificationResponse: (response) => onTap(
+        NotificationTap(payload: response.payload, actionId: response.actionId),
+      ),
+    );
+
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    final response = launch?.notificationResponse;
+    if (launch?.didNotificationLaunchApp != true || response == null) {
+      return null;
+    }
+    return NotificationTap(
+      payload: response.payload,
+      actionId: response.actionId,
+    );
+  }
+
+  /// The device time zone, falling back to Malaysia time and then UTC.
+  Future<tz.Location> _deviceLocation() async {
+    try {
+      final timezone = await FlutterTimezone.getLocalTimezone();
+      return tz.getLocation(timezone.identifier);
+    } catch (e) {
+      debugPrint('Device timezone unavailable ($e); using $_fallbackTimezone.');
+    }
+    try {
+      return tz.getLocation(_fallbackTimezone);
+    } catch (_) {
+      return tz.UTC;
+    }
+  }
+
+  /// Asks for the Android 13+ notification permission when needed.
+  Future<bool> requestPermission() async =>
+      await _android?.requestNotificationsPermission() ?? false;
+
+  Future<bool> areNotificationsEnabled() async =>
+      await _android?.areNotificationsEnabled() ?? false;
+
+  Future<void> schedule({
+    required int id,
+    required DateTime at,
+    required NotificationRepeat repeat,
+    required String title,
+    required String body,
+    required String payload,
+    required List<({String id, String label})> actions,
+  }) async {
+    final canBeExact = await _android?.canScheduleExactNotifications() ?? false;
+    await _plugin.zonedSchedule(
+      id: id,
+      scheduledDate: tz.TZDateTime.from(at, tz.local),
+      title: title,
+      body: body,
+      payload: payload,
+      androidScheduleMode: canBeExact
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: switch (repeat) {
+        NotificationRepeat.none => null,
+        NotificationRepeat.daily => DateTimeComponents.time,
+        NotificationRepeat.weekly => DateTimeComponents.dayOfWeekAndTime,
+      },
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          _channelName,
+          channelDescription:
+              'Medication, appointment and daily task reminders',
+          importance: Importance.max,
+          priority: Priority.high,
+          category: AndroidNotificationCategory.reminder,
+          styleInformation: BigTextStyleInformation(body),
+          actions: [
+            for (final action in actions)
+              AndroidNotificationAction(
+                action.id,
+                action.label,
+                showsUserInterface: true,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> cancel(int id) => _plugin.cancel(id: id);
+}

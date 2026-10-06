@@ -6,6 +6,7 @@ import '../../../l10n/l10n_extensions.dart';
 import '../../../Data_layer/repository/Contact Repository/contact.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
+import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 import 'contact_form_view.dart';
 import 'widgets/contact_card.dart';
 
@@ -50,6 +51,13 @@ class ContactListView extends StatelessWidget {
                   ),
                   onSetPrimary: () => _setPrimary(context, viewModel, contact),
                   onRemove: () => _remove(context, viewModel, contact),
+                  onReadName: () =>
+                      context.read<VoiceAssistanceViewModel>().speak(
+                        l10n.contactSpeech(
+                          contact.name,
+                          contact.relationshipLabel,
+                        ),
+                      ),
                 );
               },
             ),

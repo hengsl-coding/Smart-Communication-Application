@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../Data_layer/repository/Contact Repository/contact.dart';
+import '../Data_layer/repository/Reminder Repository/reminder.dart';
+import '../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../Data_layer/repository/User Repository/user.dart';
 import '../UI_layer/viewmodel/form_validators.dart';
 import 'app_localizations.dart';
@@ -16,6 +18,7 @@ extension FieldErrorText on FieldError {
     FieldError.weakPassword => l10n.errorWeakPassword,
     FieldError.invalidAge => l10n.errorInvalidAge,
     FieldError.invalidPhone => l10n.errorInvalidPhone,
+    FieldError.pastDateTime => l10n.errorPastDateTime,
   };
 }
 
@@ -31,5 +34,20 @@ extension ContactErrorText on ContactError {
     ContactError.duplicatePhone => l10n.errorDuplicatePhone,
     ContactError.lastEmergencyContact => l10n.errorLastEmergencyContact,
     ContactError.notFound => l10n.errorGeneric,
+  };
+}
+
+extension ReminderErrorText on ReminderError {
+  String message(AppLocalizations l10n) => switch (this) {
+    ReminderError.scheduleFailed => l10n.reminderScheduleFailed,
+    ReminderError.notFound => l10n.reminderNotFound,
+  };
+}
+
+extension ReminderCategoryText on ReminderCategory {
+  String label(AppLocalizations l10n) => switch (this) {
+    ReminderCategory.medication => l10n.categoryMedication,
+    ReminderCategory.appointment => l10n.categoryAppointment,
+    ReminderCategory.dailyTask => l10n.categoryDailyTask,
   };
 }

@@ -565,6 +565,438 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to open the phone dialler.'**
   String get dialFailed;
+
+  /// No description provided for @remindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersTitle;
+
+  /// No description provided for @addReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reminder'**
+  String get addReminder;
+
+  /// No description provided for @editReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reminder'**
+  String get editReminder;
+
+  /// No description provided for @noReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders yet. Tap \"Add reminder\" to create one.'**
+  String get noReminders;
+
+  /// No description provided for @categoryMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication'**
+  String get categoryMedication;
+
+  /// No description provided for @categoryAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get categoryAppointment;
+
+  /// No description provided for @categoryDailyTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily task'**
+  String get categoryDailyTask;
+
+  /// No description provided for @reminderTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I remind you about?'**
+  String get reminderTitleLabel;
+
+  /// No description provided for @reminderTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Blood pressure pill'**
+  String get reminderTitleHint;
+
+  /// No description provided for @reminderDetailsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get reminderDetailsLabel;
+
+  /// No description provided for @reminderDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1 tablet after breakfast'**
+  String get reminderDetailsHint;
+
+  /// No description provided for @reminderDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get reminderDateLabel;
+
+  /// No description provided for @reminderTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get reminderTimeLabel;
+
+  /// No description provided for @repeatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get repeatLabel;
+
+  /// No description provided for @repeatOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once'**
+  String get repeatOnce;
+
+  /// No description provided for @repeatDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get repeatDaily;
+
+  /// No description provided for @repeatWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get repeatWeekly;
+
+  /// No description provided for @snoozeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze for'**
+  String get snoozeLabel;
+
+  /// No description provided for @minutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String minutesLabel(int minutes);
+
+  /// No description provided for @readAloudSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud when it rings'**
+  String get readAloudSwitch;
+
+  /// No description provided for @readAloudHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The reminder is spoken when you open it.'**
+  String get readAloudHint;
+
+  /// No description provided for @scheduleOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once on {date} at {time}'**
+  String scheduleOnce(String date, String time);
+
+  /// No description provided for @scheduleDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day at {time}'**
+  String scheduleDaily(String time);
+
+  /// No description provided for @scheduleWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {weekday} at {time}'**
+  String scheduleWeekly(String weekday, String time);
+
+  /// No description provided for @nextReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next reminder'**
+  String get nextReminderTitle;
+
+  /// No description provided for @nextAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {when}'**
+  String nextAt(String when);
+
+  /// No description provided for @todayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {time}'**
+  String todayAt(String time);
+
+  /// No description provided for @tomorrowAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow, {time}'**
+  String tomorrowAt(String time);
+
+  /// No description provided for @reminderFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get reminderFinished;
+
+  /// No description provided for @dueNowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Due now'**
+  String get dueNowTitle;
+
+  /// No description provided for @takenButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get takenButton;
+
+  /// No description provided for @completedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get completedButton;
+
+  /// No description provided for @snoozeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze {minutes} min'**
+  String snoozeButton(int minutes);
+
+  /// No description provided for @readAloudButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get readAloudButton;
+
+  /// No description provided for @replayButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get replayButton;
+
+  /// No description provided for @stopButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopButton;
+
+  /// No description provided for @closeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeButton;
+
+  /// No description provided for @reminderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder saved successfully.'**
+  String get reminderSaved;
+
+  /// No description provided for @reminderUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder updated successfully.'**
+  String get reminderUpdated;
+
+  /// No description provided for @reminderDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder deleted successfully.'**
+  String get reminderDeleted;
+
+  /// No description provided for @reminderSnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder snoozed successfully.'**
+  String get reminderSnoozed;
+
+  /// No description provided for @markedTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as taken.'**
+  String get markedTaken;
+
+  /// No description provided for @markedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as done.'**
+  String get markedDone;
+
+  /// No description provided for @reminderScheduleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to schedule the reminder. Please try again.'**
+  String get reminderScheduleFailed;
+
+  /// No description provided for @reminderNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This reminder is no longer available.'**
+  String get reminderNotFound;
+
+  /// No description provided for @errorPastDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a date and time in the future.'**
+  String get errorPastDateTime;
+
+  /// No description provided for @deleteReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reminder?'**
+  String get deleteReminderTitle;
+
+  /// No description provided for @deleteReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" and its future notifications will be deleted.'**
+  String deleteReminderBody(String title);
+
+  /// No description provided for @deleteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteButton;
+
+  /// No description provided for @notificationsOffBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off. Reminders will only appear inside the app.'**
+  String get notificationsOffBanner;
+
+  /// No description provided for @allowNotificationsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get allowNotificationsButton;
+
+  /// No description provided for @reminderActiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder on'**
+  String get reminderActiveLabel;
+
+  /// No description provided for @reminderOffBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get reminderOffBadge;
+
+  /// No description provided for @statusTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get statusTaken;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get statusCompleted;
+
+  /// No description provided for @statusSnoozedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed until {time}'**
+  String statusSnoozedUntil(String time);
+
+  /// No description provided for @statusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done yet'**
+  String get statusPending;
+
+  /// No description provided for @reminderSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} reminder: {title}, at {time}.'**
+  String reminderSpeech(String category, String title, String time);
+
+  /// No description provided for @voiceSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice assistance'**
+  String get voiceSettingsTitle;
+
+  /// No description provided for @speechRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking speed'**
+  String get speechRateLabel;
+
+  /// No description provided for @speechRateSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get speechRateSlow;
+
+  /// No description provided for @speechRateNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get speechRateNormal;
+
+  /// No description provided for @speechRateFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get speechRateFast;
+
+  /// No description provided for @autoReadSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic reading'**
+  String get autoReadSwitch;
+
+  /// No description provided for @autoReadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak reminders and alerts automatically'**
+  String get autoReadHint;
+
+  /// No description provided for @testVoiceButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Test voice'**
+  String get testVoiceButton;
+
+  /// No description provided for @testVoicePhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello. I am your voice assistant.'**
+  String get testVoicePhrase;
+
+  /// No description provided for @speakingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking…'**
+  String get speakingNow;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Assistance is currently unavailable. The information remains available on screen.'**
+  String get voiceUnavailable;
+
+  /// No description provided for @speechRateUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech rate updated successfully.'**
+  String get speechRateUpdated;
+
+  /// No description provided for @readNameButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Read name'**
+  String get readNameButton;
+
+  /// No description provided for @contactSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, your {relationship}.'**
+  String contactSpeech(String name, String relationship);
 }
 
 class _AppLocalizationsDelegate

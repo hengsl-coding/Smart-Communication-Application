@@ -8,6 +8,7 @@ enum FieldError {
   weakPassword,
   invalidAge,
   invalidPhone,
+  pastDateTime,
 }
 
 /// Validation rules shared by the form ViewModels.

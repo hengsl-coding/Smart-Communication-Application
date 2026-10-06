@@ -2,24 +2,66 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app_theme.dart';
-import '../Shared Widgets/app_snack_bar.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
-import '../Contact Management View/contact_list_view.dart';
 import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
+import '../../viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
+import '../Contact Management View/contact_list_view.dart';
 import '../Settings View/settings_view.dart';
+import '../Shared Widgets/app_snack_bar.dart';
+import '../Smart Reminder View/reminder_alert_view.dart';
+import '../Smart Reminder View/reminder_list_view.dart';
+import '../Smart Reminder View/widgets/due_reminder_card.dart';
+import '../Smart Reminder View/widgets/next_reminder_card.dart';
 import 'widgets/feature_tile.dart';
 import 'widgets/sos_hold_button.dart';
 
-class ElderlyHomeView extends StatelessWidget {
+class ElderlyHomeView extends StatefulWidget {
   const ElderlyHomeView({super.key});
+
+  @override
+  State<ElderlyHomeView> createState() => _ElderlyHomeViewState();
+}
+
+class _ElderlyHomeViewState extends State<ElderlyHomeView> {
+  late final ReminderViewModel _reminders;
+
+  @override
+  void initState() {
+    super.initState();
+    // Open the reminder the user tapped in a notification.
+    _reminders = context.read<ReminderViewModel>()
+      ..addListener(_openPendingAlert);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openPendingAlert());
+  }
+
+  @override
+  void dispose() {
+    _reminders.removeListener(_openPendingAlert);
+    super.dispose();
+  }
+
+  void _openPendingAlert() {
+    if (!mounted || _reminders.pendingAlert == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final slot = _reminders.takePendingAlert();
+      if (slot != null && mounted) openReminderAlert(context, slot);
+    });
+  }
+
+  void _open(Widget screen) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => screen));
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final user = context.watch<AuthenticationViewModel>().currentUser;
     final contacts = context.watch<ContactListViewModel>();
+    final reminders = context.watch<ReminderViewModel>();
     final primary = contacts.primaryContact;
+    final next = reminders.nextUpcoming;
+    final due = reminders.dueNow;
 
     return Scaffold(
       appBar: AppBar(
@@ -29,9 +71,7 @@ class ElderlyHomeView extends StatelessWidget {
             iconSize: 32,
             tooltip: l10n.settingsTitle,
             icon: const Icon(Icons.settings),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SettingsView()),
-            ),
+            onPressed: () => _open(const SettingsView()),
           ),
         ],
       ),
@@ -39,6 +79,15 @@ class ElderlyHomeView extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (due.isNotEmpty) ...[
+              Text(
+                l10n.dueNowTitle,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              for (final slot in due) DueReminderCard(slot: slot),
+              const SizedBox(height: 16),
+            ],
             Center(
               child: SosHoldButton(
                 label: l10n.sosLabel,
@@ -64,34 +113,33 @@ class ElderlyHomeView extends StatelessWidget {
                 ),
               ),
             ],
+            if (next != null) ...[
+              const SizedBox(height: 16),
+              NextReminderCard(
+                slot: next,
+                onTap: () => _open(const ReminderListView()),
+              ),
+            ],
             const SizedBox(height: 24),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.1,
-              children: [
+            FeatureTileGrid(
+              tiles: [
                 FeatureTile(
                   icon: Icons.contacts,
                   label: l10n.tileContacts,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const ContactListView(),
-                    ),
-                  ),
+                  onTap: () => _open(const ContactListView()),
                 ),
                 FeatureTile(
                   icon: Icons.medication,
                   label: l10n.tileReminders,
-                  subtitle: l10n.comingSoon,
+                  onTap: () => _open(const ReminderListView()),
                 ),
                 FeatureTile(
                   icon: Icons.share_location,
                   label: l10n.tileSafeZone,
                   subtitle: l10n.comingSoon,
                 ),
+                // Global voice commands arrive with the AI subsystem
+                // integration (Increment 5).
                 FeatureTile(
                   icon: Icons.record_voice_over,
                   label: l10n.tileVoice,

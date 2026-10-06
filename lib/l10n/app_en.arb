@@ -1,12 +1,10 @@
 {
   "@@locale": "en",
   "appTitle": "Smart Communication",
-
   "chooseLanguageTitle": "Choose your language",
   "chooseLanguageSubtitle": "You can change this later in Settings.",
   "languageEnglish": "English",
   "languageMalay": "Bahasa Melayu",
-
   "loginTitle": "Sign in",
   "emailLabel": "Email",
   "passwordLabel": "Password",
@@ -19,7 +17,6 @@
   "roleElderly": "Elderly user",
   "roleCaregiver": "Caregiver / family member",
   "registerButton": "Create account",
-
   "errorRequired": "This field is required.",
   "errorInvalidEmail": "Please enter a valid email address.",
   "errorWeakPassword": "Password must be at least 6 characters.",
@@ -28,34 +25,38 @@
   "errorEmailInUse": "This email is already registered.",
   "errorInvalidCredentials": "Incorrect email or password.",
   "errorGeneric": "Something went wrong. Please try again.",
-
   "safetySetupTitle": "Safety setup",
   "safetySetupIntro": "Add at least one trusted emergency contact. You can call them quickly when you need help.",
   "addEmergencyContactButton": "Add emergency contact",
-
   "homeGreeting": "Hello, {name}",
   "@homeGreeting": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "sosLabel": "SOS",
   "sosHoldHint": "Press and hold for 2 seconds",
   "sosComingSoon": "Emergency response will be added in a later version.",
   "callPrimaryButton": "Call {name}",
   "@callPrimaryButton": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "tileContacts": "Contacts",
   "tileReminders": "Reminders",
   "tileSafeZone": "Safe Zone",
   "tileVoice": "Voice assistant",
   "comingSoon": "Coming soon",
-
   "settingsTitle": "Settings",
   "languageSetting": "Language",
   "signOut": "Sign out",
   "caregiverHomeTitle": "Caregiver",
   "caregiverHomeBody": "Linked elderly users and their safety alerts will appear here once cloud sync is enabled.",
-
   "contactsTitle": "Trusted contacts",
   "addContact": "Add contact",
   "editContact": "Edit contact",
@@ -90,11 +91,190 @@
   "removeContactTitle": "Remove contact?",
   "removeContactBody": "{name} will be removed from your trusted contacts.",
   "@removeContactBody": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "removePrimaryBody": "{name} is your primary emergency contact. Choose a new primary contact:",
   "@removePrimaryBody": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
-  "dialFailed": "Unable to open the phone dialler."
+  "dialFailed": "Unable to open the phone dialler.",
+  "remindersTitle": "Reminders",
+  "addReminder": "Add reminder",
+  "editReminder": "Edit reminder",
+  "noReminders": "No reminders yet. Tap \"Add reminder\" to create one.",
+  "categoryMedication": "Medication",
+  "categoryAppointment": "Appointment",
+  "categoryDailyTask": "Daily task",
+  "reminderTitleLabel": "What should I remind you about?",
+  "reminderTitleHint": "e.g. Blood pressure pill",
+  "reminderDetailsLabel": "Details (optional)",
+  "reminderDetailsHint": "e.g. 1 tablet after breakfast",
+  "reminderDateLabel": "Date",
+  "reminderTimeLabel": "Time",
+  "repeatLabel": "Repeat",
+  "repeatOnce": "Once",
+  "repeatDaily": "Every day",
+  "repeatWeekly": "Every week",
+  "snoozeLabel": "Snooze for",
+  "minutesLabel": "{minutes} min",
+  "@minutesLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "readAloudSwitch": "Read aloud when it rings",
+  "readAloudHint": "The reminder is spoken when you open it.",
+  "scheduleOnce": "Once on {date} at {time}",
+  "@scheduleOnce": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleDaily": "Every day at {time}",
+  "@scheduleDaily": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleWeekly": "Every {weekday} at {time}",
+  "@scheduleWeekly": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nextReminderTitle": "Next reminder",
+  "nextAt": "Next: {when}",
+  "@nextAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "todayAt": "Today, {time}",
+  "@todayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tomorrowAt": "Tomorrow, {time}",
+  "@tomorrowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderFinished": "Finished",
+  "dueNowTitle": "Due now",
+  "takenButton": "Taken",
+  "completedButton": "Done",
+  "snoozeButton": "Snooze {minutes} min",
+  "@snoozeButton": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "readAloudButton": "Read aloud",
+  "replayButton": "Replay",
+  "stopButton": "Stop",
+  "closeButton": "Close",
+  "reminderSaved": "Reminder saved successfully.",
+  "reminderUpdated": "Reminder updated successfully.",
+  "reminderDeleted": "Reminder deleted successfully.",
+  "reminderSnoozed": "Reminder snoozed successfully.",
+  "markedTaken": "Marked as taken.",
+  "markedDone": "Marked as done.",
+  "reminderScheduleFailed": "Unable to schedule the reminder. Please try again.",
+  "reminderNotFound": "This reminder is no longer available.",
+  "errorPastDateTime": "Please choose a date and time in the future.",
+  "deleteReminderTitle": "Delete reminder?",
+  "deleteReminderBody": "\"{title}\" and its future notifications will be deleted.",
+  "@deleteReminderBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteButton": "Delete",
+  "notificationsOffBanner": "Notifications are turned off. Reminders will only appear inside the app.",
+  "allowNotificationsButton": "Allow notifications",
+  "reminderActiveLabel": "Reminder on",
+  "reminderOffBadge": "Off",
+  "statusTaken": "Taken",
+  "statusCompleted": "Done",
+  "statusSnoozedUntil": "Snoozed until {time}",
+  "@statusSnoozedUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statusPending": "Not done yet",
+  "reminderSpeech": "{category} reminder: {title}, at {time}.",
+  "@reminderSpeech": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceSettingsTitle": "Voice assistance",
+  "speechRateLabel": "Speaking speed",
+  "speechRateSlow": "Slow",
+  "speechRateNormal": "Normal",
+  "speechRateFast": "Fast",
+  "autoReadSwitch": "Automatic reading",
+  "autoReadHint": "Speak reminders and alerts automatically",
+  "testVoiceButton": "Test voice",
+  "testVoicePhrase": "Hello. I am your voice assistant.",
+  "speakingNow": "Speaking…",
+  "voiceUnavailable": "Voice Assistance is currently unavailable. The information remains available on screen.",
+  "speechRateUpdated": "Speech rate updated successfully.",
+  "readNameButton": "Read name",
+  "contactSpeech": "{name}, your {relationship}.",
+  "@contactSpeech": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  }
 }

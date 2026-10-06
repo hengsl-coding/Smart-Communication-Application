@@ -1,0 +1,116 @@
+enum ReminderCategory { medication, appointment, dailyTask }
+
+enum ReminderRecurrence { once, daily, weekly }
+
+/// `Reminder` entity (Chapter 4, Table 4.2.2.1): the reusable definition and
+/// schedule of a medication, appointment or daily-task reminder. Each time it
+/// rings is a separate `ReminderOccurrence`.
+class Reminder {
+  const Reminder({
+    required this.reminderId,
+    required this.elderlyUserId,
+    required this.title,
+    required this.category,
+    required this.startDateTime,
+    required this.recurrence,
+    required this.snoozeMinutes,
+    required this.notificationId,
+    required this.readAloud,
+    required this.createdAt,
+    required this.updatedAt,
+    this.details,
+    this.isActive = true,
+  });
+
+  final String reminderId;
+  final String elderlyUserId;
+  final String title;
+  final ReminderCategory category;
+
+  /// Optional extra information, e.g. dosage ("1 tablet after breakfast").
+  final String? details;
+
+  /// First (or only) time the reminder rings. Daily and weekly reminders
+  /// repeat at this time of day; weekly ones on this weekday.
+  final DateTime startDateTime;
+  final ReminderRecurrence recurrence;
+  final int snoozeMinutes;
+
+  /// Base for the Android notification ids (see [mainNotificationId]).
+  final int notificationId;
+
+  /// Speak the reminder automatically when it is opened.
+  final bool readAloud;
+  final bool isActive;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  bool get isMedication => category == ReminderCategory.medication;
+
+  /// Id of the scheduled (possibly repeating) notification.
+  int get mainNotificationId => notificationId * 2;
+
+  /// Id of the one-off notification used when an occurrence is snoozed.
+  int get snoozeNotificationId => notificationId * 2 + 1;
+
+  Reminder copyWith({
+    String? title,
+    ReminderCategory? category,
+    String? details,
+    bool clearDetails = false,
+    DateTime? startDateTime,
+    ReminderRecurrence? recurrence,
+    int? snoozeMinutes,
+    bool? readAloud,
+    bool? isActive,
+    DateTime? updatedAt,
+  }) => Reminder(
+    reminderId: reminderId,
+    elderlyUserId: elderlyUserId,
+    title: title ?? this.title,
+    category: category ?? this.category,
+    details: clearDetails ? null : (details ?? this.details),
+    startDateTime: startDateTime ?? this.startDateTime,
+    recurrence: recurrence ?? this.recurrence,
+    snoozeMinutes: snoozeMinutes ?? this.snoozeMinutes,
+    notificationId: notificationId,
+    readAloud: readAloud ?? this.readAloud,
+    isActive: isActive ?? this.isActive,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+
+  Map<String, dynamic> toMap() => {
+    'reminderId': reminderId,
+    'elderlyUserId': elderlyUserId,
+    'title': title,
+    'category': category.name,
+    'details': details,
+    'startDateTime': startDateTime.toIso8601String(),
+    'recurrenceRule': recurrence.name,
+    'snoozeMinutes': snoozeMinutes,
+    'notificationId': notificationId,
+    'readAloud': readAloud,
+    'isActive': isActive,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
+
+  factory Reminder.fromMap(Map<String, dynamic> map) => Reminder(
+    reminderId: map['reminderId'] as String,
+    elderlyUserId: map['elderlyUserId'] as String,
+    title: map['title'] as String,
+    category: ReminderCategory.values.byName(map['category'] as String),
+    details: map['details'] as String?,
+    startDateTime: DateTime.parse(map['startDateTime'] as String),
+    recurrence: ReminderRecurrence.values.byName(
+      map['recurrenceRule'] as String,
+    ),
+    snoozeMinutes: map['snoozeMinutes'] as int,
+    notificationId: map['notificationId'] as int,
+    readAloud: map['readAloud'] as bool? ?? true,
+    isActive: map['isActive'] as bool? ?? true,
+    createdAt: DateTime.parse(map['createdAt'] as String),
+    updatedAt: DateTime.parse(map['updatedAt'] as String),
+  );
+}

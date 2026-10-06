@@ -10,11 +10,15 @@ dependencies:
   crypto: ^3.0.7
   flutter:
     sdk: flutter
+  flutter_local_notifications: ^22.3.1
   flutter_localizations:
     sdk: flutter
+  flutter_timezone: ^5.1.1
+  flutter_tts: ^4.2.5
   intl: any
   provider: ^6.1.5+1
   shared_preferences: ^2.5.6
+  timezone: ^0.11.1
   url_launcher: ^6.3.3
   uuid: ^4.6.0
 

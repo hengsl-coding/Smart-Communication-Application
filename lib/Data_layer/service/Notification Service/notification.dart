@@ -1,0 +1,80 @@
+import 'dart:async';
+
+import '../../../External_services/Local Notifications/ln.dart';
+
+export '../../../External_services/Local Notifications/ln.dart'
+    show NotificationRepeat, NotificationTap;
+
+/// Localised text shown on a reminder notification and its buttons.
+class NotificationContent {
+  const NotificationContent({
+    required this.title,
+    required this.body,
+    required this.doneActionLabel,
+    required this.snoozeActionLabel,
+  });
+
+  final String title;
+  final String body;
+  final String doneActionLabel;
+  final String snoozeActionLabel;
+}
+
+/// Schedules, cancels and reports taps on local reminder notifications.
+/// These are local notifications on the elderly user's own phone; remote
+/// caregiver alerts will use Firebase Cloud Messaging in a later increment.
+class NotificationService {
+  final LocalNotificationsExternal localNotificationsExternal;
+
+  NotificationService(this.localNotificationsExternal);
+
+  static const String doneActionId = 'done';
+  static const String snoozeActionId = 'snooze';
+
+  final StreamController<NotificationTap> _taps =
+      StreamController<NotificationTap>.broadcast();
+  NotificationTap? _launchTap;
+
+  /// Taps received while the app is running.
+  Stream<NotificationTap> get taps => _taps.stream;
+
+  Future<void> initialise() async {
+    _launchTap = await localNotificationsExternal.initialise(_taps.add);
+  }
+
+  /// The tap that launched the app, returned only once.
+  NotificationTap? takeLaunchTap() {
+    final tap = _launchTap;
+    _launchTap = null;
+    return tap;
+  }
+
+  Future<bool> requestPermission() =>
+      localNotificationsExternal.requestPermission();
+
+  Future<bool> areNotificationsEnabled() =>
+      localNotificationsExternal.areNotificationsEnabled();
+
+  Future<void> schedule({
+    required int id,
+    required DateTime at,
+    required NotificationRepeat repeat,
+    required NotificationContent content,
+    required String payload,
+  }) {
+    return localNotificationsExternal.schedule(
+      id: id,
+      at: at,
+      repeat: repeat,
+      title: content.title,
+      body: content.body,
+      payload: payload,
+      actions: [
+        (id: doneActionId, label: content.doneActionLabel),
+        (id: snoozeActionId, label: content.snoozeActionLabel),
+      ],
+    );
+  }
+
+  Future<void> cancel(int id) => localNotificationsExternal.cancel(id);
+}

@@ -16,6 +16,7 @@ import 'UI_layer/view/Authentication Login View/login_view.dart';
 import 'UI_layer/view/Contact Management View/safety_setup_view.dart';
 import 'UI_layer/view/Home View/elderly_home_view.dart';
 import 'UI_layer/view/Home View/caregiver_home_view.dart';
+import 'UI_layer/view/Voice Assistance View/speaking_banner.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,6 +37,10 @@ class SmartCommunicationApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.languageViewModel),
         ChangeNotifierProvider.value(value: dependencies.authViewModel),
         ChangeNotifierProvider.value(value: dependencies.contactListViewModel),
+        ChangeNotifierProvider.value(value: dependencies.reminderViewModel),
+        ChangeNotifierProvider.value(
+          value: dependencies.voiceAssistanceViewModel,
+        ),
       ],
       child: Consumer<LanguageViewModel>(
         builder: (context, language, _) => MaterialApp(
@@ -46,6 +51,13 @@ class SmartCommunicationApp extends StatelessWidget {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const AppGate(),
+          // Speaking / voice-unavailable bar below every screen.
+          builder: (context, child) => Column(
+            children: [
+              Expanded(child: child!),
+              const SpeakingBanner(),
+            ],
+          ),
         ),
       ),
     );

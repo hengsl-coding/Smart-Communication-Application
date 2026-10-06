@@ -259,4 +259,249 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get dialFailed => 'Tidak dapat membuka pendail telefon.';
+
+  @override
+  String get remindersTitle => 'Peringatan';
+
+  @override
+  String get addReminder => 'Tambah peringatan';
+
+  @override
+  String get editReminder => 'Sunting peringatan';
+
+  @override
+  String get noReminders =>
+      'Belum ada peringatan. Tekan \"Tambah peringatan\" untuk mencipta.';
+
+  @override
+  String get categoryMedication => 'Ubat';
+
+  @override
+  String get categoryAppointment => 'Temu janji';
+
+  @override
+  String get categoryDailyTask => 'Tugasan harian';
+
+  @override
+  String get reminderTitleLabel => 'Apa yang perlu diingatkan?';
+
+  @override
+  String get reminderTitleHint => 'cth. Pil darah tinggi';
+
+  @override
+  String get reminderDetailsLabel => 'Butiran (pilihan)';
+
+  @override
+  String get reminderDetailsHint => 'cth. 1 biji selepas sarapan';
+
+  @override
+  String get reminderDateLabel => 'Tarikh';
+
+  @override
+  String get reminderTimeLabel => 'Masa';
+
+  @override
+  String get repeatLabel => 'Ulang';
+
+  @override
+  String get repeatOnce => 'Sekali';
+
+  @override
+  String get repeatDaily => 'Setiap hari';
+
+  @override
+  String get repeatWeekly => 'Setiap minggu';
+
+  @override
+  String get snoozeLabel => 'Tunda selama';
+
+  @override
+  String minutesLabel(int minutes) {
+    return '$minutes minit';
+  }
+
+  @override
+  String get readAloudSwitch => 'Baca dengan kuat apabila berbunyi';
+
+  @override
+  String get readAloudHint =>
+      'Peringatan akan dibacakan apabila anda membukanya.';
+
+  @override
+  String scheduleOnce(String date, String time) {
+    return 'Sekali pada $date, $time';
+  }
+
+  @override
+  String scheduleDaily(String time) {
+    return 'Setiap hari, $time';
+  }
+
+  @override
+  String scheduleWeekly(String weekday, String time) {
+    return 'Setiap $weekday, $time';
+  }
+
+  @override
+  String get nextReminderTitle => 'Peringatan seterusnya';
+
+  @override
+  String nextAt(String when) {
+    return 'Seterusnya: $when';
+  }
+
+  @override
+  String todayAt(String time) {
+    return 'Hari ini, $time';
+  }
+
+  @override
+  String tomorrowAt(String time) {
+    return 'Esok, $time';
+  }
+
+  @override
+  String get reminderFinished => 'Selesai';
+
+  @override
+  String get dueNowTitle => 'Perlu dibuat sekarang';
+
+  @override
+  String get takenButton => 'Sudah makan';
+
+  @override
+  String get completedButton => 'Selesai';
+
+  @override
+  String snoozeButton(int minutes) {
+    return 'Tunda $minutes minit';
+  }
+
+  @override
+  String get readAloudButton => 'Baca kuat';
+
+  @override
+  String get replayButton => 'Ulang';
+
+  @override
+  String get stopButton => 'Henti';
+
+  @override
+  String get closeButton => 'Tutup';
+
+  @override
+  String get reminderSaved => 'Peringatan berjaya disimpan.';
+
+  @override
+  String get reminderUpdated => 'Peringatan berjaya dikemas kini.';
+
+  @override
+  String get reminderDeleted => 'Peringatan berjaya dipadam.';
+
+  @override
+  String get reminderSnoozed => 'Peringatan berjaya ditunda.';
+
+  @override
+  String get markedTaken => 'Ditanda sudah dimakan.';
+
+  @override
+  String get markedDone => 'Ditanda selesai.';
+
+  @override
+  String get reminderScheduleFailed =>
+      'Tidak dapat menjadualkan peringatan. Sila cuba lagi.';
+
+  @override
+  String get reminderNotFound => 'Peringatan ini tidak lagi wujud.';
+
+  @override
+  String get errorPastDateTime => 'Sila pilih tarikh dan masa akan datang.';
+
+  @override
+  String get deleteReminderTitle => 'Padam peringatan?';
+
+  @override
+  String deleteReminderBody(String title) {
+    return '\"$title\" dan pemberitahuan akan datangnya akan dipadam.';
+  }
+
+  @override
+  String get deleteButton => 'Padam';
+
+  @override
+  String get notificationsOffBanner =>
+      'Pemberitahuan dimatikan. Peringatan hanya akan dipaparkan dalam aplikasi.';
+
+  @override
+  String get allowNotificationsButton => 'Benarkan pemberitahuan';
+
+  @override
+  String get reminderActiveLabel => 'Peringatan aktif';
+
+  @override
+  String get reminderOffBadge => 'Dimatikan';
+
+  @override
+  String get statusTaken => 'Sudah dimakan';
+
+  @override
+  String get statusCompleted => 'Selesai';
+
+  @override
+  String statusSnoozedUntil(String time) {
+    return 'Ditunda hingga $time';
+  }
+
+  @override
+  String get statusPending => 'Belum dibuat';
+
+  @override
+  String reminderSpeech(String category, String title, String time) {
+    return 'Peringatan $category: $title, pada $time.';
+  }
+
+  @override
+  String get voiceSettingsTitle => 'Bantuan suara';
+
+  @override
+  String get speechRateLabel => 'Kelajuan pertuturan';
+
+  @override
+  String get speechRateSlow => 'Perlahan';
+
+  @override
+  String get speechRateNormal => 'Biasa';
+
+  @override
+  String get speechRateFast => 'Laju';
+
+  @override
+  String get autoReadSwitch => 'Bacaan automatik';
+
+  @override
+  String get autoReadHint => 'Bacakan peringatan dan amaran secara automatik';
+
+  @override
+  String get testVoiceButton => 'Uji suara';
+
+  @override
+  String get testVoicePhrase => 'Helo. Saya pembantu suara anda.';
+
+  @override
+  String get speakingNow => 'Sedang bercakap…';
+
+  @override
+  String get voiceUnavailable =>
+      'Bantuan suara tidak tersedia buat masa ini. Maklumat masih dipaparkan pada skrin.';
+
+  @override
+  String get speechRateUpdated => 'Kelajuan pertuturan berjaya dikemas kini.';
+
+  @override
+  String get readNameButton => 'Baca nama';
+
+  @override
+  String contactSpeech(String name, String relationship) {
+    return '$name, $relationship anda.';
+  }
 }

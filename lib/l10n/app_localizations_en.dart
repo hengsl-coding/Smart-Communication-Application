@@ -258,4 +258,249 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dialFailed => 'Unable to open the phone dialler.';
+
+  @override
+  String get remindersTitle => 'Reminders';
+
+  @override
+  String get addReminder => 'Add reminder';
+
+  @override
+  String get editReminder => 'Edit reminder';
+
+  @override
+  String get noReminders =>
+      'No reminders yet. Tap \"Add reminder\" to create one.';
+
+  @override
+  String get categoryMedication => 'Medication';
+
+  @override
+  String get categoryAppointment => 'Appointment';
+
+  @override
+  String get categoryDailyTask => 'Daily task';
+
+  @override
+  String get reminderTitleLabel => 'What should I remind you about?';
+
+  @override
+  String get reminderTitleHint => 'e.g. Blood pressure pill';
+
+  @override
+  String get reminderDetailsLabel => 'Details (optional)';
+
+  @override
+  String get reminderDetailsHint => 'e.g. 1 tablet after breakfast';
+
+  @override
+  String get reminderDateLabel => 'Date';
+
+  @override
+  String get reminderTimeLabel => 'Time';
+
+  @override
+  String get repeatLabel => 'Repeat';
+
+  @override
+  String get repeatOnce => 'Once';
+
+  @override
+  String get repeatDaily => 'Every day';
+
+  @override
+  String get repeatWeekly => 'Every week';
+
+  @override
+  String get snoozeLabel => 'Snooze for';
+
+  @override
+  String minutesLabel(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get readAloudSwitch => 'Read aloud when it rings';
+
+  @override
+  String get readAloudHint => 'The reminder is spoken when you open it.';
+
+  @override
+  String scheduleOnce(String date, String time) {
+    return 'Once on $date at $time';
+  }
+
+  @override
+  String scheduleDaily(String time) {
+    return 'Every day at $time';
+  }
+
+  @override
+  String scheduleWeekly(String weekday, String time) {
+    return 'Every $weekday at $time';
+  }
+
+  @override
+  String get nextReminderTitle => 'Next reminder';
+
+  @override
+  String nextAt(String when) {
+    return 'Next: $when';
+  }
+
+  @override
+  String todayAt(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String tomorrowAt(String time) {
+    return 'Tomorrow, $time';
+  }
+
+  @override
+  String get reminderFinished => 'Finished';
+
+  @override
+  String get dueNowTitle => 'Due now';
+
+  @override
+  String get takenButton => 'Taken';
+
+  @override
+  String get completedButton => 'Done';
+
+  @override
+  String snoozeButton(int minutes) {
+    return 'Snooze $minutes min';
+  }
+
+  @override
+  String get readAloudButton => 'Read aloud';
+
+  @override
+  String get replayButton => 'Replay';
+
+  @override
+  String get stopButton => 'Stop';
+
+  @override
+  String get closeButton => 'Close';
+
+  @override
+  String get reminderSaved => 'Reminder saved successfully.';
+
+  @override
+  String get reminderUpdated => 'Reminder updated successfully.';
+
+  @override
+  String get reminderDeleted => 'Reminder deleted successfully.';
+
+  @override
+  String get reminderSnoozed => 'Reminder snoozed successfully.';
+
+  @override
+  String get markedTaken => 'Marked as taken.';
+
+  @override
+  String get markedDone => 'Marked as done.';
+
+  @override
+  String get reminderScheduleFailed =>
+      'Unable to schedule the reminder. Please try again.';
+
+  @override
+  String get reminderNotFound => 'This reminder is no longer available.';
+
+  @override
+  String get errorPastDateTime =>
+      'Please choose a date and time in the future.';
+
+  @override
+  String get deleteReminderTitle => 'Delete reminder?';
+
+  @override
+  String deleteReminderBody(String title) {
+    return '\"$title\" and its future notifications will be deleted.';
+  }
+
+  @override
+  String get deleteButton => 'Delete';
+
+  @override
+  String get notificationsOffBanner =>
+      'Notifications are turned off. Reminders will only appear inside the app.';
+
+  @override
+  String get allowNotificationsButton => 'Allow notifications';
+
+  @override
+  String get reminderActiveLabel => 'Reminder on';
+
+  @override
+  String get reminderOffBadge => 'Off';
+
+  @override
+  String get statusTaken => 'Taken';
+
+  @override
+  String get statusCompleted => 'Done';
+
+  @override
+  String statusSnoozedUntil(String time) {
+    return 'Snoozed until $time';
+  }
+
+  @override
+  String get statusPending => 'Not done yet';
+
+  @override
+  String reminderSpeech(String category, String title, String time) {
+    return '$category reminder: $title, at $time.';
+  }
+
+  @override
+  String get voiceSettingsTitle => 'Voice assistance';
+
+  @override
+  String get speechRateLabel => 'Speaking speed';
+
+  @override
+  String get speechRateSlow => 'Slow';
+
+  @override
+  String get speechRateNormal => 'Normal';
+
+  @override
+  String get speechRateFast => 'Fast';
+
+  @override
+  String get autoReadSwitch => 'Automatic reading';
+
+  @override
+  String get autoReadHint => 'Speak reminders and alerts automatically';
+
+  @override
+  String get testVoiceButton => 'Test voice';
+
+  @override
+  String get testVoicePhrase => 'Hello. I am your voice assistant.';
+
+  @override
+  String get speakingNow => 'Speaking…';
+
+  @override
+  String get voiceUnavailable =>
+      'Voice Assistance is currently unavailable. The information remains available on screen.';
+
+  @override
+  String get speechRateUpdated => 'Speech rate updated successfully.';
+
+  @override
+  String get readNameButton => 'Read name';
+
+  @override
+  String contactSpeech(String name, String relationship) {
+    return '$name, your $relationship.';
+  }
 }

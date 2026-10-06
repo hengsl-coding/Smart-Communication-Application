@@ -12,6 +12,7 @@ class ContactCard extends StatelessWidget {
     required this.onEdit,
     required this.onRemove,
     required this.onSetPrimary,
+    required this.onReadName,
   });
 
   final TrustedContact contact;
@@ -19,6 +20,7 @@ class ContactCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onRemove;
   final VoidCallback onSetPrimary;
+  final VoidCallback onReadName;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +76,11 @@ class ContactCard extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
+                OutlinedButton.icon(
+                  onPressed: onReadName,
+                  icon: const Icon(Icons.volume_up),
+                  label: Text(l10n.readNameButton),
+                ),
                 OutlinedButton.icon(
                   onPressed: onEdit,
                   icon: const Icon(Icons.edit),

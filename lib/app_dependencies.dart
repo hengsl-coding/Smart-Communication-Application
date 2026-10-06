@@ -1,42 +1,75 @@
+import 'package:flutter/foundation.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'l10n/app_localizations.dart';
+
 import 'External_services/Local Storage/ls.dart';
+import 'External_services/Local Notifications/ln.dart';
 import 'External_services/Phone Dialler/pd.dart';
+import 'External_services/Text To Speech/tts.dart';
 
 import 'Data_layer/service/Local Database Service/local_database.dart';
 import 'Data_layer/service/Local Auth Service/local_auth.dart';
 import 'Data_layer/service/Dialler Service/dialler.dart';
+import 'Data_layer/service/Notification Service/notification.dart';
+import 'Data_layer/service/Voice Assistance Service/voice_assistance.dart';
 
 import 'Data_layer/repository/User Repository/user.dart';
 import 'Data_layer/repository/Settings Repository/settings.dart';
 import 'Data_layer/repository/Contact Repository/contact.dart';
 import 'Data_layer/repository/Contact Repository/trusted_contact.dart';
+import 'Data_layer/repository/Profile Repository/profile.dart';
+import 'Data_layer/repository/Reminder Repository/reminder.dart';
+import 'Data_layer/repository/Reminder Repository/reminder_model.dart';
 
 import 'UI_layer/viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import 'UI_layer/viewmodel/Language ViewModel/language_viewmodel.dart';
 import 'UI_layer/viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
 import 'UI_layer/viewmodel/Contact Management ViewModel/contact_form_viewmodel.dart';
+import 'UI_layer/viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
+import 'UI_layer/viewmodel/Smart Reminder ViewModel/reminder_form_viewmodel.dart';
+import 'UI_layer/viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 
 /// Wires the external services, data-layer services, repositories and the
 /// app-wide ViewModels:
 ///
 ///   View → ViewModel → Repository → Service → External service
 ///
+/// No cloud API is used yet: data is stored on the device, reminders use
+/// Android local notifications and speech uses the device TTS engine.
 /// Moving to Firebase later means adding `External_services/Firebase…`
 /// gateways plus Firestore / Firebase Auth services and handing those to the
 /// repositories here; ViewModels and Views stay unchanged.
+///
+/// The device gateways can be replaced (e.g. by fakes in tests).
 class AppDependencies {
-  AppDependencies(SharedPreferences preferences) {
+  AppDependencies(
+    SharedPreferences preferences, {
+    LocalNotificationsExternal? localNotificationsExternal,
+    TextToSpeechExternal? textToSpeechExternal,
+    PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
+  }) {
     final localStorageExternal = LocalStorageExternal(preferences);
-    const phoneDiallerExternal = PhoneDiallerExternal();
 
     final localDatabaseService = LocalDatabaseService(localStorageExternal);
     final localAuthService = LocalAuthService(localDatabaseService);
-    const diallerService = DiallerService(phoneDiallerExternal);
+    final diallerService = DiallerService(phoneDiallerExternal);
+    notificationService = NotificationService(
+      localNotificationsExternal ?? LocalNotificationsExternal(),
+    );
+    final voiceAssistanceService = VoiceAssistanceService(
+      textToSpeechExternal ?? TextToSpeechExternal(),
+    );
 
     final userRepository = UserRepository(localAuthService);
     final settingsRepository = SettingsRepository(localDatabaseService);
+    final profileRepository = ProfileRepository(localDatabaseService);
     _contactRepository = ContactRepository(localDatabaseService);
+    _reminderRepository = ReminderRepository(
+      localDatabaseService,
+      notificationService,
+    );
 
     languageViewModel = LanguageViewModel(settingsRepository);
     authViewModel = AuthenticationViewModel(userRepository);
@@ -44,23 +77,54 @@ class AppDependencies {
       _contactRepository,
       diallerService,
     );
+    reminderViewModel = ReminderViewModel(
+      _reminderRepository,
+      notificationService,
+      () => lookupAppLocalizations(languageViewModel.locale),
+    );
+    voiceAssistanceViewModel = VoiceAssistanceViewModel(
+      voiceAssistanceService,
+      profileRepository,
+    );
 
-    // The contact list follows the signed-in elderly user.
+    // Session-scoped ViewModels follow the signed-in user.
     authViewModel.addListener(_syncSignedInUser);
+    languageViewModel.addListener(_syncLanguage);
   }
 
-  /// Creates the dependencies and restores any saved session.
-  static Future<AppDependencies> initialise() async {
-    final dependencies = AppDependencies(await SharedPreferences.getInstance());
+  /// Creates the dependencies, prepares device services and restores any
+  /// saved session.
+  static Future<AppDependencies> initialise({
+    LocalNotificationsExternal? localNotificationsExternal,
+    TextToSpeechExternal? textToSpeechExternal,
+  }) async {
+    await initializeDateFormatting();
+    final dependencies = AppDependencies(
+      await SharedPreferences.getInstance(),
+      localNotificationsExternal: localNotificationsExternal,
+      textToSpeechExternal: textToSpeechExternal,
+    );
+    try {
+      await dependencies.notificationService.initialise();
+    } catch (e) {
+      // The app must still open; reminders then only show inside the app.
+      debugPrint('Notifications unavailable: $e');
+    }
+    await dependencies._syncLanguage();
     await dependencies.authViewModel.restoreSession();
     return dependencies;
   }
 
+  late final NotificationService notificationService;
   late final LanguageViewModel languageViewModel;
   late final AuthenticationViewModel authViewModel;
   late final ContactListViewModel contactListViewModel;
+  late final ReminderViewModel reminderViewModel;
+  late final VoiceAssistanceViewModel voiceAssistanceViewModel;
 
   late final ContactRepository _contactRepository;
+  late final ReminderRepository _reminderRepository;
+  AppLanguage? _syncedLanguage;
 
   ContactFormViewModel createContactFormViewModel({
     required String elderlyUserId,
@@ -75,10 +139,32 @@ class AppDependencies {
     );
   }
 
+  ReminderFormViewModel createReminderFormViewModel({
+    required String elderlyUserId,
+    Reminder? existing,
+  }) {
+    return ReminderFormViewModel(
+      reminderRepository: _reminderRepository,
+      contentFor: reminderViewModel.notificationContentFor,
+      elderlyUserId: elderlyUserId,
+      existing: existing,
+      defaultReadAloud: voiceAssistanceViewModel.automaticReadingEnabled,
+    );
+  }
+
   void _syncSignedInUser() {
     final user = authViewModel.currentUser;
-    contactListViewModel.attachUser(
-      user != null && user.isElderly ? user.userId : null,
-    );
+    final elderlyUserId = user != null && user.isElderly ? user.userId : null;
+    contactListViewModel.attachUser(elderlyUserId);
+    reminderViewModel.attachUser(elderlyUserId);
+    voiceAssistanceViewModel.attachUser(user?.userId);
+  }
+
+  Future<void> _syncLanguage() async {
+    final language = languageViewModel.language;
+    if (language == _syncedLanguage) return;
+    _syncedLanguage = language;
+    await voiceAssistanceViewModel.setLanguage(language);
+    await reminderViewModel.onLanguageChanged();
   }
 }

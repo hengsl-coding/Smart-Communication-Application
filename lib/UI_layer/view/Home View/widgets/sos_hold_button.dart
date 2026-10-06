@@ -51,6 +51,8 @@ class _SosHoldButtonState extends State<SosHoldButton>
     return Semantics(
       button: true,
       label: '${widget.label}. ${widget.hint}',
+      // The progress ring and texts would otherwise be read as "0, SOS…".
+      excludeSemantics: true,
       child: Column(
         children: [
           GestureDetector(

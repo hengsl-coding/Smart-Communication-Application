@@ -1,0 +1,128 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_communication_app/Data_layer/repository/Profile Repository/profile.dart';
+import 'package:smart_communication_app/Data_layer/repository/Profile Repository/user_profile.dart';
+import 'package:smart_communication_app/Data_layer/service/Voice Assistance Service/voice_assistance.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
+
+import 'fakes.dart';
+import 'test_helpers.dart';
+
+void main() {
+  late FakeTextToSpeechExternal tts;
+  late VoiceAssistanceService service;
+
+  setUp(() {
+    tts = FakeTextToSpeechExternal();
+    service = VoiceAssistanceService(tts);
+  });
+
+  group('VoiceAssistanceService priority', () {
+    test('equal or lower priority waits, in priority order', () async {
+      service.speak('reminder', priority: SpeechPriority.reminder);
+      await settle();
+      service.speak('normal', priority: SpeechPriority.normal);
+      service.speak('message', priority: SpeechPriority.message);
+      service.speak('reminder 2', priority: SpeechPriority.reminder);
+      await settle();
+      expect(tts.spoken, ['reminder']);
+
+      for (var i = 0; i < 3; i++) {
+        tts.finishCurrent();
+        await settle();
+      }
+      expect(tts.spoken, ['reminder', 'reminder 2', 'message', 'normal']);
+    });
+
+    test('a safety warning interrupts normal speech immediately', () async {
+      service.speak('long message', priority: SpeechPriority.message);
+      await settle();
+      service.speak('Emergency!', priority: SpeechPriority.emergency);
+      await settle();
+      expect(tts.spoken, ['long message', 'Emergency!']);
+      expect(service.current!.priority, SpeechPriority.emergency);
+    });
+
+    test('stop clears the queue; replay repeats the last item', () async {
+      service.speak('first');
+      service.speak('second');
+      await settle();
+      await service.stop();
+      await settle();
+      expect(service.isSpeaking, isFalse);
+      expect(tts.spoken, ['first']);
+
+      await service.replay();
+      await settle();
+      expect(tts.spoken, ['first', 'first']);
+    });
+
+    test(
+      'a failed utterance marks voice as unavailable until it works',
+      () async {
+        tts.failNext = true;
+        service.speak('hello');
+        await settle();
+        expect(service.isUnavailable, isTrue);
+
+        service.speak('again');
+        await settle();
+        tts.finishCurrent();
+        await settle();
+        expect(service.isUnavailable, isFalse);
+      },
+    );
+
+    test('falls back to English when no Malay voice is installed', () async {
+      tts.availableLanguages = {'en-US'};
+      expect(await service.setLanguage('ms'), isTrue);
+      expect(tts.language, 'en-US');
+
+      tts.availableLanguages = {};
+      expect(await service.setLanguage('ms'), isFalse);
+      expect(service.isUnavailable, isTrue);
+    });
+  });
+
+  group('VoiceAssistanceViewModel', () {
+    late ProfileRepository profiles;
+    late VoiceAssistanceViewModel viewModel;
+
+    setUp(() async {
+      profiles = ProfileRepository(await createTestDatabase());
+      viewModel = VoiceAssistanceViewModel(service, profiles)
+        ..attachUser('elder-1');
+    });
+
+    test('scam warning is spoken before the suspicious content', () async {
+      viewModel.announceScamWarning(
+        'Warning: possible scam',
+        suspiciousContent: 'Send your OTP now',
+      );
+      await settle();
+      tts.finishCurrent();
+      await settle();
+      expect(tts.spoken, ['Warning: possible scam', 'Send your OTP now']);
+    });
+
+    test(
+      'suspicious content is not read when automatic reading is off',
+      () async {
+        await viewModel.setAutomaticReading(false);
+        viewModel.announceScamWarning(
+          'Warning: possible scam',
+          suspiciousContent: 'Send your OTP now',
+        );
+        await settle();
+        tts.finishCurrent();
+        await settle();
+        expect(tts.spoken, ['Warning: possible scam']);
+      },
+    );
+
+    test('speech rate is applied and saved to the profile', () async {
+      await viewModel.setSpeechRate(SpeechRate.slow);
+      expect(tts.speechRate, SpeechRate.slow.engineRate);
+      expect(profiles.getProfile('elder-1').speechRate, SpeechRate.slow);
+    });
+  });
+}
