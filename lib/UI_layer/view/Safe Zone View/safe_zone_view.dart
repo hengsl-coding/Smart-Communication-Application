@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../l10n/l10n_extensions.dart';
+import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import '../../viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import '../Smart Reminder View/reminder_text.dart';
 import 'safe_zone_form_view.dart';
@@ -15,6 +16,20 @@ class SafeZoneView extends StatelessWidget {
   const SafeZoneView({super.key, required this.elderlyUserId});
 
   final String elderlyUserId;
+
+  /// Who receives a Safe-Zone alert (FR2.9, FR2.10).
+  static String _caregiverAlertText(BuildContext context) {
+    final l10n = context.l10n;
+    final links = context.watch<CaregiverLinkViewModel>();
+    if (!links.isAvailable) return l10n.caregiverAlertsPending;
+    final names = [
+      for (final link in links.links)
+        if (link.isAccepted && link.safeZoneAlertEnabled) link.caregiverName,
+    ];
+    return names.isEmpty
+        ? l10n.safeZoneNoCaregiverAlerts
+        : l10n.safeZoneCaregiverAlerts(names.join(', '));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +159,7 @@ class SafeZoneView extends StatelessWidget {
             style: textTheme.bodyLarge,
           ),
           const SizedBox(height: 8),
-          Text(l10n.caregiverAlertsPending, style: textTheme.bodyMedium),
+          Text(_caregiverAlertText(context), style: textTheme.bodyMedium),
           if (viewModel.exitEvents.isNotEmpty) ...[
             const Divider(height: 32),
             Text(l10n.safeZoneHistoryTitle, style: textTheme.titleMedium),

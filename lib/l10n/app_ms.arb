@@ -167,7 +167,7 @@
   "startMonitoringSwitch": "Mula pemantauan sekarang",
   "safeZoneSaved": "Zon Selamat berjaya disimpan.",
   "monitoringSwitch": "Pemantauan Zon Selamat",
-  "monitoringOnHint": "Memeriksa lokasi anda setiap 15 saat semasa aplikasi dibuka",
+  "monitoringOnHint": "Menyemak lokasi anda setiap 15 saat, juga semasa anda menggunakan aplikasi lain. Ia berhenti jika anda menutup aplikasi daripada senarai aplikasi terkini.",
   "monitoringOffHint": "Pemantauan dimatikan",
   "statusInside": "Anda berada di dalam {name}",
   "statusLeaving": "Anda mungkin meninggalkan {name}. Sedang memeriksa…",
@@ -215,7 +215,7 @@
   "statusOff": "Mati",
   "fallDetectionTitle": "Pengesanan jatuh",
   "fallDetectionSwitch": "Kesan kemungkinan jatuh",
-  "fallDetectionHint": "Menggunakan penderia gerakan telefon semasa aplikasi dibuka. Jika kemungkinan jatuh dikesan, anda ada 15 saat untuk menjawab sebelum bantuan diminta.",
+  "fallDetectionHint": "Menggunakan penderia gerakan telefon, juga semasa anda menggunakan aplikasi lain (pemberitahuan menunjukkan ia dihidupkan). Ia berhenti jika anda menutup aplikasi daripada senarai aplikasi terkini. Jika kemungkinan jatuh dikesan, anda ada 15 saat untuk menjawab sebelum bantuan diminta.",
   "fallDetectionDisclaimer": "Ini ialah bantuan keselamatan, bukan peranti perubatan. Ia mungkin terlepas sesetengah kejadian jatuh atau bertindak balas kepada gerakan lain.",
   "motionSensorsUnavailable": "Penderia gerakan tidak tersedia pada telefon ini.",
   "motionCheckTitle": "Semakan gerakan",
@@ -358,5 +358,11 @@
   "placementTrouserPocket": "Poket seluar",
   "placementHand": "Di tangan",
   "placementWaistBag": "Beg pinggang",
-  "placementShirtPocket": "Poket baju"
+  "placementShirtPocket": "Poket baju",
+  "backgroundMonitoringTitle": "Pemantauan keselamatan dihidupkan",
+  "backgroundMonitoringBoth": "Pengesanan jatuh dan Zon Selamat terus berfungsi semasa anda menggunakan aplikasi lain.",
+  "backgroundMonitoringFall": "Pengesanan jatuh terus berfungsi semasa anda menggunakan aplikasi lain.",
+  "backgroundMonitoringSafeZone": "Zon Selamat terus disemak semasa anda menggunakan aplikasi lain.",
+  "safeZoneNoCaregiverAlerts": "Belum ada penjaga yang menerima amaran Zon Selamat. Pautkan akaun penjaga dari Kenalan anda.",
+  "safeZoneCaregiverAlerts": "Jika anda keluar, {names} akan menerima amaran dalam aplikasi mereka."
 }

@@ -562,7 +562,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get monitoringOnHint =>
-      'Memeriksa lokasi anda setiap 15 saat semasa aplikasi dibuka';
+      'Menyemak lokasi anda setiap 15 saat, juga semasa anda menggunakan aplikasi lain. Ia berhenti jika anda menutup aplikasi daripada senarai aplikasi terkini.';
 
   @override
   String get monitoringOffHint => 'Pemantauan dimatikan';
@@ -739,7 +739,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get fallDetectionHint =>
-      'Menggunakan penderia gerakan telefon semasa aplikasi dibuka. Jika kemungkinan jatuh dikesan, anda ada 15 saat untuk menjawab sebelum bantuan diminta.';
+      'Menggunakan penderia gerakan telefon, juga semasa anda menggunakan aplikasi lain (pemberitahuan menunjukkan ia dihidupkan). Ia berhenti jika anda menutup aplikasi daripada senarai aplikasi terkini. Jika kemungkinan jatuh dikesan, anda ada 15 saat untuk menjawab sebelum bantuan diminta.';
 
   @override
   String get fallDetectionDisclaimer =>
@@ -1255,4 +1255,28 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get placementShirtPocket => 'Poket baju';
+
+  @override
+  String get backgroundMonitoringTitle => 'Pemantauan keselamatan dihidupkan';
+
+  @override
+  String get backgroundMonitoringBoth =>
+      'Pengesanan jatuh dan Zon Selamat terus berfungsi semasa anda menggunakan aplikasi lain.';
+
+  @override
+  String get backgroundMonitoringFall =>
+      'Pengesanan jatuh terus berfungsi semasa anda menggunakan aplikasi lain.';
+
+  @override
+  String get backgroundMonitoringSafeZone =>
+      'Zon Selamat terus disemak semasa anda menggunakan aplikasi lain.';
+
+  @override
+  String get safeZoneNoCaregiverAlerts =>
+      'Belum ada penjaga yang menerima amaran Zon Selamat. Pautkan akaun penjaga dari Kenalan anda.';
+
+  @override
+  String safeZoneCaregiverAlerts(String names) {
+    return 'Jika anda keluar, $names akan menerima amaran dalam aplikasi mereka.';
+  }
 }

@@ -180,14 +180,20 @@ overwrite the AI subsystem's `user_profiles`.
 
 ## Known prototype limitations
 
-- **Safe-Zone monitoring runs while the app is open.** geolocator's Android
-  foreground-service mode delivers no locations on Android 15/16
-  ([flutter-geolocator #1739](https://github.com/baseflow/flutter-geolocator/issues/1739),
-  reproduced on the Android 16 emulator), so background monitoring is left as
-  future work, as allowed by Chapter 3 §3.1.2.
-- **Fall detection also runs while the app is open** (Android 9+ stops sensor
-  events to background apps; Chapter 3 §3.1.1 allows reporting this limitation).
-  It is off until the user turns it on under Home → Fall detection.
+- **Background monitoring stops when the app is closed.** While fall detection
+  or Safe-Zone monitoring is on, a foreground service with an ongoing "Safety
+  monitoring is on" notification (types *health* and, for the Safe Zone,
+  *location*) keeps both working when the user switches to other apps
+  (Chapter 3 §3.1.1, §3.1.2). A possible fall then shows an urgent
+  notification and the prompt is spoken; tapping it opens the countdown, and
+  the alarm still sounds when the countdown runs out. Verified on the
+  Android 16 emulator with the launcher in front. The checks run in the app
+  itself, so swiping the app away from the recent-apps list stops the service
+  (`stopWithTask`). Fall detection is off until the user turns it on under
+  Home → Fall detection. (geolocator's own foreground mode delivers no
+  locations on Android 15/16 —
+  [flutter-geolocator #1739](https://github.com/baseflow/flutter-geolocator/issues/1739) —
+  hence the separate service.)
 - **Fall thresholds are starting values** (impact 24.5 m/s² ≈ 2.5 g, rotation
   3 rad/s within 1 s, then 2 s of reduced movement). They are meant to be
   calibrated with the controlled trials of Chapter 3 §3.1.1; the Fall detection

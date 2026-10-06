@@ -81,6 +81,10 @@ class NotificationService {
   static const int safeZoneAlertId = 1;
   static const int emergencyAlarmId = 0;
 
+  /// Possible-fall prompt shown when the app is in the background. Well
+  /// above the ids reminders use in practice.
+  static const int possibleFallAlertId = 99990;
+
   Future<void> showSafetyAlert({
     required int id,
     required String title,

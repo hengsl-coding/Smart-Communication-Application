@@ -13,6 +13,7 @@ import '../../../Data_layer/repository/Settings Repository/settings.dart';
 import '../../../Data_layer/service/Alarm Service/alarm.dart';
 import '../../../Data_layer/service/Location Service/location.dart';
 import '../../../Data_layer/service/Motion Sensor Service/motion_sensor.dart';
+import '../../../Data_layer/service/Notification Service/notification.dart';
 import '../../../Data_layer/service/Voice Assistance Service/voice_assistance.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -65,6 +66,8 @@ class EmergencyViewModel extends ChangeNotifier {
     required this._alarmService,
     required this._voiceAssistanceService,
     required this._strings,
+    this._notificationService,
+    this._isAppInForeground,
     FallDetectionConfig fallDetectionConfig = const FallDetectionConfig(),
     this._uuid = const Uuid(),
     this._now = DateTime.now,
@@ -78,6 +81,10 @@ class EmergencyViewModel extends ChangeNotifier {
   final AlarmService _alarmService;
   final VoiceAssistanceService _voiceAssistanceService;
   final AppLocalizations Function() _strings;
+
+  /// Shows the possible-fall prompt when the app is not on screen.
+  final NotificationService? _notificationService;
+  final bool Function()? _isAppInForeground;
   final FallDetector _fallDetector;
   final Uuid _uuid;
   final DateTime Function() _now;
@@ -185,6 +192,7 @@ class EmergencyViewModel extends ChangeNotifier {
   void confirmSafe() {
     if (_phase != EmergencyPhase.confirmingFall) return;
     _countdown?.cancel();
+    _clearFallPrompt();
     _resetEmergency();
     notifyListeners();
     _voiceAssistanceService.speak(
@@ -225,11 +233,31 @@ class EmergencyViewModel extends ChangeNotifier {
     _secondsRemaining = fallConfirmationSeconds;
     _countdown = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
     notifyListeners();
+    final l10n = _strings();
     _voiceAssistanceService.speak(
-      _strings().possibleFallPrompt(fallConfirmationSeconds),
+      l10n.possibleFallPrompt(fallConfirmationSeconds),
       priority: SpeechPriority.emergency,
     );
+    final inForeground = _isAppInForeground?.call() ?? true;
+    if (!inForeground) {
+      // The countdown screen opens when the notification is tapped.
+      unawaited(
+        _notificationService
+            ?.showSafetyAlert(
+              id: NotificationService.possibleFallAlertId,
+              title: l10n.possibleFallTitle,
+              body: l10n.possibleFallPrompt(fallConfirmationSeconds),
+            )
+            .catchError((Object e) => debugPrint('Fall prompt failed: $e')),
+      );
+    }
   }
+
+  void _clearFallPrompt() => unawaited(
+    _notificationService
+        ?.cancel(NotificationService.possibleFallAlertId)
+        .catchError((Object e) => debugPrint('Fall prompt not cleared: $e')),
+  );
 
   void _tick() {
     if (_phase != EmergencyPhase.confirmingFall) return;
@@ -255,6 +283,7 @@ class EmergencyViewModel extends ChangeNotifier {
     final userId = _elderlyUserId;
     if (userId == null) return;
     final triggeredAt = _now();
+    _clearFallPrompt();
     _phase = EmergencyPhase.active;
     _type = type;
     _isProcessing = true;

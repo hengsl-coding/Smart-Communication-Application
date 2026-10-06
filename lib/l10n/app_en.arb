@@ -304,7 +304,7 @@
   "startMonitoringSwitch": "Start monitoring now",
   "safeZoneSaved": "Safe Zone saved successfully.",
   "monitoringSwitch": "Safe-Zone monitoring",
-  "monitoringOnHint": "Checking your location every 15 seconds while the app is open",
+  "monitoringOnHint": "Checking your location every 15 seconds, also while you use other apps. It stops if you close the app from the recent-apps list.",
   "monitoringOffHint": "Monitoring is off",
   "statusInside": "You are inside {name}",
   "@statusInside": {
@@ -422,7 +422,7 @@
   "statusOff": "Off",
   "fallDetectionTitle": "Fall detection",
   "fallDetectionSwitch": "Detect possible falls",
-  "fallDetectionHint": "Uses the phone's motion sensors while the app is open. If a possible fall is detected, you have 15 seconds to answer before help is requested.",
+  "fallDetectionHint": "Uses the phone's motion sensors, also while you use other apps (a notification shows it is on). It stops if you close the app from the recent-apps list. If a possible fall is detected, you have 15 seconds to answer before help is requested.",
   "fallDetectionDisclaimer": "This is a safety aid, not a medical device. It may miss some falls or react to other movements.",
   "motionSensorsUnavailable": "Motion sensors are not available on this phone.",
   "motionCheckTitle": "Motion check",
@@ -801,5 +801,18 @@
   "placementTrouserPocket": "Trouser pocket",
   "placementHand": "In the hand",
   "placementWaistBag": "Waist bag",
-  "placementShirtPocket": "Shirt pocket"
+  "placementShirtPocket": "Shirt pocket",
+  "backgroundMonitoringTitle": "Safety monitoring is on",
+  "backgroundMonitoringBoth": "Fall detection and the Safe Zone keep working while you use other apps.",
+  "backgroundMonitoringFall": "Fall detection keeps working while you use other apps.",
+  "backgroundMonitoringSafeZone": "The Safe Zone keeps being checked while you use other apps.",
+  "safeZoneNoCaregiverAlerts": "No caregiver gets Safe-Zone alerts yet. Link a caregiver account from your Contacts.",
+  "safeZoneCaregiverAlerts": "If you leave, {names} will get an alert in their app.",
+  "@safeZoneCaregiverAlerts": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  }
 }

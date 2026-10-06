@@ -561,7 +561,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get monitoringOnHint =>
-      'Checking your location every 15 seconds while the app is open';
+      'Checking your location every 15 seconds, also while you use other apps. It stops if you close the app from the recent-apps list.';
 
   @override
   String get monitoringOffHint => 'Monitoring is off';
@@ -739,7 +739,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fallDetectionHint =>
-      'Uses the phone\'s motion sensors while the app is open. If a possible fall is detected, you have 15 seconds to answer before help is requested.';
+      'Uses the phone\'s motion sensors, also while you use other apps (a notification shows it is on). It stops if you close the app from the recent-apps list. If a possible fall is detected, you have 15 seconds to answer before help is requested.';
 
   @override
   String get fallDetectionDisclaimer =>
@@ -1253,4 +1253,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placementShirtPocket => 'Shirt pocket';
+
+  @override
+  String get backgroundMonitoringTitle => 'Safety monitoring is on';
+
+  @override
+  String get backgroundMonitoringBoth =>
+      'Fall detection and the Safe Zone keep working while you use other apps.';
+
+  @override
+  String get backgroundMonitoringFall =>
+      'Fall detection keeps working while you use other apps.';
+
+  @override
+  String get backgroundMonitoringSafeZone =>
+      'The Safe Zone keeps being checked while you use other apps.';
+
+  @override
+  String get safeZoneNoCaregiverAlerts =>
+      'No caregiver gets Safe-Zone alerts yet. Link a caregiver account from your Contacts.';
+
+  @override
+  String safeZoneCaregiverAlerts(String names) {
+    return 'If you leave, $names will get an alert in their app.';
+  }
 }

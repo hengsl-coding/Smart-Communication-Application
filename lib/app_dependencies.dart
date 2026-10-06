@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -8,6 +9,7 @@ import 'l10n/app_localizations.dart';
 
 import 'External_services/AI Subsystem/ai_subsystem.dart';
 import 'External_services/Firebase/firebase.dart';
+import 'External_services/Foreground Service/fs.dart';
 import 'External_services/Local Storage/ls.dart';
 import 'External_services/Local Notifications/ln.dart';
 import 'External_services/Location Services/gl.dart';
@@ -26,6 +28,7 @@ import 'Data_layer/service/Notification Service/notification.dart';
 import 'Data_layer/service/Location Service/location.dart';
 import 'Data_layer/service/Motion Sensor Service/motion_sensor.dart';
 import 'Data_layer/service/Alarm Service/alarm.dart';
+import 'Data_layer/service/Background Monitoring Service/background_monitoring.dart';
 import 'Data_layer/service/AI Integration Service/ai_integration.dart';
 import 'Data_layer/service/Voice Assistance Service/voice_assistance.dart';
 
@@ -82,9 +85,13 @@ class AppDependencies {
     LocationExternal? locationExternal,
     MotionSensorsExternal? motionSensorsExternal,
     AiSubsystemExternal? aiSubsystemExternal,
+    ForegroundServiceExternal? foregroundServiceExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
     this.firebaseExternal,
   }) {
+    _backgroundMonitoringService = BackgroundMonitoringService(
+      foregroundServiceExternal ?? ForegroundServiceExternal(),
+    );
     final localStorageExternal = LocalStorageExternal(preferences);
 
     final localDatabaseService = LocalDatabaseService(localStorageExternal);
@@ -187,6 +194,9 @@ class AppDependencies {
       alarmService: alarmService,
       voiceAssistanceService: voiceAssistanceService,
       strings: () => lookupAppLocalizations(languageViewModel.locale),
+      notificationService: notificationService,
+      isAppInForeground: () =>
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
     );
     voiceCommandViewModel = VoiceCommandViewModel(
       aiIntegrationService: aiIntegrationService,
@@ -211,6 +221,10 @@ class AppDependencies {
     // Session-scoped ViewModels follow the signed-in user.
     authViewModel.addListener(_syncSignedInUser);
     languageViewModel.addListener(_syncLanguage);
+    // Keep monitoring alive in the background while it is switched on.
+    emergencyViewModel.addListener(_syncBackgroundMonitoring);
+    safeZoneViewModel.addListener(_syncBackgroundMonitoring);
+    languageViewModel.addListener(_syncBackgroundMonitoring);
   }
 
   /// Creates the dependencies, prepares device services and restores any
@@ -273,6 +287,7 @@ class AppDependencies {
   late final SafetyEventRepository _safetyEventRepository;
   late final CalibrationTrialRepository _calibrationTrialRepository;
   late final CloudSyncService? _cloudSyncService;
+  late final BackgroundMonitoringService _backgroundMonitoringService;
   String? _attachedUserId;
   AppLanguage? _syncedLanguage;
 
@@ -355,6 +370,30 @@ class AppDependencies {
       unawaited(reminderViewModel.rescheduleNotifications());
       unawaited(_safetyEventRepository.republishRecent(elderlyUserId));
     }
+  }
+
+  /// Runs the foreground service while fall detection or Safe-Zone
+  /// monitoring is on for a signed-in elderly user (Chapter 3 §3.1.1,
+  /// §3.1.2), so both keep working when the user switches apps.
+  void _syncBackgroundMonitoring() {
+    final user = authViewModel.currentUser;
+    final isElderly = user != null && user.isElderly;
+    final needs = MonitoringNeeds(
+      fallDetection: isElderly && emergencyViewModel.isMonitoringFalls,
+      safeZone: isElderly && safeZoneViewModel.isMonitoring,
+    );
+    final l10n = lookupAppLocalizations(languageViewModel.locale);
+    unawaited(
+      _backgroundMonitoringService.update(
+        needs,
+        title: l10n.backgroundMonitoringTitle,
+        text: needs.fallDetection && needs.safeZone
+            ? l10n.backgroundMonitoringBoth
+            : needs.fallDetection
+            ? l10n.backgroundMonitoringFall
+            : l10n.backgroundMonitoringSafeZone,
+      ),
+    );
   }
 
   Future<void> _syncLanguage() async {

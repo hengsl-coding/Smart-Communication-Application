@@ -3,6 +3,16 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
 
+    <!-- Keeps fall detection (motion sensors) and the Safe Zone (location)
+         running when the user switches to another app: a foreground service
+         with an ongoing notification. HIGH_SAMPLING_RATE_SENSORS is what
+         Android 14+ requires for a "health" foreground service. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+
     <!-- Smart Reminder Notification -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
@@ -19,6 +29,13 @@
         android:label="Smart Communication"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Safety monitoring service. It stops when the app is closed from
+             the recent apps list, because the monitoring runs in the app. -->
+        <service
+            android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
+            android:foregroundServiceType="health|location"
+            android:stopWithTask="true"
+            android:exported="false"/>
         <!-- FCM safety alerts use the high-importance channel. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"

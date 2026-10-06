@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:smart_communication_app/External_services/Foreground Service/fs.dart';
 import 'package:smart_communication_app/External_services/Local Notifications/ln.dart';
 import 'package:smart_communication_app/External_services/Location Services/gl.dart';
 import 'package:smart_communication_app/External_services/Motion Sensors/ms.dart';
@@ -212,6 +213,33 @@ class FakePhoneDiallerExternal extends PhoneDiallerExternal {
     dialled.add(phoneNumber);
     return true;
   }
+}
+
+/// Records the foreground service instead of starting it.
+class FakeForegroundServiceExternal extends ForegroundServiceExternal {
+  bool running = false;
+  bool usesLocation = false;
+  String? text;
+  int starts = 0;
+
+  @override
+  Future<bool> get isRunning async => running;
+
+  @override
+  Future<bool> start({
+    required String title,
+    required String text,
+    required bool useLocation,
+  }) async {
+    starts++;
+    running = true;
+    usesLocation = useLocation;
+    this.text = text;
+    return true;
+  }
+
+  @override
+  Future<void> stop() async => running = false;
 }
 
 /// A reading [metresNorth] of Kuala Lumpur city centre.

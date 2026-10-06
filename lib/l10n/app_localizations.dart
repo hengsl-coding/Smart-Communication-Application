@@ -1103,7 +1103,7 @@ abstract class AppLocalizations {
   /// No description provided for @monitoringOnHint.
   ///
   /// In en, this message translates to:
-  /// **'Checking your location every 15 seconds while the app is open'**
+  /// **'Checking your location every 15 seconds, also while you use other apps. It stops if you close the app from the recent-apps list.'**
   String get monitoringOnHint;
 
   /// No description provided for @monitoringOffHint.
@@ -1391,7 +1391,7 @@ abstract class AppLocalizations {
   /// No description provided for @fallDetectionHint.
   ///
   /// In en, this message translates to:
-  /// **'Uses the phone\'s motion sensors while the app is open. If a possible fall is detected, you have 15 seconds to answer before help is requested.'**
+  /// **'Uses the phone\'s motion sensors, also while you use other apps (a notification shows it is on). It stops if you close the app from the recent-apps list. If a possible fall is detected, you have 15 seconds to answer before help is requested.'**
   String get fallDetectionHint;
 
   /// No description provided for @fallDetectionDisclaimer.
@@ -2251,6 +2251,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shirt pocket'**
   String get placementShirtPocket;
+
+  /// No description provided for @backgroundMonitoringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety monitoring is on'**
+  String get backgroundMonitoringTitle;
+
+  /// No description provided for @backgroundMonitoringBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Fall detection and the Safe Zone keep working while you use other apps.'**
+  String get backgroundMonitoringBoth;
+
+  /// No description provided for @backgroundMonitoringFall.
+  ///
+  /// In en, this message translates to:
+  /// **'Fall detection keeps working while you use other apps.'**
+  String get backgroundMonitoringFall;
+
+  /// No description provided for @backgroundMonitoringSafeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'The Safe Zone keeps being checked while you use other apps.'**
+  String get backgroundMonitoringSafeZone;
+
+  /// No description provided for @safeZoneNoCaregiverAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'No caregiver gets Safe-Zone alerts yet. Link a caregiver account from your Contacts.'**
+  String get safeZoneNoCaregiverAlerts;
+
+  /// No description provided for @safeZoneCaregiverAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'If you leave, {names} will get an alert in their app.'**
+  String safeZoneCaregiverAlerts(String names);
 }
 
 class _AppLocalizationsDelegate
