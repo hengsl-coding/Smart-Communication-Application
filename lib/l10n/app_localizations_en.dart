@@ -930,17 +930,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultToAiLabel => 'Result returned';
 
   @override
-  String get simulateScamWarningButton => 'Simulate a scam warning';
-
-  @override
-  String get demoScamWarning =>
-      'Warning. This message may be a scam. Do not share your bank details or one-time password.';
-
-  @override
-  String get demoScamMessage =>
-      'Your bank account is locked. Reply with your PIN to unlock it.';
-
-  @override
   String get exampleCallDaughter => 'Call my daughter';
 
   @override
@@ -1535,4 +1524,145 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatbotClearBody => 'Delete all messages in this chat?';
+
+  @override
+  String get tileScamCheck => 'Scam check';
+
+  @override
+  String get scamCheckTitle => 'Check for scams';
+
+  @override
+  String get scamCheckIntro =>
+      'Not sure about a message or a call? Paste the message, enter who sent it or who called, or choose a screenshot. The app only gives advice: it never replies, blocks or pays for you.';
+
+  @override
+  String get scamMessageLabel => 'Message';
+
+  @override
+  String get scamMessageHint => 'Paste or type the message here';
+
+  @override
+  String get pasteButton => 'Paste';
+
+  @override
+  String get scamSenderLabel => 'Sender or caller (optional)';
+
+  @override
+  String get scamSenderHint => 'Phone number or name';
+
+  @override
+  String get scamCheckButton => 'Check now';
+
+  @override
+  String get scamScreenshotButton => 'Check a screenshot';
+
+  @override
+  String get scamAnalysisCompleted =>
+      'Scam analysis completed. Please review the detected risk level.';
+
+  @override
+  String get scamRiskHigh => 'High risk';
+
+  @override
+  String get scamRiskMedium => 'Medium risk';
+
+  @override
+  String get scamRiskLow => 'Low risk';
+
+  @override
+  String get scamHighWarning =>
+      'High scam risk detected. Do not share money, OTPs, passwords, or personal information.';
+
+  @override
+  String get scamMediumWarning =>
+      'Possible scam. Do not reply, click links or pay until you have checked with someone you trust.';
+
+  @override
+  String get scamLowWarning =>
+      'Low scam risk detected. Please remain cautious when communicating with unknown contacts.';
+
+  @override
+  String get scamReasonsTitle => 'Why:';
+
+  @override
+  String get scamReasonSensitive =>
+      'It asks for an OTP, PIN, password or personal details.';
+
+  @override
+  String get scamReasonMoney => 'It asks you to pay or transfer money.';
+
+  @override
+  String get scamReasonUrgent =>
+      'It rushes or threatens you (urgent, blocked account, police).';
+
+  @override
+  String get scamReasonPrize => 'It promises a prize or reward.';
+
+  @override
+  String get scamReasonLoan => 'It offers a loan, an investment or easy money.';
+
+  @override
+  String get scamReasonImpersonation =>
+      'It claims to be from a bank, agency or courier.';
+
+  @override
+  String get scamReasonVerify =>
+      'It asks you to click, log in or verify your account.';
+
+  @override
+  String get scamReasonLink => 'It contains a link.';
+
+  @override
+  String get scamReasonOddLink => 'The link is shortened or looks unusual.';
+
+  @override
+  String get scamReasonUnknownNumber =>
+      'It contains a phone number that is not one of your contacts.';
+
+  @override
+  String get scamReasonUnknownSender =>
+      'The sender or caller is not one of your trusted contacts.';
+
+  @override
+  String get scamReasonForeign => 'The number is from overseas.';
+
+  @override
+  String get scamReasonHidden => 'The number is hidden or unknown.';
+
+  @override
+  String scamMatchedWords(String words) {
+    return 'Found: $words';
+  }
+
+  @override
+  String scamTrustedSender(String name) {
+    return '$name is one of your trusted contacts.';
+  }
+
+  @override
+  String scamAskContact(String name) {
+    return 'Ask $name for help';
+  }
+
+  @override
+  String get scamScreenshotTextTitle => 'Text read from the screenshot';
+
+  @override
+  String get scamScreenshotUnreadable =>
+      'Unable to extract sufficient text from this screenshot. Please try another image or enter the content manually.';
+
+  @override
+  String get scamUnavailable =>
+      'Scam detection is currently unavailable. Please try again.';
+
+  @override
+  String get scamInsufficient =>
+      'There is not enough information to analyse this communication. Please provide additional content.';
+
+  @override
+  String get scamHistoryTitle => 'Recent checks';
+
+  @override
+  String get scamReasonPersonal =>
+      'It asks for personal details such as your name, address or birth date.';
 }

@@ -1,0 +1,453 @@
+import '../../service/Text Preprocessing Service/text_preprocessing.dart';
+
+/// What was submitted for checking (FR04_1).
+enum ScamSourceType {
+  message('MESSAGE'),
+  caller('CALLER'),
+  screenshot('SCREENSHOT');
+
+  const ScamSourceType(this.code);
+
+  final String code;
+}
+
+enum ScamRiskLevel {
+  low('LOW_RISK'),
+  medium('MEDIUM_RISK'),
+  high('HIGH_RISK');
+
+  const ScamRiskLevel(this.code);
+
+  final String code;
+}
+
+/// One kind of scam sign (FR04_5). [weight] is added to the risk score
+/// once, however many of its words appear.
+enum ScamIndicator {
+  sensitiveDetails('OTP_OR_PASSWORD', 4),
+  moneyRequest('MONEY_REQUEST', 3),
+  personalInfo('PERSONAL_INFORMATION', 2),
+  urgencyOrThreat('URGENT_OR_THREAT', 2),
+  prizeOrReward('PRIZE_OR_REWARD', 2),
+
+  /// Loans, investments, jobs and other easy-money offers.
+  loanOrInvestment('LOAN_OR_INVESTMENT', 2),
+  impersonation('IMPERSONATION', 1),
+  verifyOrClick('VERIFY_OR_CLICK', 1),
+  link('SUSPICIOUS_LINK', 2),
+  shortOrOddLink('SHORTENED_OR_UNUSUAL_LINK', 1),
+  unknownNumber('UNKNOWN_PHONE_NUMBER', 1),
+  unknownSender('UNKNOWN_SENDER', 1),
+  foreignNumber('FOREIGN_NUMBER', 2),
+  hiddenNumber('HIDDEN_NUMBER', 2);
+
+  const ScamIndicator(this.code, this.weight);
+
+  final String code;
+  final int weight;
+}
+
+/// The result of one check.
+class ScamAnalysis {
+  const ScamAnalysis({
+    required this.sourceType,
+    required this.indicators,
+    required this.matchedWords,
+    required this.riskScore,
+    required this.riskLevel,
+    required this.senderIsTrusted,
+    this.trustedSenderName,
+  });
+
+  final ScamSourceType sourceType;
+  final List<ScamIndicator> indicators;
+
+  /// The words and links that triggered the indicators (for the reasons).
+  final List<String> matchedWords;
+  final int riskScore;
+  final ScamRiskLevel riskLevel;
+  final bool senderIsTrusted;
+  final String? trustedSenderName;
+
+  /// The strongest sign, stored as `matchedCategory`.
+  ScamIndicator? get mainIndicator => indicators.isEmpty
+      ? null
+      : (indicators.toList()..sort((a, b) => b.weight - a.weight)).first;
+}
+
+/// Thrown when there is not enough to analyse (E3, M6).
+class InsufficientContentException implements Exception {
+  const InsufficientContentException();
+}
+
+/// A trusted contact as the detector needs it.
+typedef TrustedSender = ({String name, String phoneNumber});
+
+/// Rule-based scam risk scoring (Heng Siang Lun, Chapter 3 §3.1.3
+/// algorithm 5, UC-04, FR04_1 – FR04_8): keyword groups in English and
+/// Bahasa Melayu, links, phone numbers and the sender, each adding to a risk
+/// score that is classified Low / Medium / High.
+///
+/// A trusted sender lowers the score, but a request for an OTP, password or
+/// money still warns: scammers can copy a family member's name.
+class ScamDetector {
+  ScamDetector({TextPreprocessingService? preprocessing})
+    : _preprocessing = preprocessing ?? TextPreprocessingService();
+
+  final TextPreprocessingService _preprocessing;
+
+  /// Score at or above which the risk is Medium / High (FR04_7).
+  static const int mediumThreshold = 3;
+  static const int highThreshold = 6;
+
+  static const Map<ScamIndicator, List<String>> keywords = {
+    ScamIndicator.sensitiveDetails: [
+      'otp',
+      'tac',
+      'pin',
+      'password',
+      'passcode',
+      'verification code',
+      'security code',
+      'one time password',
+      'ic number',
+      'mykad',
+      'card number',
+      'cvv',
+      'bank account number',
+      'account number',
+      'login details',
+      'username',
+      'kata laluan',
+      'kod pengesahan',
+      'kod keselamatan',
+      'nombor kad pengenalan',
+      'nombor akaun',
+      'nombor kad',
+      'butiran log masuk',
+    ],
+    ScamIndicator.moneyRequest: [
+      'transfer',
+      'bank in',
+      'banking in',
+      'pay',
+      'payment',
+      'deposit',
+      'send money',
+      'processing fee',
+      'admin fee',
+      'fee',
+      'top up',
+      'gift card',
+      'lend me',
+      'borrow',
+      'pindahkan',
+      'pinjamkan',
+      'pindah wang',
+      'bayar',
+      'bayaran',
+      'deposit',
+      'yuran',
+      'denda',
+      'hantar wang',
+      'masukkan wang',
+      'duit',
+    ],
+    ScamIndicator.personalInfo: [
+      'full name',
+      'address',
+      'date of birth',
+      'personal details',
+      'personal information',
+      'nama penuh',
+      'alamat',
+      'tarikh lahir',
+      'maklumat peribadi',
+    ],
+    ScamIndicator.urgencyOrThreat: [
+      'urgent',
+      'immediately',
+      'right now',
+      'act now',
+      'within 24 hours',
+      'today only',
+      'last chance',
+      'account blocked',
+      'account suspended',
+      'account frozen',
+      'blocked',
+      'suspended',
+      'frozen',
+      'arrest',
+      'warrant',
+      'police',
+      'court',
+      'legal action',
+      'money laundering',
+      'segera',
+      'sekarang juga',
+      'dalam masa 24 jam',
+      'disekat',
+      'digantung',
+      'dibekukan',
+      'tangkap',
+      'waran',
+      'polis',
+      'mahkamah',
+      'tindakan undang undang',
+      'pengubahan wang haram',
+    ],
+    ScamIndicator.prizeOrReward: [
+      'prize',
+      'winner',
+      'you won',
+      'you have won',
+      'congratulations',
+      'lucky draw',
+      'reward',
+      'free gift',
+      'cash prize',
+      'claim',
+      'hadiah',
+      'menang',
+      'tahniah',
+      'cabutan bertuah',
+      'ganjaran',
+      'tuntut',
+    ],
+    ScamIndicator.loanOrInvestment: [
+      'loan',
+      'investment',
+      'invest',
+      'guaranteed return',
+      'high return',
+      'profit',
+      'crypto',
+      'bitcoin',
+      'forex',
+      'earn',
+      'work from home',
+      'working from home',
+      'part time job',
+      'commission',
+      'kerja dari rumah',
+      'kerja sambilan',
+      'komisen',
+      'pinjaman',
+      'pelaburan',
+      'pulangan',
+      'keuntungan',
+      'untung',
+    ],
+    ScamIndicator.impersonation: [
+      'bank',
+      'maybank',
+      'cimb',
+      'public bank',
+      'rhb',
+      'bank negara',
+      'bnm',
+      'lhdn',
+      'kwsp',
+      'epf',
+      'pos laju',
+      'poslaju',
+      'parcel',
+      'courier',
+      'customs',
+      'tnb',
+      'unifi',
+      'kastam',
+      'bungkusan',
+      'kurier',
+      'pegawai',
+    ],
+    ScamIndicator.verifyOrClick: [
+      'click',
+      'click link',
+      'click here',
+      'tap the link',
+      'verify',
+      'verify account',
+      'verify your account',
+      'update your details',
+      'confirm your details',
+      'login',
+      'log in',
+      'klik',
+      'tekan pautan',
+      'sahkan',
+      'sahkan akaun',
+      'kemas kini maklumat',
+    ],
+  };
+
+  /// Asking for something to be passed on.
+  static const List<String> _handOver = [
+    'send me',
+    'give me',
+    'tell me',
+    'share',
+    'reply with',
+    'forward',
+    'hantar',
+    'berikan',
+    'beritahu',
+    'kongsi',
+    'balas dengan',
+  ];
+
+  static const List<String> _shorteners = [
+    'bit.ly',
+    'tinyurl',
+    'goo.gl',
+    't.co',
+    'cutt.ly',
+    'is.gd',
+    'rb.gy',
+    'shorturl',
+    'wa.me',
+  ];
+
+  static final RegExp _oddLink = RegExp(
+    r'(https?://\d{1,3}(\.\d{1,3}){3}|\.(xyz|top|click|link|online|site|info|cc)\b)',
+    caseSensitive: false,
+  );
+
+  /// Analyses [content] and/or [sender] (FR04_1 – FR04_7). [trusted] are
+  /// the user's trusted contacts (FR04_3). Throws
+  /// [InsufficientContentException] when there is not enough to analyse.
+  ScamAnalysis analyse({
+    required String content,
+    String? sender,
+    ScamSourceType? sourceType,
+    List<TrustedSender> trusted = const [],
+  }) {
+    final text = _preprocessing.preprocess(content);
+    final senderText = sender?.trim() ?? '';
+    final type =
+        sourceType ??
+        (text.isEmpty && senderText.isNotEmpty
+            ? ScamSourceType.caller
+            : ScamSourceType.message);
+    final hasEnoughText =
+        text.words.length >= 3 ||
+        text.links.isNotEmpty ||
+        text.phoneNumbers.isNotEmpty;
+    if (!hasEnoughText && senderText.isEmpty) {
+      throw const InsufficientContentException();
+    }
+
+    final indicators = <ScamIndicator>[];
+    final matched = <String>[];
+    for (final entry in keywords.entries) {
+      final found = text.matching(entry.value);
+      if (found.isNotEmpty) {
+        indicators.add(entry.key);
+        matched.addAll(found.take(3));
+      }
+    }
+    if (text.links.isNotEmpty) {
+      indicators.add(ScamIndicator.link);
+      matched.addAll(text.links.take(2));
+      final odd = text.links.any(
+        (l) =>
+            _oddLink.hasMatch(l) ||
+            _shorteners.any((s) => l.toLowerCase().contains(s)),
+      );
+      if (odd) indicators.add(ScamIndicator.shortOrOddLink);
+    }
+    final unknownNumbers = text.phoneNumbers.where(
+      (n) => _trustedFor(n, trusted) == null,
+    );
+    if (unknownNumbers.isNotEmpty) {
+      indicators.add(ScamIndicator.unknownNumber);
+      matched.add(unknownNumbers.first);
+    }
+
+    // The sender or caller (FR04_3).
+    TrustedSender? trustedSender;
+    if (senderText.isNotEmpty) {
+      trustedSender = _trustedFor(senderText, trusted);
+      final digits = senderText.replaceAll(RegExp(r'[^\d+]'), '');
+      final lower = senderText.toLowerCase();
+      if (trustedSender == null) {
+        if (lower.contains('private') ||
+            lower.contains('unknown') ||
+            lower.contains('tidak diketahui') ||
+            lower.contains('persendirian')) {
+          indicators.add(ScamIndicator.hiddenNumber);
+        } else if (digits.startsWith('+') && !digits.startsWith('+60') ||
+            digits.startsWith('00')) {
+          indicators.add(ScamIndicator.foreignNumber);
+        } else {
+          indicators.add(ScamIndicator.unknownSender);
+        }
+      }
+    }
+
+    var score = indicators.fold<int>(0, (sum, i) => sum + i.weight);
+    // Combinations seen in common scams add to the score:
+    // - secret details together with money or a link;
+    // - asking for a code the user received to be passed on;
+    // - a prize or easy-money offer that needs a payment or a link.
+    bool has(ScamIndicator i) => indicators.contains(i);
+    if (has(ScamIndicator.sensitiveDetails) &&
+        (has(ScamIndicator.moneyRequest) || has(ScamIndicator.link))) {
+      score += 2;
+    }
+    if (has(ScamIndicator.sensitiveDetails) &&
+        text.matching(_handOver).isNotEmpty) {
+      score += 2;
+    }
+    if ((has(ScamIndicator.prizeOrReward) ||
+            has(ScamIndicator.loanOrInvestment)) &&
+        (has(ScamIndicator.moneyRequest) || has(ScamIndicator.link))) {
+      score += 2;
+    }
+    if (trustedSender != null) score -= 3;
+    if (score < 0) score = 0;
+
+    var level = score >= highThreshold
+        ? ScamRiskLevel.high
+        : score >= mediumThreshold
+        ? ScamRiskLevel.medium
+        : ScamRiskLevel.low;
+    // Never "Low" when someone asks for an OTP or password.
+    if (indicators.contains(ScamIndicator.sensitiveDetails) &&
+        level == ScamRiskLevel.low) {
+      level = ScamRiskLevel.medium;
+    }
+
+    return ScamAnalysis(
+      sourceType: type,
+      indicators: indicators,
+      matchedWords: matched,
+      riskScore: score,
+      riskLevel: level,
+      senderIsTrusted: trustedSender != null,
+      trustedSenderName: trustedSender?.name,
+    );
+  }
+
+  /// The trusted contact whose number (last 9 digits) or name is [value].
+  static TrustedSender? _trustedFor(String value, List<TrustedSender> trusted) {
+    final digits = value.replaceAll(RegExp(r'\D'), '');
+    final name = value.trim().toLowerCase();
+    for (final contact in trusted) {
+      final contactDigits = contact.phoneNumber.replaceAll(RegExp(r'\D'), '');
+      if (digits.length >= 8 &&
+          contactDigits.length >= 8 &&
+          _tail(digits) == _tail(contactDigits)) {
+        return contact;
+      }
+      if (name.isNotEmpty && name == contact.name.trim().toLowerCase()) {
+        return contact;
+      }
+    }
+    return null;
+  }
+
+  static String _tail(String digits) =>
+      digits.length <= 9 ? digits : digits.substring(digits.length - 9);
+}

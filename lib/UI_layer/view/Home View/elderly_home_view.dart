@@ -10,6 +10,7 @@ import '../../viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import '../../viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
 import '../Chatbot View/chatbot_view.dart';
 import '../Contact Management View/contact_list_view.dart';
+import '../Scam Check View/scam_check_view.dart';
 import '../Emergency View/emergency_view.dart';
 import '../Emergency View/fall_detection_view.dart';
 import '../Safe Zone View/safe_zone_text.dart';
@@ -197,6 +198,11 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
                       ? l10n.statusOn
                       : l10n.statusOff,
                   onTap: () => _open(const FallDetectionView()),
+                ),
+                FeatureTile(
+                  icon: Icons.gpp_maybe,
+                  label: l10n.tileScamCheck,
+                  onTap: () => openScamCheckView(Navigator.of(context)),
                 ),
                 FeatureTile(
                   icon: Icons.record_voice_over,

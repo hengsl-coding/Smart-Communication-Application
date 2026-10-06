@@ -100,7 +100,7 @@ security-rule tests pass.
 | FR5.6–5.7 | Stop and replay | `voice_assistance_test`: *stop clears the queue; replay repeats…* | Speaking bar |
 | FR5.8 | Speech rate | `voice_assistance_test`; VCVM: SET_SPEECH_RATE | Settings |
 | FR5.9 | Safety speech first | `voice_assistance_test`: *a safety warning interrupts…* | — |
-| FR5.10 | Scam warning before the content | `voice_assistance_test`; VCVM: SCAM_WARNING | Simulate a scam warning |
+| FR5.10 | Scam warning before the content | `voice_assistance_test`; VCVM: SCAM_WARNING; `scam_detection_test`: *high risk: … SCAM_WARNING sent* | Scam check (High risk) |
 | FR5.11 | Spoken reminders | VCVM: READ_REMINDER | — |
 | FR5.12 | English or Bahasa Melayu speech | `voice_assistance_test`: *falls back to English when no Malay voice…*; Flow: BM UI | BM UI |
 | FR5.13 | Automatic reading on or off | `voice_assistance_test` | Settings |
@@ -118,11 +118,36 @@ security-rule tests pass.
 | FR6.7 | Language from the profile | Requests carry `languageCode` |
 | FR6.8 | All agreed codes | Contract: *every agreed action code is supported* |
 
+## Heng Siang Lun: Well-being Chatbot (UC-03)
+
+| FR | Requirement | Automated | Emulator |
+|---|---|---|---|
+| FR3.1–3.3 | Receive a message, preprocess it, detect the emotion | `chatbot_test`: 30 prepared EN/BM samples (all categorised correctly) | Quick reply "I feel lonely" |
+| FR3.4 | Category and reply template | `chatbot_test`: categories; wording varies by turn | Reply shown |
+| FR3.5 | Personalised (preferred name); read aloud when enabled | `chatbot_test`: *the preferred name personalises replies*; *read aloud only when the profile says so* | "…, Ah Kow." |
+| FR3.6 | Store `ChatbotRecord` | `chatbot_test`: *stores a ChatbotRecord…*; synced to `users/{uid}/chatbot_records` | — |
+| FR3.7 | Suggest a trusted contact on distress (M3) | `chatbot_test`: support lines, SOS, *calls the primary contact* | "Call Mei Ling" |
+| FR3.8 | No medical or money advice (M4) | `chatbot_test`: *no medical or money advice* | — |
+
+## Heng Siang Lun: Scam Inbox, Calling and Messaging Detection (UC-04)
+
+| FR | Requirement | Automated | Emulator |
+|---|---|---|---|
+| FR04_1 | Identify the input type | `scam_detection_test`: *the input type is identified* | — |
+| FR04_2, FR04_11 | Preprocess; read screenshot text (ML Kit, on the device) | *screenshot text is read and analysed (A1)*; *unreadable screenshot (M2)…* | Screenshot button (photo picker) |
+| FR04_3 | Use trusted contacts | *a trusted sender lowers the risk but an OTP request still warns* | — |
+| FR04_4–04_7 | Indicators, score, Low / Medium / High | *classifies the prepared samples*: **93.3 % (28/30)**. Misses: a crypto offer with a wa.me link and a "friend of your son" loan request, both rated Medium instead of High | High risk with 8 reasons |
+| FR04_8–04_9 | Warning and display (M1, M3, M4) | ViewModel group | Result card |
+| FR04_10 | Store `ScamDetectionRecord` | *high risk: stored…*; synced to `users/{uid}/scam_detection_records` | Recent checks |
+| FR04_12–04_13 | High risk → SCAM_WARNING to Voice Assistance when enabled | *high risk: … SCAM_WARNING sent*; *voice warning and caregiver offer follow the profile* | No TTS voice on this emulator image |
+| FR04_14 | Caregiver support when enabled | *calls the primary contact* | "Ask Mei Ling for help" |
+| E3 | Insufficient content (M6) | *insufficient content gives M6 and stores nothing* | — |
+
 ## Non-functional checks
 
 | Area | Evidence |
 |---|---|
-| Accessibility | `accessibility_test.dart`: 14 screens at 100 %, 150 % and 200 % text checked for layout overflow, tap targets of at least 48 dp, TalkBack labels and WCAG text contrast |
+| Accessibility | `accessibility_test.dart`: 16 screens at 100 %, 150 % and 200 % text checked for layout overflow, tap targets of at least 48 dp, TalkBack labels and WCAG text contrast |
 | Security and privacy | `firestore-tests/rules.test.js` (8 tests): owner-only records, directory lookups only, link state changes, accepted-only caregiver access, caregiver-only acknowledgement, revocation |
 | Offline operation | Cloud: *without Firebase the emergency still works on the device*; events recorded offline are republished without duplicates |
 | Background operation | `background_monitoring_test.dart`, plus the background fall and Safe-Zone checks on the emulator. The app stops when it is swiped away from the recent-apps list. |

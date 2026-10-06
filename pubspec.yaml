@@ -21,6 +21,8 @@ dependencies:
   flutter_timezone: ^5.1.1
   flutter_tts: ^4.2.5
   geolocator: ^14.1.1
+  google_mlkit_text_recognition: ^0.17.1
+  image_picker: ^1.2.4
   intl: any
   permission_handler: ^13.0.2
   provider: ^6.1.5+1

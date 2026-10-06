@@ -14,6 +14,7 @@ import '../Safe Zone View/safe_zone_view.dart';
 import '../Smart Reminder View/reminder_form_view.dart';
 import '../Settings View/settings_view.dart';
 import '../Chatbot View/chatbot_view.dart';
+import '../Scam Check View/scam_check_view.dart';
 import '../Speech Input View/speech_input_panel.dart';
 import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import '../Smart Reminder View/reminder_list_view.dart';
@@ -40,7 +41,6 @@ class VoiceCommandView extends StatefulWidget {
 
 class _VoiceCommandViewState extends State<VoiceCommandView> {
   final _controller = TextEditingController();
-  int _demoRequests = 0;
 
   @override
   void initState() {
@@ -63,24 +63,6 @@ class _VoiceCommandViewState extends State<VoiceCommandView> {
     FocusScope.of(context).unfocus();
     final result = await viewModel.submitUtterance(text);
     if (result != null) _afterResult(viewModel, result);
-  }
-
-  Future<void> _simulateScamWarning() async {
-    final l10n = context.l10n;
-    final viewModel = context.read<VoiceCommandViewModel>();
-    // What the AI subsystem's scam detection would send.
-    final result = await viewModel.execute(
-      ActionRequest(
-        requestId: 'scam-demo-${++_demoRequests}',
-        actionName: ActionCode.scamWarning.wireName,
-        parameters: {
-          ActionParameter.warningText: l10n.demoScamWarning,
-          ActionParameter.riskLevel: 'high',
-          ActionParameter.suspiciousContent: l10n.demoScamMessage,
-        },
-      ),
-    );
-    _afterResult(viewModel, result);
   }
 
   /// Opens the screen an OPEN_* / CREATE_REMINDER action asked for, and
@@ -121,10 +103,8 @@ class _VoiceCommandViewState extends State<VoiceCommandView> {
         push(const SettingsView());
       case CommandDestination.chatbot:
         openChatbotView(navigator, opening: viewModel.lastUtterance);
-      // The scam-check screen arrives in the next increment.
       case CommandDestination.scamCheck:
-        ScaffoldMessenger.of(navigator.context)
-            .showSnackBar(SnackBar(content: Text(context.l10n.comingSoon)));
+        openScamCheckView(navigator);
     }
   }
 
@@ -226,12 +206,6 @@ class _VoiceCommandViewState extends State<VoiceCommandView> {
                   child: Text(example),
                 ),
             ],
-          ),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: viewModel.isBusy ? null : _simulateScamWarning,
-            icon: const Icon(Icons.gpp_maybe),
-            label: Text(l10n.simulateScamWarningButton),
           ),
           if (viewModel.lastResult != null) ...[
             const SizedBox(height: 16),

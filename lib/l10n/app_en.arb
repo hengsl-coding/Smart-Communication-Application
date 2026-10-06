@@ -545,9 +545,6 @@
   "integrationDetailsTitle": "Integration details",
   "requestFromAiLabel": "Request from the AI subsystem",
   "resultToAiLabel": "Result returned",
-  "simulateScamWarningButton": "Simulate a scam warning",
-  "demoScamWarning": "Warning. This message may be a scam. Do not share your bank details or one-time password.",
-  "demoScamMessage": "Your bank account is locked. Reply with your PIN to unlock it.",
   "exampleCallDaughter": "Call my daughter",
   "exampleCheckSafeZone": "Am I in my safe zone?",
   "exampleCreateReminder": "Remind me to take my medicine at 8 pm",
@@ -907,5 +904,66 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tileScamCheck": "Scam check",
+  "scamCheckTitle": "Check for scams",
+  "scamCheckIntro": "Not sure about a message or a call? Paste the message, enter who sent it or who called, or choose a screenshot. The app only gives advice: it never replies, blocks or pays for you.",
+  "scamMessageLabel": "Message",
+  "scamMessageHint": "Paste or type the message here",
+  "pasteButton": "Paste",
+  "scamSenderLabel": "Sender or caller (optional)",
+  "scamSenderHint": "Phone number or name",
+  "scamCheckButton": "Check now",
+  "scamScreenshotButton": "Check a screenshot",
+  "scamAnalysisCompleted": "Scam analysis completed. Please review the detected risk level.",
+  "scamRiskHigh": "High risk",
+  "scamRiskMedium": "Medium risk",
+  "scamRiskLow": "Low risk",
+  "scamHighWarning": "High scam risk detected. Do not share money, OTPs, passwords, or personal information.",
+  "scamMediumWarning": "Possible scam. Do not reply, click links or pay until you have checked with someone you trust.",
+  "scamLowWarning": "Low scam risk detected. Please remain cautious when communicating with unknown contacts.",
+  "scamReasonsTitle": "Why:",
+  "scamReasonSensitive": "It asks for an OTP, PIN, password or personal details.",
+  "scamReasonMoney": "It asks you to pay or transfer money.",
+  "scamReasonUrgent": "It rushes or threatens you (urgent, blocked account, police).",
+  "scamReasonPrize": "It promises a prize or reward.",
+  "scamReasonLoan": "It offers a loan, an investment or easy money.",
+  "scamReasonImpersonation": "It claims to be from a bank, agency or courier.",
+  "scamReasonVerify": "It asks you to click, log in or verify your account.",
+  "scamReasonLink": "It contains a link.",
+  "scamReasonOddLink": "The link is shortened or looks unusual.",
+  "scamReasonUnknownNumber": "It contains a phone number that is not one of your contacts.",
+  "scamReasonUnknownSender": "The sender or caller is not one of your trusted contacts.",
+  "scamReasonForeign": "The number is from overseas.",
+  "scamReasonHidden": "The number is hidden or unknown.",
+  "scamMatchedWords": "Found: {words}",
+  "scamTrustedSender": "{name} is one of your trusted contacts.",
+  "scamAskContact": "Ask {name} for help",
+  "scamScreenshotTextTitle": "Text read from the screenshot",
+  "scamScreenshotUnreadable": "Unable to extract sufficient text from this screenshot. Please try another image or enter the content manually.",
+  "scamUnavailable": "Scam detection is currently unavailable. Please try again.",
+  "scamInsufficient": "There is not enough information to analyse this communication. Please provide additional content.",
+  "scamHistoryTitle": "Recent checks",
+  "@scamMatchedWords": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "@scamTrustedSender": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@scamAskContact": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scamReasonPersonal": "It asks for personal details such as your name, address or birth date."
 }

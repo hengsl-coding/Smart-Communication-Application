@@ -931,17 +931,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get resultToAiLabel => 'Keputusan dihantar balik';
 
   @override
-  String get simulateScamWarningButton => 'Simulasi amaran penipuan';
-
-  @override
-  String get demoScamWarning =>
-      'Amaran. Mesej ini mungkin penipuan. Jangan kongsi butiran bank atau kata laluan sekali guna anda.';
-
-  @override
-  String get demoScamMessage =>
-      'Akaun bank anda dikunci. Balas dengan PIN anda untuk membukanya.';
-
-  @override
   String get exampleCallDaughter => 'Telefon anak perempuan saya';
 
   @override
@@ -1537,4 +1526,149 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get chatbotClearBody => 'Padam semua mesej dalam sembang ini?';
+
+  @override
+  String get tileScamCheck => 'Semak penipuan';
+
+  @override
+  String get scamCheckTitle => 'Semak penipuan';
+
+  @override
+  String get scamCheckIntro =>
+      'Tidak pasti tentang mesej atau panggilan? Tampal mesej, masukkan pengirim atau pemanggil, atau pilih tangkapan skrin. Aplikasi hanya memberi nasihat: ia tidak membalas, menyekat atau membayar untuk anda.';
+
+  @override
+  String get scamMessageLabel => 'Mesej';
+
+  @override
+  String get scamMessageHint => 'Tampal atau taip mesej di sini';
+
+  @override
+  String get pasteButton => 'Tampal';
+
+  @override
+  String get scamSenderLabel => 'Pengirim atau pemanggil (pilihan)';
+
+  @override
+  String get scamSenderHint => 'Nombor telefon atau nama';
+
+  @override
+  String get scamCheckButton => 'Semak sekarang';
+
+  @override
+  String get scamScreenshotButton => 'Semak tangkapan skrin';
+
+  @override
+  String get scamAnalysisCompleted =>
+      'Analisis penipuan selesai. Sila semak tahap risiko yang dikesan.';
+
+  @override
+  String get scamRiskHigh => 'Risiko tinggi';
+
+  @override
+  String get scamRiskMedium => 'Risiko sederhana';
+
+  @override
+  String get scamRiskLow => 'Risiko rendah';
+
+  @override
+  String get scamHighWarning =>
+      'Risiko penipuan tinggi dikesan. Jangan berikan wang, OTP, kata laluan atau maklumat peribadi.';
+
+  @override
+  String get scamMediumWarning =>
+      'Mungkin penipuan. Jangan balas, klik pautan atau bayar sehingga anda menyemak dengan orang yang anda percayai.';
+
+  @override
+  String get scamLowWarning =>
+      'Risiko penipuan rendah dikesan. Sila berhati-hati semasa berhubung dengan kenalan yang tidak dikenali.';
+
+  @override
+  String get scamReasonsTitle => 'Sebab:';
+
+  @override
+  String get scamReasonSensitive =>
+      'Ia meminta OTP, PIN, kata laluan atau maklumat peribadi.';
+
+  @override
+  String get scamReasonMoney =>
+      'Ia meminta anda membayar atau memindahkan wang.';
+
+  @override
+  String get scamReasonUrgent =>
+      'Ia mendesak atau mengugut anda (segera, akaun disekat, polis).';
+
+  @override
+  String get scamReasonPrize => 'Ia menjanjikan hadiah atau ganjaran.';
+
+  @override
+  String get scamReasonLoan =>
+      'Ia menawarkan pinjaman, pelaburan atau wang mudah.';
+
+  @override
+  String get scamReasonImpersonation =>
+      'Ia mengaku daripada bank, agensi atau kurier.';
+
+  @override
+  String get scamReasonVerify =>
+      'Ia meminta anda klik, log masuk atau mengesahkan akaun.';
+
+  @override
+  String get scamReasonLink => 'Ia mengandungi pautan.';
+
+  @override
+  String get scamReasonOddLink =>
+      'Pautan itu dipendekkan atau kelihatan luar biasa.';
+
+  @override
+  String get scamReasonUnknownNumber =>
+      'Ia mengandungi nombor telefon yang bukan kenalan anda.';
+
+  @override
+  String get scamReasonUnknownSender =>
+      'Pengirim atau pemanggil bukan kenalan dipercayai anda.';
+
+  @override
+  String get scamReasonForeign => 'Nombor itu dari luar negara.';
+
+  @override
+  String get scamReasonHidden => 'Nombor itu tersembunyi atau tidak diketahui.';
+
+  @override
+  String scamMatchedWords(String words) {
+    return 'Ditemui: $words';
+  }
+
+  @override
+  String scamTrustedSender(String name) {
+    return '$name ialah kenalan dipercayai anda.';
+  }
+
+  @override
+  String scamAskContact(String name) {
+    return 'Minta bantuan $name';
+  }
+
+  @override
+  String get scamScreenshotTextTitle =>
+      'Teks yang dibaca daripada tangkapan skrin';
+
+  @override
+  String get scamScreenshotUnreadable =>
+      'Tidak dapat mengekstrak teks yang mencukupi daripada tangkapan skrin ini. Sila cuba imej lain atau masukkan kandungan secara manual.';
+
+  @override
+  String get scamUnavailable =>
+      'Pengesanan penipuan tidak tersedia buat masa ini. Sila cuba lagi.';
+
+  @override
+  String get scamInsufficient =>
+      'Maklumat tidak mencukupi untuk menganalisis komunikasi ini. Sila berikan kandungan tambahan.';
+
+  @override
+  String get scamHistoryTitle => 'Semakan terkini';
+
+  @override
+  String get scamReasonPersonal =>
+      'Ia meminta maklumat peribadi seperti nama, alamat atau tarikh lahir.';
 }

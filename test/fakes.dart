@@ -6,6 +6,8 @@ import 'package:smart_communication_app/External_services/Location Services/gl.d
 import 'package:smart_communication_app/External_services/Motion Sensors/ms.dart';
 import 'package:smart_communication_app/External_services/Phone Dialler/pd.dart';
 import 'package:smart_communication_app/External_services/Speech Recognition/stt.dart';
+import 'package:smart_communication_app/External_services/Image Picker/ip.dart';
+import 'package:smart_communication_app/External_services/Text Recognition/tr.dart';
 import 'package:smart_communication_app/External_services/Text To Speech/tts.dart';
 
 typedef ScheduledNotification = ({
@@ -241,6 +243,29 @@ class FakeForegroundServiceExternal extends ForegroundServiceExternal {
 
   @override
   Future<void> stop() async => running = false;
+}
+
+/// Simulated photo picker: [nextPath] is "chosen" (`null` = cancelled).
+class FakeImagePickerExternal implements ImagePickerExternal {
+  String? nextPath = 'screenshot.png';
+
+  @override
+  Future<String?> pickImagePath() async => nextPath;
+}
+
+/// Simulated on-device text recognition returning [text].
+class FakeTextRecognitionExternal implements TextRecognitionExternal {
+  String text = '';
+  bool fail = false;
+
+  @override
+  Future<String> recogniseImage(String path) async {
+    if (fail) throw Exception('recogniser failed');
+    return text;
+  }
+
+  @override
+  Future<void> close() async {}
 }
 
 /// Simulated speech recognition: tests decide what was "said".

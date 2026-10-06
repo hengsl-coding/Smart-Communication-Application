@@ -11,6 +11,8 @@ import 'External_services/Firebase/firebase.dart';
 import 'External_services/Foreground Service/fs.dart';
 import 'External_services/Permissions/permissions.dart';
 import 'External_services/Speech Recognition/stt.dart';
+import 'External_services/Image Picker/ip.dart';
+import 'External_services/Text Recognition/tr.dart';
 import 'External_services/Local Storage/ls.dart';
 import 'External_services/Local Notifications/ln.dart';
 import 'External_services/Location Services/gl.dart';
@@ -32,6 +34,7 @@ import 'Data_layer/service/Alarm Service/alarm.dart';
 import 'Data_layer/service/Background Monitoring Service/background_monitoring.dart';
 import 'Data_layer/service/Permission Service/permission.dart';
 import 'Data_layer/service/Speech To Text Service/speech_to_text.dart';
+import 'Data_layer/service/Screenshot Text Service/screenshot_text.dart';
 import 'Data_layer/service/Text Preprocessing Service/text_preprocessing.dart';
 import 'Data_layer/repository/Intent Repository/command_log.dart';
 import 'Data_layer/repository/Intent Repository/intent_recognizer.dart';
@@ -70,6 +73,7 @@ import 'UI_layer/viewmodel/Cloud Sync ViewModel/cloud_sync_viewmodel.dart';
 import 'UI_layer/viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import 'UI_layer/viewmodel/Speech Input ViewModel/speech_input_viewmodel.dart';
 import 'UI_layer/viewmodel/Chatbot ViewModel/chatbot_viewmodel.dart';
+import 'UI_layer/viewmodel/Scam Check ViewModel/scam_check_viewmodel.dart';
 
 /// Wires the external services, data-layer services, repositories and the
 /// app-wide ViewModels:
@@ -95,6 +99,8 @@ class AppDependencies {
     ForegroundServiceExternal? foregroundServiceExternal,
     PermissionsExternal? permissionsExternal,
     SpeechRecognitionExternal? speechRecognitionExternal,
+    ImagePickerExternal? imagePickerExternal,
+    TextRecognitionExternal? textRecognitionExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
     this.firebaseExternal,
   }) {
@@ -245,6 +251,21 @@ class AppDependencies {
       repliesAloud: () =>
           userProfileViewModel.profile?.chatbotRepliesAloud ?? true,
     );
+    scamCheckViewModel = ScamCheckViewModel(
+      repository: ScamDetectionRepository(
+        localDatabaseService,
+        detector: ScamDetector(preprocessing: textPreprocessingService),
+      ),
+      screenshots: ScreenshotTextService(
+        imagePickerExternal ?? ImagePickerExternal(),
+        textRecognitionExternal ?? TextRecognitionExternal(),
+      ),
+      contacts: contactListViewModel,
+      voiceCommands: voiceCommandViewModel,
+      userId: () => authViewModel.currentUser?.userId,
+      profile: () => userProfileViewModel.profile,
+      strings: () => lookupAppLocalizations(languageViewModel.locale),
+    );
     caregiverLinkViewModel = CaregiverLinkViewModel(caregiverLinkRepository);
     caregiverHomeViewModel = CaregiverHomeViewModel(
       linkRepository: caregiverLinkRepository,
@@ -273,6 +294,8 @@ class AppDependencies {
     MotionSensorsExternal? motionSensorsExternal,
     ForegroundServiceExternal? foregroundServiceExternal,
     SpeechRecognitionExternal? speechRecognitionExternal,
+    ImagePickerExternal? imagePickerExternal,
+    TextRecognitionExternal? textRecognitionExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
     bool connectFirebase = true,
   }) async {
@@ -289,6 +312,8 @@ class AppDependencies {
       phoneDiallerExternal: phoneDiallerExternal,
       foregroundServiceExternal: foregroundServiceExternal,
       speechRecognitionExternal: speechRecognitionExternal,
+      imagePickerExternal: imagePickerExternal,
+      textRecognitionExternal: textRecognitionExternal,
       firebaseExternal: firebase,
     );
     try {
@@ -317,6 +342,7 @@ class AppDependencies {
   late final UserProfileViewModel userProfileViewModel;
   late final SpeechInputViewModel speechInputViewModel;
   late final ChatbotViewModel chatbotViewModel;
+  late final ScamCheckViewModel scamCheckViewModel;
   late final TextPreprocessingService textPreprocessingService;
   late final IntentRepository intentRepository;
 

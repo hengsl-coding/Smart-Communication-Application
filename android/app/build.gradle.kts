@@ -9,7 +9,9 @@ plugins {
 
 android {
     namespace = "my.edu.tarumt.smart_communication_app"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android 14 needs API 37 to compile against;
+    // targetSdk and minSdk are unchanged.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

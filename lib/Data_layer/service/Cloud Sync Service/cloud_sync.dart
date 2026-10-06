@@ -82,6 +82,12 @@ class CloudSyncService {
       remotePath: (uid) => 'users/$uid/chatbot_records',
     ),
     SyncedCollection(
+      localName: 'scam_detection_records',
+      idField: 'detectionId',
+      ownerField: 'userId',
+      remotePath: (uid) => 'users/$uid/scam_detection_records',
+    ),
+    SyncedCollection(
       localName: 'user_profiles',
       idField: 'userId',
       ownerField: 'userId',

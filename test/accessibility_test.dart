@@ -15,6 +15,7 @@ import 'package:smart_communication_app/UI_layer/view/Smart Reminder View/remind
 import 'package:smart_communication_app/UI_layer/view/Voice Command View/voice_command_view.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
 import 'package:smart_communication_app/UI_layer/view/Chatbot View/chatbot_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Scam Check View/scam_check_view.dart';
 import 'package:smart_communication_app/main.dart';
 
 import 'fakes.dart';
@@ -113,6 +114,19 @@ void main() {
         tester.state<NavigatorState>(find.byType(Navigator)).pop();
         await tester.pumpAndSettle();
       }
+
+      // Scam check with a High-risk result, its reasons and the call.
+      await open(tester, const ScamCheckView());
+      await expectAccessible(tester, 'scam check');
+      await dependencies.scamCheckViewModel.check(
+        content:
+            'URGENT: account frozen. Send your OTP and pay the fee at bit.ly/x',
+        sender: '+60175556666',
+      );
+      await tester.pumpAndSettle();
+      await expectAccessible(tester, 'scam result');
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pumpAndSettle();
 
       // Chat with every safeguard showing (call, support lines, SOS).
       await open(tester, const ChatbotView());

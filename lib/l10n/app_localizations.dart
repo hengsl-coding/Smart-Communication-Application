@@ -1712,24 +1712,6 @@ abstract class AppLocalizations {
   /// **'Result returned'**
   String get resultToAiLabel;
 
-  /// No description provided for @simulateScamWarningButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Simulate a scam warning'**
-  String get simulateScamWarningButton;
-
-  /// No description provided for @demoScamWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'Warning. This message may be a scam. Do not share your bank details or one-time password.'**
-  String get demoScamWarning;
-
-  /// No description provided for @demoScamMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Your bank account is locked. Reply with your PIN to unlock it.'**
-  String get demoScamMessage;
-
   /// No description provided for @exampleCallDaughter.
   ///
   /// In en, this message translates to:
@@ -2761,6 +2743,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete all messages in this chat?'**
   String get chatbotClearBody;
+
+  /// No description provided for @tileScamCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Scam check'**
+  String get tileScamCheck;
+
+  /// No description provided for @scamCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for scams'**
+  String get scamCheckTitle;
+
+  /// No description provided for @scamCheckIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure about a message or a call? Paste the message, enter who sent it or who called, or choose a screenshot. The app only gives advice: it never replies, blocks or pays for you.'**
+  String get scamCheckIntro;
+
+  /// No description provided for @scamMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get scamMessageLabel;
+
+  /// No description provided for @scamMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste or type the message here'**
+  String get scamMessageHint;
+
+  /// No description provided for @pasteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get pasteButton;
+
+  /// No description provided for @scamSenderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender or caller (optional)'**
+  String get scamSenderLabel;
+
+  /// No description provided for @scamSenderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number or name'**
+  String get scamSenderHint;
+
+  /// No description provided for @scamCheckButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get scamCheckButton;
+
+  /// No description provided for @scamScreenshotButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Check a screenshot'**
+  String get scamScreenshotButton;
+
+  /// No description provided for @scamAnalysisCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Scam analysis completed. Please review the detected risk level.'**
+  String get scamAnalysisCompleted;
+
+  /// No description provided for @scamRiskHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High risk'**
+  String get scamRiskHigh;
+
+  /// No description provided for @scamRiskMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium risk'**
+  String get scamRiskMedium;
+
+  /// No description provided for @scamRiskLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low risk'**
+  String get scamRiskLow;
+
+  /// No description provided for @scamHighWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'High scam risk detected. Do not share money, OTPs, passwords, or personal information.'**
+  String get scamHighWarning;
+
+  /// No description provided for @scamMediumWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible scam. Do not reply, click links or pay until you have checked with someone you trust.'**
+  String get scamMediumWarning;
+
+  /// No description provided for @scamLowWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Low scam risk detected. Please remain cautious when communicating with unknown contacts.'**
+  String get scamLowWarning;
+
+  /// No description provided for @scamReasonsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why:'**
+  String get scamReasonsTitle;
+
+  /// No description provided for @scamReasonSensitive.
+  ///
+  /// In en, this message translates to:
+  /// **'It asks for an OTP, PIN, password or personal details.'**
+  String get scamReasonSensitive;
+
+  /// No description provided for @scamReasonMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'It asks you to pay or transfer money.'**
+  String get scamReasonMoney;
+
+  /// No description provided for @scamReasonUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'It rushes or threatens you (urgent, blocked account, police).'**
+  String get scamReasonUrgent;
+
+  /// No description provided for @scamReasonPrize.
+  ///
+  /// In en, this message translates to:
+  /// **'It promises a prize or reward.'**
+  String get scamReasonPrize;
+
+  /// No description provided for @scamReasonLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'It offers a loan, an investment or easy money.'**
+  String get scamReasonLoan;
+
+  /// No description provided for @scamReasonImpersonation.
+  ///
+  /// In en, this message translates to:
+  /// **'It claims to be from a bank, agency or courier.'**
+  String get scamReasonImpersonation;
+
+  /// No description provided for @scamReasonVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'It asks you to click, log in or verify your account.'**
+  String get scamReasonVerify;
+
+  /// No description provided for @scamReasonLink.
+  ///
+  /// In en, this message translates to:
+  /// **'It contains a link.'**
+  String get scamReasonLink;
+
+  /// No description provided for @scamReasonOddLink.
+  ///
+  /// In en, this message translates to:
+  /// **'The link is shortened or looks unusual.'**
+  String get scamReasonOddLink;
+
+  /// No description provided for @scamReasonUnknownNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'It contains a phone number that is not one of your contacts.'**
+  String get scamReasonUnknownNumber;
+
+  /// No description provided for @scamReasonUnknownSender.
+  ///
+  /// In en, this message translates to:
+  /// **'The sender or caller is not one of your trusted contacts.'**
+  String get scamReasonUnknownSender;
+
+  /// No description provided for @scamReasonForeign.
+  ///
+  /// In en, this message translates to:
+  /// **'The number is from overseas.'**
+  String get scamReasonForeign;
+
+  /// No description provided for @scamReasonHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'The number is hidden or unknown.'**
+  String get scamReasonHidden;
+
+  /// No description provided for @scamMatchedWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Found: {words}'**
+  String scamMatchedWords(String words);
+
+  /// No description provided for @scamTrustedSender.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is one of your trusted contacts.'**
+  String scamTrustedSender(String name);
+
+  /// No description provided for @scamAskContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask {name} for help'**
+  String scamAskContact(String name);
+
+  /// No description provided for @scamScreenshotTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Text read from the screenshot'**
+  String get scamScreenshotTextTitle;
+
+  /// No description provided for @scamScreenshotUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to extract sufficient text from this screenshot. Please try another image or enter the content manually.'**
+  String get scamScreenshotUnreadable;
+
+  /// No description provided for @scamUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Scam detection is currently unavailable. Please try again.'**
+  String get scamUnavailable;
+
+  /// No description provided for @scamInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough information to analyse this communication. Please provide additional content.'**
+  String get scamInsufficient;
+
+  /// No description provided for @scamHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent checks'**
+  String get scamHistoryTitle;
+
+  /// No description provided for @scamReasonPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'It asks for personal details such as your name, address or birth date.'**
+  String get scamReasonPersonal;
 }
 
 class _AppLocalizationsDelegate
