@@ -5,6 +5,7 @@ import 'package:smart_communication_app/External_services/Local Notifications/ln
 import 'package:smart_communication_app/External_services/Location Services/gl.dart';
 import 'package:smart_communication_app/External_services/Motion Sensors/ms.dart';
 import 'package:smart_communication_app/External_services/Phone Dialler/pd.dart';
+import 'package:smart_communication_app/External_services/Speech Recognition/stt.dart';
 import 'package:smart_communication_app/External_services/Text To Speech/tts.dart';
 
 typedef ScheduledNotification = ({
@@ -240,6 +241,47 @@ class FakeForegroundServiceExternal extends ForegroundServiceExternal {
 
   @override
   Future<void> stop() async => running = false;
+}
+
+/// Simulated speech recognition: tests decide what was "said".
+class FakeSpeechRecognitionExternal extends SpeechRecognitionExternal {
+  bool available = true;
+  bool permission = true;
+  String? lastLocale;
+  final _controller = StreamController<SpeechEvent>.broadcast();
+
+  @override
+  Stream<SpeechEvent> get events => _controller.stream;
+
+  @override
+  Future<bool> get hasPermission async => permission;
+
+  @override
+  Future<bool> initialise() async => available && permission;
+
+  @override
+  Future<void> listen({
+    required String localeId,
+    Duration listenFor = const Duration(seconds: 15),
+    Duration pauseFor = const Duration(seconds: 3),
+  }) async => lastLocale = localeId;
+
+  @override
+  Future<void> stop() async => _controller.add(const SpeechEvent.stopped());
+
+  @override
+  Future<void> cancel() async {}
+
+  /// The user says [text]: partial words, then the final result.
+  void say(String text) {
+    final words = text.split(' ');
+    _controller.add(SpeechEvent.words(words.first, isFinal: false));
+    _controller.add(SpeechEvent.words(text, isFinal: true));
+    _controller.add(const SpeechEvent.stopped());
+  }
+
+  void fail(SpeechFailure failure) =>
+      _controller.add(SpeechEvent.failed(failure));
 }
 
 /// A reading [metresNorth] of Kuala Lumpur city centre.

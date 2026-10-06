@@ -899,7 +899,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get voiceSimulatorNote =>
-      'Pengecaman pertuturan datang daripada subsistem AI. Dalam prototaip ini, taip atau pilih apa yang anda akan katakan.';
+      'Tekan mikrofon dan sebut apa yang anda mahu lakukan, atau taip di bawah. Aplikasi hanya mendengar selepas anda menekan.';
 
   @override
   String get voiceCommandHint => 'Apa yang anda mahu lakukan?';
@@ -1439,4 +1439,42 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get recognisedIntentLabel => 'Niat yang dikenal pasti (subsistem AI)';
+
+  @override
+  String get tapToSpeak => 'Tekan untuk bercakap';
+
+  @override
+  String get listeningTapToStop => 'Sedang mendengar… tekan untuk berhenti';
+
+  @override
+  String get listeningHint => 'Sila bercakap sekarang…';
+
+  @override
+  String get orTypeCommand => 'Atau taip apa yang anda mahu lakukan:';
+
+  @override
+  String get speechRecognised => 'Pertuturan berjaya dikenal pasti.';
+
+  @override
+  String get micPermissionRequired =>
+      'Kebenaran mikrofon diperlukan untuk input suara.';
+
+  @override
+  String get micPermissionDenied =>
+      'Kebenaran mikrofon ditolak. Sila benarkan akses mikrofon untuk meneruskan.';
+
+  @override
+  String get speechUnclear =>
+      'Pertuturan tidak dapat dikenal pasti dengan jelas. Sila cuba lagi.';
+
+  @override
+  String get micCaptureFailed =>
+      'Tidak dapat merakam input suara. Sila semak mikrofon anda dan cuba lagi.';
+
+  @override
+  String get speechUnavailable =>
+      'Pengecaman pertuturan tidak tersedia buat masa ini. Sila cuba lagi kemudian.';
+
+  @override
+  String get noSpeechDetected => 'Tiada pertuturan dikesan. Sila cuba lagi.';
 }

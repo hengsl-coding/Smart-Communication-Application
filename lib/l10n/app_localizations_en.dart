@@ -898,7 +898,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceSimulatorNote =>
-      'Speech recognition comes from the AI subsystem. In this prototype, type or choose what you would say.';
+      'Tap the microphone and say what you want to do, or type it below. The app only listens after you tap.';
 
   @override
   String get voiceCommandHint => 'What would you like to do?';
@@ -1437,4 +1437,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recognisedIntentLabel => 'Recognised intent (AI subsystem)';
+
+  @override
+  String get tapToSpeak => 'Tap to speak';
+
+  @override
+  String get listeningTapToStop => 'Listening… tap to stop';
+
+  @override
+  String get listeningHint => 'Speak now…';
+
+  @override
+  String get orTypeCommand => 'Or type what you want to do:';
+
+  @override
+  String get speechRecognised => 'Speech recognised successfully.';
+
+  @override
+  String get micPermissionRequired =>
+      'Microphone permission is required to use voice input.';
+
+  @override
+  String get micPermissionDenied =>
+      'Microphone permission was denied. Please enable microphone access to continue.';
+
+  @override
+  String get speechUnclear =>
+      'Speech could not be recognised clearly. Please try again.';
+
+  @override
+  String get micCaptureFailed =>
+      'Unable to capture voice input. Please check your microphone and try again.';
+
+  @override
+  String get speechUnavailable =>
+      'Speech recognition is currently unavailable. Please try again later.';
+
+  @override
+  String get noSpeechDetected => 'No speech was detected. Please try again.';
 }

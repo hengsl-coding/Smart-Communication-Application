@@ -13,6 +13,8 @@ import '../Contact Management View/contact_list_view.dart';
 import '../Safe Zone View/safe_zone_view.dart';
 import '../Smart Reminder View/reminder_form_view.dart';
 import '../Settings View/settings_view.dart';
+import '../Speech Input View/speech_input_panel.dart';
+import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import '../Smart Reminder View/reminder_list_view.dart';
 
 /// Opens the voice assistant unless it is already showing.
@@ -129,6 +131,7 @@ class _VoiceCommandViewState extends State<VoiceCommandView> {
     final viewModel = context.watch<VoiceCommandViewModel>();
     final textTheme = Theme.of(context).textTheme;
     final examples = [
+      ...context.watch<UserProfileViewModel>().commonCommands,
       l10n.exampleCallDaughter,
       l10n.exampleCheckSafeZone,
       l10n.exampleCreateReminder,
@@ -158,6 +161,10 @@ class _VoiceCommandViewState extends State<VoiceCommandView> {
             ],
           ),
           const SizedBox(height: 16),
+          SpeechInputPanel(onRecognised: _submit),
+          const SizedBox(height: 16),
+          Text(l10n.orTypeCommand, style: textTheme.bodyMedium),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(

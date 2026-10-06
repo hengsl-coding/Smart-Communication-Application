@@ -57,6 +57,7 @@ class SmartCommunicationApp extends StatelessWidget {
         ),
         ChangeNotifierProvider.value(value: dependencies.cloudSyncViewModel),
         ChangeNotifierProvider.value(value: dependencies.userProfileViewModel),
+        ChangeNotifierProvider.value(value: dependencies.speechInputViewModel),
         ChangeNotifierProvider.value(
           value: dependencies.voiceAssistanceViewModel,
         ),

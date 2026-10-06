@@ -528,7 +528,7 @@
   "scamWarningAnnounced": "Scam warning announced.",
   "voiceCommandButton": "Voice command",
   "voiceAssistantTitle": "Voice assistant",
-  "voiceSimulatorNote": "Speech recognition comes from the AI subsystem. In this prototype, type or choose what you would say.",
+  "voiceSimulatorNote": "Tap the microphone and say what you want to do, or type it below. The app only listens after you tap.",
   "voiceCommandHint": "What would you like to do?",
   "sendCommandButton": "Send",
   "tryExamplesTitle": "Try saying",
@@ -871,5 +871,16 @@
   "openingChatbot": "Opening the well-being chat.",
   "openingScamCheck": "Opening the scam check.",
   "openingProfile": "Opening your profile and settings.",
-  "recognisedIntentLabel": "Recognised intent (AI subsystem)"
+  "recognisedIntentLabel": "Recognised intent (AI subsystem)",
+  "tapToSpeak": "Tap to speak",
+  "listeningTapToStop": "Listening… tap to stop",
+  "listeningHint": "Speak now…",
+  "orTypeCommand": "Or type what you want to do:",
+  "speechRecognised": "Speech recognised successfully.",
+  "micPermissionRequired": "Microphone permission is required to use voice input.",
+  "micPermissionDenied": "Microphone permission was denied. Please enable microphone access to continue.",
+  "speechUnclear": "Speech could not be recognised clearly. Please try again.",
+  "micCaptureFailed": "Unable to capture voice input. Please check your microphone and try again.",
+  "speechUnavailable": "Speech recognition is currently unavailable. Please try again later.",
+  "noSpeechDetected": "No speech was detected. Please try again."
 }

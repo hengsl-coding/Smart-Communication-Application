@@ -259,7 +259,7 @@
   "scamWarningAnnounced": "Amaran penipuan diumumkan.",
   "voiceCommandButton": "Arahan suara",
   "voiceAssistantTitle": "Pembantu suara",
-  "voiceSimulatorNote": "Pengecaman pertuturan datang daripada subsistem AI. Dalam prototaip ini, taip atau pilih apa yang anda akan katakan.",
+  "voiceSimulatorNote": "Tekan mikrofon dan sebut apa yang anda mahu lakukan, atau taip di bawah. Aplikasi hanya mendengar selepas anda menekan.",
   "voiceCommandHint": "Apa yang anda mahu lakukan?",
   "sendCommandButton": "Hantar",
   "tryExamplesTitle": "Cuba sebut",
@@ -414,5 +414,16 @@
   "openingChatbot": "Membuka sembang kesejahteraan.",
   "openingScamCheck": "Membuka semakan penipuan.",
   "openingProfile": "Membuka profil dan tetapan anda.",
-  "recognisedIntentLabel": "Niat yang dikenal pasti (subsistem AI)"
+  "recognisedIntentLabel": "Niat yang dikenal pasti (subsistem AI)",
+  "tapToSpeak": "Tekan untuk bercakap",
+  "listeningTapToStop": "Sedang mendengar… tekan untuk berhenti",
+  "listeningHint": "Sila bercakap sekarang…",
+  "orTypeCommand": "Atau taip apa yang anda mahu lakukan:",
+  "speechRecognised": "Pertuturan berjaya dikenal pasti.",
+  "micPermissionRequired": "Kebenaran mikrofon diperlukan untuk input suara.",
+  "micPermissionDenied": "Kebenaran mikrofon ditolak. Sila benarkan akses mikrofon untuk meneruskan.",
+  "speechUnclear": "Pertuturan tidak dapat dikenal pasti dengan jelas. Sila cuba lagi.",
+  "micCaptureFailed": "Tidak dapat merakam input suara. Sila semak mikrofon anda dan cuba lagi.",
+  "speechUnavailable": "Pengecaman pertuturan tidak tersedia buat masa ini. Sila cuba lagi kemudian.",
+  "noSpeechDetected": "Tiada pertuturan dikesan. Sila cuba lagi."
 }

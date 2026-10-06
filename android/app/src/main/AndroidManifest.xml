@@ -3,6 +3,10 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
 
+    <!-- Speech-to-Text for voice commands (AI subsystem); the microphone is
+         only used after the user taps "Tap to speak". -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+
     <!-- Keeps fall detection (motion sensors) and the Safe Zone (location)
          running when the user switches to another app: a foreground service
          with an ongoing notification. HIGH_SAMPLING_RATE_SENSORS is what
@@ -91,6 +95,10 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Lets speech_to_text find the phone's speech recognition service. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
         <!-- Lets a caregiver open an alert's location in a maps app or browser. -->
         <intent>
             <action android:name="android.intent.action.VIEW"/>

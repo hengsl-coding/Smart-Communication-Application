@@ -1655,7 +1655,7 @@ abstract class AppLocalizations {
   /// No description provided for @voiceSimulatorNote.
   ///
   /// In en, this message translates to:
-  /// **'Speech recognition comes from the AI subsystem. In this prototype, type or choose what you would say.'**
+  /// **'Tap the microphone and say what you want to do, or type it below. The app only listens after you tap.'**
   String get voiceSimulatorNote;
 
   /// No description provided for @voiceCommandHint.
@@ -2587,6 +2587,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recognised intent (AI subsystem)'**
   String get recognisedIntentLabel;
+
+  /// No description provided for @tapToSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to speak'**
+  String get tapToSpeak;
+
+  /// No description provided for @listeningTapToStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… tap to stop'**
+  String get listeningTapToStop;
+
+  /// No description provided for @listeningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak now…'**
+  String get listeningHint;
+
+  /// No description provided for @orTypeCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type what you want to do:'**
+  String get orTypeCommand;
+
+  /// No description provided for @speechRecognised.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech recognised successfully.'**
+  String get speechRecognised;
+
+  /// No description provided for @micPermissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone permission is required to use voice input.'**
+  String get micPermissionRequired;
+
+  /// No description provided for @micPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone permission was denied. Please enable microphone access to continue.'**
+  String get micPermissionDenied;
+
+  /// No description provided for @speechUnclear.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech could not be recognised clearly. Please try again.'**
+  String get speechUnclear;
+
+  /// No description provided for @micCaptureFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to capture voice input. Please check your microphone and try again.'**
+  String get micCaptureFailed;
+
+  /// No description provided for @speechUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech recognition is currently unavailable. Please try again later.'**
+  String get speechUnavailable;
+
+  /// No description provided for @noSpeechDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech was detected. Please try again.'**
+  String get noSpeechDetected;
 }
 
 class _AppLocalizationsDelegate
