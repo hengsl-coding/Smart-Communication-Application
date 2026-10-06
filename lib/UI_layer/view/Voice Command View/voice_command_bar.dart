@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../l10n/l10n_extensions.dart';
+import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
+import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
+import 'voice_command_view.dart';
+
+/// Persistent microphone button below every screen for a signed-in elderly
+/// user (Chapter 3 §3.2.5). It opens the global voice assistant only when
+/// tapped; nothing listens in the background.
+///
+/// It sits outside the Navigator (in `MaterialApp.builder`), so it opens
+/// the assistant through [navigatorKey] and uses no tooltip.
+class VoiceCommandBar extends StatelessWidget {
+  const VoiceCommandBar({super.key, required this.navigatorKey});
+
+  final GlobalKey<NavigatorState> navigatorKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final user = context.watch<AuthenticationViewModel>().currentUser;
+    if (user == null || !user.isElderly) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    // The speaking bar below, when shown, keeps clear of the system
+    // navigation area instead.
+    final voice = context.watch<VoiceAssistanceViewModel>();
+    final bannerShown = voice.isSpeaking || voice.showUnavailableNotice;
+
+    // Its own semantics node: outside the Navigator there is no route to
+    // contain it, so it would otherwise merge into the app's root node.
+    return Semantics(
+      container: true,
+      button: true,
+      child: Material(
+        color: scheme.primary,
+        child: SafeArea(
+          top: false,
+          bottom: !bannerShown,
+          child: InkWell(
+            onTap: () {
+              final navigator = navigatorKey.currentState;
+              if (navigator != null) openVoiceCommandView(navigator);
+            },
+            child: SizedBox(
+              height: 64,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.mic, color: scheme.onPrimary, size: 32),
+                  const SizedBox(width: 12),
+                  Text(
+                    context.l10n.voiceCommandButton,
+                    style: TextStyle(
+                      color: scheme.onPrimary,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

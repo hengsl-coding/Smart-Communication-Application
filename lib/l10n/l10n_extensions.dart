@@ -4,6 +4,7 @@ import '../Data_layer/repository/Contact Repository/contact.dart';
 import '../Data_layer/repository/Reminder Repository/reminder.dart';
 import '../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../Data_layer/repository/User Repository/user.dart';
+import '../UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_problem.dart';
 import '../UI_layer/viewmodel/form_validators.dart';
 import 'app_localizations.dart';
 
@@ -50,5 +51,15 @@ extension ReminderCategoryText on ReminderCategory {
     ReminderCategory.medication => l10n.categoryMedication,
     ReminderCategory.appointment => l10n.categoryAppointment,
     ReminderCategory.dailyTask => l10n.categoryDailyTask,
+  };
+}
+
+extension SafeZoneProblemText on SafeZoneProblem {
+  String message(AppLocalizations l10n) => switch (this) {
+    SafeZoneProblem.permissionDenied ||
+    SafeZoneProblem.permissionDeniedForever => l10n.locationPermissionRequired,
+    SafeZoneProblem.serviceDisabled => l10n.locationServiceOff,
+    SafeZoneProblem.inaccurateLocation => l10n.locationInaccurate,
+    SafeZoneProblem.locationUnavailable => l10n.locationUnavailable,
   };
 }

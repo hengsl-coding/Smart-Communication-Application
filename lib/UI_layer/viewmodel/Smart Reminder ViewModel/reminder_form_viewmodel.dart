@@ -6,6 +6,26 @@ import '../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../../../Data_layer/service/Notification Service/notification.dart';
 import '../form_validators.dart';
 
+/// Reminder details recognised from a voice command (CREATE_REMINDER). The
+/// form opens prefilled and nothing is saved until the user taps Save.
+class ReminderDraft {
+  const ReminderDraft({
+    this.title,
+    this.category,
+    this.date,
+    this.hour,
+    this.minute,
+    this.recurrence,
+  });
+
+  final String? title;
+  final ReminderCategory? category;
+  final DateTime? date;
+  final int? hour;
+  final int? minute;
+  final ReminderRecurrence? recurrence;
+}
+
 /// Create / edit form state for one reminder (FR3.1 – FR3.5).
 class ReminderFormViewModel extends ChangeNotifier {
   ReminderFormViewModel({
@@ -14,6 +34,7 @@ class ReminderFormViewModel extends ChangeNotifier {
     required this.elderlyUserId,
     required bool defaultReadAloud,
     this.existing,
+    ReminderDraft? draft,
     DateTime Function()? clock,
     this._uuid = const Uuid(),
   }) : _clock = clock ?? DateTime.now {
@@ -39,10 +60,36 @@ class ReminderFormViewModel extends ChangeNotifier {
       _hour = next.hour;
       _minute = 0;
       _readAloud = defaultReadAloud;
+      if (draft != null) _applyDraft(draft);
     }
   }
 
   static const List<int> snoozeOptions = [5, 10, 15, 30];
+
+  void _applyDraft(ReminderDraft draft) {
+    title = draft.title ?? title;
+    _category = draft.category ?? _category;
+    _recurrence = draft.recurrence ?? _recurrence;
+    final hour = draft.hour;
+    if (hour != null) {
+      _hour = hour;
+      _minute = draft.minute ?? 0;
+    }
+    final date = draft.date;
+    if (date != null) {
+      _date = DateTime(date.year, date.month, date.day);
+    } else if (hour != null) {
+      // A time without a date means its next occurrence.
+      final now = _clock();
+      final today = DateTime(now.year, now.month, now.day);
+      _date = _startOn(today).isAfter(now)
+          ? today
+          : today.add(const Duration(days: 1));
+    }
+  }
+
+  DateTime _startOn(DateTime day) =>
+      DateTime(day.year, day.month, day.day, _hour, _minute);
 
   final ReminderRepository _reminderRepository;
   final NotificationContent Function(Reminder reminder) _contentFor;

@@ -1447,6 +1447,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn on fall detection to see the sensor levels.'**
   String get turnOnToSeeLevels;
+
+  /// No description provided for @commandNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, I did not understand. Please try again or choose an example.'**
+  String get commandNotUnderstood;
+
+  /// No description provided for @commandFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, that could not be done. Please try again.'**
+  String get commandFailed;
+
+  /// No description provided for @commandUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, that action is not supported.'**
+  String get commandUnsupported;
+
+  /// No description provided for @commandIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was incomplete, so nothing was done.'**
+  String get commandIncomplete;
+
+  /// No description provided for @askWhoToCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Who do you want to call?'**
+  String get askWhoToCall;
+
+  /// No description provided for @askWhichContactName.
+  ///
+  /// In en, this message translates to:
+  /// **'Which contact\'s name should I read?'**
+  String get askWhichContactName;
+
+  /// No description provided for @askWhichMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Which message should I read?'**
+  String get askWhichMessage;
+
+  /// No description provided for @askWhichNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Which notification should I read?'**
+  String get askWhichNotification;
+
+  /// No description provided for @askWhichReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Which reminder should I read?'**
+  String get askWhichReminder;
+
+  /// No description provided for @askSpeechRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Should I speak slowly, at normal speed or fast?'**
+  String get askSpeechRate;
+
+  /// No description provided for @callingContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Calling {name}.'**
+  String callingContact(String name);
+
+  /// No description provided for @contactNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'I cannot find a contact called \"{name}\".'**
+  String contactNotFound(String name);
+
+  /// No description provided for @contactIdNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That contact cannot be found.'**
+  String get contactIdNotFound;
+
+  /// No description provided for @whichContact.
+  ///
+  /// In en, this message translates to:
+  /// **'More than one contact matches \"{name}\". Which one?'**
+  String whichContact(String name);
+
+  /// No description provided for @contactNameSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, your {relationship}.'**
+  String contactNameSpeech(String name, String relationship);
+
+  /// No description provided for @openingContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening your contacts.'**
+  String get openingContacts;
+
+  /// No description provided for @messageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That message cannot be found.'**
+  String get messageNotFound;
+
+  /// No description provided for @notificationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That notification cannot be found.'**
+  String get notificationNotFound;
+
+  /// No description provided for @openingNewReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening a new reminder. Please check the details and tap Save.'**
+  String get openingNewReminder;
+
+  /// No description provided for @openingReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening your reminders.'**
+  String get openingReminders;
+
+  /// No description provided for @noRemindersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no reminders.'**
+  String get noRemindersFound;
+
+  /// No description provided for @whichReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'More than one reminder matches. Which one?'**
+  String get whichReminder;
+
+  /// No description provided for @emergencyAlreadyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'The emergency response is already active.'**
+  String get emergencyAlreadyActive;
+
+  /// No description provided for @emergencyConfirmQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to start the emergency response? Tap Yes or No.'**
+  String get emergencyConfirmQuestion;
+
+  /// No description provided for @emergencyRequestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency request cancelled.'**
+  String get emergencyRequestCancelled;
+
+  /// No description provided for @noSafeZoneSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not set up a Safe Zone yet.'**
+  String get noSafeZoneSetUp;
+
+  /// No description provided for @openingSafeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening your Safe Zone.'**
+  String get openingSafeZone;
+
+  /// No description provided for @speechStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped speaking.'**
+  String get speechStopped;
+
+  /// No description provided for @nothingToReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to repeat yet.'**
+  String get nothingToReplay;
+
+  /// No description provided for @replayingSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating.'**
+  String get replayingSpeech;
+
+  /// No description provided for @speechRateChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking speed changed to {rate}.'**
+  String speechRateChanged(String rate);
+
+  /// No description provided for @scamWarningAnnounced.
+  ///
+  /// In en, this message translates to:
+  /// **'Scam warning announced.'**
+  String get scamWarningAnnounced;
+
+  /// No description provided for @voiceCommandButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice command'**
+  String get voiceCommandButton;
+
+  /// No description provided for @voiceAssistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice assistant'**
+  String get voiceAssistantTitle;
+
+  /// No description provided for @voiceSimulatorNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech recognition comes from the AI subsystem. In this prototype, type or choose what you would say.'**
+  String get voiceSimulatorNote;
+
+  /// No description provided for @voiceCommandHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to do?'**
+  String get voiceCommandHint;
+
+  /// No description provided for @sendCommandButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendCommandButton;
+
+  /// No description provided for @tryExamplesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try saying'**
+  String get tryExamplesTitle;
+
+  /// No description provided for @youSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You said: \"{text}\"'**
+  String youSaid(String text);
+
+  /// No description provided for @yesGetHelpButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, get help'**
+  String get yesGetHelpButton;
+
+  /// No description provided for @noCancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'No, cancel'**
+  String get noCancelButton;
+
+  /// No description provided for @integrationDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Integration details'**
+  String get integrationDetailsTitle;
+
+  /// No description provided for @requestFromAiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Request from the AI subsystem'**
+  String get requestFromAiLabel;
+
+  /// No description provided for @resultToAiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Result returned'**
+  String get resultToAiLabel;
+
+  /// No description provided for @simulateScamWarningButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate a scam warning'**
+  String get simulateScamWarningButton;
+
+  /// No description provided for @demoScamWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning. This message may be a scam. Do not share your bank details or one-time password.'**
+  String get demoScamWarning;
+
+  /// No description provided for @demoScamMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank account is locked. Reply with your PIN to unlock it.'**
+  String get demoScamMessage;
+
+  /// No description provided for @exampleCallDaughter.
+  ///
+  /// In en, this message translates to:
+  /// **'Call my daughter'**
+  String get exampleCallDaughter;
+
+  /// No description provided for @exampleCheckSafeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Am I in my safe zone?'**
+  String get exampleCheckSafeZone;
+
+  /// No description provided for @exampleCreateReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me to take my medicine at 8 pm'**
+  String get exampleCreateReminder;
+
+  /// No description provided for @exampleNextReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Read my next reminder'**
+  String get exampleNextReminder;
+
+  /// No description provided for @exampleSpeakSlower.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak slower'**
+  String get exampleSpeakSlower;
+
+  /// No description provided for @exampleRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat that'**
+  String get exampleRepeat;
+
+  /// No description provided for @exampleOpenContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my contacts'**
+  String get exampleOpenContacts;
+
+  /// No description provided for @exampleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help me'**
+  String get exampleHelp;
+
+  /// No description provided for @reminderNamedNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'I cannot find a reminder called \"{name}\".'**
+  String reminderNamedNotFound(String name);
 }
 
 class _AppLocalizationsDelegate

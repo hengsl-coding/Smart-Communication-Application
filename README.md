@@ -22,7 +22,12 @@ Smart Communication Application for Elderly Users — TAR UMT Final Year Project
       detection from accelerometer + gyroscope, 15-second "I am OK" countdown,
       audible alarm, emergency contacts with primary first, location attempt that
       never blocks, SafetyEvent record, spoken status, one-tap call)
-- [ ] Increment 5 — AI subsystem integration
+- [x] Increment 5 — AI subsystem integration: all 15 agreed action codes
+      (Table 3.1.6.1) validated, executed and reported back; persistent
+      "Voice command" button; clarification instead of guessing; confirmed
+      voice emergencies. A simulated AI subsystem stands in until Heng Siang
+      Lun's speech and intent recognition is connected — see
+      [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md)
 - [ ] Firebase (Auth, Firestore, FCM, Cloud Functions) — data is stored on the
       device until the Firebase project is created
 
@@ -48,6 +53,7 @@ lib/
     Location Services/gl.dart     #   geolocator (device GPS, no map API)
     Phone Dialler/pd.dart         #   url_launcher tel: intent
     Motion Sensors/ms.dart        #   sensors_plus accelerometer + gyroscope
+    AI Subsystem/ai_subsystem.dart #  AI subsystem gateway + simulator (JSON contract)
 
   Data_layer/
     service/                      # data access built on the external services
@@ -59,6 +65,7 @@ lib/
       Location Service/           #   permission, current reading, 15 s readings
       Motion Sensor Service/      #   sensor readings for fall detection
       Alarm Service/              #   alarm-tone notification on / off
+      AI Integration Service/     #   action requests in, results out
     repository/                   # models + business rules
       User Repository/            #   UserAccount, UserRepository
       Contact Repository/         #   TrustedContact, ContactRepository, ContactMatcher, PhoneNumber
@@ -68,6 +75,7 @@ lib/
       Safe Zone Repository/       #   SafeZone, SafeZoneMonitor (exit detection)
       Safety Event Repository/    #   SafetyEvent (emergencies and Safe-Zone exits)
       Emergency Repository/       #   FallDetector (impact → rotation → stillness)
+      Command Repository/         #   ActionCode, ActionRequest, ActionResult, ActionValidator
 
   UI_layer/
     viewmodel/                    # ChangeNotifier state and logic (provider)
@@ -78,6 +86,7 @@ lib/
       Voice Assistance ViewModel/
       Safe Zone ViewModel/
       Emergency ViewModel/
+      Voice Command ViewModel/    #   command execution for the global voice assistant
       form_validators.dart
     view/                         # widgets only, no business rules
       Language Selection View/
@@ -88,6 +97,7 @@ lib/
       Voice Assistance View/      #   speaking bar, voice settings
       Safe Zone View/             #   status, setup form, optional setup step
       Emergency View/             #   fall countdown, emergency status, fall detection settings
+      Voice Command View/         #   voice assistant screen, persistent microphone bar
       Settings View/
       Shared Widgets/
 ```
@@ -120,6 +130,9 @@ engine. If an emulator has no offline voice installed, the app shows
   calibrated with the controlled trials of Chapter 3 §3.1.1; the Fall detection
   screen shows live and highest motion levels for this, and the values live in
   `FallDetectionConfig`.
+- **Speech recognition belongs to the AI subsystem.** Until it is connected,
+  the voice assistant takes typed phrases (or example chips) and a keyword
+  simulator produces the same JSON requests the AI subsystem will send.
 - **Caregiver alerts** (FCM) need linked caregiver accounts and Firebase.
   Emergencies and Safe-Zone exits are recorded as SafetyEvents on the device
   until then, and the emergency screen says that no remote alert was sent and

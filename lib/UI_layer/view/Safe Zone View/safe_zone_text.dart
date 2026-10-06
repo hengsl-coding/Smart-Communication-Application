@@ -51,17 +51,8 @@ abstract final class SafeZoneText {
     };
   }
 
-  static String problem(BuildContext context, SafeZoneProblem problem) {
-    final l10n = context.l10n;
-    return switch (problem) {
-      SafeZoneProblem.permissionDenied ||
-      SafeZoneProblem.permissionDeniedForever =>
-        l10n.locationPermissionRequired,
-      SafeZoneProblem.serviceDisabled => l10n.locationServiceOff,
-      SafeZoneProblem.inaccurateLocation => l10n.locationInaccurate,
-      SafeZoneProblem.locationUnavailable => l10n.locationUnavailable,
-    };
-  }
+  static String problem(BuildContext context, SafeZoneProblem problem) =>
+      problem.message(context.l10n);
 
   static String problemAction(BuildContext context, SafeZoneProblem problem) {
     final l10n = context.l10n;

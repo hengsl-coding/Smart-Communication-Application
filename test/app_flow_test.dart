@@ -12,6 +12,7 @@ void main() {
   late FakeTextToSpeechExternal tts;
   late FakeLocationExternal gps;
   late FakeMotionSensorsExternal sensors;
+  late FakePhoneDiallerExternal dialler;
 
   Future<void> pumpApp(WidgetTester tester) async {
     // A typical phone screen (411 x 914 logical pixels).
@@ -23,11 +24,13 @@ void main() {
     tts = FakeTextToSpeechExternal(autoComplete: true);
     gps = FakeLocationExternal()..current = readingNear(accuracy: 8);
     sensors = FakeMotionSensorsExternal();
+    dialler = FakePhoneDiallerExternal();
     dependencies = await AppDependencies.initialise(
       localNotificationsExternal: notifications,
       textToSpeechExternal: tts,
       locationExternal: gps,
       motionSensorsExternal: sensors,
+      phoneDiallerExternal: dialler,
     );
     await tester.pumpWidget(SmartCommunicationApp(dependencies: dependencies));
     await tester.pumpAndSettle();
@@ -56,6 +59,9 @@ void main() {
           )
           .first,
     );
+    // Built is not the same as on screen (the list builds ahead).
+    await tester.ensureVisible(find.text(text));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(text));
     await tester.pumpAndSettle();
   }
@@ -262,6 +268,56 @@ void main() {
     expect(notifications.isAlarmShowing, isTrue);
     await tapInForm(tester, 'Stop alarm');
     expect(notifications.isAlarmShowing, isFalse);
+    await tapInForm(tester, 'I am safe now');
+    expect(find.text('Hello, Ah Kow'), findsOneWidget);
+    await signOut(tester);
+  });
+
+  testWidgets('voice commands: call, prefilled reminder, confirmed emergency', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await registerElderlyWithContact(tester);
+
+    // The persistent microphone button is its own accessible button (it
+    // sits outside the Navigator) and opens the voice assistant.
+    final semantics = tester.ensureSemantics();
+    expect(
+      tester.getSemantics(find.text('Voice command')),
+      isSemantics(label: 'Voice command', isButton: true, hasTapAction: true),
+    );
+    semantics.dispose();
+    await tester.tap(find.text('Voice command'));
+    await tester.pumpAndSettle();
+    expect(find.text('Voice assistant'), findsOneWidget);
+
+    await tapInForm(tester, 'Call my daughter');
+    expect(find.text('Calling Mei Ling.'), findsOneWidget);
+    expect(dialler.dialled, ['+60123456789']);
+
+    // CREATE_REMINDER opens the reminder form prefilled, unsaved.
+    await tapInForm(tester, 'Remind me to take my medicine at 8 pm');
+    expect(find.text('Take my medicine'), findsOneWidget);
+    expect(find.text('Voice assistant'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // TRIGGER_EMERGENCY asks before doing anything.
+    await tester.tap(find.text('Voice command'));
+    await tester.pumpAndSettle();
+    await tapInForm(tester, 'Help me');
+    expect(
+      find.text('Do you want to start the emergency response? Tap Yes or No.'),
+      findsOneWidget,
+    );
+    expect(dependencies.emergencyViewModel.event, isNull);
+    await tapInForm(tester, 'Yes, get help');
+    expect(find.text('Emergency response activated.'), findsOneWidget);
+    expect(
+      dependencies.emergencyViewModel.event!.triggerSource,
+      'voice_command',
+    );
+
     await tapInForm(tester, 'I am safe now');
     expect(find.text('Hello, Ah Kow'), findsOneWidget);
     await signOut(tester);

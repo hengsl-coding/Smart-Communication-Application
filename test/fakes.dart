@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:smart_communication_app/External_services/Local Notifications/ln.dart';
 import 'package:smart_communication_app/External_services/Location Services/gl.dart';
 import 'package:smart_communication_app/External_services/Motion Sensors/ms.dart';
+import 'package:smart_communication_app/External_services/Phone Dialler/pd.dart';
 import 'package:smart_communication_app/External_services/Text To Speech/tts.dart';
 
 typedef ScheduledNotification = ({
@@ -199,6 +200,17 @@ class FakeMotionSensorsExternal extends MotionSensorsExternal {
     for (var ms = 600; ms <= 3600; ms += 200) {
       accelerometerReadings.add(MotionSample(0, 0, 9.8, at(ms)));
     }
+  }
+}
+
+/// Records dialled numbers instead of opening the phone dialler.
+class FakePhoneDiallerExternal extends PhoneDiallerExternal {
+  final List<String> dialled = [];
+
+  @override
+  Future<bool> launchDialler(String phoneNumber) async {
+    dialled.add(phoneNumber);
+    return true;
   }
 }
 

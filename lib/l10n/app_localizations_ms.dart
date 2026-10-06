@@ -777,4 +777,196 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get turnOnToSeeLevels =>
       'Hidupkan pengesanan jatuh untuk melihat tahap penderia.';
+
+  @override
+  String get commandNotUnderstood =>
+      'Maaf, saya tidak faham. Sila cuba lagi atau pilih satu contoh.';
+
+  @override
+  String get commandFailed =>
+      'Maaf, tindakan itu tidak dapat dilakukan. Sila cuba lagi.';
+
+  @override
+  String get commandUnsupported => 'Maaf, tindakan itu tidak disokong.';
+
+  @override
+  String get commandIncomplete =>
+      'Permintaan tidak lengkap, jadi tiada tindakan diambil.';
+
+  @override
+  String get askWhoToCall => 'Siapa yang anda mahu telefon?';
+
+  @override
+  String get askWhichContactName => 'Nama kenalan yang mana patut saya baca?';
+
+  @override
+  String get askWhichMessage => 'Mesej yang mana patut saya baca?';
+
+  @override
+  String get askWhichNotification => 'Pemberitahuan yang mana patut saya baca?';
+
+  @override
+  String get askWhichReminder => 'Peringatan yang mana patut saya baca?';
+
+  @override
+  String get askSpeechRate =>
+      'Patutkah saya bercakap perlahan, biasa atau laju?';
+
+  @override
+  String callingContact(String name) {
+    return 'Menelefon $name.';
+  }
+
+  @override
+  String contactNotFound(String name) {
+    return 'Saya tidak dapat mencari kenalan bernama \"$name\".';
+  }
+
+  @override
+  String get contactIdNotFound => 'Kenalan itu tidak dapat dijumpai.';
+
+  @override
+  String whichContact(String name) {
+    return 'Lebih daripada satu kenalan sepadan dengan \"$name\". Yang mana satu?';
+  }
+
+  @override
+  String contactNameSpeech(String name, String relationship) {
+    return '$name, $relationship anda.';
+  }
+
+  @override
+  String get openingContacts => 'Membuka kenalan anda.';
+
+  @override
+  String get messageNotFound => 'Mesej itu tidak dapat dijumpai.';
+
+  @override
+  String get notificationNotFound => 'Pemberitahuan itu tidak dapat dijumpai.';
+
+  @override
+  String get openingNewReminder =>
+      'Membuka peringatan baharu. Sila semak butirannya dan tekan Simpan.';
+
+  @override
+  String get openingReminders => 'Membuka peringatan anda.';
+
+  @override
+  String get noRemindersFound => 'Anda tiada peringatan.';
+
+  @override
+  String get whichReminder =>
+      'Lebih daripada satu peringatan sepadan. Yang mana satu?';
+
+  @override
+  String get emergencyAlreadyActive => 'Tindakan kecemasan sudah aktif.';
+
+  @override
+  String get emergencyConfirmQuestion =>
+      'Adakah anda mahu memulakan tindakan kecemasan? Tekan Ya atau Tidak.';
+
+  @override
+  String get emergencyRequestCancelled => 'Permintaan kecemasan dibatalkan.';
+
+  @override
+  String get noSafeZoneSetUp => 'Anda belum menyediakan Zon Selamat.';
+
+  @override
+  String get openingSafeZone => 'Membuka Zon Selamat anda.';
+
+  @override
+  String get speechStopped => 'Berhenti bercakap.';
+
+  @override
+  String get nothingToReplay => 'Belum ada apa-apa untuk diulang.';
+
+  @override
+  String get replayingSpeech => 'Mengulang.';
+
+  @override
+  String speechRateChanged(String rate) {
+    return 'Kelajuan pertuturan ditukar kepada $rate.';
+  }
+
+  @override
+  String get scamWarningAnnounced => 'Amaran penipuan diumumkan.';
+
+  @override
+  String get voiceCommandButton => 'Arahan suara';
+
+  @override
+  String get voiceAssistantTitle => 'Pembantu suara';
+
+  @override
+  String get voiceSimulatorNote =>
+      'Pengecaman pertuturan datang daripada subsistem AI. Dalam prototaip ini, taip atau pilih apa yang anda akan katakan.';
+
+  @override
+  String get voiceCommandHint => 'Apa yang anda mahu lakukan?';
+
+  @override
+  String get sendCommandButton => 'Hantar';
+
+  @override
+  String get tryExamplesTitle => 'Cuba sebut';
+
+  @override
+  String youSaid(String text) {
+    return 'Anda berkata: \"$text\"';
+  }
+
+  @override
+  String get yesGetHelpButton => 'Ya, dapatkan bantuan';
+
+  @override
+  String get noCancelButton => 'Tidak, batal';
+
+  @override
+  String get integrationDetailsTitle => 'Butiran integrasi';
+
+  @override
+  String get requestFromAiLabel => 'Permintaan daripada subsistem AI';
+
+  @override
+  String get resultToAiLabel => 'Keputusan dihantar balik';
+
+  @override
+  String get simulateScamWarningButton => 'Simulasi amaran penipuan';
+
+  @override
+  String get demoScamWarning =>
+      'Amaran. Mesej ini mungkin penipuan. Jangan kongsi butiran bank atau kata laluan sekali guna anda.';
+
+  @override
+  String get demoScamMessage =>
+      'Akaun bank anda dikunci. Balas dengan PIN anda untuk membukanya.';
+
+  @override
+  String get exampleCallDaughter => 'Telefon anak perempuan saya';
+
+  @override
+  String get exampleCheckSafeZone => 'Adakah saya di zon selamat?';
+
+  @override
+  String get exampleCreateReminder => 'Ingatkan saya makan ubat pukul 8 malam';
+
+  @override
+  String get exampleNextReminder => 'Baca peringatan seterusnya';
+
+  @override
+  String get exampleSpeakSlower => 'Cakap perlahan';
+
+  @override
+  String get exampleRepeat => 'Ulang semula';
+
+  @override
+  String get exampleOpenContacts => 'Buka kenalan saya';
+
+  @override
+  String get exampleHelp => 'Tolong saya';
+
+  @override
+  String reminderNamedNotFound(String name) {
+    return 'Saya tidak dapat mencari peringatan bernama \"$name\".';
+  }
 }

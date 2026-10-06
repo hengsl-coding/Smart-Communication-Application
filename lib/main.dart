@@ -11,6 +11,7 @@ import 'UI_layer/viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import 'UI_layer/viewmodel/Language ViewModel/language_viewmodel.dart';
 import 'UI_layer/viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
 import 'UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
+import 'UI_layer/viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 
 import 'UI_layer/view/Language Selection View/language_selection_view.dart';
 import 'UI_layer/view/Authentication Login View/login_view.dart';
@@ -19,12 +20,15 @@ import 'UI_layer/view/Home View/elderly_home_view.dart';
 import 'UI_layer/view/Home View/caregiver_home_view.dart';
 import 'UI_layer/view/Safe Zone View/safe_zone_intro_view.dart';
 import 'UI_layer/view/Voice Assistance View/speaking_banner.dart';
+import 'UI_layer/view/Voice Command View/voice_command_bar.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final dependencies = await AppDependencies.initialise();
   runApp(SmartCommunicationApp(dependencies: dependencies));
 }
+
+final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
 class SmartCommunicationApp extends StatelessWidget {
   final AppDependencies dependencies;
@@ -42,6 +46,7 @@ class SmartCommunicationApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.reminderViewModel),
         ChangeNotifierProvider.value(value: dependencies.safeZoneViewModel),
         ChangeNotifierProvider.value(value: dependencies.emergencyViewModel),
+        ChangeNotifierProvider.value(value: dependencies.voiceCommandViewModel),
         ChangeNotifierProvider.value(
           value: dependencies.voiceAssistanceViewModel,
         ),
@@ -54,16 +59,46 @@ class SmartCommunicationApp extends StatelessWidget {
           locale: language.locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          navigatorKey: _navigatorKey,
           home: const AppGate(),
-          // Speaking / voice-unavailable bar below every screen.
-          builder: (context, child) => Column(
-            children: [
-              Expanded(child: child!),
-              const SpeakingBanner(),
-            ],
-          ),
+          builder: (context, child) => _AppFrame(child: child!),
         ),
       ),
+    );
+  }
+}
+
+/// Places the voice command button and the speaking / voice-unavailable
+/// bar below every screen.
+class _AppFrame extends StatelessWidget {
+  const _AppFrame({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final user = context.watch<AuthenticationViewModel>().currentUser;
+    final voice = context.watch<VoiceAssistanceViewModel>();
+    // Hidden while typing so the keyboard and the bar do not compete.
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final showVoiceBar = user != null && user.isElderly && !keyboardOpen;
+    final barBelow =
+        showVoiceBar || voice.isSpeaking || voice.showUnavailableNotice;
+
+    return Column(
+      children: [
+        Expanded(
+          // The bars below keep clear of the system navigation area, so the
+          // screens above them do not need to.
+          child: MediaQuery.removePadding(
+            context: context,
+            removeBottom: barBelow,
+            child: child,
+          ),
+        ),
+        if (showVoiceBar) VoiceCommandBar(navigatorKey: _navigatorKey),
+        const SpeakingBanner(),
+      ],
     );
   }
 }

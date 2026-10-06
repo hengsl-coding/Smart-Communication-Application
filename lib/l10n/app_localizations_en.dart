@@ -777,4 +777,195 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get turnOnToSeeLevels =>
       'Turn on fall detection to see the sensor levels.';
+
+  @override
+  String get commandNotUnderstood =>
+      'Sorry, I did not understand. Please try again or choose an example.';
+
+  @override
+  String get commandFailed =>
+      'Sorry, that could not be done. Please try again.';
+
+  @override
+  String get commandUnsupported => 'Sorry, that action is not supported.';
+
+  @override
+  String get commandIncomplete =>
+      'The request was incomplete, so nothing was done.';
+
+  @override
+  String get askWhoToCall => 'Who do you want to call?';
+
+  @override
+  String get askWhichContactName => 'Which contact\'s name should I read?';
+
+  @override
+  String get askWhichMessage => 'Which message should I read?';
+
+  @override
+  String get askWhichNotification => 'Which notification should I read?';
+
+  @override
+  String get askWhichReminder => 'Which reminder should I read?';
+
+  @override
+  String get askSpeechRate => 'Should I speak slowly, at normal speed or fast?';
+
+  @override
+  String callingContact(String name) {
+    return 'Calling $name.';
+  }
+
+  @override
+  String contactNotFound(String name) {
+    return 'I cannot find a contact called \"$name\".';
+  }
+
+  @override
+  String get contactIdNotFound => 'That contact cannot be found.';
+
+  @override
+  String whichContact(String name) {
+    return 'More than one contact matches \"$name\". Which one?';
+  }
+
+  @override
+  String contactNameSpeech(String name, String relationship) {
+    return '$name, your $relationship.';
+  }
+
+  @override
+  String get openingContacts => 'Opening your contacts.';
+
+  @override
+  String get messageNotFound => 'That message cannot be found.';
+
+  @override
+  String get notificationNotFound => 'That notification cannot be found.';
+
+  @override
+  String get openingNewReminder =>
+      'Opening a new reminder. Please check the details and tap Save.';
+
+  @override
+  String get openingReminders => 'Opening your reminders.';
+
+  @override
+  String get noRemindersFound => 'You have no reminders.';
+
+  @override
+  String get whichReminder => 'More than one reminder matches. Which one?';
+
+  @override
+  String get emergencyAlreadyActive =>
+      'The emergency response is already active.';
+
+  @override
+  String get emergencyConfirmQuestion =>
+      'Do you want to start the emergency response? Tap Yes or No.';
+
+  @override
+  String get emergencyRequestCancelled => 'Emergency request cancelled.';
+
+  @override
+  String get noSafeZoneSetUp => 'You have not set up a Safe Zone yet.';
+
+  @override
+  String get openingSafeZone => 'Opening your Safe Zone.';
+
+  @override
+  String get speechStopped => 'Stopped speaking.';
+
+  @override
+  String get nothingToReplay => 'There is nothing to repeat yet.';
+
+  @override
+  String get replayingSpeech => 'Repeating.';
+
+  @override
+  String speechRateChanged(String rate) {
+    return 'Speaking speed changed to $rate.';
+  }
+
+  @override
+  String get scamWarningAnnounced => 'Scam warning announced.';
+
+  @override
+  String get voiceCommandButton => 'Voice command';
+
+  @override
+  String get voiceAssistantTitle => 'Voice assistant';
+
+  @override
+  String get voiceSimulatorNote =>
+      'Speech recognition comes from the AI subsystem. In this prototype, type or choose what you would say.';
+
+  @override
+  String get voiceCommandHint => 'What would you like to do?';
+
+  @override
+  String get sendCommandButton => 'Send';
+
+  @override
+  String get tryExamplesTitle => 'Try saying';
+
+  @override
+  String youSaid(String text) {
+    return 'You said: \"$text\"';
+  }
+
+  @override
+  String get yesGetHelpButton => 'Yes, get help';
+
+  @override
+  String get noCancelButton => 'No, cancel';
+
+  @override
+  String get integrationDetailsTitle => 'Integration details';
+
+  @override
+  String get requestFromAiLabel => 'Request from the AI subsystem';
+
+  @override
+  String get resultToAiLabel => 'Result returned';
+
+  @override
+  String get simulateScamWarningButton => 'Simulate a scam warning';
+
+  @override
+  String get demoScamWarning =>
+      'Warning. This message may be a scam. Do not share your bank details or one-time password.';
+
+  @override
+  String get demoScamMessage =>
+      'Your bank account is locked. Reply with your PIN to unlock it.';
+
+  @override
+  String get exampleCallDaughter => 'Call my daughter';
+
+  @override
+  String get exampleCheckSafeZone => 'Am I in my safe zone?';
+
+  @override
+  String get exampleCreateReminder => 'Remind me to take my medicine at 8 pm';
+
+  @override
+  String get exampleNextReminder => 'Read my next reminder';
+
+  @override
+  String get exampleSpeakSlower => 'Speak slower';
+
+  @override
+  String get exampleRepeat => 'Repeat that';
+
+  @override
+  String get exampleOpenContacts => 'Open my contacts';
+
+  @override
+  String get exampleHelp => 'Help me';
+
+  @override
+  String reminderNamedNotFound(String name) {
+    return 'I cannot find a reminder called \"$name\".';
+  }
 }

@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/app_localizations.dart';
 
+import 'External_services/AI Subsystem/ai_subsystem.dart';
 import 'External_services/Local Storage/ls.dart';
 import 'External_services/Local Notifications/ln.dart';
 import 'External_services/Location Services/gl.dart';
@@ -18,6 +19,7 @@ import 'Data_layer/service/Notification Service/notification.dart';
 import 'Data_layer/service/Location Service/location.dart';
 import 'Data_layer/service/Motion Sensor Service/motion_sensor.dart';
 import 'Data_layer/service/Alarm Service/alarm.dart';
+import 'Data_layer/service/AI Integration Service/ai_integration.dart';
 import 'Data_layer/service/Voice Assistance Service/voice_assistance.dart';
 
 import 'Data_layer/repository/User Repository/user.dart';
@@ -41,6 +43,7 @@ import 'UI_layer/viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel
 import 'UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import 'UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_form_viewmodel.dart';
 import 'UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
+import 'UI_layer/viewmodel/Voice Command ViewModel/voice_command_viewmodel.dart';
 
 /// Wires the external services, data-layer services, repositories and the
 /// app-wide ViewModels:
@@ -63,6 +66,7 @@ class AppDependencies {
     TextToSpeechExternal? textToSpeechExternal,
     LocationExternal? locationExternal,
     MotionSensorsExternal? motionSensorsExternal,
+    AiSubsystemExternal? aiSubsystemExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
   }) {
     final localStorageExternal = LocalStorageExternal(preferences);
@@ -81,6 +85,10 @@ class AppDependencies {
       motionSensorsExternal ?? MotionSensorsExternal(),
     );
     final alarmService = AlarmService(notificationService);
+    // Heng Siang Lun's AI subsystem replaces the simulator when integrated.
+    final aiIntegrationService = AiIntegrationService(
+      aiSubsystemExternal ?? SimulatedAiSubsystemExternal(),
+    );
 
     final userRepository = UserRepository(localAuthService);
     final settingsRepository = SettingsRepository(localDatabaseService);
@@ -127,6 +135,16 @@ class AppDependencies {
       voiceAssistanceService: voiceAssistanceService,
       strings: () => lookupAppLocalizations(languageViewModel.locale),
     );
+    voiceCommandViewModel = VoiceCommandViewModel(
+      aiIntegrationService: aiIntegrationService,
+      contacts: contactListViewModel,
+      reminders: reminderViewModel,
+      safeZone: safeZoneViewModel,
+      emergency: emergencyViewModel,
+      voice: voiceAssistanceViewModel,
+      strings: () => lookupAppLocalizations(languageViewModel.locale),
+      languageCode: () => languageViewModel.language.code,
+    );
 
     // Session-scoped ViewModels follow the signed-in user.
     authViewModel.addListener(_syncSignedInUser);
@@ -140,6 +158,8 @@ class AppDependencies {
     TextToSpeechExternal? textToSpeechExternal,
     LocationExternal? locationExternal,
     MotionSensorsExternal? motionSensorsExternal,
+    AiSubsystemExternal? aiSubsystemExternal,
+    PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
   }) async {
     await initializeDateFormatting();
     final dependencies = AppDependencies(
@@ -148,6 +168,8 @@ class AppDependencies {
       textToSpeechExternal: textToSpeechExternal,
       locationExternal: locationExternal,
       motionSensorsExternal: motionSensorsExternal,
+      aiSubsystemExternal: aiSubsystemExternal,
+      phoneDiallerExternal: phoneDiallerExternal,
     );
     try {
       await dependencies.notificationService.initialise();
@@ -168,6 +190,7 @@ class AppDependencies {
   late final VoiceAssistanceViewModel voiceAssistanceViewModel;
   late final SafeZoneViewModel safeZoneViewModel;
   late final EmergencyViewModel emergencyViewModel;
+  late final VoiceCommandViewModel voiceCommandViewModel;
 
   late final ContactRepository _contactRepository;
   late final ReminderRepository _reminderRepository;
@@ -191,12 +214,14 @@ class AppDependencies {
   ReminderFormViewModel createReminderFormViewModel({
     required String elderlyUserId,
     Reminder? existing,
+    ReminderDraft? draft,
   }) {
     return ReminderFormViewModel(
       reminderRepository: _reminderRepository,
       contentFor: reminderViewModel.notificationContentFor,
       elderlyUserId: elderlyUserId,
       existing: existing,
+      draft: draft,
       defaultReadAloud: voiceAssistanceViewModel.automaticReadingEnabled,
     );
   }

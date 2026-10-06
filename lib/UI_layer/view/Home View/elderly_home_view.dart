@@ -19,6 +19,7 @@ import '../Smart Reminder View/reminder_alert_view.dart';
 import '../Smart Reminder View/reminder_list_view.dart';
 import '../Smart Reminder View/widgets/due_reminder_card.dart';
 import '../Smart Reminder View/widgets/next_reminder_card.dart';
+import '../Voice Command View/voice_command_view.dart';
 import 'widgets/feature_tile.dart';
 import 'widgets/sos_hold_button.dart';
 
@@ -188,12 +189,10 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
                       : l10n.statusOff,
                   onTap: () => _open(const FallDetectionView()),
                 ),
-                // Global voice commands arrive with the AI subsystem
-                // integration (Increment 5).
                 FeatureTile(
                   icon: Icons.record_voice_over,
                   label: l10n.tileVoice,
-                  subtitle: l10n.comingSoon,
+                  onTap: () => openVoiceCommandView(Navigator.of(context)),
                 ),
               ],
             ),

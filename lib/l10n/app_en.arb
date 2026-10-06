@@ -455,5 +455,113 @@
     }
   },
   "resetPeaksButton": "Reset highest",
-  "turnOnToSeeLevels": "Turn on fall detection to see the sensor levels."
+  "turnOnToSeeLevels": "Turn on fall detection to see the sensor levels.",
+  "commandNotUnderstood": "Sorry, I did not understand. Please try again or choose an example.",
+  "commandFailed": "Sorry, that could not be done. Please try again.",
+  "commandUnsupported": "Sorry, that action is not supported.",
+  "commandIncomplete": "The request was incomplete, so nothing was done.",
+  "askWhoToCall": "Who do you want to call?",
+  "askWhichContactName": "Which contact's name should I read?",
+  "askWhichMessage": "Which message should I read?",
+  "askWhichNotification": "Which notification should I read?",
+  "askWhichReminder": "Which reminder should I read?",
+  "askSpeechRate": "Should I speak slowly, at normal speed or fast?",
+  "callingContact": "Calling {name}.",
+  "@callingContact": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactNotFound": "I cannot find a contact called \"{name}\".",
+  "@contactNotFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactIdNotFound": "That contact cannot be found.",
+  "whichContact": "More than one contact matches \"{name}\". Which one?",
+  "@whichContact": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactNameSpeech": "{name}, your {relationship}.",
+  "@contactNameSpeech": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "openingContacts": "Opening your contacts.",
+  "messageNotFound": "That message cannot be found.",
+  "notificationNotFound": "That notification cannot be found.",
+  "openingNewReminder": "Opening a new reminder. Please check the details and tap Save.",
+  "openingReminders": "Opening your reminders.",
+  "noRemindersFound": "You have no reminders.",
+  "whichReminder": "More than one reminder matches. Which one?",
+  "emergencyAlreadyActive": "The emergency response is already active.",
+  "emergencyConfirmQuestion": "Do you want to start the emergency response? Tap Yes or No.",
+  "emergencyRequestCancelled": "Emergency request cancelled.",
+  "noSafeZoneSetUp": "You have not set up a Safe Zone yet.",
+  "openingSafeZone": "Opening your Safe Zone.",
+  "speechStopped": "Stopped speaking.",
+  "nothingToReplay": "There is nothing to repeat yet.",
+  "replayingSpeech": "Repeating.",
+  "speechRateChanged": "Speaking speed changed to {rate}.",
+  "@speechRateChanged": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "scamWarningAnnounced": "Scam warning announced.",
+  "voiceCommandButton": "Voice command",
+  "voiceAssistantTitle": "Voice assistant",
+  "voiceSimulatorNote": "Speech recognition comes from the AI subsystem. In this prototype, type or choose what you would say.",
+  "voiceCommandHint": "What would you like to do?",
+  "sendCommandButton": "Send",
+  "tryExamplesTitle": "Try saying",
+  "youSaid": "You said: \"{text}\"",
+  "@youSaid": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "yesGetHelpButton": "Yes, get help",
+  "noCancelButton": "No, cancel",
+  "integrationDetailsTitle": "Integration details",
+  "requestFromAiLabel": "Request from the AI subsystem",
+  "resultToAiLabel": "Result returned",
+  "simulateScamWarningButton": "Simulate a scam warning",
+  "demoScamWarning": "Warning. This message may be a scam. Do not share your bank details or one-time password.",
+  "demoScamMessage": "Your bank account is locked. Reply with your PIN to unlock it.",
+  "exampleCallDaughter": "Call my daughter",
+  "exampleCheckSafeZone": "Am I in my safe zone?",
+  "exampleCreateReminder": "Remind me to take my medicine at 8 pm",
+  "exampleNextReminder": "Read my next reminder",
+  "exampleSpeakSlower": "Speak slower",
+  "exampleRepeat": "Repeat that",
+  "exampleOpenContacts": "Open my contacts",
+  "exampleHelp": "Help me",
+  "reminderNamedNotFound": "I cannot find a reminder called \"{name}\".",
+  "@reminderNamedNotFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

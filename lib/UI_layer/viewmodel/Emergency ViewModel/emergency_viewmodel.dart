@@ -153,6 +153,14 @@ class EmergencyViewModel extends ChangeNotifier {
     await _activate(SafetyEventType.manualEmergency, 'manual_sos');
   }
 
+  /// A confirmed TRIGGER_EMERGENCY voice action (UC-01 A3). Returns `false`
+  /// when an emergency was already in progress.
+  Future<bool> triggerVoiceEmergency() async {
+    if (_phase != EmergencyPhase.idle) return false;
+    await _activate(SafetyEventType.manualEmergency, 'voice_command');
+    return true;
+  }
+
   /// "I am OK" during the countdown (A2-1, FR1.7): no alert is sent.
   void confirmSafe() {
     if (_phase != EmergencyPhase.confirmingFall) return;

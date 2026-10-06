@@ -14,6 +14,7 @@ Future<bool> openReminderForm(
   BuildContext context, {
   required String elderlyUserId,
   Reminder? existing,
+  ReminderDraft? draft,
 }) async {
   final dependencies = context.read<AppDependencies>();
   final saved = await Navigator.of(context).push<bool>(
@@ -22,6 +23,7 @@ Future<bool> openReminderForm(
         create: (_) => dependencies.createReminderFormViewModel(
           elderlyUserId: elderlyUserId,
           existing: existing,
+          draft: draft,
         ),
         child: const ReminderFormView(),
       ),

@@ -1,0 +1,718 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
+
+import '../../../Data_layer/repository/Command Repository/action_request.dart';
+import '../../../Data_layer/repository/Command Repository/action_result.dart';
+import '../../../Data_layer/repository/Command Repository/action_validator.dart';
+import '../../../Data_layer/repository/Contact Repository/contact_matcher.dart';
+import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
+import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
+import '../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
+import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
+import '../../../Data_layer/service/AI Integration Service/ai_integration.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/l10n_extensions.dart';
+import '../Contact Management ViewModel/contact_list_viewmodel.dart';
+import '../Emergency ViewModel/emergency_viewmodel.dart';
+import '../Safe Zone ViewModel/safe_zone_viewmodel.dart';
+import '../Smart Reminder ViewModel/reminder_form_viewmodel.dart';
+import '../Smart Reminder ViewModel/reminder_viewmodel.dart';
+import '../Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
+
+/// Screen the view should open after an OPEN_* or CREATE_REMINDER action.
+enum CommandDestination { contacts, reminders, newReminder, safeZone }
+
+/// Command Execution for the global voice assistant (FR6.1 – FR6.8): receives
+/// recognised actions from the AI subsystem, validates them, runs them in the
+/// right module, then shows / speaks the result and returns it to the AI
+/// subsystem.
+///
+/// Uncertain actions are never guessed: a missing parameter or several
+/// matching records produce a clarification result, and an emergency
+/// request asks for confirmation first (C6).
+class VoiceCommandViewModel extends ChangeNotifier {
+  VoiceCommandViewModel({
+    required this._aiIntegrationService,
+    required this._contacts,
+    required this._reminders,
+    required this._safeZone,
+    required this._emergency,
+    required this._voice,
+    required this._strings,
+    required this._languageCode,
+  });
+
+  final AiIntegrationService _aiIntegrationService;
+  final ContactListViewModel _contacts;
+  final ReminderViewModel _reminders;
+  final SafeZoneViewModel _safeZone;
+  final EmergencyViewModel _emergency;
+  final VoiceAssistanceViewModel _voice;
+  final AppLocalizations Function() _strings;
+  final String Function() _languageCode;
+
+  /// Without an answer in this time, a voice emergency request is
+  /// cancelled (A3-1).
+  static const Duration emergencyConfirmationTimeout = Duration(seconds: 20);
+
+  /// Actions whose own output is the spoken feedback.
+  static const Set<ActionCode> _silentOnSuccess = {
+    ActionCode.stopSpeaking,
+    ActionCode.replaySpeech,
+    ActionCode.scamWarning,
+    ActionCode.triggerEmergency,
+    ActionCode.readMessage,
+    ActionCode.readNotification,
+    ActionCode.readContactName,
+    ActionCode.readReminder,
+  };
+
+  bool _isBusy = false;
+  String? _lastUtterance;
+  ActionRequest? _lastRequest;
+  ActionResult? _lastResult;
+  Completer<bool>? _emergencyAnswer;
+  Timer? _confirmationTimer;
+  ActionRequest? _choiceRequest;
+  List<TrustedContact> _contactChoices = const [];
+  List<Reminder> _reminderChoices = const [];
+  CommandDestination? _destination;
+  ReminderDraft? _reminderDraft;
+
+  bool get isBusy => _isBusy;
+  String? get lastUtterance => _lastUtterance;
+
+  /// The last request received from the AI subsystem (integration log).
+  ActionRequest? get lastRequest => _lastRequest;
+  ActionResult? get lastResult => _lastResult;
+  bool get awaitingEmergencyConfirmation => _emergencyAnswer != null;
+
+  /// Choices for a clarification result, in the order of
+  /// [ActionResult.options].
+  List<TrustedContact> get contactChoices => _contactChoices;
+  List<Reminder> get reminderChoices => _reminderChoices;
+
+  /// Prefill for [CommandDestination.newReminder].
+  ReminderDraft? get reminderDraft => _reminderDraft;
+
+  /// Returns the screen to open once, then clears it.
+  CommandDestination? takeDestination() {
+    final destination = _destination;
+    _destination = null;
+    return destination;
+  }
+
+  /// Clears the previous command when the voice assistant is reopened.
+  /// Called before the view first builds, so listeners are not notified.
+  void reset() {
+    if (_isBusy || awaitingEmergencyConfirmation) return;
+    _lastUtterance = null;
+    _lastRequest = null;
+    _lastResult = null;
+    _destination = null;
+    _clearChoices();
+  }
+
+  /// Sends what the user said to the AI subsystem and executes the
+  /// recognised action. While an emergency confirmation is pending, "yes"
+  /// or "no" answers it instead.
+  Future<ActionResult?> submitUtterance(String utterance) async {
+    final text = utterance.trim();
+    if (text.isEmpty) return null;
+    if (awaitingEmergencyConfirmation) {
+      final answer = _yesOrNo(text);
+      if (answer != null) confirmEmergency(answer);
+      return null;
+    }
+    if (_isBusy) return null;
+    _lastUtterance = text;
+    _isBusy = true;
+    _clearChoices();
+    notifyListeners();
+
+    final request = await _aiIntegrationService.recognise(
+      text,
+      languageCode: _languageCode(),
+    );
+    if (request == null) {
+      _isBusy = false;
+      final result = ActionResult(
+        requestId: '',
+        actionName: '',
+        status: ActionStatus.failure,
+        reason: ActionReason.unsupportedAction,
+        message: _strings().commandNotUnderstood,
+      );
+      _lastRequest = null;
+      _lastResult = result;
+      notifyListeners();
+      _voice.speak(result.message);
+      return result;
+    }
+    return execute(request);
+  }
+
+  /// Executes one action request from the AI subsystem.
+  Future<ActionResult> execute(ActionRequest request) async {
+    _lastRequest = request;
+    _isBusy = true;
+    _clearChoices();
+    notifyListeners();
+
+    final validation = ActionValidator.validate(request);
+    ActionResult result;
+    if (!validation.isValid) {
+      result = _invalid(request, validation);
+    } else {
+      try {
+        result = await _run(request, request.action!);
+      } on Exception catch (e) {
+        debugPrint('Voice command failed: $e');
+        result = _result(
+          request,
+          ActionStatus.failure,
+          _strings().commandFailed,
+          reason: ActionReason.executionFailed,
+        );
+      }
+    }
+    return _finish(request, result);
+  }
+
+  /// "Yes" or "No" to a pending voice emergency request.
+  void confirmEmergency(bool confirmed) {
+    final answer = _emergencyAnswer;
+    if (answer == null || answer.isCompleted) return;
+    answer.complete(confirmed);
+  }
+
+  /// Picks option [index] of a clarification result.
+  Future<ActionResult?> chooseOption(int index) async {
+    final request = _choiceRequest;
+    if (request == null || _isBusy) return null;
+    final l10n = _strings();
+    final contacts = _contactChoices;
+    final reminders = _reminderChoices;
+    _isBusy = true;
+    _clearChoices();
+    notifyListeners();
+
+    final ActionResult result;
+    switch (request.action) {
+      case ActionCode.callContact when index < contacts.length:
+        result = await _call(request, contacts[index], l10n);
+      case ActionCode.readContactName when index < contacts.length:
+        result = _readContactName(request, contacts[index], l10n);
+      case ActionCode.readReminder when index < reminders.length:
+        result = _readReminder(request, reminders[index], l10n);
+      case ActionCode.setSpeechRate when index < SpeechRate.values.length:
+        result = await _setSpeechRate(request, SpeechRate.values[index], l10n);
+      default:
+        _isBusy = false;
+        notifyListeners();
+        return null;
+    }
+    return _finish(request, result);
+  }
+
+  Future<ActionResult> _finish(
+    ActionRequest request,
+    ActionResult result,
+  ) async {
+    _isBusy = false;
+    _lastResult = result;
+    notifyListeners();
+    final silent =
+        result.isSuccess && _silentOnSuccess.contains(request.action);
+    if (!silent) _voice.speak(result.message);
+    await _aiIntegrationService.reportResult(result);
+    return result;
+  }
+
+  Future<ActionResult> _run(ActionRequest request, ActionCode action) async {
+    final l10n = _strings();
+    switch (action) {
+      case ActionCode.callContact:
+        final name = request.parameter(ActionParameter.contactName)!;
+        return _withContact(
+          request,
+          name,
+          l10n,
+          (contact) => _call(request, contact, l10n),
+        );
+
+      case ActionCode.readContactName:
+        final id = request.parameter(ActionParameter.contactId);
+        if (id != null) {
+          final contact = _contacts.contacts
+              .where((c) => c.contactId == id)
+              .firstOrNull;
+          return contact == null
+              ? _notFound(request, l10n.contactIdNotFound)
+              : _readContactName(request, contact, l10n);
+        }
+        final name = request.parameter(ActionParameter.contactName)!;
+        return _withContact(
+          request,
+          name,
+          l10n,
+          (contact) async => _readContactName(request, contact, l10n),
+        );
+
+      case ActionCode.openContacts:
+        return _open(
+          request,
+          CommandDestination.contacts,
+          l10n.openingContacts,
+        );
+
+      case ActionCode.readMessage:
+        return _readText(
+          request,
+          request.parameter(ActionParameter.selectedMessage),
+          l10n.messageNotFound,
+        );
+
+      case ActionCode.readNotification:
+        return _readText(
+          request,
+          request.parameter(ActionParameter.selectedNotification),
+          l10n.notificationNotFound,
+        );
+
+      case ActionCode.createReminder:
+        _reminderDraft = _draftFrom(request);
+        return _open(
+          request,
+          CommandDestination.newReminder,
+          l10n.openingNewReminder,
+        );
+
+      case ActionCode.readReminder:
+        return _findReminder(request, l10n);
+
+      case ActionCode.openReminders:
+        return _open(
+          request,
+          CommandDestination.reminders,
+          l10n.openingReminders,
+        );
+
+      case ActionCode.triggerEmergency:
+        return _confirmAndTriggerEmergency(request, l10n);
+
+      case ActionCode.checkSafeZone:
+        return _checkSafeZone(request, l10n);
+
+      case ActionCode.openSafeZone:
+        return _open(
+          request,
+          CommandDestination.safeZone,
+          l10n.openingSafeZone,
+        );
+
+      case ActionCode.stopSpeaking:
+        await _voice.stop();
+        return _result(request, ActionStatus.success, l10n.speechStopped);
+
+      case ActionCode.replaySpeech:
+        if (!_voice.canReplay) {
+          return _result(
+            request,
+            ActionStatus.failure,
+            l10n.nothingToReplay,
+            reason: ActionReason.notAvailable,
+          );
+        }
+        await _voice.replay();
+        return _result(request, ActionStatus.success, l10n.replayingSpeech);
+
+      case ActionCode.setSpeechRate:
+        final rate = SpeechRate.values.byName(
+          request.parameter(ActionParameter.speechRate)!.toLowerCase(),
+        );
+        return _setSpeechRate(request, rate, l10n);
+
+      case ActionCode.scamWarning:
+        _voice.announceScamWarning(
+          request.parameter(ActionParameter.warningText)!,
+          suspiciousContent: request.parameter(
+            ActionParameter.suspiciousContent,
+          ),
+        );
+        return _result(
+          request,
+          ActionStatus.success,
+          l10n.scamWarningAnnounced,
+        );
+    }
+  }
+
+  Future<ActionResult> _setSpeechRate(
+    ActionRequest request,
+    SpeechRate rate,
+    AppLocalizations l10n,
+  ) async {
+    await _voice.setSpeechRate(rate);
+    return _result(
+      request,
+      ActionStatus.success,
+      l10n.speechRateChanged(switch (rate) {
+        SpeechRate.slow => l10n.speechRateSlow,
+        SpeechRate.normal => l10n.speechRateNormal,
+        SpeechRate.fast => l10n.speechRateFast,
+      }),
+    );
+  }
+
+  // ---- Contacts ----------------------------------------------------------
+
+  Future<ActionResult> _withContact(
+    ActionRequest request,
+    String name,
+    AppLocalizations l10n,
+    Future<ActionResult> Function(TrustedContact contact) onSingle,
+  ) async {
+    final match = _contacts.matchForCall(name);
+    switch (match.outcome) {
+      case MatchOutcome.single:
+        return onSingle(match.candidates.single);
+      case MatchOutcome.none:
+        return _notFound(request, l10n.contactNotFound(name));
+      case MatchOutcome.multiple:
+        _choiceRequest = request;
+        _contactChoices = match.candidates;
+        return _result(
+          request,
+          ActionStatus.clarification,
+          l10n.whichContact(name),
+          reason: ActionReason.multipleMatches,
+          options: [for (final c in match.candidates) c.name],
+        );
+    }
+  }
+
+  Future<ActionResult> _call(
+    ActionRequest request,
+    TrustedContact contact,
+    AppLocalizations l10n,
+  ) async {
+    final opened = await _contacts.call(contact);
+    return opened
+        ? _result(
+            request,
+            ActionStatus.success,
+            l10n.callingContact(contact.name),
+          )
+        : _result(
+            request,
+            ActionStatus.failure,
+            l10n.dialFailed,
+            reason: ActionReason.executionFailed,
+          );
+  }
+
+  ActionResult _readContactName(
+    ActionRequest request,
+    TrustedContact contact,
+    AppLocalizations l10n,
+  ) {
+    final text = l10n.contactNameSpeech(
+      contact.name,
+      contact.relationshipLabel,
+    );
+    _voice.speak(text, priority: SpeechPriority.message);
+    return _result(request, ActionStatus.success, text);
+  }
+
+  // ---- Messages, notifications and reminders -----------------------------
+
+  /// Reads the selected text. Look-up by id needs the message store of the
+  /// chat feature, so an id alone is reported as not found.
+  ActionResult _readText(
+    ActionRequest request,
+    String? selectedText,
+    String notFoundMessage,
+  ) {
+    if (selectedText == null) return _notFound(request, notFoundMessage);
+    _voice.speak(selectedText, priority: SpeechPriority.message);
+    return _result(request, ActionStatus.success, selectedText);
+  }
+
+  ActionResult _findReminder(ActionRequest request, AppLocalizations l10n) {
+    final all = _reminders.reminders.where((r) => r.isActive).toList();
+    if (all.isEmpty) return _notFound(request, l10n.noRemindersFound);
+
+    final id = request.parameter(ActionParameter.reminderId);
+    final selected = request.parameter(ActionParameter.selectedReminder);
+    if (id != null) {
+      final reminder = all.where((r) => r.reminderId == id).firstOrNull;
+      return reminder == null
+          ? _notFound(request, l10n.reminderNamedNotFound(id))
+          : _readReminder(request, reminder, l10n);
+    }
+    if (selected!.toLowerCase() == 'next') {
+      final next = _reminders.nextUpcoming;
+      return next == null
+          ? _notFound(request, l10n.noRemindersFound)
+          : _readReminder(request, next.reminder, l10n, at: next.scheduledAt);
+    }
+    final query = selected.toLowerCase();
+    final matches = all
+        .where((r) => r.title.toLowerCase().contains(query))
+        .toList();
+    if (matches.isEmpty) {
+      return _notFound(request, l10n.reminderNamedNotFound(selected));
+    }
+    if (matches.length == 1) {
+      return _readReminder(request, matches.single, l10n);
+    }
+    _choiceRequest = request;
+    _reminderChoices = matches;
+    return _result(
+      request,
+      ActionStatus.clarification,
+      l10n.whichReminder,
+      reason: ActionReason.multipleMatches,
+      options: [for (final r in matches) r.title],
+    );
+  }
+
+  ActionResult _readReminder(
+    ActionRequest request,
+    Reminder reminder,
+    AppLocalizations l10n, {
+    DateTime? at,
+  }) {
+    final time = DateFormat.jm(l10n.localeName)
+        .format(at ?? reminder.startDateTime);
+    final sentence = l10n.reminderSpeech(
+      reminder.category.label(l10n),
+      reminder.title,
+      time,
+    );
+    final details = reminder.details?.trim();
+    final text = details == null || details.isEmpty
+        ? sentence
+        : '$sentence $details';
+    _voice.speak(text, priority: SpeechPriority.reminder);
+    return _result(request, ActionStatus.success, text);
+  }
+
+  /// Recognised reminder details; anything invalid is left for the user to
+  /// fill in on the form.
+  ReminderDraft _draftFrom(ActionRequest request) {
+    final time = RegExp(r'^(\d{1,2}):(\d{2})$')
+        .firstMatch(request.parameter(ActionParameter.time) ?? '');
+    final hour = int.tryParse(time?.group(1) ?? '');
+    final minute = int.tryParse(time?.group(2) ?? '');
+    final validTime =
+        hour != null && minute != null && hour < 24 && minute < 60;
+    T? byName<T extends Enum>(List<T> values, String parameter) {
+      final name = request.parameter(parameter);
+      return values.where((v) => v.name == name).firstOrNull;
+    }
+
+    return ReminderDraft(
+      title: request.parameter(ActionParameter.title),
+      category: byName(ReminderCategory.values, ActionParameter.category),
+      recurrence: byName(ReminderRecurrence.values, ActionParameter.recurrence),
+      date: DateTime.tryParse(request.parameter(ActionParameter.date) ?? ''),
+      hour: validTime ? hour : null,
+      minute: validTime ? minute : null,
+    );
+  }
+
+  // ---- Emergency ---------------------------------------------------------
+
+  Future<ActionResult> _confirmAndTriggerEmergency(
+    ActionRequest request,
+    AppLocalizations l10n,
+  ) async {
+    if (_emergency.phase != EmergencyPhase.idle) {
+      return _result(
+        request,
+        ActionStatus.success,
+        l10n.emergencyAlreadyActive,
+      );
+    }
+    final answer = _emergencyAnswer = Completer<bool>();
+    _confirmationTimer = Timer(
+      emergencyConfirmationTimeout,
+      () => confirmEmergency(false),
+    );
+    _isBusy = false;
+    notifyListeners();
+    _voice.speak(
+      l10n.emergencyConfirmQuestion,
+      priority: SpeechPriority.emergency,
+    );
+
+    final confirmed = await answer.future;
+    _confirmationTimer?.cancel();
+    _emergencyAnswer = null;
+    if (!confirmed) {
+      return _result(
+        request,
+        ActionStatus.cancelled,
+        l10n.emergencyRequestCancelled,
+        reason: ActionReason.notConfirmed,
+      );
+    }
+    await _emergency.triggerVoiceEmergency();
+    return _result(
+      request,
+      ActionStatus.success,
+      l10n.emergencyActivatedMessage,
+    );
+  }
+
+  // ---- Safe Zone ---------------------------------------------------------
+
+  Future<ActionResult> _checkSafeZone(
+    ActionRequest request,
+    AppLocalizations l10n,
+  ) async {
+    final zone = _safeZone.zone;
+    if (zone == null) {
+      return _result(
+        request,
+        ActionStatus.failure,
+        l10n.noSafeZoneSetUp,
+        reason: ActionReason.notAvailable,
+      );
+    }
+    await _safeZone.checkNow();
+    final problem = _safeZone.problem;
+    if (problem != null) {
+      return _result(
+        request,
+        ActionStatus.failure,
+        problem.message(l10n),
+        reason: ActionReason.notAvailable,
+      );
+    }
+    final status = switch (_safeZone.status) {
+      SafeZoneStatus.inside => l10n.statusInside(zone.name),
+      SafeZoneStatus.leaving => l10n.statusLeaving(zone.name),
+      SafeZoneStatus.outsideAlerted => l10n.statusOutside(zone.name),
+      SafeZoneStatus.unknown => l10n.statusWaiting,
+    };
+    return _result(request, ActionStatus.success, status);
+  }
+
+  // ---- Helpers -----------------------------------------------------------
+
+  ActionResult _invalid(ActionRequest request, ActionValidation validation) {
+    final l10n = _strings();
+    switch (validation.issue!) {
+      case ValidationIssue.unsupportedAction:
+        return _result(
+          request,
+          ActionStatus.failure,
+          l10n.commandUnsupported,
+          reason: ActionReason.unsupportedAction,
+        );
+      case ValidationIssue.missingParameter:
+      case ValidationIssue.invalidParameter:
+        final question = switch (request.action!) {
+          ActionCode.callContact => l10n.askWhoToCall,
+          ActionCode.readContactName => l10n.askWhichContactName,
+          ActionCode.readMessage => l10n.askWhichMessage,
+          ActionCode.readNotification => l10n.askWhichNotification,
+          ActionCode.readReminder => l10n.askWhichReminder,
+          ActionCode.setSpeechRate => l10n.askSpeechRate,
+          _ => null,
+        };
+        if (request.action == ActionCode.setSpeechRate) {
+          _choiceRequest = request;
+        }
+        final reason = validation.issue == ValidationIssue.missingParameter
+            ? ActionReason.missingParameter
+            : ActionReason.invalidParameter;
+        return question == null
+            ? _result(
+                request,
+                ActionStatus.failure,
+                l10n.commandIncomplete,
+                reason: reason,
+              )
+            : _result(
+                request,
+                ActionStatus.clarification,
+                question,
+                reason: reason,
+                options: request.action == ActionCode.setSpeechRate
+                    ? [
+                        l10n.speechRateSlow,
+                        l10n.speechRateNormal,
+                        l10n.speechRateFast,
+                      ]
+                    : const [],
+              );
+    }
+  }
+
+  ActionResult _open(
+    ActionRequest request,
+    CommandDestination destination,
+    String message,
+  ) {
+    _destination = destination;
+    return _result(request, ActionStatus.success, message);
+  }
+
+  ActionResult _notFound(ActionRequest request, String message) => _result(
+    request,
+    ActionStatus.failure,
+    message,
+    reason: ActionReason.notFound,
+  );
+
+  ActionResult _result(
+    ActionRequest request,
+    ActionStatus status,
+    String message, {
+    ActionReason? reason,
+    List<String> options = const [],
+  }) => ActionResult(
+    requestId: request.requestId,
+    actionName: request.actionName,
+    status: status,
+    reason: reason,
+    message: message,
+    options: options,
+  );
+
+  void _clearChoices() {
+    _choiceRequest = null;
+    _contactChoices = const [];
+    _reminderChoices = const [];
+  }
+
+  static bool? _yesOrNo(String text) {
+    final words = text.toLowerCase().split(RegExp(r'[^a-z]+')).toSet();
+    if (words.intersection({'yes', 'ya', 'yeah', 'confirm', 'ok'}).isNotEmpty) {
+      return true;
+    }
+    if (words.intersection({
+      'no',
+      'tidak',
+      'tak',
+      'cancel',
+      'batal',
+    }).isNotEmpty) {
+      return false;
+    }
+    return null;
+  }
+
+  @override
+  void dispose() {
+    _confirmationTimer?.cancel();
+    confirmEmergency(false);
+    super.dispose();
+  }
+}
