@@ -2461,6 +2461,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow'**
   String get allowButton;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @forgotPasswordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPasswordButton;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the e-mail address of your account. We will send you a link to choose a new password.'**
+  String get forgotPasswordIntro;
+
+  /// No description provided for @sendResetLinkButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get sendResetLinkButton;
+
+  /// No description provided for @resetLinkSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your e-mail'**
+  String get resetLinkSentTitle;
+
+  /// No description provided for @resetLinkSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account uses {email}, a link to choose a new password has been sent to it. Open the link, set your new password, then sign in here. Check your spam folder if you cannot find it.'**
+  String resetLinkSentBody(String email);
+
+  /// No description provided for @backToSignInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get backToSignInButton;
+
+  /// No description provided for @resendLinkButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link again'**
+  String get resendLinkButton;
+
+  /// No description provided for @errorPasswordResetUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs cloud sign-in, which is not set up in this version of the app.'**
+  String get errorPasswordResetUnavailable;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the new password again'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two new passwords are not the same.'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password has been changed.'**
+  String get passwordChanged;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../viewmodel/form_validators.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
+import '../Shared Widgets/password_field.dart';
+import 'forgot_password_view.dart';
 import 'register_view.dart';
 
 class LoginView extends StatefulWidget {
@@ -60,13 +62,26 @@ class _LoginViewState extends State<LoginView> {
                 validator: (v) => FormValidators.email(v)?.message(l10n),
               ),
               const SizedBox(height: 16),
-              TextFormField(
+              PasswordField(
                 controller: _password,
-                decoration: InputDecoration(labelText: l10n.passwordLabel),
-                obscureText: true,
-                autofillHints: const [AutofillHints.password],
+                label: l10n.passwordLabel,
                 validator: (v) => FormValidators.required(v)?.message(l10n),
-                onFieldSubmitted: (_) => _submit(viewModel),
+                onSubmitted: (_) => _submit(viewModel),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () {
+                    viewModel.clearError();
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            ForgotPasswordView(initialEmail: _email.text),
+                      ),
+                    );
+                  },
+                  child: Text(l10n.forgotPasswordButton),
+                ),
               ),
               if (errorText != null) ...[
                 const SizedBox(height: 16),

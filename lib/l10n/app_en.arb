@@ -843,5 +843,29 @@
   "permissionMicrophone": "Microphone",
   "permissionAllowed": "Allowed",
   "permissionNotAllowed": "Not allowed",
-  "allowButton": "Allow"
+  "allowButton": "Allow",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "forgotPasswordButton": "Forgot password?",
+  "forgotPasswordTitle": "Forgot password",
+  "forgotPasswordIntro": "Enter the e-mail address of your account. We will send you a link to choose a new password.",
+  "sendResetLinkButton": "Send reset link",
+  "resetLinkSentTitle": "Check your e-mail",
+  "resetLinkSentBody": "If an account uses {email}, a link to choose a new password has been sent to it. Open the link, set your new password, then sign in here. Check your spam folder if you cannot find it.",
+  "@resetLinkSentBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "backToSignInButton": "Back to sign in",
+  "resendLinkButton": "Send the link again",
+  "errorPasswordResetUnavailable": "This needs cloud sign-in, which is not set up in this version of the app.",
+  "changePasswordTitle": "Change password",
+  "currentPasswordLabel": "Current password",
+  "newPasswordLabel": "New password",
+  "confirmPasswordLabel": "Type the new password again",
+  "passwordsDoNotMatch": "The two new passwords are not the same.",
+  "passwordChanged": "Your password has been changed."
 }

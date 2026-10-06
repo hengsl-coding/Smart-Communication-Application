@@ -93,6 +93,28 @@ class FirebaseAuthService implements AuthService {
   @override
   Future<void> signOut() => _auth.signOut();
 
+  /// Firebase e-mails a link to its own page for choosing a new password.
+  @override
+  Future<void> sendPasswordReset(String email) =>
+      _guard(() => _auth.sendPasswordResetEmail(email: normaliseEmail(email)));
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => _guard(() async {
+    final user = _auth.currentUser;
+    final email = user?.email;
+    if (user == null || email == null) {
+      throw FirebaseAuthException(code: 'invalid-credential');
+    }
+    // Firebase requires a recent sign-in before a password change.
+    await user.reauthenticateWithCredential(
+      EmailAuthProvider.credential(email: email, password: currentPassword),
+    );
+    await user.updatePassword(newPassword);
+  });
+
   @override
   Future<Map<String, dynamic>> updateAccount(
     Map<String, dynamic> changes,

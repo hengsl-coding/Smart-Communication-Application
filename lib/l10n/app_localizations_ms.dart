@@ -1372,4 +1372,59 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get allowButton => 'Benarkan';
+
+  @override
+  String get showPassword => 'Tunjukkan kata laluan';
+
+  @override
+  String get hidePassword => 'Sembunyikan kata laluan';
+
+  @override
+  String get forgotPasswordButton => 'Lupa kata laluan?';
+
+  @override
+  String get forgotPasswordTitle => 'Lupa kata laluan';
+
+  @override
+  String get forgotPasswordIntro =>
+      'Masukkan alamat e-mel akaun anda. Kami akan menghantar pautan untuk memilih kata laluan baharu.';
+
+  @override
+  String get sendResetLinkButton => 'Hantar pautan';
+
+  @override
+  String get resetLinkSentTitle => 'Semak e-mel anda';
+
+  @override
+  String resetLinkSentBody(String email) {
+    return 'Jika ada akaun yang menggunakan $email, pautan untuk memilih kata laluan baharu telah dihantar. Buka pautan itu, tetapkan kata laluan baharu, kemudian log masuk di sini. Semak folder spam jika anda tidak menjumpainya.';
+  }
+
+  @override
+  String get backToSignInButton => 'Kembali ke log masuk';
+
+  @override
+  String get resendLinkButton => 'Hantar pautan sekali lagi';
+
+  @override
+  String get errorPasswordResetUnavailable =>
+      'Ini memerlukan log masuk awan, yang belum disediakan dalam versi aplikasi ini.';
+
+  @override
+  String get changePasswordTitle => 'Tukar kata laluan';
+
+  @override
+  String get currentPasswordLabel => 'Kata laluan semasa';
+
+  @override
+  String get newPasswordLabel => 'Kata laluan baharu';
+
+  @override
+  String get confirmPasswordLabel => 'Taip kata laluan baharu sekali lagi';
+
+  @override
+  String get passwordsDoNotMatch => 'Kedua-dua kata laluan baharu tidak sama.';
+
+  @override
+  String get passwordChanged => 'Kata laluan anda telah ditukar.';
 }

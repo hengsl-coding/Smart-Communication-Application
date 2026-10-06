@@ -30,6 +30,7 @@ extension AuthErrorText on AuthError {
     AuthError.invalidCredentials => l10n.errorInvalidCredentials,
     AuthError.weakPassword => l10n.errorWeakPassword,
     AuthError.network => l10n.errorNetwork,
+    AuthError.notAvailable => l10n.errorPasswordResetUnavailable,
   };
 }
 

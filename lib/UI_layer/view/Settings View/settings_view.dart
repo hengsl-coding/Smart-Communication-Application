@@ -9,6 +9,7 @@ import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Cloud Sync ViewModel/cloud_sync_viewmodel.dart';
 import '../../viewmodel/Language ViewModel/language_viewmodel.dart';
 import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
+import '../Authentication Login View/change_password_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Voice Assistance View/voice_settings_section.dart';
 
@@ -60,6 +61,19 @@ class _SettingsViewState extends State<SettingsView> {
               age: user.age,
               preferredName: profile.preferredName ?? '',
               showPreferredName: isElderly,
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () {
+                context.read<AuthenticationViewModel>().clearError();
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ChangePasswordView(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.password),
+              label: Text(l10n.changePasswordTitle),
             ),
           ],
           heading(l10n.languageSetting),

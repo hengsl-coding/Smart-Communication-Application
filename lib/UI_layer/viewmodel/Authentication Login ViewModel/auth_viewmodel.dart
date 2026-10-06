@@ -63,6 +63,26 @@ class AuthenticationViewModel extends ChangeNotifier {
   Future<bool> updateDetails({required String name, required int age}) =>
       _run(() => _userRepository.updateDetails(name: name, age: age));
 
+  /// Sends a password reset link (Forgot Password).
+  Future<bool> sendPasswordReset(String email) =>
+      _runWithoutAccount(() => _userRepository.sendPasswordReset(email));
+
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => _runWithoutAccount(
+    () => _userRepository.changePassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    ),
+  );
+
+  Future<bool> _runWithoutAccount(Future<void> Function() action) =>
+      _run(() async {
+        await action();
+        return _currentUser!;
+      }, keepUser: true);
+
   Future<void> logout() async {
     await _userRepository.signOut();
     _currentUser = null;
@@ -76,13 +96,19 @@ class AuthenticationViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> _run(Future<UserAccount> Function() action) async {
+  /// Runs [action]; with [keepUser] the signed-in user is left unchanged
+  /// (the action's account result is ignored).
+  Future<bool> _run(
+    Future<UserAccount?> Function() action, {
+    bool keepUser = false,
+  }) async {
     _isLoading = true;
     _error = null;
     _hasUnexpectedError = false;
     notifyListeners();
     try {
-      _currentUser = await action();
+      final account = await action();
+      if (!keepUser) _currentUser = account;
       return true;
     } on AuthException catch (e) {
       _error = e.error;

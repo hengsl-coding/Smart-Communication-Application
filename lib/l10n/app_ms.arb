@@ -393,5 +393,22 @@
   "permissionMicrophone": "Mikrofon",
   "permissionAllowed": "Dibenarkan",
   "permissionNotAllowed": "Tidak dibenarkan",
-  "allowButton": "Benarkan"
+  "allowButton": "Benarkan",
+  "showPassword": "Tunjukkan kata laluan",
+  "hidePassword": "Sembunyikan kata laluan",
+  "forgotPasswordButton": "Lupa kata laluan?",
+  "forgotPasswordTitle": "Lupa kata laluan",
+  "forgotPasswordIntro": "Masukkan alamat e-mel akaun anda. Kami akan menghantar pautan untuk memilih kata laluan baharu.",
+  "sendResetLinkButton": "Hantar pautan",
+  "resetLinkSentTitle": "Semak e-mel anda",
+  "resetLinkSentBody": "Jika ada akaun yang menggunakan {email}, pautan untuk memilih kata laluan baharu telah dihantar. Buka pautan itu, tetapkan kata laluan baharu, kemudian log masuk di sini. Semak folder spam jika anda tidak menjumpainya.",
+  "backToSignInButton": "Kembali ke log masuk",
+  "resendLinkButton": "Hantar pautan sekali lagi",
+  "errorPasswordResetUnavailable": "Ini memerlukan log masuk awan, yang belum disediakan dalam versi aplikasi ini.",
+  "changePasswordTitle": "Tukar kata laluan",
+  "currentPasswordLabel": "Kata laluan semasa",
+  "newPasswordLabel": "Kata laluan baharu",
+  "confirmPasswordLabel": "Taip kata laluan baharu sekali lagi",
+  "passwordsDoNotMatch": "Kedua-dua kata laluan baharu tidak sama.",
+  "passwordChanged": "Kata laluan anda telah ditukar."
 }

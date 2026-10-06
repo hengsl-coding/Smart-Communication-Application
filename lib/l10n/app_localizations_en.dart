@@ -1370,4 +1370,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allowButton => 'Allow';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get forgotPasswordButton => 'Forgot password?';
+
+  @override
+  String get forgotPasswordTitle => 'Forgot password';
+
+  @override
+  String get forgotPasswordIntro =>
+      'Enter the e-mail address of your account. We will send you a link to choose a new password.';
+
+  @override
+  String get sendResetLinkButton => 'Send reset link';
+
+  @override
+  String get resetLinkSentTitle => 'Check your e-mail';
+
+  @override
+  String resetLinkSentBody(String email) {
+    return 'If an account uses $email, a link to choose a new password has been sent to it. Open the link, set your new password, then sign in here. Check your spam folder if you cannot find it.';
+  }
+
+  @override
+  String get backToSignInButton => 'Back to sign in';
+
+  @override
+  String get resendLinkButton => 'Send the link again';
+
+  @override
+  String get errorPasswordResetUnavailable =>
+      'This needs cloud sign-in, which is not set up in this version of the app.';
+
+  @override
+  String get changePasswordTitle => 'Change password';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get confirmPasswordLabel => 'Type the new password again';
+
+  @override
+  String get passwordsDoNotMatch => 'The two new passwords are not the same.';
+
+  @override
+  String get passwordChanged => 'Your password has been changed.';
 }

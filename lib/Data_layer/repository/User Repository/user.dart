@@ -1,7 +1,13 @@
 import '../../service/Auth Service/auth_service.dart';
 import 'user_account.dart';
 
-enum AuthError { emailInUse, invalidCredentials, weakPassword, network }
+enum AuthError {
+  emailInUse,
+  invalidCredentials,
+  weakPassword,
+  network,
+  notAvailable,
+}
 
 class AuthException implements Exception {
   const AuthException(this.error);
@@ -55,6 +61,19 @@ class UserRepository {
 
   Future<void> signOut() => authService.signOut();
 
+  Future<void> sendPasswordReset(String email) =>
+      _guard(() => authService.sendPasswordReset(email));
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => _guard(
+    () => authService.changePassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    ),
+  );
+
   /// Updates the name and age of the signed-in account (FR5.3).
   Future<UserAccount> updateDetails({required String name, required int age}) =>
       _guard(() async {
@@ -74,6 +93,7 @@ class UserRepository {
         AuthFailure.invalidCredentials => AuthError.invalidCredentials,
         AuthFailure.weakPassword => AuthError.weakPassword,
         AuthFailure.network => AuthError.network,
+        AuthFailure.notAvailable => AuthError.notAvailable,
       });
     }
   }

@@ -6,6 +6,7 @@ import '../../viewmodel/form_validators.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../../Data_layer/repository/User Repository/user_account.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
+import '../Shared Widgets/password_field.dart';
 
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
@@ -104,10 +105,10 @@ class _RegisterViewState extends State<RegisterView> {
                 validator: (v) => FormValidators.email(v)?.message(l10n),
               ),
               const SizedBox(height: 16),
-              TextFormField(
+              PasswordField(
                 controller: _password,
-                decoration: InputDecoration(labelText: l10n.passwordLabel),
-                obscureText: true,
+                label: l10n.passwordLabel,
+                isNewPassword: true,
                 validator: (v) => FormValidators.password(v)?.message(l10n),
               ),
               if (errorText != null) ...[

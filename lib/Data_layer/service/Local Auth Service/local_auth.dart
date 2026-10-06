@@ -112,6 +112,35 @@ class LocalAuthService implements AuthService {
     return updated!;
   }
 
+  /// On-device accounts have no e-mail service to send a reset link.
+  @override
+  Future<void> sendPasswordReset(String email) async =>
+      throw const AuthServiceException(AuthFailure.notAvailable);
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final userId = currentUserId;
+    final records = _records();
+    final index = records.indexWhere(
+      (r) => (r['account'] as Map<String, dynamic>)['userId'] == userId,
+    );
+    if (index < 0 ||
+        records[index]['passwordHash'] !=
+            _hash(currentPassword, records[index]['salt'] as String)) {
+      throw const AuthServiceException(AuthFailure.invalidCredentials);
+    }
+    final salt = _uuid.v4();
+    records[index] = {
+      ...records[index],
+      'salt': salt,
+      'passwordHash': _hash(newPassword, salt),
+    };
+    await localDatabaseService.setCollection(_accountsCollection, records);
+  }
+
   @override
   Future<void> signOut() => localDatabaseService.removeValue(_sessionKey);
 

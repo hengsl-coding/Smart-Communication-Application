@@ -1,5 +1,13 @@
 /// Why sign-up or sign-in failed.
-enum AuthFailure { emailInUse, invalidCredentials, weakPassword, network }
+enum AuthFailure {
+  emailInUse,
+  invalidCredentials,
+  weakPassword,
+  network,
+
+  /// The feature needs Firebase (e.g. password reset e-mails).
+  notAvailable,
+}
 
 class AuthServiceException implements Exception {
   const AuthServiceException(this.failure);
@@ -39,4 +47,13 @@ abstract interface class AuthService {
   /// Updates the signed-in account's [changes] (e.g. name, age) and returns
   /// the updated account.
   Future<Map<String, dynamic>> updateAccount(Map<String, dynamic> changes);
+
+  /// Sends a password reset link to [email].
+  Future<void> sendPasswordReset(String email);
+
+  /// Changes the signed-in user's password after checking the current one.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
 }
