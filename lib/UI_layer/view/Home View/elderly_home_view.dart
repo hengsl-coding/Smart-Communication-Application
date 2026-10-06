@@ -5,9 +5,12 @@ import '../../../app_theme.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
+import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import '../../viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import '../../viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
 import '../Contact Management View/contact_list_view.dart';
+import '../Emergency View/emergency_view.dart';
+import '../Emergency View/fall_detection_view.dart';
 import '../Safe Zone View/safe_zone_text.dart';
 import '../Safe Zone View/safe_zone_view.dart';
 import '../Settings View/settings_view.dart';
@@ -28,6 +31,8 @@ class ElderlyHomeView extends StatefulWidget {
 
 class _ElderlyHomeViewState extends State<ElderlyHomeView> {
   late final ReminderViewModel _reminders;
+  late final EmergencyViewModel _emergency;
+  bool _isEmergencyViewOpen = false;
 
   @override
   void initState() {
@@ -35,13 +40,30 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
     // Open the reminder the user tapped in a notification.
     _reminders = context.read<ReminderViewModel>()
       ..addListener(_openPendingAlert);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _openPendingAlert());
+    // A possible fall or an SOS opens the emergency view from any screen.
+    _emergency = context.read<EmergencyViewModel>()
+      ..addListener(_openEmergencyView);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _openPendingAlert();
+      _openEmergencyView();
+    });
   }
 
   @override
   void dispose() {
     _reminders.removeListener(_openPendingAlert);
+    _emergency.removeListener(_openEmergencyView);
     super.dispose();
+  }
+
+  void _openEmergencyView() {
+    if (!mounted ||
+        _isEmergencyViewOpen ||
+        _emergency.phase == EmergencyPhase.idle) {
+      return;
+    }
+    _isEmergencyViewOpen = true;
+    openEmergencyView(context).whenComplete(() => _isEmergencyViewOpen = false);
   }
 
   void _openPendingAlert() {
@@ -63,6 +85,7 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
     final contacts = context.watch<ContactListViewModel>();
     final reminders = context.watch<ReminderViewModel>();
     final safeZone = context.watch<SafeZoneViewModel>();
+    final emergency = context.watch<EmergencyViewModel>();
     final zone = safeZone.zone;
     final primary = contacts.primaryContact;
     final next = reminders.nextUpcoming;
@@ -97,8 +120,11 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
               child: SosHoldButton(
                 label: l10n.sosLabel,
                 hint: l10n.sosHoldHint,
-                // Emergency and Fall Response is Increment 4.
-                onActivated: () => showAppSnackBar(context, l10n.sosComingSoon),
+                onActivated: () {
+                  // Reopens the view when an emergency is already active.
+                  _openEmergencyView();
+                  emergency.triggerManualSos();
+                },
               ),
             ),
             if (primary != null) ...[
@@ -151,6 +177,16 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
                       : SafeZoneText.status(context, zone, safeZone.status),
                   onTap: () =>
                       _open(SafeZoneView(elderlyUserId: user?.userId ?? '')),
+                ),
+                FeatureTile(
+                  icon: emergency.fallDetectionEnabled
+                      ? Icons.personal_injury
+                      : Icons.personal_injury_outlined,
+                  label: l10n.tileFallDetection,
+                  subtitle: emergency.fallDetectionEnabled
+                      ? l10n.statusOn
+                      : l10n.statusOff,
+                  onTap: () => _open(const FallDetectionView()),
                 ),
                 // Global voice commands arrive with the AI subsystem
                 // integration (Increment 5).

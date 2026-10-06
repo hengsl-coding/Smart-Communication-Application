@@ -1,7 +1,8 @@
 import '../../service/Local Database Service/local_database.dart';
 import 'safety_event_model.dart';
 
-/// Stores safety events (Safe-Zone exits now, emergencies in Increment 4).
+/// Stores safety events: manual and possible-fall emergencies and confirmed
+/// Safe-Zone exits.
 ///
 /// Remote caregiver alerts (`AlertDelivery` through Firebase Cloud
 /// Messaging) need linked caregiver accounts and a Firebase project; until
@@ -25,6 +26,22 @@ class SafetyEventRepository {
       event.toMap(),
     ]);
     return event;
+  }
+
+  /// Marks the event as resolved (e.g. the elderly user is safe again).
+  Future<SafetyEvent?> resolveEvent(String eventId, DateTime at) async {
+    final all = _readAll();
+    final index = all.indexWhere((e) => e.eventId == eventId);
+    if (index < 0) return null;
+    final resolved = all[index].copyWith(
+      eventStatus: SafetyEventStatus.resolved,
+      resolvedAt: at,
+    );
+    all[index] = resolved;
+    await localDatabaseService.setCollection(_collection, [
+      for (final e in all) e.toMap(),
+    ]);
+    return resolved;
   }
 
   /// Most recent first.

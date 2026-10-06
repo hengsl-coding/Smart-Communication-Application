@@ -109,10 +109,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get sosHoldHint => 'Tekan dan tahan selama 2 saat';
 
   @override
-  String get sosComingSoon =>
-      'Fungsi kecemasan akan ditambah dalam versi akan datang.';
-
-  @override
   String callPrimaryButton(String name) {
     return 'Hubungi $name';
   }
@@ -644,4 +640,141 @@ class AppLocalizationsMs extends AppLocalizations {
   String safeZoneExitAt(String when) {
     return 'Keluar dari Zon Selamat: $when';
   }
+
+  @override
+  String get emergencyActivatedMessage => 'Tindakan kecemasan diaktifkan.';
+
+  @override
+  String get fallEmergencyActivatedMessage =>
+      'Kemungkinan jatuh dikesan. Tindakan kecemasan diaktifkan.';
+
+  @override
+  String get emergencyCancelledMessage => 'Tindakan kecemasan dibatalkan.';
+
+  @override
+  String possibleFallPrompt(int seconds) {
+    return 'Kemungkinan jatuh dikesan. Adakah anda OK? Tekan Saya OK untuk membatalkan. Bantuan akan diminta dalam $seconds saat.';
+  }
+
+  @override
+  String get possibleFallTitle => 'Kemungkinan jatuh dikesan';
+
+  @override
+  String get possibleFallQuestion => 'Adakah anda OK?';
+
+  @override
+  String get countdownSecondsLabel => 'saat sebelum bantuan diminta';
+
+  @override
+  String get iAmOkButton => 'Saya OK';
+
+  @override
+  String get sendHelpNowButton => 'Minta Bantuan Sekarang';
+
+  @override
+  String get emergencyTitle => 'Kecemasan';
+
+  @override
+  String get emergencyProcessing => 'Merekod kecemasan anda…';
+
+  @override
+  String emergencyRecordedAt(String time) {
+    return 'Kecemasan direkod pada $time';
+  }
+
+  @override
+  String get emergencyLocationSaved =>
+      'Lokasi anda disimpan bersama kecemasan ini.';
+
+  @override
+  String get emergencyLocationUnavailable => 'Lokasi anda tidak dapat dikesan.';
+
+  @override
+  String get emergencyLocationPermissionMissing =>
+      'Kebenaran lokasi tidak diberikan, jadi tiada lokasi disimpan.';
+
+  @override
+  String get emergencyLocationServiceOff =>
+      'Lokasi dimatikan, jadi tiada lokasi disimpan.';
+
+  @override
+  String emergencyCallPrompt(String name) {
+    return 'Tekan Panggil untuk menelefon $name.';
+  }
+
+  @override
+  String get emergencyPrimaryContactTitle => 'Kenalan kecemasan utama anda';
+
+  @override
+  String get emergencyOtherContactsTitle => 'Kenalan kecemasan lain';
+
+  @override
+  String get emergencyNoContact =>
+      'Tiada kenalan kecemasan. Sila hubungi seseorang untuk bantuan.';
+
+  @override
+  String get emergencyAlertNotSent =>
+      'Tiada amaran aplikasi penjaga dihantar: amaran awan belum disediakan. Sila hubungi kenalan anda.';
+
+  @override
+  String get stopAlarmButton => 'Hentikan penggera';
+
+  @override
+  String get imSafeNowButton => 'Saya sudah selamat';
+
+  @override
+  String get tileFallDetection => 'Pengesanan jatuh';
+
+  @override
+  String get statusOn => 'Hidup';
+
+  @override
+  String get statusOff => 'Mati';
+
+  @override
+  String get fallDetectionTitle => 'Pengesanan jatuh';
+
+  @override
+  String get fallDetectionSwitch => 'Kesan kemungkinan jatuh';
+
+  @override
+  String get fallDetectionHint =>
+      'Menggunakan penderia gerakan telefon semasa aplikasi dibuka. Jika kemungkinan jatuh dikesan, anda ada 15 saat untuk menjawab sebelum bantuan diminta.';
+
+  @override
+  String get fallDetectionDisclaimer =>
+      'Ini ialah bantuan keselamatan, bukan peranti perubatan. Ia mungkin terlepas sesetengah kejadian jatuh atau bertindak balas kepada gerakan lain.';
+
+  @override
+  String get motionSensorsUnavailable =>
+      'Penderia gerakan tidak tersedia pada telefon ini.';
+
+  @override
+  String get motionCheckTitle => 'Semakan gerakan';
+
+  @override
+  String get motionCheckHint =>
+      'Tahap penderia secara langsung, digunakan semasa menentukur pengesanan jatuh.';
+
+  @override
+  String accelerationLevel(String value) {
+    return 'Gerakan: $value m/s²';
+  }
+
+  @override
+  String rotationLevel(String value) {
+    return 'Putaran: $value rad/s';
+  }
+
+  @override
+  String peakLevels(String acceleration, String rotation) {
+    return 'Tertinggi setakat ini: $acceleration m/s², $rotation rad/s';
+  }
+
+  @override
+  String get resetPeaksButton => 'Set semula tertinggi';
+
+  @override
+  String get turnOnToSeeLevels =>
+      'Hidupkan pengesanan jatuh untuk melihat tahap penderia.';
 }

@@ -40,6 +40,24 @@ class SafetyEvent {
 
   bool get hasLocation => latitude != null && longitude != null;
 
+  SafetyEvent copyWith({
+    SafetyEventStatus? eventStatus,
+    DateTime? resolvedAt,
+  }) => SafetyEvent(
+    eventId: eventId,
+    elderlyUserId: elderlyUserId,
+    safeZoneId: safeZoneId,
+    eventType: eventType,
+    triggerSource: triggerSource,
+    triggeredAt: triggeredAt,
+    latitude: latitude,
+    longitude: longitude,
+    locationAccuracy: locationAccuracy,
+    eventStatus: eventStatus ?? this.eventStatus,
+    idempotencyKey: idempotencyKey,
+    resolvedAt: resolvedAt ?? this.resolvedAt,
+  );
+
   Map<String, dynamic> toMap() => {
     'eventId': eventId,
     'elderlyUserId': elderlyUserId,

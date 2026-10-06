@@ -284,12 +284,6 @@ abstract class AppLocalizations {
   /// **'Press and hold for 2 seconds'**
   String get sosHoldHint;
 
-  /// No description provided for @sosComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Emergency response will be added in a later version.'**
-  String get sosComingSoon;
-
   /// No description provided for @callPrimaryButton.
   ///
   /// In en, this message translates to:
@@ -1225,6 +1219,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Left the Safe Zone: {when}'**
   String safeZoneExitAt(String when);
+
+  /// No description provided for @emergencyActivatedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency response activated.'**
+  String get emergencyActivatedMessage;
+
+  /// No description provided for @fallEmergencyActivatedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible fall detected. Emergency response activated.'**
+  String get fallEmergencyActivatedMessage;
+
+  /// No description provided for @emergencyCancelledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency response cancelled.'**
+  String get emergencyCancelledMessage;
+
+  /// No description provided for @possibleFallPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible fall detected. Are you OK? Tap I am OK to cancel. Help will be requested in {seconds} seconds.'**
+  String possibleFallPrompt(int seconds);
+
+  /// No description provided for @possibleFallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible fall detected'**
+  String get possibleFallTitle;
+
+  /// No description provided for @possibleFallQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you OK?'**
+  String get possibleFallQuestion;
+
+  /// No description provided for @countdownSecondsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'seconds until help is requested'**
+  String get countdownSecondsLabel;
+
+  /// No description provided for @iAmOkButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I am OK'**
+  String get iAmOkButton;
+
+  /// No description provided for @sendHelpNowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Help Now'**
+  String get sendHelpNowButton;
+
+  /// No description provided for @emergencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get emergencyTitle;
+
+  /// No description provided for @emergencyProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording your emergency…'**
+  String get emergencyProcessing;
+
+  /// No description provided for @emergencyRecordedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency recorded at {time}'**
+  String emergencyRecordedAt(String time);
+
+  /// No description provided for @emergencyLocationSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location was saved with the emergency.'**
+  String get emergencyLocationSaved;
+
+  /// No description provided for @emergencyLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location could not be found.'**
+  String get emergencyLocationUnavailable;
+
+  /// No description provided for @emergencyLocationPermissionMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is not granted, so no location was saved.'**
+  String get emergencyLocationPermissionMissing;
+
+  /// No description provided for @emergencyLocationServiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off, so no location was saved.'**
+  String get emergencyLocationServiceOff;
+
+  /// No description provided for @emergencyCallPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Call to phone {name}.'**
+  String emergencyCallPrompt(String name);
+
+  /// No description provided for @emergencyPrimaryContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your primary emergency contact'**
+  String get emergencyPrimaryContactTitle;
+
+  /// No description provided for @emergencyOtherContactsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other emergency contacts'**
+  String get emergencyOtherContactsTitle;
+
+  /// No description provided for @emergencyNoContact.
+  ///
+  /// In en, this message translates to:
+  /// **'No emergency contact is set up. Please call someone for help.'**
+  String get emergencyNoContact;
+
+  /// No description provided for @emergencyAlertNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'No caregiver app alert was sent: cloud alerts are not set up yet. Please call your contact.'**
+  String get emergencyAlertNotSent;
+
+  /// No description provided for @stopAlarmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop alarm'**
+  String get stopAlarmButton;
+
+  /// No description provided for @imSafeNowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I am safe now'**
+  String get imSafeNowButton;
+
+  /// No description provided for @tileFallDetection.
+  ///
+  /// In en, this message translates to:
+  /// **'Fall detection'**
+  String get tileFallDetection;
+
+  /// No description provided for @statusOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get statusOn;
+
+  /// No description provided for @statusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get statusOff;
+
+  /// No description provided for @fallDetectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fall detection'**
+  String get fallDetectionTitle;
+
+  /// No description provided for @fallDetectionSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect possible falls'**
+  String get fallDetectionSwitch;
+
+  /// No description provided for @fallDetectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the phone\'s motion sensors while the app is open. If a possible fall is detected, you have 15 seconds to answer before help is requested.'**
+  String get fallDetectionHint;
+
+  /// No description provided for @fallDetectionDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a safety aid, not a medical device. It may miss some falls or react to other movements.'**
+  String get fallDetectionDisclaimer;
+
+  /// No description provided for @motionSensorsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Motion sensors are not available on this phone.'**
+  String get motionSensorsUnavailable;
+
+  /// No description provided for @motionCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Motion check'**
+  String get motionCheckTitle;
+
+  /// No description provided for @motionCheckHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Live sensor levels, used when calibrating fall detection.'**
+  String get motionCheckHint;
+
+  /// No description provided for @accelerationLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement: {value} m/s²'**
+  String accelerationLevel(String value);
+
+  /// No description provided for @rotationLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotation: {value} rad/s'**
+  String rotationLevel(String value);
+
+  /// No description provided for @peakLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest so far: {acceleration} m/s², {rotation} rad/s'**
+  String peakLevels(String acceleration, String rotation);
+
+  /// No description provided for @resetPeaksButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset highest'**
+  String get resetPeaksButton;
+
+  /// No description provided for @turnOnToSeeLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on fall detection to see the sensor levels.'**
+  String get turnOnToSeeLevels;
 }
 
 class _AppLocalizationsDelegate

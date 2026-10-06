@@ -38,7 +38,6 @@
   },
   "sosLabel": "SOS",
   "sosHoldHint": "Press and hold for 2 seconds",
-  "sosComingSoon": "Emergency response will be added in a later version.",
   "callPrimaryButton": "Call {name}",
   "@callPrimaryButton": {
     "placeholders": {
@@ -373,5 +372,88 @@
         "type": "String"
       }
     }
-  }
+  },
+  "emergencyActivatedMessage": "Emergency response activated.",
+  "fallEmergencyActivatedMessage": "Possible fall detected. Emergency response activated.",
+  "emergencyCancelledMessage": "Emergency response cancelled.",
+  "possibleFallPrompt": "Possible fall detected. Are you OK? Tap I am OK to cancel. Help will be requested in {seconds} seconds.",
+  "@possibleFallPrompt": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "possibleFallTitle": "Possible fall detected",
+  "possibleFallQuestion": "Are you OK?",
+  "countdownSecondsLabel": "seconds until help is requested",
+  "iAmOkButton": "I am OK",
+  "sendHelpNowButton": "Send Help Now",
+  "emergencyTitle": "Emergency",
+  "emergencyProcessing": "Recording your emergency…",
+  "emergencyRecordedAt": "Emergency recorded at {time}",
+  "@emergencyRecordedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyLocationSaved": "Your location was saved with the emergency.",
+  "emergencyLocationUnavailable": "Your location could not be found.",
+  "emergencyLocationPermissionMissing": "Location permission is not granted, so no location was saved.",
+  "emergencyLocationServiceOff": "Location is turned off, so no location was saved.",
+  "emergencyCallPrompt": "Tap Call to phone {name}.",
+  "@emergencyCallPrompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyPrimaryContactTitle": "Your primary emergency contact",
+  "emergencyOtherContactsTitle": "Other emergency contacts",
+  "emergencyNoContact": "No emergency contact is set up. Please call someone for help.",
+  "emergencyAlertNotSent": "No caregiver app alert was sent: cloud alerts are not set up yet. Please call your contact.",
+  "stopAlarmButton": "Stop alarm",
+  "imSafeNowButton": "I am safe now",
+  "tileFallDetection": "Fall detection",
+  "statusOn": "On",
+  "statusOff": "Off",
+  "fallDetectionTitle": "Fall detection",
+  "fallDetectionSwitch": "Detect possible falls",
+  "fallDetectionHint": "Uses the phone's motion sensors while the app is open. If a possible fall is detected, you have 15 seconds to answer before help is requested.",
+  "fallDetectionDisclaimer": "This is a safety aid, not a medical device. It may miss some falls or react to other movements.",
+  "motionSensorsUnavailable": "Motion sensors are not available on this phone.",
+  "motionCheckTitle": "Motion check",
+  "motionCheckHint": "Live sensor levels, used when calibrating fall detection.",
+  "accelerationLevel": "Movement: {value} m/s²",
+  "@accelerationLevel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rotationLevel": "Rotation: {value} rad/s",
+  "@rotationLevel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "peakLevels": "Highest so far: {acceleration} m/s², {rotation} rad/s",
+  "@peakLevels": {
+    "placeholders": {
+      "acceleration": {
+        "type": "String"
+      },
+      "rotation": {
+        "type": "String"
+      }
+    }
+  },
+  "resetPeaksButton": "Reset highest",
+  "turnOnToSeeLevels": "Turn on fall detection to see the sensor levels."
 }

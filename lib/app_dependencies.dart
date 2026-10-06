@@ -7,6 +7,7 @@ import 'l10n/app_localizations.dart';
 import 'External_services/Local Storage/ls.dart';
 import 'External_services/Local Notifications/ln.dart';
 import 'External_services/Location Services/gl.dart';
+import 'External_services/Motion Sensors/ms.dart';
 import 'External_services/Phone Dialler/pd.dart';
 import 'External_services/Text To Speech/tts.dart';
 
@@ -15,6 +16,8 @@ import 'Data_layer/service/Local Auth Service/local_auth.dart';
 import 'Data_layer/service/Dialler Service/dialler.dart';
 import 'Data_layer/service/Notification Service/notification.dart';
 import 'Data_layer/service/Location Service/location.dart';
+import 'Data_layer/service/Motion Sensor Service/motion_sensor.dart';
+import 'Data_layer/service/Alarm Service/alarm.dart';
 import 'Data_layer/service/Voice Assistance Service/voice_assistance.dart';
 
 import 'Data_layer/repository/User Repository/user.dart';
@@ -37,6 +40,7 @@ import 'UI_layer/viewmodel/Smart Reminder ViewModel/reminder_form_viewmodel.dart
 import 'UI_layer/viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 import 'UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import 'UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_form_viewmodel.dart';
+import 'UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 
 /// Wires the external services, data-layer services, repositories and the
 /// app-wide ViewModels:
@@ -45,7 +49,8 @@ import 'UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_form_viewmodel.dart';
 ///
 /// No cloud API is used yet: data is stored on the device, reminders use
 /// Android local notifications, speech uses the device TTS engine and the
-/// Safe Zone uses the phone's own GPS (no map API).
+/// Safe Zone and emergency location use the phone's own GPS (no map API) and
+/// fall detection uses the phone's motion sensors.
 /// Moving to Firebase later means adding `External_services/Firebase…`
 /// gateways plus Firestore / Firebase Auth services and handing those to the
 /// repositories here; ViewModels and Views stay unchanged.
@@ -57,6 +62,7 @@ class AppDependencies {
     LocalNotificationsExternal? localNotificationsExternal,
     TextToSpeechExternal? textToSpeechExternal,
     LocationExternal? locationExternal,
+    MotionSensorsExternal? motionSensorsExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
   }) {
     final localStorageExternal = LocalStorageExternal(preferences);
@@ -71,6 +77,10 @@ class AppDependencies {
       textToSpeechExternal ?? TextToSpeechExternal(),
     );
     _locationService = LocationService(locationExternal ?? LocationExternal());
+    final motionSensorService = MotionSensorService(
+      motionSensorsExternal ?? MotionSensorsExternal(),
+    );
+    final alarmService = AlarmService(notificationService);
 
     final userRepository = UserRepository(localAuthService);
     final settingsRepository = SettingsRepository(localDatabaseService);
@@ -107,6 +117,16 @@ class AppDependencies {
       voiceAssistanceService: voiceAssistanceService,
       strings: () => lookupAppLocalizations(languageViewModel.locale),
     );
+    emergencyViewModel = EmergencyViewModel(
+      safetyEventRepository: safetyEventRepository,
+      contactRepository: _contactRepository,
+      settingsRepository: settingsRepository,
+      locationService: _locationService,
+      motionSensorService: motionSensorService,
+      alarmService: alarmService,
+      voiceAssistanceService: voiceAssistanceService,
+      strings: () => lookupAppLocalizations(languageViewModel.locale),
+    );
 
     // Session-scoped ViewModels follow the signed-in user.
     authViewModel.addListener(_syncSignedInUser);
@@ -119,6 +139,7 @@ class AppDependencies {
     LocalNotificationsExternal? localNotificationsExternal,
     TextToSpeechExternal? textToSpeechExternal,
     LocationExternal? locationExternal,
+    MotionSensorsExternal? motionSensorsExternal,
   }) async {
     await initializeDateFormatting();
     final dependencies = AppDependencies(
@@ -126,6 +147,7 @@ class AppDependencies {
       localNotificationsExternal: localNotificationsExternal,
       textToSpeechExternal: textToSpeechExternal,
       locationExternal: locationExternal,
+      motionSensorsExternal: motionSensorsExternal,
     );
     try {
       await dependencies.notificationService.initialise();
@@ -145,6 +167,7 @@ class AppDependencies {
   late final ReminderViewModel reminderViewModel;
   late final VoiceAssistanceViewModel voiceAssistanceViewModel;
   late final SafeZoneViewModel safeZoneViewModel;
+  late final EmergencyViewModel emergencyViewModel;
 
   late final ContactRepository _contactRepository;
   late final ReminderRepository _reminderRepository;
@@ -198,6 +221,7 @@ class AppDependencies {
     contactListViewModel.attachUser(elderlyUserId);
     reminderViewModel.attachUser(elderlyUserId);
     safeZoneViewModel.attachUser(elderlyUserId);
+    emergencyViewModel.attachUser(elderlyUserId);
     voiceAssistanceViewModel.attachUser(user?.userId);
   }
 

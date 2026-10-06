@@ -1,0 +1,355 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../app_theme.dart';
+import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
+import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
+import '../../../l10n/l10n_extensions.dart';
+import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
+import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
+import '../Shared Widgets/app_snack_bar.dart';
+import '../Smart Reminder View/reminder_text.dart';
+
+Future<void> openEmergencyView(BuildContext context) =>
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const EmergencyView()));
+
+/// Full-screen emergency view, following [EmergencyViewModel.phase]:
+/// the possible-fall countdown (Figure 4.5.2) and then the emergency status
+/// (Figure 4.5.3). It closes itself when the emergency ends. Back is
+/// blocked so the countdown cannot be dismissed by accident; the user
+/// answers with "I am OK" or "I am safe now".
+class EmergencyView extends StatefulWidget {
+  const EmergencyView({super.key});
+
+  @override
+  State<EmergencyView> createState() => _EmergencyViewState();
+}
+
+class _EmergencyViewState extends State<EmergencyView> {
+  late final EmergencyViewModel _emergency;
+  bool _closing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _emergency = context.read<EmergencyViewModel>()
+      ..addListener(_closeWhenIdle);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _closeWhenIdle());
+  }
+
+  @override
+  void dispose() {
+    _emergency.removeListener(_closeWhenIdle);
+    super.dispose();
+  }
+
+  void _closeWhenIdle() {
+    if (_closing || !mounted || _emergency.phase != EmergencyPhase.idle) {
+      return;
+    }
+    _closing = true;
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final emergency = context.watch<EmergencyViewModel>();
+    return PopScope(
+      canPop: emergency.phase == EmergencyPhase.idle,
+      child: switch (emergency.phase) {
+        EmergencyPhase.confirmingFall => _PossibleFallScreen(emergency),
+        EmergencyPhase.active ||
+        EmergencyPhase.idle => _EmergencyStatusScreen(emergency),
+      },
+    );
+  }
+}
+
+/// Figure 4.5.2: countdown with "I am OK" and "Send Help Now".
+class _PossibleFallScreen extends StatelessWidget {
+  const _PossibleFallScreen(this.emergency);
+
+  final EmergencyViewModel emergency;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    const onRed = Colors.white;
+    final seconds = emergency.secondsRemaining;
+
+    return Scaffold(
+      backgroundColor: AppTheme.sosRed,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            const Icon(Icons.warning_amber_rounded, size: 96, color: onRed),
+            const SizedBox(height: 8),
+            Text(
+              l10n.possibleFallTitle,
+              textAlign: TextAlign.center,
+              style: textTheme.headlineMedium?.copyWith(
+                color: onRed,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.possibleFallQuestion,
+              textAlign: TextAlign.center,
+              style: textTheme.titleLarge?.copyWith(color: onRed),
+            ),
+            const SizedBox(height: 24),
+            Semantics(
+              liveRegion: true,
+              label: '$seconds ${l10n.countdownSecondsLabel}',
+              excludeSemantics: true,
+              child: Column(
+                children: [
+                  Text(
+                    '$seconds',
+                    textAlign: TextAlign.center,
+                    style: textTheme.displayLarge?.copyWith(
+                      color: onRed,
+                      fontSize: 96,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    l10n.countdownSecondsLabel,
+                    textAlign: TextAlign.center,
+                    style: textTheme.titleMedium?.copyWith(color: onRed),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 32),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppTheme.safeGreen,
+                foregroundColor: onRed,
+                minimumSize: const Size.fromHeight(88),
+                textStyle: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              onPressed: () {
+                // Shown before the view closes itself.
+                showAppSnackBar(context, l10n.emergencyCancelledMessage);
+                emergency.confirmSafe();
+              },
+              icon: const Icon(Icons.check_circle, size: 36),
+              label: Text(l10n.iAmOkButton),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: onRed,
+                side: const BorderSide(color: onRed, width: 2),
+                minimumSize: const Size.fromHeight(72),
+              ),
+              onPressed: emergency.sendHelpNow,
+              icon: const Icon(Icons.sos, size: 32),
+              label: Text(l10n.sendHelpNowButton),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Figure 4.5.3: what was recorded, the primary contact to call and the
+/// remote-alert state. It never claims that help is on the way.
+class _EmergencyStatusScreen extends StatelessWidget {
+  const _EmergencyStatusScreen(this.emergency);
+
+  final EmergencyViewModel emergency;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final event = emergency.event;
+    final primary = emergency.primaryContact;
+    final others = emergency.emergencyContacts.skip(1).toList();
+
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: AppTheme.sosRed,
+        foregroundColor: Colors.white,
+        title: Text(l10n.emergencyTitle),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (emergency.isProcessing || event == null) ...[
+              const SizedBox(height: 32),
+              const Center(child: CircularProgressIndicator()),
+              const SizedBox(height: 16),
+              Text(
+                l10n.emergencyProcessing,
+                textAlign: TextAlign.center,
+                style: textTheme.titleMedium,
+              ),
+            ] else ...[
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  emergency.type == SafetyEventType.fallEmergency
+                      ? l10n.fallEmergencyActivatedMessage
+                      : l10n.emergencyActivatedMessage,
+                  style: textTheme.titleLarge?.copyWith(color: AppTheme.sosRed),
+                ),
+              ),
+              const SizedBox(height: 12),
+              _StatusLine(
+                icon: Icons.check_circle,
+                color: AppTheme.safeGreen,
+                text: l10n.emergencyRecordedAt(
+                  ReminderText.time(context, event.triggeredAt),
+                ),
+              ),
+              _StatusLine(
+                icon: event.hasLocation
+                    ? Icons.location_on
+                    : Icons.location_off,
+                color: event.hasLocation
+                    ? AppTheme.safeGreen
+                    : Theme.of(context).colorScheme.error,
+                text: event.hasLocation
+                    ? l10n.emergencyLocationSaved
+                    : switch (emergency.locationProblem) {
+                        EmergencyLocationProblem.permissionMissing =>
+                          l10n.emergencyLocationPermissionMissing,
+                        EmergencyLocationProblem.serviceDisabled =>
+                          l10n.emergencyLocationServiceOff,
+                        _ => l10n.emergencyLocationUnavailable,
+                      },
+              ),
+              _StatusLine(
+                icon: Icons.cloud_off,
+                color: Theme.of(context).colorScheme.outline,
+                text: l10n.emergencyAlertNotSent,
+              ),
+              const SizedBox(height: 16),
+              if (primary == null)
+                Text(l10n.emergencyNoContact, style: textTheme.titleMedium)
+              else ...[
+                Text(
+                  l10n.emergencyPrimaryContactTitle,
+                  style: textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                _CallButton(contact: primary, isPrimary: true),
+              ],
+              if (others.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  l10n.emergencyOtherContactsTitle,
+                  style: textTheme.titleMedium,
+                ),
+                for (final contact in others) ...[
+                  const SizedBox(height: 8),
+                  _CallButton(contact: contact, isPrimary: false),
+                ],
+              ],
+              const SizedBox(height: 24),
+              if (emergency.isAlarmPlaying) ...[
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(64),
+                  ),
+                  onPressed: emergency.stopAlarm,
+                  icon: const Icon(Icons.volume_off),
+                  label: Text(l10n.stopAlarmButton),
+                ),
+                const SizedBox(height: 12),
+              ],
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(64),
+                ),
+                onPressed: emergency.resolve,
+                icon: const Icon(Icons.verified_user),
+                label: Text(l10n.imSafeNowButton),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({
+    required this.icon,
+    required this.color,
+    required this.text,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 28),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CallButton extends StatelessWidget {
+  const _CallButton({required this.contact, required this.isPrimary});
+
+  final TrustedContact contact;
+  final bool isPrimary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    Future<void> call() async {
+      final opened = await context.read<ContactListViewModel>().call(contact);
+      if (!opened && context.mounted) {
+        showAppSnackBar(context, l10n.dialFailed, isError: true);
+      }
+    }
+
+    final label = Text(l10n.callPrimaryButton(contact.name));
+    if (!isPrimary) {
+      return OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(64)),
+        onPressed: call,
+        icon: const Icon(Icons.call),
+        label: label,
+      );
+    }
+    return FilledButton.icon(
+      style: FilledButton.styleFrom(
+        backgroundColor: AppTheme.safeGreen,
+        minimumSize: const Size.fromHeight(80),
+        textStyle: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+      ),
+      onPressed: call,
+      icon: const Icon(Icons.call, size: 32),
+      label: label,
+    );
+  }
+}

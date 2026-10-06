@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:smart_communication_app/External_services/Local Notifications/ln.dart';
 import 'package:smart_communication_app/External_services/Location Services/gl.dart';
+import 'package:smart_communication_app/External_services/Motion Sensors/ms.dart';
 import 'package:smart_communication_app/External_services/Text To Speech/tts.dart';
 
 typedef ScheduledNotification = ({
@@ -18,6 +19,8 @@ class FakeLocalNotificationsExternal extends LocalNotificationsExternal {
   final Map<int, ScheduledNotification> scheduled = {};
   final List<int> cancelled = [];
   final List<({int id, String title, String body})> safetyAlerts = [];
+  int alarmsShown = 0;
+  bool isAlarmShowing = false;
   bool enabled = true;
   bool failSchedule = false;
   NotificationTap? launchTap;
@@ -69,9 +72,20 @@ class FakeLocalNotificationsExternal extends LocalNotificationsExternal {
   }) async => safetyAlerts.add((id: id, title: title, body: body));
 
   @override
+  Future<void> showAlarm({
+    required int id,
+    required String title,
+    required String body,
+  }) async {
+    alarmsShown++;
+    isAlarmShowing = true;
+  }
+
+  @override
   Future<void> cancel(int id) async {
     scheduled.remove(id);
     cancelled.add(id);
+    if (id == 0) isAlarmShowing = false;
   }
 }
 
@@ -158,6 +172,34 @@ class FakeLocationExternal extends LocationExternal {
 
   @override
   Future<bool> openLocationSettings() async => true;
+}
+
+/// Simulated motion sensors: tests push accelerometer and gyroscope readings.
+class FakeMotionSensorsExternal extends MotionSensorsExternal {
+  final StreamController<MotionSample> accelerometerReadings =
+      StreamController<MotionSample>.broadcast();
+  final StreamController<MotionSample> gyroscopeReadings =
+      StreamController<MotionSample>.broadcast();
+
+  bool get isListening => accelerometerReadings.hasListener;
+
+  @override
+  Stream<MotionSample> accelerometer() => accelerometerReadings.stream;
+
+  @override
+  Stream<MotionSample> gyroscope() => gyroscopeReadings.stream;
+
+  /// Pushes a fall at [start]: rotation while falling, a 3.5 g impact, then
+  /// the phone lying still for three seconds.
+  void simulateFall(DateTime start) {
+    DateTime at(int ms) => start.add(Duration(milliseconds: ms));
+    accelerometerReadings.add(MotionSample(0, 9.8, 0, at(0)));
+    gyroscopeReadings.add(MotionSample(4, 2, 0, at(300)));
+    accelerometerReadings.add(MotionSample(20, 25, 5, at(400)));
+    for (var ms = 600; ms <= 3600; ms += 200) {
+      accelerometerReadings.add(MotionSample(0, 0, 9.8, at(ms)));
+    }
+  }
 }
 
 /// A reading [metresNorth] of Kuala Lumpur city centre.

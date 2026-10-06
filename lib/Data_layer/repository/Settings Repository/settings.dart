@@ -17,8 +17,8 @@ enum AppLanguage {
   }
 }
 
-/// Device-level preferences that apply before anyone signs in, such as the
-/// language chosen on first launch.
+/// Device-level preferences, such as the language chosen on first launch,
+/// plus small per-user switches.
 class SettingsRepository {
   final LocalDatabaseService localDatabaseService;
 
@@ -40,4 +40,15 @@ class SettingsRepository {
 
   Future<void> markSafeZoneSetupOffered(String userId) =>
       localDatabaseService.setValue('safe_zone_setup_offered_$userId', 'true');
+
+  /// Whether automatic possible-fall detection is on for this user. It stays
+  /// off until the user turns it on (FR1.3).
+  bool isFallDetectionEnabled(String userId) =>
+      localDatabaseService.getValue('fall_detection_enabled_$userId') == 'true';
+
+  Future<void> setFallDetectionEnabled(String userId, bool enabled) =>
+      localDatabaseService.setValue(
+        'fall_detection_enabled_$userId',
+        enabled.toString(),
+      );
 }

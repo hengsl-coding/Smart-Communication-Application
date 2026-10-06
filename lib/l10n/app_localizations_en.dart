@@ -107,10 +107,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sosHoldHint => 'Press and hold for 2 seconds';
 
   @override
-  String get sosComingSoon =>
-      'Emergency response will be added in a later version.';
-
-  @override
   String callPrimaryButton(String name) {
     return 'Call $name';
   }
@@ -643,4 +639,142 @@ class AppLocalizationsEn extends AppLocalizations {
   String safeZoneExitAt(String when) {
     return 'Left the Safe Zone: $when';
   }
+
+  @override
+  String get emergencyActivatedMessage => 'Emergency response activated.';
+
+  @override
+  String get fallEmergencyActivatedMessage =>
+      'Possible fall detected. Emergency response activated.';
+
+  @override
+  String get emergencyCancelledMessage => 'Emergency response cancelled.';
+
+  @override
+  String possibleFallPrompt(int seconds) {
+    return 'Possible fall detected. Are you OK? Tap I am OK to cancel. Help will be requested in $seconds seconds.';
+  }
+
+  @override
+  String get possibleFallTitle => 'Possible fall detected';
+
+  @override
+  String get possibleFallQuestion => 'Are you OK?';
+
+  @override
+  String get countdownSecondsLabel => 'seconds until help is requested';
+
+  @override
+  String get iAmOkButton => 'I am OK';
+
+  @override
+  String get sendHelpNowButton => 'Send Help Now';
+
+  @override
+  String get emergencyTitle => 'Emergency';
+
+  @override
+  String get emergencyProcessing => 'Recording your emergency…';
+
+  @override
+  String emergencyRecordedAt(String time) {
+    return 'Emergency recorded at $time';
+  }
+
+  @override
+  String get emergencyLocationSaved =>
+      'Your location was saved with the emergency.';
+
+  @override
+  String get emergencyLocationUnavailable =>
+      'Your location could not be found.';
+
+  @override
+  String get emergencyLocationPermissionMissing =>
+      'Location permission is not granted, so no location was saved.';
+
+  @override
+  String get emergencyLocationServiceOff =>
+      'Location is turned off, so no location was saved.';
+
+  @override
+  String emergencyCallPrompt(String name) {
+    return 'Tap Call to phone $name.';
+  }
+
+  @override
+  String get emergencyPrimaryContactTitle => 'Your primary emergency contact';
+
+  @override
+  String get emergencyOtherContactsTitle => 'Other emergency contacts';
+
+  @override
+  String get emergencyNoContact =>
+      'No emergency contact is set up. Please call someone for help.';
+
+  @override
+  String get emergencyAlertNotSent =>
+      'No caregiver app alert was sent: cloud alerts are not set up yet. Please call your contact.';
+
+  @override
+  String get stopAlarmButton => 'Stop alarm';
+
+  @override
+  String get imSafeNowButton => 'I am safe now';
+
+  @override
+  String get tileFallDetection => 'Fall detection';
+
+  @override
+  String get statusOn => 'On';
+
+  @override
+  String get statusOff => 'Off';
+
+  @override
+  String get fallDetectionTitle => 'Fall detection';
+
+  @override
+  String get fallDetectionSwitch => 'Detect possible falls';
+
+  @override
+  String get fallDetectionHint =>
+      'Uses the phone\'s motion sensors while the app is open. If a possible fall is detected, you have 15 seconds to answer before help is requested.';
+
+  @override
+  String get fallDetectionDisclaimer =>
+      'This is a safety aid, not a medical device. It may miss some falls or react to other movements.';
+
+  @override
+  String get motionSensorsUnavailable =>
+      'Motion sensors are not available on this phone.';
+
+  @override
+  String get motionCheckTitle => 'Motion check';
+
+  @override
+  String get motionCheckHint =>
+      'Live sensor levels, used when calibrating fall detection.';
+
+  @override
+  String accelerationLevel(String value) {
+    return 'Movement: $value m/s²';
+  }
+
+  @override
+  String rotationLevel(String value) {
+    return 'Rotation: $value rad/s';
+  }
+
+  @override
+  String peakLevels(String acceleration, String rotation) {
+    return 'Highest so far: $acceleration m/s², $rotation rad/s';
+  }
+
+  @override
+  String get resetPeaksButton => 'Reset highest';
+
+  @override
+  String get turnOnToSeeLevels =>
+      'Turn on fall detection to see the sensor levels.';
 }

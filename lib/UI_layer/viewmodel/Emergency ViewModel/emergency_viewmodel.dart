@@ -1,0 +1,371 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../../Data_layer/repository/Contact Repository/contact.dart';
+import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
+import '../../../Data_layer/repository/Emergency Repository/fall_detector.dart';
+import '../../../Data_layer/repository/Safety Event Repository/safety_event.dart';
+import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
+import '../../../Data_layer/repository/Settings Repository/settings.dart';
+import '../../../Data_layer/service/Alarm Service/alarm.dart';
+import '../../../Data_layer/service/Location Service/location.dart';
+import '../../../Data_layer/service/Motion Sensor Service/motion_sensor.dart';
+import '../../../Data_layer/service/Voice Assistance Service/voice_assistance.dart';
+import '../../../l10n/app_localizations.dart';
+
+enum EmergencyPhase {
+  /// No emergency.
+  idle,
+
+  /// A possible fall was detected; the 15-second countdown is running.
+  confirmingFall,
+
+  /// The emergency response has been activated.
+  active,
+}
+
+/// Why the emergency location is missing (A1, FR1.11).
+enum EmergencyLocationProblem {
+  permissionMissing,
+  serviceDisabled,
+  unavailable,
+}
+
+/// Current acceleration and rotation magnitudes, shown on the fall
+/// detection screen to support the threshold calibration trials.
+typedef MotionLevels = ({double acceleration, double rotation});
+
+/// Emergency and Fall Response for the signed-in elderly user (UC-01,
+/// FR1.1 – FR1.17).
+///
+/// Remote caregiver alerts (FR1.12, FR1.14, FR1.15) need linked caregiver
+/// accounts, Firebase Cloud Messaging and a Cloud Function. Until a
+/// Firebase project exists the event is recorded on the device, the
+/// elderly user is told that no remote alert was sent, and the primary
+/// emergency contact can be called with one tap.
+class EmergencyViewModel extends ChangeNotifier {
+  EmergencyViewModel({
+    required this._safetyEventRepository,
+    required this._contactRepository,
+    required this._settingsRepository,
+    required this._locationService,
+    required this._motionSensorService,
+    required this._alarmService,
+    required this._voiceAssistanceService,
+    required this._strings,
+    FallDetectionConfig fallDetectionConfig = const FallDetectionConfig(),
+    this._uuid = const Uuid(),
+    this._now = DateTime.now,
+  }) : _fallDetector = FallDetector(fallDetectionConfig);
+
+  final SafetyEventRepository _safetyEventRepository;
+  final ContactRepository _contactRepository;
+  final SettingsRepository _settingsRepository;
+  final LocationService _locationService;
+  final MotionSensorService _motionSensorService;
+  final AlarmService _alarmService;
+  final VoiceAssistanceService _voiceAssistanceService;
+  final AppLocalizations Function() _strings;
+  final FallDetector _fallDetector;
+  final Uuid _uuid;
+  final DateTime Function() _now;
+
+  /// Cancellation period for a possible fall (constraint C2, FR1.6).
+  static const int fallConfirmationSeconds = 15;
+
+  /// Location must never hold up the emergency response (C5).
+  static const Duration locationTimeLimit = Duration(seconds: 10);
+
+  StreamSubscription<MotionSample>? _accelerometerSubscription;
+  StreamSubscription<MotionSample>? _gyroscopeSubscription;
+  final StreamController<MotionLevels> _motionLevels =
+      StreamController<MotionLevels>.broadcast();
+  double _lastRotation = 0;
+  Timer? _countdown;
+
+  String? _elderlyUserId;
+  bool _fallDetectionEnabled = false;
+  bool _sensorsUnavailable = false;
+  EmergencyPhase _phase = EmergencyPhase.idle;
+  SafetyEventType? _type;
+  int _secondsRemaining = 0;
+  bool _isProcessing = false;
+  SafetyEvent? _event;
+  List<TrustedContact> _emergencyContacts = const [];
+  EmergencyLocationProblem? _locationProblem;
+
+  EmergencyPhase get phase => _phase;
+
+  /// Manual or possible-fall emergency, while not [EmergencyPhase.idle].
+  SafetyEventType? get type => _type;
+  int get secondsRemaining => _secondsRemaining;
+
+  /// `true` while contacts and location are being gathered.
+  bool get isProcessing => _isProcessing;
+
+  /// The stored emergency event once recorded.
+  SafetyEvent? get event => _event;
+
+  /// Active emergency contacts, primary contact first (FR1.9, FR1.17).
+  List<TrustedContact> get emergencyContacts => _emergencyContacts;
+  TrustedContact? get primaryContact =>
+      _emergencyContacts.isEmpty ? null : _emergencyContacts.first;
+  EmergencyLocationProblem? get locationProblem => _locationProblem;
+  bool get isAlarmPlaying => _alarmService.isPlaying;
+
+  bool get fallDetectionEnabled => _fallDetectionEnabled;
+  bool get isMonitoringFalls => _accelerometerSubscription != null;
+
+  /// `true` when the phone gave no motion-sensor access.
+  bool get sensorsUnavailable => _sensorsUnavailable;
+
+  /// Roughly five updates a second while fall detection is monitoring.
+  Stream<MotionLevels> get motionLevels => _motionLevels.stream;
+
+  void attachUser(String? elderlyUserId) {
+    if (elderlyUserId == _elderlyUserId) return;
+    _stopMonitoring();
+    _countdown?.cancel();
+    unawaited(_alarmService.stop());
+    _elderlyUserId = elderlyUserId;
+    _resetEmergency();
+    _fallDetectionEnabled =
+        elderlyUserId != null &&
+        _settingsRepository.isFallDetectionEnabled(elderlyUserId);
+    if (_fallDetectionEnabled) _startMonitoring();
+    notifyListeners();
+  }
+
+  Future<void> setFallDetectionEnabled(bool enabled) async {
+    final userId = _elderlyUserId;
+    if (userId == null) return;
+    _fallDetectionEnabled = enabled;
+    enabled ? _startMonitoring() : _stopMonitoring();
+    notifyListeners();
+    await _settingsRepository.setFallDetectionEnabled(userId, enabled);
+  }
+
+  /// The SOS button was held for two seconds (FR1.1, FR1.2).
+  Future<void> triggerManualSos() async {
+    if (_phase != EmergencyPhase.idle) return;
+    await _activate(SafetyEventType.manualEmergency, 'manual_sos');
+  }
+
+  /// "I am OK" during the countdown (A2-1, FR1.7): no alert is sent.
+  void confirmSafe() {
+    if (_phase != EmergencyPhase.confirmingFall) return;
+    _countdown?.cancel();
+    _resetEmergency();
+    notifyListeners();
+    _voiceAssistanceService.speak(
+      _strings().emergencyCancelledMessage,
+      priority: SpeechPriority.emergency,
+    );
+  }
+
+  /// "Send Help Now" during the countdown.
+  Future<void> sendHelpNow() async {
+    if (_phase != EmergencyPhase.confirmingFall) return;
+    _countdown?.cancel();
+    await _activate(SafetyEventType.fallEmergency, 'fall_detection');
+  }
+
+  Future<void> stopAlarm() async {
+    await _alarmService.stop();
+    notifyListeners();
+  }
+
+  /// The elderly user is safe again: stops the alarm and marks the event as
+  /// resolved.
+  Future<void> resolve() async {
+    if (_phase != EmergencyPhase.active || _isProcessing) return;
+    final event = _event;
+    await _alarmService.stop();
+    _resetEmergency();
+    notifyListeners();
+    if (event != null) {
+      await _safetyEventRepository.resolveEvent(event.eventId, _now());
+    }
+  }
+
+  void _onPossibleFall() {
+    if (_phase != EmergencyPhase.idle) return;
+    _phase = EmergencyPhase.confirmingFall;
+    _type = SafetyEventType.fallEmergency;
+    _secondsRemaining = fallConfirmationSeconds;
+    _countdown = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    notifyListeners();
+    _voiceAssistanceService.speak(
+      _strings().possibleFallPrompt(fallConfirmationSeconds),
+      priority: SpeechPriority.emergency,
+    );
+  }
+
+  void _tick() {
+    if (_phase != EmergencyPhase.confirmingFall) return;
+    _secondsRemaining--;
+    if (_secondsRemaining > 0) {
+      notifyListeners();
+      return;
+    }
+    // No response: audible alarm, then the emergency response (FR1.8,
+    // FR1.16).
+    _countdown?.cancel();
+    final l10n = _strings();
+    unawaited(
+      _alarmService.start(
+        title: l10n.possibleFallTitle,
+        body: l10n.fallEmergencyActivatedMessage,
+      ),
+    );
+    unawaited(_activate(SafetyEventType.fallEmergency, 'fall_detection'));
+  }
+
+  Future<void> _activate(SafetyEventType type, String triggerSource) async {
+    final userId = _elderlyUserId;
+    if (userId == null) return;
+    final triggeredAt = _now();
+    _phase = EmergencyPhase.active;
+    _type = type;
+    _isProcessing = true;
+    notifyListeners();
+
+    try {
+      final emergencyContacts = (await _contactRepository.getActiveContacts(
+        userId,
+      )).where((c) => c.isEmergencyContact);
+      final contacts = [
+        ...emergencyContacts.where((c) => c.isPrimary),
+        ...emergencyContacts.where((c) => !c.isPrimary),
+      ];
+      final reading = await _readLocation();
+      final event = await _safetyEventRepository.recordEvent(
+        SafetyEvent(
+          eventId: _uuid.v4(),
+          elderlyUserId: userId,
+          eventType: type,
+          triggerSource: triggerSource,
+          triggeredAt: triggeredAt,
+          latitude: reading?.latitude,
+          longitude: reading?.longitude,
+          locationAccuracy: reading?.accuracyMetres,
+          idempotencyKey:
+              '$userId-${type.name}-${triggeredAt.millisecondsSinceEpoch}',
+        ),
+      );
+      if (_elderlyUserId != userId || _phase != EmergencyPhase.active) return;
+      _emergencyContacts = contacts;
+      _event = event;
+    } finally {
+      _isProcessing = false;
+      notifyListeners();
+    }
+    _voiceAssistanceService.speak(
+      _spokenStatus(),
+      priority: SpeechPriority.emergency,
+    );
+  }
+
+  /// Location is attempted only when permission and location services are
+  /// already available; an emergency never waits on a permission prompt.
+  Future<LocationReading?> _readLocation() async {
+    try {
+      switch (await _locationService.checkAccess()) {
+        case LocationAccess.granted:
+          break;
+        case LocationAccess.serviceDisabled:
+          _locationProblem = EmergencyLocationProblem.serviceDisabled;
+          return null;
+        case LocationAccess.denied || LocationAccess.deniedForever:
+          _locationProblem = EmergencyLocationProblem.permissionMissing;
+          return null;
+      }
+      final reading = await _locationService.currentReading().timeout(
+        locationTimeLimit,
+      );
+      _locationProblem = null;
+      return reading;
+    } on Object {
+      _locationProblem = EmergencyLocationProblem.unavailable;
+      return null;
+    }
+  }
+
+  String _spokenStatus() {
+    final l10n = _strings();
+    final activated = _type == SafetyEventType.fallEmergency
+        ? l10n.fallEmergencyActivatedMessage
+        : l10n.emergencyActivatedMessage;
+    final primary = primaryContact;
+    return [
+      activated,
+      if (_locationProblem != null) l10n.emergencyLocationUnavailable,
+      if (primary != null) l10n.emergencyCallPrompt(primary.name),
+    ].join(' ');
+  }
+
+  void _resetEmergency() {
+    _phase = EmergencyPhase.idle;
+    _type = null;
+    _secondsRemaining = 0;
+    _isProcessing = false;
+    _event = null;
+    _emergencyContacts = const [];
+    _locationProblem = null;
+    _fallDetector.reset();
+  }
+
+  void _startMonitoring() {
+    if (_accelerometerSubscription != null) return;
+    _sensorsUnavailable = false;
+    _fallDetector.reset();
+    var lastLevelsAt = DateTime.fromMillisecondsSinceEpoch(0);
+    void onSensorError(Object error) {
+      debugPrint('Motion sensors unavailable: $error');
+      _sensorsUnavailable = true;
+      _stopMonitoring();
+      notifyListeners();
+    }
+
+    _gyroscopeSubscription = _motionSensorService.gyroscope().listen((sample) {
+      _lastRotation = magnitudeOf(sample);
+      if (_phase == EmergencyPhase.idle) _fallDetector.addGyroscope(sample);
+    }, onError: onSensorError);
+    _accelerometerSubscription = _motionSensorService.accelerometer().listen((
+      sample,
+    ) {
+      if (_motionLevels.hasListener &&
+          sample.timestamp.difference(lastLevelsAt) >=
+              const Duration(milliseconds: 200)) {
+        lastLevelsAt = sample.timestamp;
+        _motionLevels.add((
+          acceleration: magnitudeOf(sample),
+          rotation: _lastRotation,
+        ));
+      }
+      if (_phase == EmergencyPhase.idle &&
+          _fallDetector.addAccelerometer(sample)) {
+        _onPossibleFall();
+      }
+    }, onError: onSensorError);
+  }
+
+  void _stopMonitoring() {
+    _accelerometerSubscription?.cancel();
+    _gyroscopeSubscription?.cancel();
+    _accelerometerSubscription = null;
+    _gyroscopeSubscription = null;
+    _lastRotation = 0;
+  }
+
+  @override
+  void dispose() {
+    _stopMonitoring();
+    _countdown?.cancel();
+    unawaited(_alarmService.stop());
+    _motionLevels.close();
+    super.dispose();
+  }
+}

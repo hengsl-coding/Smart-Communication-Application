@@ -11,6 +11,7 @@ void main() {
   late FakeLocalNotificationsExternal notifications;
   late FakeTextToSpeechExternal tts;
   late FakeLocationExternal gps;
+  late FakeMotionSensorsExternal sensors;
 
   Future<void> pumpApp(WidgetTester tester) async {
     // A typical phone screen (411 x 914 logical pixels).
@@ -21,10 +22,12 @@ void main() {
     notifications = FakeLocalNotificationsExternal();
     tts = FakeTextToSpeechExternal(autoComplete: true);
     gps = FakeLocationExternal()..current = readingNear(accuracy: 8);
+    sensors = FakeMotionSensorsExternal();
     dependencies = await AppDependencies.initialise(
       localNotificationsExternal: notifications,
       textToSpeechExternal: tts,
       locationExternal: gps,
+      motionSensorsExternal: sensors,
     );
     await tester.pumpWidget(SmartCommunicationApp(dependencies: dependencies));
     await tester.pumpAndSettle();
@@ -185,6 +188,82 @@ void main() {
       'Warning. You have moved outside your configured Safe Zone.',
     );
     expect(notifications.safetyAlerts, hasLength(1));
+    await signOut(tester);
+  });
+
+  testWidgets('SOS: holding the button for two seconds starts the emergency', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await registerElderlyWithContact(tester);
+
+    // A short press does nothing (FR1.2).
+    await tester.tap(find.text('SOS'));
+    await tester.pumpAndSettle();
+    expect(find.text('Emergency'), findsNothing);
+
+    final hold = await tester.startGesture(tester.getCenter(find.text('SOS')));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    await hold.up();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Emergency response activated.'), findsOneWidget);
+    expect(find.textContaining('Emergency recorded at'), findsOneWidget);
+    expect(
+      find.text('Your location was saved with the emergency.'),
+      findsOneWidget,
+    );
+    expect(find.text('Call Mei Ling'), findsOneWidget);
+    expect(find.text('Stop alarm'), findsNothing);
+    expect(tts.spoken.last, contains('Tap Call to phone Mei Ling.'));
+
+    await tapInForm(tester, 'I am safe now');
+    expect(find.text('Hello, Ah Kow'), findsOneWidget);
+    await signOut(tester);
+  });
+
+  testWidgets('possible fall: countdown, I am OK, then no answer', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await registerElderlyWithContact(tester);
+    expect(sensors.isListening, isFalse, reason: 'off until turned on');
+
+    await tapInForm(tester, 'Fall detection');
+    await tester.tap(find.text('Detect possible falls'));
+    await tester.pumpAndSettle();
+    expect(sensors.isListening, isTrue);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    sensors.simulateFall(DateTime(2030, 1, 1, 9));
+    await tester.pumpAndSettle();
+    expect(find.text('Possible fall detected'), findsOneWidget);
+    expect(find.text('15'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('12'), findsOneWidget);
+
+    await tester.tap(find.text('I am OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hello, Ah Kow'), findsOneWidget);
+    expect(find.text('Emergency response cancelled.'), findsOneWidget);
+
+    // This time nobody answers.
+    sensors.simulateFall(DateTime(2030, 1, 1, 10));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 15));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Possible fall detected. Emergency response activated.'),
+      findsOneWidget,
+    );
+    expect(notifications.isAlarmShowing, isTrue);
+    await tapInForm(tester, 'Stop alarm');
+    expect(notifications.isAlarmShowing, isFalse);
+    await tapInForm(tester, 'I am safe now');
+    expect(find.text('Hello, Ah Kow'), findsOneWidget);
     await signOut(tester);
   });
 

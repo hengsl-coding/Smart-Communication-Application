@@ -154,5 +154,39 @@ class LocalNotificationsExternal {
     );
   }
 
+  /// Shows an ongoing emergency notification whose sound is the phone's
+  /// alarm tone, played on the alarm audio stream and repeated until the
+  /// notification is cancelled.
+  Future<void> showAlarm({
+    required int id,
+    required String title,
+    required String body,
+  }) {
+    return _plugin.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'emergency_alarm',
+          'Emergency alarm',
+          channelDescription: 'Audible alarm after a possible fall',
+          importance: Importance.max,
+          priority: Priority.max,
+          category: AndroidNotificationCategory.alarm,
+          sound: const UriAndroidNotificationSound(
+            'content://settings/system/alarm_alert',
+          ),
+          audioAttributesUsage: AudioAttributesUsage.alarm,
+          // FLAG_INSISTENT: repeat the sound until cancelled.
+          additionalFlags: Int32List.fromList([4]),
+          ongoing: true,
+          autoCancel: false,
+          styleInformation: BigTextStyleInformation(body),
+        ),
+      ),
+    );
+  }
+
   Future<void> cancel(int id) => _plugin.cancel(id: id);
 }

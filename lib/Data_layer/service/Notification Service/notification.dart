@@ -79,6 +79,7 @@ class NotificationService {
   /// Safety alerts on the elderly user's own phone. Reminder notification
   /// ids are always >= 2, so this fixed id never collides with them.
   static const int safeZoneAlertId = 1;
+  static const int emergencyAlarmId = 0;
 
   Future<void> showSafetyAlert({
     required int id,
@@ -89,6 +90,15 @@ class NotificationService {
     title: title,
     body: body,
   );
+
+  Future<void> showAlarm({required String title, required String body}) =>
+      localNotificationsExternal.showAlarm(
+        id: emergencyAlarmId,
+        title: title,
+        body: body,
+      );
+
+  Future<void> cancelAlarm() => cancel(emergencyAlarmId);
 
   Future<void> cancel(int id) => localNotificationsExternal.cancel(id);
 }
