@@ -12,6 +12,7 @@ import '../../viewmodel/Voice Command ViewModel/voice_command_viewmodel.dart';
 import '../Contact Management View/contact_list_view.dart';
 import '../Safe Zone View/safe_zone_view.dart';
 import '../Smart Reminder View/reminder_form_view.dart';
+import '../Settings View/settings_view.dart';
 import '../Smart Reminder View/reminder_list_view.dart';
 
 /// Opens the voice assistant unless it is already showing.
@@ -113,6 +114,12 @@ class _VoiceCommandViewState extends State<VoiceCommandView> {
           elderlyUserId: userId,
           draft: viewModel.reminderDraft,
         );
+      case CommandDestination.profile:
+        push(const SettingsView());
+      // The chat and scam-check screens arrive in the next increments.
+      case CommandDestination.chatbot || CommandDestination.scamCheck:
+        ScaffoldMessenger.of(navigator.context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.comingSoon)));
     }
   }
 
@@ -360,6 +367,16 @@ class _IntegrationDetails extends StatelessWidget {
         childrenPadding: const EdgeInsets.all(16),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (viewModel.lastIntent case final intent?) ...[
+            Text(l10n.recognisedIntentLabel),
+            SelectableText(
+              '${intent.category.code} → ${intent.actionCode}\n'
+              'confidence ${(intent.confidence * 100).round()}%'
+              '${intent.matchedPhrases.isEmpty ? '' : '\nmatched: ${intent.matchedPhrases.join(', ')}'}',
+              style: style,
+            ),
+            const SizedBox(height: 12),
+          ],
           if (request != null) ...[
             Text(l10n.requestFromAiLabel),
             SelectableText(encoder.convert(request.toJson()), style: style),

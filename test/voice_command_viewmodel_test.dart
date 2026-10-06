@@ -8,7 +8,6 @@ import 'package:smart_communication_app/Data_layer/repository/Profile Repository
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
-import 'package:smart_communication_app/External_services/AI Subsystem/ai_subsystem.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Voice Command ViewModel/voice_command_viewmodel.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
@@ -22,11 +21,14 @@ class _App {
   final gps = FakeLocationExternal()..current = readingNear(accuracy: 8);
   final sensors = FakeMotionSensorsExternal();
   final dialler = FakePhoneDiallerExternal();
-  final ai = SimulatedAiSubsystemExternal();
   late final AppDependencies dependencies;
 
   VoiceCommandViewModel get commands => dependencies.voiceCommandViewModel;
   String get userId => dependencies.authViewModel.currentUser!.userId;
+
+  /// The newest integration log (the result returned to the AI subsystem).
+  Map<String, dynamic> get lastLog =>
+      dependencies.intentRepository.integrationLogsFor(userId).first;
 
   Future<void> start() async {
     await initializeDateFormatting();
@@ -37,7 +39,6 @@ class _App {
       textToSpeechExternal: tts,
       locationExternal: gps,
       motionSensorsExternal: sensors,
-      aiSubsystemExternal: ai,
       phoneDiallerExternal: dialler,
     );
     await dependencies.authViewModel.register(
@@ -95,7 +96,7 @@ void main() {
       expect(result.status, ActionStatus.success);
       expect(result.message, 'Calling Mei Ling.');
       expect(app.dialler.dialled, ['+60123456789']);
-      expect(app.ai.reportedResults.last['status'], 'success');
+      expect(app.lastLog['result']['status'], 'success');
       expect(app.tts.spoken.last, 'Calling Mei Ling.');
     });
 
@@ -134,7 +135,7 @@ void main() {
     final result = await app.send('ORDER_PIZZA');
     expect(result.status, ActionStatus.failure);
     expect(result.reason, ActionReason.unsupportedAction);
-    expect(app.ai.reportedResults.last['action'], 'ORDER_PIZZA');
+    expect(app.lastLog['result']['action'], 'ORDER_PIZZA');
   });
 
   group('TRIGGER_EMERGENCY (C6)', () {

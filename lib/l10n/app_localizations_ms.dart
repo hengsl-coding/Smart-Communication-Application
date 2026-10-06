@@ -1427,4 +1427,16 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get passwordChanged => 'Kata laluan anda telah ditukar.';
+
+  @override
+  String get openingChatbot => 'Membuka sembang kesejahteraan.';
+
+  @override
+  String get openingScamCheck => 'Membuka semakan penipuan.';
+
+  @override
+  String get openingProfile => 'Membuka profil dan tetapan anda.';
+
+  @override
+  String get recognisedIntentLabel => 'Niat yang dikenal pasti (subsistem AI)';
 }

@@ -59,7 +59,6 @@ lib/
     Location Services/gl.dart     #   geolocator (device GPS, no map API)
     Phone Dialler/pd.dart         #   url_launcher tel: intent
     Motion Sensors/ms.dart        #   sensors_plus accelerometer + gyroscope
-    AI Subsystem/ai_subsystem.dart #  AI subsystem gateway + simulator (JSON contract)
 
   Data_layer/
     service/                      # data access built on the external services
@@ -204,9 +203,6 @@ overwrite the AI subsystem's `user_profiles`.
   trials** records each trial (set, activity, placement, peaks, detected or
   not), scores each set against the 90% / 10% targets and copies all trials as
   CSV for the testing chapter. The values live in `FallDetectionConfig`.
-- **Speech recognition belongs to the AI subsystem.** Until it is connected,
-  the voice assistant takes typed phrases (or example chips) and a keyword
-  simulator produces the same JSON requests the AI subsystem will send.
 - **Caregiver alerts** need Firebase and an accepted caregiver link. In
   on-device mode the emergency screen says that no remote alert was sent and
   offers one-tap calls to the emergency contacts instead. Events recorded

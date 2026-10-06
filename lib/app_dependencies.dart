@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/app_localizations.dart';
 
-import 'External_services/AI Subsystem/ai_subsystem.dart';
 import 'External_services/Firebase/firebase.dart';
 import 'External_services/Foreground Service/fs.dart';
 import 'External_services/Permissions/permissions.dart';
@@ -31,7 +30,9 @@ import 'Data_layer/service/Motion Sensor Service/motion_sensor.dart';
 import 'Data_layer/service/Alarm Service/alarm.dart';
 import 'Data_layer/service/Background Monitoring Service/background_monitoring.dart';
 import 'Data_layer/service/Permission Service/permission.dart';
-import 'Data_layer/service/AI Integration Service/ai_integration.dart';
+import 'Data_layer/service/Text Preprocessing Service/text_preprocessing.dart';
+import 'Data_layer/repository/Intent Repository/command_log.dart';
+import 'Data_layer/repository/Intent Repository/intent_recognizer.dart';
 import 'Data_layer/service/Voice Assistance Service/voice_assistance.dart';
 
 import 'Data_layer/repository/User Repository/user.dart';
@@ -87,7 +88,6 @@ class AppDependencies {
     TextToSpeechExternal? textToSpeechExternal,
     LocationExternal? locationExternal,
     MotionSensorsExternal? motionSensorsExternal,
-    AiSubsystemExternal? aiSubsystemExternal,
     ForegroundServiceExternal? foregroundServiceExternal,
     PermissionsExternal? permissionsExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
@@ -128,9 +128,12 @@ class AppDependencies {
       motionSensorsExternal ?? MotionSensorsExternal(),
     );
     final alarmService = AlarmService(notificationService);
-    // Heng Siang Lun's AI subsystem replaces the simulator when integrated.
-    final aiIntegrationService = AiIntegrationService(
-      aiSubsystemExternal ?? SimulatedAiSubsystemExternal(),
+    // Heng Siang Lun's AI subsystem: shared text preprocessing and
+    // rule-based intent recognition.
+    textPreprocessingService = TextPreprocessingService();
+    intentRepository = IntentRepository(
+      localDatabaseService,
+      IntentRecognizer(preprocessing: textPreprocessingService),
     );
 
     final caregiverLinkRepository = cloudDatabaseService == null
@@ -207,7 +210,8 @@ class AppDependencies {
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
     );
     voiceCommandViewModel = VoiceCommandViewModel(
-      aiIntegrationService: aiIntegrationService,
+      intents: intentRepository,
+      userId: () => authViewModel.currentUser?.userId,
       contacts: contactListViewModel,
       reminders: reminderViewModel,
       safeZone: safeZoneViewModel,
@@ -242,7 +246,6 @@ class AppDependencies {
     TextToSpeechExternal? textToSpeechExternal,
     LocationExternal? locationExternal,
     MotionSensorsExternal? motionSensorsExternal,
-    AiSubsystemExternal? aiSubsystemExternal,
     ForegroundServiceExternal? foregroundServiceExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
     bool connectFirebase = true,
@@ -257,7 +260,6 @@ class AppDependencies {
       textToSpeechExternal: textToSpeechExternal,
       locationExternal: locationExternal,
       motionSensorsExternal: motionSensorsExternal,
-      aiSubsystemExternal: aiSubsystemExternal,
       phoneDiallerExternal: phoneDiallerExternal,
       foregroundServiceExternal: foregroundServiceExternal,
       firebaseExternal: firebase,
@@ -286,6 +288,8 @@ class AppDependencies {
   late final CaregiverHomeViewModel caregiverHomeViewModel;
   late final CloudSyncViewModel cloudSyncViewModel;
   late final UserProfileViewModel userProfileViewModel;
+  late final TextPreprocessingService textPreprocessingService;
+  late final IntentRepository intentRepository;
 
   /// `null` in on-device mode.
   final FirebaseExternal? firebaseExternal;

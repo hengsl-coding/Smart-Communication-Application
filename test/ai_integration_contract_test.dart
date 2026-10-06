@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_communication_app/Data_layer/repository/Command Repository/action_request.dart';
 import 'package:smart_communication_app/Data_layer/repository/Command Repository/action_result.dart';
 import 'package:smart_communication_app/Data_layer/repository/Command Repository/action_validator.dart';
-import 'package:smart_communication_app/External_services/AI Subsystem/ai_subsystem.dart';
+import 'package:smart_communication_app/Data_layer/repository/Intent Repository/intent_recognizer.dart';
+import 'package:smart_communication_app/Data_layer/repository/Intent Repository/intent_rules.dart';
 
 void main() {
   group('action request contract (Table 3.1.6.1)', () {
@@ -128,38 +129,37 @@ void main() {
     });
   });
 
-  group('simulated AI subsystem', () {
-    final ai = SimulatedAiSubsystemExternal();
+  group('intent recognition (Heng Siang Lun, UC-02)', () {
+    final recognizer = IntentRecognizer();
 
-    /// [action, parameters]; lists and maps are compared deeply.
-    Future<List<Object?>> recognise(String text) async {
-      final json = await ai.recognise(text, languageCode: 'en');
-      return [json?['action'], json?['parameters']];
+    List<Object?> recognise(String text, {List<String> contacts = const []}) {
+      final r = recognizer.recognise(text, contactNames: contacts);
+      return [r.actionCode, r.parameters];
     }
 
-    Future<Object?> actionOf(String text) async => (await recognise(text))[0];
+    String actionOf(String text) => recognizer.recognise(text).actionCode;
 
-    test('English commands', () async {
-      expect(await recognise('Call my daughter'), [
+    test('English commands', () {
+      expect(recognise('Call my daughter'), [
         'CALL_CONTACT',
-        {'contactName': 'my daughter'},
+        {'contactName': 'daughter'},
       ]);
-      expect(await actionOf('Am I in my safe zone?'), 'CHECK_SAFE_ZONE');
-      expect(await actionOf('Open safe zone settings'), 'OPEN_SAFE_ZONE');
-      expect(await actionOf('Help me'), 'TRIGGER_EMERGENCY');
-      expect(await actionOf('Repeat that'), 'REPLAY_SPEECH');
-      expect(await actionOf('Stop'), 'STOP_SPEAKING');
-      expect(await actionOf('Open my contacts'), 'OPEN_CONTACTS');
-      expect(await actionOf('Show my reminders'), 'OPEN_REMINDERS');
-      expect(await recognise('Read my next reminder'), [
+      expect(actionOf('Am I in my safe zone?'), 'CHECK_SAFE_ZONE');
+      expect(actionOf('Open safe zone settings'), 'OPEN_SAFE_ZONE');
+      expect(actionOf('Help me'), 'TRIGGER_EMERGENCY');
+      expect(actionOf('Repeat that'), 'REPLAY_SPEECH');
+      expect(actionOf('Stop'), 'STOP_SPEAKING');
+      expect(actionOf('Open my contacts'), 'OPEN_CONTACTS');
+      expect(actionOf('Show my reminders'), 'OPEN_REMINDERS');
+      expect(recognise('Read my next reminder'), [
         'READ_REMINDER',
         {'selectedReminder': 'next'},
       ]);
-      expect(await recognise('Speak slower'), [
+      expect(recognise('Speak slower'), [
         'SET_SPEECH_RATE',
         {'speechRate': 'slow'},
       ]);
-      expect(await recognise('Remind me to take my medicine at 8 pm'), [
+      expect(recognise('Remind me to take my medicine at 8 pm'), [
         'CREATE_REMINDER',
         {
           'time': '20:00',
@@ -169,32 +169,47 @@ void main() {
       ]);
     });
 
-    test('Bahasa Melayu commands', () async {
-      expect(await recognise('Telefon anak perempuan saya'), [
+    test('Bahasa Melayu commands', () {
+      expect(recognise('Telefon anak perempuan saya'), [
         'CALL_CONTACT',
         {'contactName': 'anak perempuan saya'},
       ]);
-      expect(await actionOf('Tolong saya'), 'TRIGGER_EMERGENCY');
-      expect(await actionOf('Adakah saya di zon selamat?'), 'CHECK_SAFE_ZONE');
-      expect(await recognise('Baca peringatan seterusnya'), [
+      expect(actionOf('Tolong saya'), 'TRIGGER_EMERGENCY');
+      expect(actionOf('Adakah saya di zon selamat?'), 'CHECK_SAFE_ZONE');
+      expect(recognise('Baca peringatan seterusnya'), [
         'READ_REMINDER',
         {'selectedReminder': 'next'},
       ]);
-      expect(await recognise('Ingatkan saya makan ubat pukul 8 malam'), [
+      expect(recognise('Ingatkan saya makan ubat pukul 8 malam'), [
         'CREATE_REMINDER',
         {'time': '20:00', 'title': 'Makan ubat', 'category': 'medication'},
       ]);
     });
 
-    test('a call without a name still asks for one', () async {
-      expect(await recognise('call'), ['CALL_CONTACT', <String, String>{}]);
+    test('the AI subsystem\'s own routes (Table 3.2)', () {
+      expect(actionOf('Is this a scam?'), 'CHECK_SCAM_MESSAGE');
+      expect(actionOf('I feel lonely'), 'OPEN_CHATBOT');
+      expect(actionOf('Open my profile'), 'OPEN_PROFILE_SETTING');
+      expect(actionOf('What a lovely day'), 'ASK_REPEAT_COMMAND');
+      expect(recognizer.recognise('').category, IntentCategory.unknown);
     });
 
-    test('unrecognised phrases produce no request', () async {
-      expect(
-        await ai.recognise('What a lovely day', languageCode: 'en'),
-        isNull,
-      );
+    test('emergency words outweigh a call ("call for help")', () {
+      final r = recognizer.recognise('Call for help');
+      expect(r.actionCode, 'TRIGGER_EMERGENCY');
+      expect(r.requiresConfirmation, isTrue);
+    });
+
+    test('a call without a name still asks for one', () {
+      expect(recognise('call'), ['CALL_CONTACT', <String, String>{}]);
+    });
+
+    test('a contact name on its own means calling them (FR5.4)', () {
+      expect(recognise('Mei Ling', contacts: ['Mei Ling']), [
+        'CALL_CONTACT',
+        {'contactName': 'Mei Ling'},
+      ]);
+      expect(actionOf('Mei Ling'), 'ASK_REPEAT_COMMAND');
     });
   });
 }

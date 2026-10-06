@@ -1425,4 +1425,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordChanged => 'Your password has been changed.';
+
+  @override
+  String get openingChatbot => 'Opening the well-being chat.';
+
+  @override
+  String get openingScamCheck => 'Opening the scam check.';
+
+  @override
+  String get openingProfile => 'Opening your profile and settings.';
+
+  @override
+  String get recognisedIntentLabel => 'Recognised intent (AI subsystem)';
 }

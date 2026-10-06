@@ -2563,6 +2563,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your password has been changed.'**
   String get passwordChanged;
+
+  /// No description provided for @openingChatbot.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the well-being chat.'**
+  String get openingChatbot;
+
+  /// No description provided for @openingScamCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the scam check.'**
+  String get openingScamCheck;
+
+  /// No description provided for @openingProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening your profile and settings.'**
+  String get openingProfile;
+
+  /// No description provided for @recognisedIntentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognised intent (AI subsystem)'**
+  String get recognisedIntentLabel;
 }
 
 class _AppLocalizationsDelegate

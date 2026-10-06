@@ -867,5 +867,9 @@
   "newPasswordLabel": "New password",
   "confirmPasswordLabel": "Type the new password again",
   "passwordsDoNotMatch": "The two new passwords are not the same.",
-  "passwordChanged": "Your password has been changed."
+  "passwordChanged": "Your password has been changed.",
+  "openingChatbot": "Opening the well-being chat.",
+  "openingScamCheck": "Opening the scam check.",
+  "openingProfile": "Opening your profile and settings.",
+  "recognisedIntentLabel": "Recognised intent (AI subsystem)"
 }

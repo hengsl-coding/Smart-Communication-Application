@@ -11,7 +11,9 @@ import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
-import '../../../Data_layer/service/AI Integration Service/ai_integration.dart';
+import '../../../Data_layer/repository/Intent Repository/command_log.dart';
+import '../../../Data_layer/repository/Intent Repository/intent_recognizer.dart';
+import '../../../Data_layer/repository/Intent Repository/intent_rules.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../Contact Management ViewModel/contact_list_viewmodel.dart';
@@ -21,20 +23,34 @@ import '../Smart Reminder ViewModel/reminder_form_viewmodel.dart';
 import '../Smart Reminder ViewModel/reminder_viewmodel.dart';
 import '../Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 
-/// Screen the view should open after an OPEN_* or CREATE_REMINDER action.
-enum CommandDestination { contacts, reminders, newReminder, safeZone }
+/// Screen the view should open after an OPEN_* or CREATE_REMINDER action,
+/// or one of the AI subsystem's own routes (chatbot, scam check, profile).
+enum CommandDestination {
+  contacts,
+  reminders,
+  newReminder,
+  safeZone,
+  chatbot,
+  scamCheck,
+  profile,
+}
 
-/// Command Execution for the global voice assistant (FR6.1 – FR6.8): receives
-/// recognised actions from the AI subsystem, validates them, runs them in the
-/// right module, then shows / speaks the result and returns it to the AI
-/// subsystem.
+/// The global voice assistant.
+///
+/// - Intent recognition and command routing (Heng Siang Lun, UC-02): what
+///   the user said is recognised by [IntentRepository]; the AI subsystem's
+///   own actions open its screens, unknown commands ask the user to repeat.
+/// - Command execution (Siah Soon Kang, FR6.1 – FR6.8): the agreed actions
+///   are validated, run in the right module, shown and spoken, and the
+///   result is logged back to the AI subsystem.
 ///
 /// Uncertain actions are never guessed: a missing parameter or several
 /// matching records produce a clarification result, and an emergency
 /// request asks for confirmation first (C6).
 class VoiceCommandViewModel extends ChangeNotifier {
   VoiceCommandViewModel({
-    required this._aiIntegrationService,
+    required this._intents,
+    required this._userId,
     required this._contacts,
     required this._reminders,
     required this._safeZone,
@@ -44,7 +60,9 @@ class VoiceCommandViewModel extends ChangeNotifier {
     required this._languageCode,
   });
 
-  final AiIntegrationService _aiIntegrationService;
+  final IntentRepository _intents;
+  final String? Function() _userId;
+  int _nextRequestId = 1;
   final ContactListViewModel _contacts;
   final ReminderViewModel _reminders;
   final SafeZoneViewModel _safeZone;
@@ -72,6 +90,7 @@ class VoiceCommandViewModel extends ChangeNotifier {
   bool _isBusy = false;
   String? _lastUtterance;
   ActionRequest? _lastRequest;
+  IntentResult? _lastIntent;
   ActionResult? _lastResult;
   Completer<bool>? _emergencyAnswer;
   Timer? _confirmationTimer;
@@ -86,6 +105,10 @@ class VoiceCommandViewModel extends ChangeNotifier {
 
   /// The last request received from the AI subsystem (integration log).
   ActionRequest? get lastRequest => _lastRequest;
+
+  /// How the last command was recognised (intent, confidence), shown in the
+  /// integration details for testing (Heng's Table 3.1).
+  IntentResult? get lastIntent => _lastIntent;
   ActionResult? get lastResult => _lastResult;
   bool get awaitingEmergencyConfirmation => _emergencyAnswer != null;
 
@@ -110,6 +133,7 @@ class VoiceCommandViewModel extends ChangeNotifier {
     if (_isBusy || awaitingEmergencyConfirmation) return;
     _lastUtterance = null;
     _lastRequest = null;
+    _lastIntent = null;
     _lastResult = null;
     _destination = null;
     _clearChoices();
@@ -132,26 +156,58 @@ class VoiceCommandViewModel extends ChangeNotifier {
     _clearChoices();
     notifyListeners();
 
-    final request = await _aiIntegrationService.recognise(
+    final intent = await _intents.recognise(
       text,
+      userId: _userId(),
+      languageCode: _languageCode(),
+      contactNames: [for (final c in _contacts.contacts) c.name],
+    );
+    _lastIntent = intent;
+    final request = ActionRequest(
+      requestId: 'cmd-${_nextRequestId++}',
+      actionName: intent.actionCode,
+      parameters: intent.parameters,
       languageCode: _languageCode(),
     );
-    if (request == null) {
-      _isBusy = false;
-      final result = ActionResult(
-        requestId: '',
-        actionName: '',
-        status: ActionStatus.failure,
-        reason: ActionReason.unsupportedAction,
-        message: _strings().commandNotUnderstood,
-      );
-      _lastRequest = null;
-      _lastResult = result;
-      notifyListeners();
-      _voice.speak(result.message);
-      return result;
+    if (intent.isUnknown || AssistantAction.all.contains(intent.actionCode)) {
+      return _routeInAssistant(request, intent);
     }
     return execute(request);
+  }
+
+  /// The AI subsystem's own routes (Table 3.2): open the chatbot, the scam
+  /// check or the profile; ASK_REPEAT_COMMAND when nothing was recognised.
+  ActionResult _routeInAssistant(ActionRequest request, IntentResult intent) {
+    final l10n = _strings();
+    final (destination, message) = switch (intent.actionCode) {
+      AssistantAction.openChatbot => (
+        CommandDestination.chatbot,
+        l10n.openingChatbot,
+      ),
+      AssistantAction.checkScamMessage => (
+        CommandDestination.scamCheck,
+        l10n.openingScamCheck,
+      ),
+      AssistantAction.openProfileSetting => (
+        CommandDestination.profile,
+        l10n.openingProfile,
+      ),
+      _ => (null, l10n.commandNotUnderstood),
+    };
+    _destination = destination;
+    final result = ActionResult(
+      requestId: request.requestId,
+      actionName: request.actionName,
+      status: destination == null ? ActionStatus.failure : ActionStatus.success,
+      reason: destination == null ? ActionReason.unsupportedAction : null,
+      message: message,
+    );
+    _isBusy = false;
+    _lastRequest = request;
+    _lastResult = result;
+    notifyListeners();
+    _voice.speak(result.message);
+    return result;
   }
 
   /// Executes one action request from the AI subsystem.
@@ -227,7 +283,7 @@ class VoiceCommandViewModel extends ChangeNotifier {
     final silent =
         result.isSuccess && _silentOnSuccess.contains(request.action);
     if (!silent) _voice.speak(result.message);
-    await _aiIntegrationService.reportResult(result);
+    await _intents.logIntegration(request, result, userId: _userId());
     return result;
   }
 

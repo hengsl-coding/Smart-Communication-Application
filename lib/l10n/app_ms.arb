@@ -410,5 +410,9 @@
   "newPasswordLabel": "Kata laluan baharu",
   "confirmPasswordLabel": "Taip kata laluan baharu sekali lagi",
   "passwordsDoNotMatch": "Kedua-dua kata laluan baharu tidak sama.",
-  "passwordChanged": "Kata laluan anda telah ditukar."
+  "passwordChanged": "Kata laluan anda telah ditukar.",
+  "openingChatbot": "Membuka sembang kesejahteraan.",
+  "openingScamCheck": "Membuka semakan penipuan.",
+  "openingProfile": "Membuka profil dan tetapan anda.",
+  "recognisedIntentLabel": "Niat yang dikenal pasti (subsistem AI)"
 }

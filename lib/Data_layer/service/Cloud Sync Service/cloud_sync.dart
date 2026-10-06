@@ -64,6 +64,18 @@ class CloudSyncService {
       remotePath: (uid) => 'users/$uid/safe_zones',
     ),
     SyncedCollection(
+      localName: 'command_logs',
+      idField: 'logId',
+      ownerField: 'userId',
+      remotePath: (uid) => 'users/$uid/command_logs',
+    ),
+    SyncedCollection(
+      localName: 'integration_logs',
+      idField: 'logId',
+      ownerField: 'userId',
+      remotePath: (uid) => 'users/$uid/integration_logs',
+    ),
+    SyncedCollection(
       localName: 'user_profiles',
       idField: 'userId',
       ownerField: 'userId',

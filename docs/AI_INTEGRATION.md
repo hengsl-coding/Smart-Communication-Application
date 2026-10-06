@@ -8,23 +8,36 @@ The AI subsystem does speech-to-text and intent recognition. This subsystem
 validates the action, executes it, shows and speaks the result, and returns a
 result.
 
-## Where to plug in
+## Where it lives in the code
 
-Implement `AiSubsystemExternal` (`lib/External_services/AI Subsystem/ai_subsystem.dart`):
+Heng Siang Lun's side:
 
-```dart
-abstract class AiSubsystemExternal {
-  Future<Map<String, dynamic>?> recognise(String utterance, {required String languageCode});
-  Future<void> reportResult(Map<String, dynamic> result);
-}
-```
+- `Data_layer/service/Text Preprocessing Service/`: cleaning, plus link and
+  phone-number extraction (FR2.1).
+- `Data_layer/repository/Intent Repository/intent_rules.dart`: the intent
+  rules (EN and BM keyword phrases, weight and priority per action code).
+- `intent_recognizer.dart`: scoring, parameter extraction, and contact
+  names for personalisation (FR2.2–FR2.12, FR5.4).
+- `command_log.dart`: `IntentRepository`, which recognises commands and
+  writes `command_logs` and `integration_logs` (synced to
+  `users/{uid}/…`).
 
-Then pass it to `AppDependencies.initialise(aiSubsystemExternal: ...)`.
-Until then, `SimulatedAiSubsystemExternal` (keyword rules) stands in.
+The voice assistant (`VoiceCommandViewModel`) routes each command:
 
-A recognised request can also be executed directly with
-`VoiceCommandViewModel.execute(ActionRequest.fromJson(json))`. Use this, for
-example, for a `SCAM_WARNING` raised by scam detection.
+- **The AI subsystem's own actions** open its screens: `OPEN_CHATBOT`,
+  `CHECK_SCAM_MESSAGE` and `OPEN_PROFILE_SETTING`.
+- **`ASK_REPEAT_COMMAND`** asks the user to try again (M2).
+- **The 15 agreed actions** below become an `ActionRequest` and are run by
+  Siah Soon Kang's command execution. Each result is written to
+  `integration_logs`.
+
+Scam detection sends `SCAM_WARNING` the same way, with
+`VoiceCommandViewModel.execute(ActionRequest(...))`.
+
+**Accuracy:** `test/intent_accuracy_test.dart` runs 80 prepared EN and BM
+command samples. The first measurement, without tuning the rules to the
+samples, was **73/80 = 91.3 %** (target ≥ 80 %). The test output lists the
+misses.
 
 ## Request (AI subsystem → this subsystem)
 
