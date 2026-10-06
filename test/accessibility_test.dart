@@ -14,6 +14,7 @@ import 'package:smart_communication_app/UI_layer/view/Smart Reminder View/remind
 import 'package:smart_communication_app/UI_layer/view/Smart Reminder View/reminder_list_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Voice Command View/voice_command_view.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
+import 'package:smart_communication_app/UI_layer/view/Chatbot View/chatbot_view.dart';
 import 'package:smart_communication_app/main.dart';
 
 import 'fakes.dart';
@@ -112,6 +113,17 @@ void main() {
         tester.state<NavigatorState>(find.byType(Navigator)).pop();
         await tester.pumpAndSettle();
       }
+
+      // Chat with every safeguard showing (call, support lines, SOS).
+      await open(tester, const ChatbotView());
+      await expectAccessible(tester, 'chat (empty)');
+      await dependencies.chatbotViewModel.send('I want to die');
+      await tester.pumpAndSettle();
+      await dependencies.chatbotViewModel.send('I have chest pain');
+      await tester.pumpAndSettle();
+      await expectAccessible(tester, 'chat (safeguards)');
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pumpAndSettle();
 
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
       unawaited(openReminderForm(navigator.context, elderlyUserId: uid));

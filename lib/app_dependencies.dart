@@ -69,6 +69,7 @@ import 'UI_layer/viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dar
 import 'UI_layer/viewmodel/Cloud Sync ViewModel/cloud_sync_viewmodel.dart';
 import 'UI_layer/viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import 'UI_layer/viewmodel/Speech Input ViewModel/speech_input_viewmodel.dart';
+import 'UI_layer/viewmodel/Chatbot ViewModel/chatbot_viewmodel.dart';
 
 /// Wires the external services, data-layer services, repositories and the
 /// app-wide ViewModels:
@@ -230,6 +231,20 @@ class AppDependencies {
       strings: () => lookupAppLocalizations(languageViewModel.locale),
       languageCode: () => languageViewModel.language.code,
     );
+    chatbotViewModel = ChatbotViewModel(
+      repository: ChatbotRepository(
+        localDatabaseService,
+        engine: ChatbotEngine(preprocessing: textPreprocessingService),
+      ),
+      contacts: contactListViewModel,
+      voice: voiceAssistanceViewModel,
+      userId: () => authViewModel.currentUser?.userId,
+      languageCode: () => languageViewModel.language.code,
+      name: () =>
+          userProfileViewModel.preferredName ?? authViewModel.currentUser?.name,
+      repliesAloud: () =>
+          userProfileViewModel.profile?.chatbotRepliesAloud ?? true,
+    );
     caregiverLinkViewModel = CaregiverLinkViewModel(caregiverLinkRepository);
     caregiverHomeViewModel = CaregiverHomeViewModel(
       linkRepository: caregiverLinkRepository,
@@ -301,6 +316,7 @@ class AppDependencies {
   late final CloudSyncViewModel cloudSyncViewModel;
   late final UserProfileViewModel userProfileViewModel;
   late final SpeechInputViewModel speechInputViewModel;
+  late final ChatbotViewModel chatbotViewModel;
   late final TextPreprocessingService textPreprocessingService;
   late final IntentRepository intentRepository;
 

@@ -13,6 +13,7 @@ import '../Contact Management View/contact_list_view.dart';
 import '../Safe Zone View/safe_zone_view.dart';
 import '../Smart Reminder View/reminder_form_view.dart';
 import '../Settings View/settings_view.dart';
+import '../Chatbot View/chatbot_view.dart';
 import '../Speech Input View/speech_input_panel.dart';
 import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import '../Smart Reminder View/reminder_list_view.dart';
@@ -118,8 +119,10 @@ class _VoiceCommandViewState extends State<VoiceCommandView> {
         );
       case CommandDestination.profile:
         push(const SettingsView());
-      // The chat and scam-check screens arrive in the next increments.
-      case CommandDestination.chatbot || CommandDestination.scamCheck:
+      case CommandDestination.chatbot:
+        openChatbotView(navigator, opening: viewModel.lastUtterance);
+      // The scam-check screen arrives in the next increment.
+      case CommandDestination.scamCheck:
         ScaffoldMessenger.of(navigator.context)
             .showSnackBar(SnackBar(content: Text(context.l10n.comingSoon)));
     }

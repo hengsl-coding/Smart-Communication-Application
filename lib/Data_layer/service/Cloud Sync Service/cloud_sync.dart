@@ -76,6 +76,12 @@ class CloudSyncService {
       remotePath: (uid) => 'users/$uid/integration_logs',
     ),
     SyncedCollection(
+      localName: 'chatbot_records',
+      idField: 'recordId',
+      ownerField: 'userId',
+      remotePath: (uid) => 'users/$uid/chatbot_records',
+    ),
+    SyncedCollection(
       localName: 'user_profiles',
       idField: 'userId',
       ownerField: 'userId',

@@ -1475,4 +1475,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSpeechDetected => 'No speech was detected. Please try again.';
+
+  @override
+  String get chatbotTitle => 'Well-being chat';
+
+  @override
+  String get chatbotFab => 'Chat with me';
+
+  @override
+  String get chatbotDisclaimer =>
+      'A friendly chat to talk about how you feel. It is not a doctor. In an emergency, press SOS or call 999.';
+
+  @override
+  String get chatbotGreeting =>
+      'Hello! I\'m here to chat. How are you feeling today?';
+
+  @override
+  String chatbotGreetingNamed(String name) {
+    return 'Hello $name! I\'m here to chat. How are you feeling today?';
+  }
+
+  @override
+  String get chatbotHint => 'Type how you feel…';
+
+  @override
+  String get chatbotQuickLonely => 'I feel lonely';
+
+  @override
+  String get chatbotQuickWorried => 'I am worried';
+
+  @override
+  String get chatbotQuickHappy => 'I feel happy today';
+
+  @override
+  String get chatbotQuickDay => 'I forgot what day it is';
+
+  @override
+  String get chatbotNoContact =>
+      'Add a trusted contact to call them from here.';
+
+  @override
+  String get chatbotSupportLinesTitle => 'Support lines';
+
+  @override
+  String get chatbotSupportBefrienders =>
+      'Befrienders KL (24 hours): 03-7627 2929';
+
+  @override
+  String get chatbotSupportTalianKasih => 'Talian Kasih: 15999';
+
+  @override
+  String get chatbotSupportEmergency => 'Emergency: 999';
+
+  @override
+  String get chatbotGoToSos => 'Go to the SOS button';
+
+  @override
+  String get chatbotClearTitle => 'Clear conversation';
+
+  @override
+  String get chatbotClearBody => 'Delete all messages in this chat?';
 }

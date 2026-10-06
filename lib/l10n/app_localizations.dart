@@ -2653,6 +2653,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No speech was detected. Please try again.'**
   String get noSpeechDetected;
+
+  /// No description provided for @chatbotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Well-being chat'**
+  String get chatbotTitle;
+
+  /// No description provided for @chatbotFab.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with me'**
+  String get chatbotFab;
+
+  /// No description provided for @chatbotDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'A friendly chat to talk about how you feel. It is not a doctor. In an emergency, press SOS or call 999.'**
+  String get chatbotDisclaimer;
+
+  /// No description provided for @chatbotGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello! I\'m here to chat. How are you feeling today?'**
+  String get chatbotGreeting;
+
+  /// No description provided for @chatbotGreetingNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {name}! I\'m here to chat. How are you feeling today?'**
+  String chatbotGreetingNamed(String name);
+
+  /// No description provided for @chatbotHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type how you feel…'**
+  String get chatbotHint;
+
+  /// No description provided for @chatbotQuickLonely.
+  ///
+  /// In en, this message translates to:
+  /// **'I feel lonely'**
+  String get chatbotQuickLonely;
+
+  /// No description provided for @chatbotQuickWorried.
+  ///
+  /// In en, this message translates to:
+  /// **'I am worried'**
+  String get chatbotQuickWorried;
+
+  /// No description provided for @chatbotQuickHappy.
+  ///
+  /// In en, this message translates to:
+  /// **'I feel happy today'**
+  String get chatbotQuickHappy;
+
+  /// No description provided for @chatbotQuickDay.
+  ///
+  /// In en, this message translates to:
+  /// **'I forgot what day it is'**
+  String get chatbotQuickDay;
+
+  /// No description provided for @chatbotNoContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a trusted contact to call them from here.'**
+  String get chatbotNoContact;
+
+  /// No description provided for @chatbotSupportLinesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support lines'**
+  String get chatbotSupportLinesTitle;
+
+  /// No description provided for @chatbotSupportBefrienders.
+  ///
+  /// In en, this message translates to:
+  /// **'Befrienders KL (24 hours): 03-7627 2929'**
+  String get chatbotSupportBefrienders;
+
+  /// No description provided for @chatbotSupportTalianKasih.
+  ///
+  /// In en, this message translates to:
+  /// **'Talian Kasih: 15999'**
+  String get chatbotSupportTalianKasih;
+
+  /// No description provided for @chatbotSupportEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency: 999'**
+  String get chatbotSupportEmergency;
+
+  /// No description provided for @chatbotGoToSos.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the SOS button'**
+  String get chatbotGoToSos;
+
+  /// No description provided for @chatbotClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear conversation'**
+  String get chatbotClearTitle;
+
+  /// No description provided for @chatbotClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all messages in this chat?'**
+  String get chatbotClearBody;
 }
 
 class _AppLocalizationsDelegate

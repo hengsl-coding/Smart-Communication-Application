@@ -8,6 +8,7 @@ import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart
 import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import '../../viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import '../../viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
+import '../Chatbot View/chatbot_view.dart';
 import '../Contact Management View/contact_list_view.dart';
 import '../Emergency View/emergency_view.dart';
 import '../Emergency View/fall_detection_view.dart';
@@ -104,9 +105,17 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
           ),
         ],
       ),
+      // The well-being chat, separate from the voice assistant (UC-03).
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'chatbot',
+        onPressed: () => openChatbotView(Navigator.of(context)),
+        icon: const Icon(Icons.chat_bubble, size: 28),
+        label: Text(l10n.chatbotFab),
+      ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          // Room for the chat button below the last tiles.
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
             if (due.isNotEmpty) ...[
               Text(

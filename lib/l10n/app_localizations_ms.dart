@@ -1477,4 +1477,64 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get noSpeechDetected => 'Tiada pertuturan dikesan. Sila cuba lagi.';
+
+  @override
+  String get chatbotTitle => 'Sembang kesejahteraan';
+
+  @override
+  String get chatbotFab => 'Sembang dengan saya';
+
+  @override
+  String get chatbotDisclaimer =>
+      'Sembang mesra tentang perasaan anda. Ia bukan doktor. Dalam kecemasan, tekan SOS atau telefon 999.';
+
+  @override
+  String get chatbotGreeting =>
+      'Hai! Saya di sini untuk berbual. Bagaimana perasaan anda hari ini?';
+
+  @override
+  String chatbotGreetingNamed(String name) {
+    return 'Hai $name! Saya di sini untuk berbual. Bagaimana perasaan anda hari ini?';
+  }
+
+  @override
+  String get chatbotHint => 'Taip perasaan anda…';
+
+  @override
+  String get chatbotQuickLonely => 'Saya rasa sunyi';
+
+  @override
+  String get chatbotQuickWorried => 'Saya risau';
+
+  @override
+  String get chatbotQuickHappy => 'Saya gembira hari ini';
+
+  @override
+  String get chatbotQuickDay => 'Saya lupa hari apa';
+
+  @override
+  String get chatbotNoContact =>
+      'Tambah kenalan dipercayai untuk menelefon mereka dari sini.';
+
+  @override
+  String get chatbotSupportLinesTitle => 'Talian sokongan';
+
+  @override
+  String get chatbotSupportBefrienders =>
+      'Befrienders KL (24 jam): 03-7627 2929';
+
+  @override
+  String get chatbotSupportTalianKasih => 'Talian Kasih: 15999';
+
+  @override
+  String get chatbotSupportEmergency => 'Kecemasan: 999';
+
+  @override
+  String get chatbotGoToSos => 'Pergi ke butang SOS';
+
+  @override
+  String get chatbotClearTitle => 'Padam perbualan';
+
+  @override
+  String get chatbotClearBody => 'Padam semua mesej dalam sembang ini?';
 }

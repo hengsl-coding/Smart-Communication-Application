@@ -882,5 +882,30 @@
   "speechUnclear": "Speech could not be recognised clearly. Please try again.",
   "micCaptureFailed": "Unable to capture voice input. Please check your microphone and try again.",
   "speechUnavailable": "Speech recognition is currently unavailable. Please try again later.",
-  "noSpeechDetected": "No speech was detected. Please try again."
+  "noSpeechDetected": "No speech was detected. Please try again.",
+  "chatbotTitle": "Well-being chat",
+  "chatbotFab": "Chat with me",
+  "chatbotDisclaimer": "A friendly chat to talk about how you feel. It is not a doctor. In an emergency, press SOS or call 999.",
+  "chatbotGreeting": "Hello! I'm here to chat. How are you feeling today?",
+  "chatbotGreetingNamed": "Hello {name}! I'm here to chat. How are you feeling today?",
+  "chatbotHint": "Type how you feel…",
+  "chatbotQuickLonely": "I feel lonely",
+  "chatbotQuickWorried": "I am worried",
+  "chatbotQuickHappy": "I feel happy today",
+  "chatbotQuickDay": "I forgot what day it is",
+  "chatbotNoContact": "Add a trusted contact to call them from here.",
+  "chatbotSupportLinesTitle": "Support lines",
+  "chatbotSupportBefrienders": "Befrienders KL (24 hours): 03-7627 2929",
+  "chatbotSupportTalianKasih": "Talian Kasih: 15999",
+  "chatbotSupportEmergency": "Emergency: 999",
+  "chatbotGoToSos": "Go to the SOS button",
+  "chatbotClearTitle": "Clear conversation",
+  "chatbotClearBody": "Delete all messages in this chat?",
+  "@chatbotGreetingNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
