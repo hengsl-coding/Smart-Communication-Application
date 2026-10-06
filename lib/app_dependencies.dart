@@ -235,6 +235,7 @@ class AppDependencies {
     LocationExternal? locationExternal,
     MotionSensorsExternal? motionSensorsExternal,
     AiSubsystemExternal? aiSubsystemExternal,
+    ForegroundServiceExternal? foregroundServiceExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
     bool connectFirebase = true,
   }) async {
@@ -250,6 +251,7 @@ class AppDependencies {
       motionSensorsExternal: motionSensorsExternal,
       aiSubsystemExternal: aiSubsystemExternal,
       phoneDiallerExternal: phoneDiallerExternal,
+      foregroundServiceExternal: foregroundServiceExternal,
       firebaseExternal: firebase,
     );
     try {

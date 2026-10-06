@@ -42,22 +42,32 @@ class VoiceCommandBar extends StatelessWidget {
               final navigator = navigatorKey.currentState;
               if (navigator != null) openVoiceCommandView(navigator);
             },
-            child: SizedBox(
-              height: 64,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.mic, color: scheme.onPrimary, size: 32),
-                  const SizedBox(width: 12),
-                  Text(
-                    context.l10n.voiceCommandButton,
-                    style: TextStyle(
-                      color: scheme.onPrimary,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
+            // Grows with large system text instead of clipping the label.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.mic, color: scheme.onPrimary, size: 32),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Text(
+                        context.l10n.voiceCommandButton,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: scheme.onPrimary,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

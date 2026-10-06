@@ -68,7 +68,7 @@ class ContactCard extends StatelessWidget {
                   _Badge(
                     l10n.emergencyBadge,
                     Icons.emergency,
-                    Colors.orange.shade900,
+                    Colors.deepOrange.shade900,
                   ),
                 // A phone-only contact can be called but gets no app alerts.
                 if (link != null && link.isAccepted)

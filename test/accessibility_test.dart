@@ -1,0 +1,173 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
+import 'package:smart_communication_app/UI_layer/view/Contact Management View/contact_list_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Emergency View/calibration_trials_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Emergency View/emergency_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Emergency View/fall_detection_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Safe Zone View/safe_zone_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Settings View/settings_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Smart Reminder View/reminder_form_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Smart Reminder View/reminder_list_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Voice Command View/voice_command_view.dart';
+import 'package:smart_communication_app/app_dependencies.dart';
+import 'package:smart_communication_app/main.dart';
+
+import 'fakes.dart';
+
+/// Accessibility and large-text checks for every main screen (Chapter 3
+/// usability / accessibility NFRs): no clipped or overflowing layouts at up
+/// to 200% text, touch targets of at least 48 dp, a label on every tappable
+/// control (TalkBack), and readable text contrast.
+void main() {
+  late AppDependencies dependencies;
+  late FakeMotionSensorsExternal sensors;
+
+  Future<void> start(WidgetTester tester, double textScale) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    SharedPreferences.setMockInitialValues({'preferred_language': 'en'});
+    sensors = FakeMotionSensorsExternal();
+    dependencies = await AppDependencies.initialise(
+      connectFirebase: false,
+      localNotificationsExternal: FakeLocalNotificationsExternal(),
+      textToSpeechExternal: FakeTextToSpeechExternal(autoComplete: true),
+      locationExternal: FakeLocationExternal()..current = readingNear(),
+      motionSensorsExternal: sensors,
+      foregroundServiceExternal: FakeForegroundServiceExternal(),
+    );
+  }
+
+  Future<void> signInElderly(WidgetTester tester) async {
+    await dependencies.authViewModel.register(
+      name: 'Ah Kow',
+      age: 75,
+      role: UserRole.elderly,
+      email: 'ahkow@example.com',
+      password: 'secret1',
+    );
+    final form =
+        dependencies.createContactFormViewModel(
+            elderlyUserId: dependencies.authViewModel.currentUser!.userId,
+            isInitialSetup: true,
+          )
+          ..name = 'Mei Ling'
+          ..phone = '0123456789'
+          ..setRelationship('Daughter')
+          ..setPrimary(true);
+    await form.save();
+    await dependencies.safeZoneViewModel.markSetupOffered();
+    await tester.pumpWidget(SmartCommunicationApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> open(WidgetTester tester, Widget screen) async {
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(MaterialPageRoute<void>(builder: (_) => screen));
+    await tester.pumpAndSettle();
+  }
+
+  /// Checks the screen currently on top.
+  Future<void> expectAccessible(WidgetTester tester, String screen) async {
+    final error = tester.takeException();
+    if (error is FlutterError) debugPrint(error.toStringDeep());
+    expect(error, isNull, reason: '$screen: layout error');
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+  }
+
+  Future<void> signOut(WidgetTester tester) async {
+    await dependencies.authViewModel.logout();
+    await tester.pumpAndSettle();
+  }
+
+  for (final scale in [1.0, 1.5, 2.0]) {
+    testWidgets('elderly screens at ${(scale * 100).round()}% text', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await start(tester, scale);
+      await signInElderly(tester);
+      final uid = dependencies.authViewModel.currentUser!.userId;
+
+      await expectAccessible(tester, 'home');
+      for (final (name, screen) in [
+        ('contacts', const ContactListView()),
+        ('reminders', const ReminderListView()),
+        ('safe zone', SafeZoneView(elderlyUserId: uid)),
+        ('fall detection', const FallDetectionView()),
+        ('voice assistant', const VoiceCommandView()),
+        ('settings', const SettingsView()),
+      ]) {
+        await open(tester, screen);
+        await expectAccessible(tester, name);
+        tester.state<NavigatorState>(find.byType(Navigator)).pop();
+        await tester.pumpAndSettle();
+      }
+
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(openReminderForm(navigator.context, elderlyUserId: uid));
+      await tester.pumpAndSettle();
+      await expectAccessible(tester, 'reminder form');
+      navigator.pop();
+      await tester.pumpAndSettle();
+
+      unawaited(openCalibrationTrials(navigator.context));
+      await tester.pumpAndSettle();
+      await expectAccessible(tester, 'calibration trials');
+      navigator.pop();
+      await tester.pumpAndSettle();
+
+      // Possible-fall countdown, then the emergency status screen.
+      await dependencies.emergencyViewModel.setFallDetectionEnabled(true);
+      sensors.simulateFall(DateTime(2030, 1, 1, 9));
+      await tester.pumpAndSettle();
+      expect(find.byType(EmergencyView), findsOneWidget);
+      await expectAccessible(tester, 'possible fall');
+      await tester.tap(find.text('Send Help Now'));
+      await tester.pumpAndSettle();
+      await expectAccessible(tester, 'emergency status');
+      await dependencies.emergencyViewModel.resolve();
+      await tester.pumpAndSettle();
+
+      await signOut(tester);
+      semantics.dispose();
+    });
+
+    testWidgets(
+      'sign-in and caregiver screens at ${(scale * 100).round()}% text',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await start(tester, scale);
+        await tester.pumpWidget(
+          SmartCommunicationApp(dependencies: dependencies),
+        );
+        await tester.pumpAndSettle();
+        await expectAccessible(tester, 'sign in');
+        await tester.tap(find.text('New here? Create an account'));
+        await tester.pumpAndSettle();
+        await expectAccessible(tester, 'register');
+
+        await dependencies.authViewModel.register(
+          name: 'Mei Ling',
+          age: 45,
+          role: UserRole.caregiver,
+          email: 'meiling@example.com',
+          password: 'secret1',
+        );
+        await tester.pumpAndSettle();
+        await expectAccessible(tester, 'caregiver home');
+        await signOut(tester);
+        semantics.dispose();
+      },
+    );
+  }
+}

@@ -80,81 +80,101 @@ class _PossibleFallScreen extends StatelessWidget {
     const onRed = Colors.white;
     final seconds = emergency.secondsRemaining;
 
+    // The answer buttons stay pinned at the bottom so they are never
+    // scrolled out of reach, even with very large system text; the warning
+    // and countdown scroll above them if they do not fit.
     return Scaffold(
       backgroundColor: AppTheme.sosRed,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
+        child: Column(
           children: [
-            const Icon(Icons.warning_amber_rounded, size: 96, color: onRed),
-            const SizedBox(height: 8),
-            Text(
-              l10n.possibleFallTitle,
-              textAlign: TextAlign.center,
-              style: textTheme.headlineMedium?.copyWith(
-                color: onRed,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.possibleFallQuestion,
-              textAlign: TextAlign.center,
-              style: textTheme.titleLarge?.copyWith(color: onRed),
-            ),
-            const SizedBox(height: 24),
-            Semantics(
-              liveRegion: true,
-              label: '$seconds ${l10n.countdownSecondsLabel}',
-              excludeSemantics: true,
-              child: Column(
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
                 children: [
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    size: 72,
+                    color: onRed,
+                  ),
+                  const SizedBox(height: 8),
                   Text(
-                    '$seconds',
+                    l10n.possibleFallTitle,
                     textAlign: TextAlign.center,
-                    style: textTheme.displayLarge?.copyWith(
+                    style: textTheme.headlineMedium?.copyWith(
                       color: onRed,
-                      fontSize: 96,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
+                  const SizedBox(height: 8),
                   Text(
-                    l10n.countdownSecondsLabel,
+                    l10n.possibleFallQuestion,
                     textAlign: TextAlign.center,
-                    style: textTheme.titleMedium?.copyWith(color: onRed),
+                    style: textTheme.titleLarge?.copyWith(color: onRed),
+                  ),
+                  const SizedBox(height: 16),
+                  Semantics(
+                    liveRegion: true,
+                    label: '$seconds ${l10n.countdownSecondsLabel}',
+                    excludeSemantics: true,
+                    child: Column(
+                      children: [
+                        Text(
+                          '$seconds',
+                          textAlign: TextAlign.center,
+                          style: textTheme.displayLarge?.copyWith(
+                            color: onRed,
+                            fontSize: 96,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          l10n.countdownSecondsLabel,
+                          textAlign: TextAlign.center,
+                          style: textTheme.titleMedium?.copyWith(color: onRed),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 32),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.safeGreen,
-                foregroundColor: onRed,
-                minimumSize: const Size.fromHeight(88),
-                textStyle: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppTheme.safeGreen,
+                      foregroundColor: onRed,
+                      minimumSize: const Size.fromHeight(88),
+                      textStyle: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    onPressed: () {
+                      // Shown before the view closes itself.
+                      showAppSnackBar(context, l10n.emergencyCancelledMessage);
+                      emergency.confirmSafe();
+                    },
+                    icon: const Icon(Icons.check_circle, size: 36),
+                    label: Text(l10n.iAmOkButton),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: onRed,
+                      side: const BorderSide(color: onRed, width: 2),
+                      minimumSize: const Size.fromHeight(72),
+                    ),
+                    onPressed: emergency.sendHelpNow,
+                    icon: const Icon(Icons.sos, size: 32),
+                    label: Text(l10n.sendHelpNowButton),
+                  ),
+                ],
               ),
-              onPressed: () {
-                // Shown before the view closes itself.
-                showAppSnackBar(context, l10n.emergencyCancelledMessage);
-                emergency.confirmSafe();
-              },
-              icon: const Icon(Icons.check_circle, size: 36),
-              label: Text(l10n.iAmOkButton),
-            ),
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: onRed,
-                side: const BorderSide(color: onRed, width: 2),
-                minimumSize: const Size.fromHeight(72),
-              ),
-              onPressed: emergency.sendHelpNow,
-              icon: const Icon(Icons.sos, size: 32),
-              label: Text(l10n.sendHelpNowButton),
             ),
           ],
         ),
