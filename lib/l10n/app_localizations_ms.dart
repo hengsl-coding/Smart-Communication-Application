@@ -504,4 +504,144 @@ class AppLocalizationsMs extends AppLocalizations {
   String contactSpeech(String name, String relationship) {
     return '$name, $relationship anda.';
   }
+
+  @override
+  String get safeZoneIntroTitle => 'Sediakan Zon Selamat?';
+
+  @override
+  String get safeZoneIntroBody =>
+      'Zon Selamat ialah kawasan seperti rumah anda. Aplikasi boleh memberi amaran apabila anda meninggalkannya. Anda juga boleh melakukannya kemudian.';
+
+  @override
+  String get setUpSafeZoneButton => 'Sediakan Zon Selamat';
+
+  @override
+  String get skipForNowButton => 'Langkau dahulu';
+
+  @override
+  String get editSafeZoneButton => 'Sunting Zon Selamat';
+
+  @override
+  String get noSafeZone => 'Belum ada Zon Selamat yang disediakan.';
+
+  @override
+  String get safeZoneNameLabel => 'Nama tempat ini';
+
+  @override
+  String get safeZoneDefaultName => 'Rumah';
+
+  @override
+  String get safeZoneRadiusLabel => 'Saiz kawasan';
+
+  @override
+  String get safeZoneCentreLabel => 'Pusat kawasan';
+
+  @override
+  String get useCurrentLocationButton => 'Guna lokasi semasa saya';
+
+  @override
+  String centreSetAt(String time, int accuracy) {
+    return 'Ditetapkan ke lokasi anda pada $time (±$accuracy m)';
+  }
+
+  @override
+  String get centreAlreadySet =>
+      'Pusat sudah ditetapkan. Tekan butang untuk mengalihkannya ke lokasi anda sekarang.';
+
+  @override
+  String get centreNotSet => 'Belum ditetapkan';
+
+  @override
+  String get errorLocationRequired =>
+      'Sila tetapkan pusat menggunakan lokasi semasa anda.';
+
+  @override
+  String get startMonitoringSwitch => 'Mula pemantauan sekarang';
+
+  @override
+  String get safeZoneSaved => 'Zon Selamat berjaya disimpan.';
+
+  @override
+  String get monitoringSwitch => 'Pemantauan Zon Selamat';
+
+  @override
+  String get monitoringOnHint =>
+      'Memeriksa lokasi anda setiap 15 saat semasa aplikasi dibuka';
+
+  @override
+  String get monitoringOffHint => 'Pemantauan dimatikan';
+
+  @override
+  String statusInside(String name) {
+    return 'Anda berada di dalam $name';
+  }
+
+  @override
+  String statusLeaving(String name) {
+    return 'Anda mungkin meninggalkan $name. Sedang memeriksa…';
+  }
+
+  @override
+  String statusOutside(String name) {
+    return 'Anda berada di luar $name';
+  }
+
+  @override
+  String get statusWaiting => 'Menunggu lokasi anda…';
+
+  @override
+  String distanceFromCentre(String distance) {
+    return 'Kira-kira $distance dari pusat';
+  }
+
+  @override
+  String lastChecked(String time) {
+    return 'Kali terakhir diperiksa: $time';
+  }
+
+  @override
+  String get checkNowButton => 'Periksa sekarang';
+
+  @override
+  String get locationPermissionRequired =>
+      'Kebenaran lokasi diperlukan untuk menggunakan Pemantauan Zon Selamat.';
+
+  @override
+  String get locationServiceOff =>
+      'Lokasi dimatikan pada telefon ini. Sila hidupkan.';
+
+  @override
+  String get locationUnavailable =>
+      'Lokasi semasa anda tidak dapat dikesan. Sila cuba lagi.';
+
+  @override
+  String get locationInaccurate =>
+      'Lokasi anda belum cukup tepat. Bergerak berhampiran tingkap atau di luar boleh membantu.';
+
+  @override
+  String get openSettingsButton => 'Buka tetapan';
+
+  @override
+  String get grantPermissionButton => 'Beri kebenaran';
+
+  @override
+  String get safeZoneExitWarning =>
+      'Amaran. Anda telah bergerak keluar dari Zon Selamat anda.';
+
+  @override
+  String safeZoneAlertTitle(String name) {
+    return 'Anda telah meninggalkan $name';
+  }
+
+  @override
+  String get caregiverAlertsPending =>
+      'Amaran kepada penjaga akan dihantar selepas akaun penjaga dipautkan (memerlukan penyegerakan awan).';
+
+  @override
+  String get safeZoneHistoryTitle => 'Amaran Zon Selamat terkini';
+
+  @override
+  String safeZoneExitAt(String when) {
+    return 'Keluar dari Zon Selamat: $when';
+  }
 }

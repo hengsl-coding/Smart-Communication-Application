@@ -1,0 +1,126 @@
+import 'dart:math' as math;
+
+import '../../service/Location Service/location.dart';
+import 'safe_zone_model.dart';
+
+/// Result of checking one location reading against a Safe Zone.
+class SafeZoneCheck {
+  const SafeZoneCheck({
+    required this.isValid,
+    required this.status,
+    this.distanceMetres,
+    this.exitConfirmed = false,
+    this.exitStartedAt,
+  });
+
+  /// `false` for readings that are too inaccurate to use (constraint C7).
+  final bool isValid;
+  final SafeZoneStatus status;
+  final double? distanceMetres;
+
+  /// `true` only for the reading that confirms a new exit (constraint C6).
+  final bool exitConfirmed;
+
+  /// Time of the first outside reading of the confirmed exit; used as the
+  /// event's idempotency key so a retry never creates a duplicate alert.
+  final DateTime? exitStartedAt;
+}
+
+/// Decides inside / outside from successive location readings
+/// (Chapter 3 §3.1.2, UC-02 A4):
+/// - inside when the distance D from the centre is at most the radius R;
+/// - a single outside reading is not enough: three consecutive valid
+///   outside readings confirm an exit;
+/// - readings less accurate than [maxAccuracyMetres] are ignored and neither
+///   count towards nor reset the sequence;
+/// - after an exit is alerted, no new alert is raised until a valid reading
+///   confirms the user is back inside.
+class SafeZoneMonitor {
+  SafeZoneMonitor(this.zone)
+    : _status = zone.lastKnownState == SafeZoneStatus.outsideAlerted
+          ? SafeZoneStatus.outsideAlerted
+          : SafeZoneStatus.unknown;
+
+  static const int requiredOutsideReadings = 3;
+
+  /// Prototype accuracy threshold for a valid reading.
+  static const double maxAccuracyMetres = 100;
+
+  final SafeZone zone;
+  SafeZoneStatus _status;
+  int _outsideCount = 0;
+  DateTime? _firstOutsideAt;
+
+  SafeZoneStatus get status => _status;
+
+  SafeZoneCheck evaluate(LocationReading reading) {
+    if (reading.accuracyMetres > maxAccuracyMetres) {
+      return SafeZoneCheck(isValid: false, status: _status);
+    }
+
+    final distance = distanceMetres(
+      reading.latitude,
+      reading.longitude,
+      zone.centreLatitude,
+      zone.centreLongitude,
+    );
+
+    if (distance <= zone.radiusMetres) {
+      _status = SafeZoneStatus.inside;
+      _outsideCount = 0;
+      _firstOutsideAt = null;
+      return SafeZoneCheck(
+        isValid: true,
+        status: _status,
+        distanceMetres: distance,
+      );
+    }
+
+    if (_status == SafeZoneStatus.outsideAlerted) {
+      return SafeZoneCheck(
+        isValid: true,
+        status: _status,
+        distanceMetres: distance,
+      );
+    }
+
+    _outsideCount++;
+    _firstOutsideAt ??= reading.timestamp;
+    if (_outsideCount < requiredOutsideReadings) {
+      _status = SafeZoneStatus.leaving;
+      return SafeZoneCheck(
+        isValid: true,
+        status: _status,
+        distanceMetres: distance,
+      );
+    }
+
+    _status = SafeZoneStatus.outsideAlerted;
+    return SafeZoneCheck(
+      isValid: true,
+      status: _status,
+      distanceMetres: distance,
+      exitConfirmed: true,
+      exitStartedAt: _firstOutsideAt,
+    );
+  }
+
+  /// Great-circle (haversine) distance in metres.
+  static double distanceMetres(
+    double lat1,
+    double lon1,
+    double lat2,
+    double lon2,
+  ) {
+    const earthRadius = 6371000.0;
+    double rad(double degrees) => degrees * math.pi / 180;
+    final dLat = rad(lat2 - lat1);
+    final dLon = rad(lon2 - lon1);
+    final a =
+        math.pow(math.sin(dLat / 2), 2) +
+        math.cos(rad(lat1)) *
+            math.cos(rad(lat2)) *
+            math.pow(math.sin(dLon / 2), 2);
+    return 2 * earthRadius * math.asin(math.sqrt(a));
+  }
+}

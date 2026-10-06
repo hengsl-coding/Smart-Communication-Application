@@ -1,0 +1,159 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_communication_app/Data_layer/repository/Safe Zone Repository/safe_zone.dart';
+import 'package:smart_communication_app/Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
+import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event.dart';
+import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event_model.dart';
+import 'package:smart_communication_app/Data_layer/repository/Settings Repository/settings.dart';
+import 'package:smart_communication_app/Data_layer/service/Location Service/location.dart';
+import 'package:smart_communication_app/Data_layer/service/Notification Service/notification.dart';
+import 'package:smart_communication_app/Data_layer/service/Voice Assistance Service/voice_assistance.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_form_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_problem.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
+import 'package:smart_communication_app/l10n/app_localizations.dart';
+
+import 'fakes.dart';
+import 'test_helpers.dart';
+
+void main() {
+  late FakeLocationExternal gps;
+  late FakeLocalNotificationsExternal notifications;
+  late FakeTextToSpeechExternal tts;
+  late SafeZoneRepository zones;
+  late SafetyEventRepository events;
+  late LocationService locationService;
+  late SafeZoneViewModel viewModel;
+
+  setUp(() async {
+    final db = await createTestDatabase();
+    gps = FakeLocationExternal()..current = readingNear(accuracy: 8);
+    notifications = FakeLocalNotificationsExternal();
+    tts = FakeTextToSpeechExternal(autoComplete: true);
+    zones = SafeZoneRepository(db);
+    events = SafetyEventRepository(db);
+    locationService = LocationService(gps);
+    viewModel = SafeZoneViewModel(
+      safeZoneRepository: zones,
+      safetyEventRepository: events,
+      settingsRepository: SettingsRepository(db),
+      locationService: locationService,
+      notificationService: NotificationService(notifications),
+      voiceAssistanceService: VoiceAssistanceService(tts),
+      strings: () => lookupAppLocalizations(const Locale('en')),
+    )..attachUser('elder-1');
+    await settle();
+  });
+
+  tearDown(() => viewModel.dispose());
+
+  /// Creates "Home" (200 m) at the current GPS position through the form.
+  Future<void> createHome() async {
+    final form = SafeZoneFormViewModel(
+      safeZoneRepository: zones,
+      locationService: locationService,
+      elderlyUserId: 'elder-1',
+      defaultName: 'Home',
+    );
+    await form.useCurrentLocation();
+    expect(await form.save(), isNotNull);
+    await settle();
+  }
+
+  test('the optional setup step is offered once', () async {
+    expect(viewModel.needsSetupOffer, isTrue);
+    await viewModel.markSetupOffered();
+    expect(viewModel.needsSetupOffer, isFalse);
+  });
+
+  test('form requires a centre from the current location', () async {
+    final form = SafeZoneFormViewModel(
+      safeZoneRepository: zones,
+      locationService: locationService,
+      elderlyUserId: 'elder-1',
+      defaultName: 'Home',
+    );
+    expect(await form.save(), isNull);
+
+    gps.current = readingNear(accuracy: 400);
+    await form.useCurrentLocation();
+    expect(form.locationProblem, SafeZoneProblem.inaccurateLocation);
+    expect(form.hasCentre, isFalse);
+  });
+
+  test(
+    'permission denied keeps monitoring off and shows the problem',
+    () async {
+      await createHome();
+      gps.access = LocationAccess.denied;
+
+      expect(await viewModel.setMonitoringEnabled(true), isFalse);
+      expect(viewModel.problem, SafeZoneProblem.permissionDenied);
+      expect(viewModel.zone!.monitoringEnabled, isFalse);
+      expect(gps.isMonitoring, isFalse);
+    },
+  );
+
+  test('a confirmed exit records one event, speaks and notifies', () async {
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    expect(gps.isMonitoring, isTrue);
+
+    gps.emit(readingNear(metresNorth: 20));
+    await settle();
+    expect(viewModel.status, SafeZoneStatus.inside);
+
+    for (var i = 0; i < 5; i++) {
+      gps.emit(readingNear(metresNorth: 600, at: DateTime(2030, 1, 1, 9, i)));
+      await settle();
+    }
+
+    expect(viewModel.status, SafeZoneStatus.outsideAlerted);
+    final recorded = await events.watchEvents('elder-1').first;
+    expect(recorded, hasLength(1));
+    expect(recorded.single.eventType, SafetyEventType.safeZoneExit);
+    expect(recorded.single.hasLocation, isTrue);
+    expect(tts.spoken, [
+      'Warning. You have moved outside your configured Safe Zone.',
+    ]);
+    expect(notifications.safetyAlerts.single.title, 'You have left Home');
+    expect(
+      zones.getSafeZone('elder-1')!.lastKnownState,
+      SafeZoneStatus.outsideAlerted,
+    );
+  });
+
+  test('turning monitoring off stops location readings', () async {
+    await createHome();
+    await viewModel.setMonitoringEnabled(true);
+    expect(gps.isMonitoring, isTrue);
+
+    await viewModel.setMonitoringEnabled(false);
+    await settle();
+    expect(gps.isMonitoring, isFalse);
+    expect(viewModel.zone!.monitoringEnabled, isFalse);
+  });
+
+  test('Check now reports the current status', () async {
+    await createHome();
+    await viewModel.setMonitoringEnabled(true);
+    gps.current = readingNear(metresNorth: 100);
+    await viewModel.checkNow();
+    expect(viewModel.status, SafeZoneStatus.inside);
+    expect(viewModel.distanceMetres, closeTo(100, 2));
+  });
+
+  test('safety events with the same key are stored once', () async {
+    final event = SafetyEvent(
+      eventId: 'e1',
+      elderlyUserId: 'elder-1',
+      eventType: SafetyEventType.safeZoneExit,
+      triggerSource: 'location_monitor',
+      triggeredAt: DateTime(2030),
+      idempotencyKey: 'z1-exit-1',
+    );
+    await events.recordEvent(event);
+    await events.recordEvent(event);
+    expect(await events.watchEvents('elder-1').first, hasLength(1));
+  });
+}

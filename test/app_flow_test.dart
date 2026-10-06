@@ -10,6 +10,7 @@ void main() {
   late AppDependencies dependencies;
   late FakeLocalNotificationsExternal notifications;
   late FakeTextToSpeechExternal tts;
+  late FakeLocationExternal gps;
 
   Future<void> pumpApp(WidgetTester tester) async {
     // A typical phone screen (411 x 914 logical pixels).
@@ -19,9 +20,11 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     notifications = FakeLocalNotificationsExternal();
     tts = FakeTextToSpeechExternal(autoComplete: true);
+    gps = FakeLocationExternal()..current = readingNear(accuracy: 8);
     dependencies = await AppDependencies.initialise(
       localNotificationsExternal: notifications,
       textToSpeechExternal: tts,
+      locationExternal: gps,
     );
     await tester.pumpWidget(SmartCommunicationApp(dependencies: dependencies));
     await tester.pumpAndSettle();
@@ -54,7 +57,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> registerElderlyWithContact(WidgetTester tester) async {
+  /// Registers Ah Kow, adds an emergency contact and stops at the optional
+  /// Safe-Zone step.
+  Future<void> registerUntilSafeZoneStep(WidgetTester tester) async {
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
 
@@ -76,6 +81,12 @@ void main() {
     await tester.tap(find.text('Daughter'));
     await tester.enterText(contactFields.at(2), '012-345 6789');
     await tapInForm(tester, 'Save');
+    expect(find.text('Set up a Safe Zone?'), findsOneWidget);
+  }
+
+  Future<void> registerElderlyWithContact(WidgetTester tester) async {
+    await registerUntilSafeZoneStep(tester);
+    await tapInForm(tester, 'Skip for now');
   }
 
   testWidgets('new elderly user: language → register → safety setup → home', (
@@ -143,6 +154,39 @@ void main() {
       await signOut(tester);
     },
   );
+
+  testWidgets('Safe Zone: set up at home, then walking away is detected', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await registerUntilSafeZoneStep(tester);
+
+    await tester.tap(find.text('Set up Safe Zone'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use my current location'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Set to your location'), findsOneWidget);
+    await tapInForm(tester, 'Save');
+
+    // Home now shows the Safe Zone tile with its live status.
+    expect(find.text('Hello, Ah Kow'), findsOneWidget);
+    expect(gps.isMonitoring, isTrue);
+    gps.emit(readingNear(metresNorth: 30));
+    await tester.pumpAndSettle();
+    expect(find.text('You are inside Home'), findsOneWidget);
+
+    for (var i = 0; i < 3; i++) {
+      gps.emit(readingNear(metresNorth: 800));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('You are outside Home'), findsOneWidget);
+    expect(
+      tts.spoken.last,
+      'Warning. You have moved outside your configured Safe Zone.',
+    );
+    expect(notifications.safetyAlerts, hasLength(1));
+    await signOut(tester);
+  });
 
   testWidgets('switching to Bahasa Melayu translates the UI', (tester) async {
     await pumpApp(tester);

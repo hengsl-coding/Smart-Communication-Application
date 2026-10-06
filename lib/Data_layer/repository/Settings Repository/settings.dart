@@ -31,4 +31,13 @@ class SettingsRepository {
 
   Future<void> savePreferredLanguage(AppLanguage language) =>
       localDatabaseService.setValue(_languageKey, language.code);
+
+  /// Whether the optional Safe-Zone step of the initial safety setup has
+  /// been offered to this user (set up or skipped).
+  bool isSafeZoneSetupOffered(String userId) =>
+      localDatabaseService.getValue('safe_zone_setup_offered_$userId') ==
+      'true';
+
+  Future<void> markSafeZoneSetupOffered(String userId) =>
+      localDatabaseService.setValue('safe_zone_setup_offered_$userId', 'true');
 }

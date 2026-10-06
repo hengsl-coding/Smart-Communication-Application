@@ -76,5 +76,19 @@ class NotificationService {
     );
   }
 
+  /// Safety alerts on the elderly user's own phone. Reminder notification
+  /// ids are always >= 2, so this fixed id never collides with them.
+  static const int safeZoneAlertId = 1;
+
+  Future<void> showSafetyAlert({
+    required int id,
+    required String title,
+    required String body,
+  }) => localNotificationsExternal.showSafetyAlert(
+    id: id,
+    title: title,
+    body: body,
+  );
+
   Future<void> cancel(int id) => localNotificationsExternal.cancel(id);
 }

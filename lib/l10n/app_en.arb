@@ -276,5 +276,102 @@
         "type": "String"
       }
     }
+  },
+  "safeZoneIntroTitle": "Set up a Safe Zone?",
+  "safeZoneIntroBody": "A Safe Zone is an area such as your home. The app can warn you when you leave it. You can also do this later.",
+  "setUpSafeZoneButton": "Set up Safe Zone",
+  "skipForNowButton": "Skip for now",
+  "editSafeZoneButton": "Edit Safe Zone",
+  "noSafeZone": "No Safe Zone has been set up yet.",
+  "safeZoneNameLabel": "Name of this place",
+  "safeZoneDefaultName": "Home",
+  "safeZoneRadiusLabel": "Size of the area",
+  "safeZoneCentreLabel": "Centre of the area",
+  "useCurrentLocationButton": "Use my current location",
+  "centreSetAt": "Set to your location at {time} (±{accuracy} m)",
+  "@centreSetAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "accuracy": {
+        "type": "int"
+      }
+    }
+  },
+  "centreAlreadySet": "Centre already set. Tap the button to move it to where you are now.",
+  "centreNotSet": "Not set yet",
+  "errorLocationRequired": "Please set the centre using your current location.",
+  "startMonitoringSwitch": "Start monitoring now",
+  "safeZoneSaved": "Safe Zone saved successfully.",
+  "monitoringSwitch": "Safe-Zone monitoring",
+  "monitoringOnHint": "Checking your location every 15 seconds while the app is open",
+  "monitoringOffHint": "Monitoring is off",
+  "statusInside": "You are inside {name}",
+  "@statusInside": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusLeaving": "You may be leaving {name}. Checking…",
+  "@statusLeaving": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusOutside": "You are outside {name}",
+  "@statusOutside": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusWaiting": "Waiting for your location…",
+  "distanceFromCentre": "About {distance} from the centre",
+  "@distanceFromCentre": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "lastChecked": "Last checked: {time}",
+  "@lastChecked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "checkNowButton": "Check now",
+  "locationPermissionRequired": "Location permission is required to use Safe-Zone Monitoring.",
+  "locationServiceOff": "Location is turned off on this phone. Please turn it on.",
+  "locationUnavailable": "Your current location cannot be detected. Please try again.",
+  "locationInaccurate": "Your location is not accurate enough yet. Moving near a window or outdoors can help.",
+  "openSettingsButton": "Open settings",
+  "grantPermissionButton": "Grant permission",
+  "safeZoneExitWarning": "Warning. You have moved outside your configured Safe Zone.",
+  "safeZoneAlertTitle": "You have left {name}",
+  "@safeZoneAlertTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "caregiverAlertsPending": "Caregiver alerts will be sent once a caregiver account is linked (needs cloud sync).",
+  "safeZoneHistoryTitle": "Recent Safe-Zone alerts",
+  "safeZoneExitAt": "Left the Safe Zone: {when}",
+  "@safeZoneExitAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
   }
 }

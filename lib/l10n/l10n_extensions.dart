@@ -19,6 +19,7 @@ extension FieldErrorText on FieldError {
     FieldError.invalidAge => l10n.errorInvalidAge,
     FieldError.invalidPhone => l10n.errorInvalidPhone,
     FieldError.pastDateTime => l10n.errorPastDateTime,
+    FieldError.locationRequired => l10n.errorLocationRequired,
   };
 }
 

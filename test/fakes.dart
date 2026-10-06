@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:smart_communication_app/External_services/Local Notifications/ln.dart';
+import 'package:smart_communication_app/External_services/Location Services/gl.dart';
 import 'package:smart_communication_app/External_services/Text To Speech/tts.dart';
 
 typedef ScheduledNotification = ({
@@ -16,6 +17,7 @@ typedef ScheduledNotification = ({
 class FakeLocalNotificationsExternal extends LocalNotificationsExternal {
   final Map<int, ScheduledNotification> scheduled = {};
   final List<int> cancelled = [];
+  final List<({int id, String title, String body})> safetyAlerts = [];
   bool enabled = true;
   bool failSchedule = false;
   NotificationTap? launchTap;
@@ -58,6 +60,13 @@ class FakeLocalNotificationsExternal extends LocalNotificationsExternal {
       actionLabels: [for (final a in actions) a.label],
     );
   }
+
+  @override
+  Future<void> showSafetyAlert({
+    required int id,
+    required String title,
+    required String body,
+  }) async => safetyAlerts.add((id: id, title: title, body: body));
 
   @override
   Future<void> cancel(int id) async {
@@ -113,6 +122,55 @@ class FakeTextToSpeechExternal extends TextToSpeechExternal {
     if (completer != null && !completer.isCompleted) completer.complete(result);
   }
 }
+
+/// Simulated GPS: tests choose the permission result and push readings.
+class FakeLocationExternal extends LocationExternal {
+  LocationAccess access = LocationAccess.granted;
+  LocationReading? current;
+  int permissionRequests = 0;
+  StreamController<LocationReading>? _readings;
+
+  bool get isMonitoring => _readings != null && !_readings!.isClosed;
+
+  /// Sends a reading to the active monitoring stream.
+  void emit(LocationReading reading) => _readings!.add(reading);
+
+  @override
+  Future<LocationAccess> ensurePermission({bool request = true}) async {
+    if (request) permissionRequests++;
+    return access;
+  }
+
+  @override
+  Future<LocationReading> currentReading() async =>
+      current ?? (throw Exception('no fix'));
+
+  @override
+  Stream<LocationReading> readings({required Duration interval}) {
+    _readings = StreamController<LocationReading>(
+      onCancel: () => _readings?.close(),
+    );
+    return _readings!.stream;
+  }
+
+  @override
+  Future<bool> openAppSettings() async => true;
+
+  @override
+  Future<bool> openLocationSettings() async => true;
+}
+
+/// A reading [metresNorth] of Kuala Lumpur city centre.
+LocationReading readingNear({
+  double metresNorth = 0,
+  double accuracy = 10,
+  DateTime? at,
+}) => LocationReading(
+  latitude: 3.1390 + metresNorth / 111320,
+  longitude: 101.6869,
+  accuracyMetres: accuracy,
+  timestamp: at ?? DateTime(2030, 1, 1, 9),
+);
 
 /// Lets queued microtasks and stream events run.
 Future<void> settle() async {

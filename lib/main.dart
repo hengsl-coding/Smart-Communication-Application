@@ -10,12 +10,14 @@ import 'Data_layer/repository/User Repository/user_account.dart';
 import 'UI_layer/viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import 'UI_layer/viewmodel/Language ViewModel/language_viewmodel.dart';
 import 'UI_layer/viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
+import 'UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 
 import 'UI_layer/view/Language Selection View/language_selection_view.dart';
 import 'UI_layer/view/Authentication Login View/login_view.dart';
 import 'UI_layer/view/Contact Management View/safety_setup_view.dart';
 import 'UI_layer/view/Home View/elderly_home_view.dart';
 import 'UI_layer/view/Home View/caregiver_home_view.dart';
+import 'UI_layer/view/Safe Zone View/safe_zone_intro_view.dart';
 import 'UI_layer/view/Voice Assistance View/speaking_banner.dart';
 
 Future<void> main() async {
@@ -38,6 +40,7 @@ class SmartCommunicationApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.authViewModel),
         ChangeNotifierProvider.value(value: dependencies.contactListViewModel),
         ChangeNotifierProvider.value(value: dependencies.reminderViewModel),
+        ChangeNotifierProvider.value(value: dependencies.safeZoneViewModel),
         ChangeNotifierProvider.value(
           value: dependencies.voiceAssistanceViewModel,
         ),
@@ -64,8 +67,8 @@ class SmartCommunicationApp extends StatelessWidget {
   }
 }
 
-/// Decides the first screen: language → sign-in → (elderly) safety setup →
-/// role-based home.
+/// Decides the first screen: language → sign-in → (elderly) emergency
+/// contact → optional Safe Zone → role-based home.
 class AppGate extends StatelessWidget {
   const AppGate({super.key});
 
@@ -85,6 +88,9 @@ class AppGate extends StatelessWidget {
     if (contacts.isLoading) return const _LoadingView();
     if (!contacts.hasEmergencyContact) {
       return SafetySetupView(elderlyUserId: user.userId);
+    }
+    if (context.watch<SafeZoneViewModel>().needsSetupOffer) {
+      return SafeZoneIntroView(elderlyUserId: user.userId);
     }
     return const ElderlyHomeView();
   }

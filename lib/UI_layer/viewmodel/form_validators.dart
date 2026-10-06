@@ -9,6 +9,7 @@ enum FieldError {
   invalidAge,
   invalidPhone,
   pastDateTime,
+  locationRequired,
 }
 
 /// Validation rules shared by the form ViewModels.

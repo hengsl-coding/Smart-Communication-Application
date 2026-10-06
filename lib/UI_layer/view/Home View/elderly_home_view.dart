@@ -5,8 +5,11 @@ import '../../../app_theme.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
+import '../../viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import '../../viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
 import '../Contact Management View/contact_list_view.dart';
+import '../Safe Zone View/safe_zone_text.dart';
+import '../Safe Zone View/safe_zone_view.dart';
 import '../Settings View/settings_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Smart Reminder View/reminder_alert_view.dart';
@@ -59,6 +62,8 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
     final user = context.watch<AuthenticationViewModel>().currentUser;
     final contacts = context.watch<ContactListViewModel>();
     final reminders = context.watch<ReminderViewModel>();
+    final safeZone = context.watch<SafeZoneViewModel>();
+    final zone = safeZone.zone;
     final primary = contacts.primaryContact;
     final next = reminders.nextUpcoming;
     final due = reminders.dueNow;
@@ -134,9 +139,18 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
                   onTap: () => _open(const ReminderListView()),
                 ),
                 FeatureTile(
-                  icon: Icons.share_location,
+                  icon: zone == null
+                      ? Icons.share_location
+                      : SafeZoneText.icon(
+                          safeZone.status,
+                          enabled: zone.monitoringEnabled,
+                        ),
                   label: l10n.tileSafeZone,
-                  subtitle: l10n.comingSoon,
+                  subtitle: zone == null
+                      ? null
+                      : SafeZoneText.status(context, zone, safeZone.status),
+                  onTap: () =>
+                      _open(SafeZoneView(elderlyUserId: user?.userId ?? '')),
                 ),
                 // Global voice commands arrive with the AI subsystem
                 // integration (Increment 5).

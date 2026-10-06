@@ -997,6 +997,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}, your {relationship}.'**
   String contactSpeech(String name, String relationship);
+
+  /// No description provided for @safeZoneIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a Safe Zone?'**
+  String get safeZoneIntroTitle;
+
+  /// No description provided for @safeZoneIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A Safe Zone is an area such as your home. The app can warn you when you leave it. You can also do this later.'**
+  String get safeZoneIntroBody;
+
+  /// No description provided for @setUpSafeZoneButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Safe Zone'**
+  String get setUpSafeZoneButton;
+
+  /// No description provided for @skipForNowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get skipForNowButton;
+
+  /// No description provided for @editSafeZoneButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Safe Zone'**
+  String get editSafeZoneButton;
+
+  /// No description provided for @noSafeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'No Safe Zone has been set up yet.'**
+  String get noSafeZone;
+
+  /// No description provided for @safeZoneNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of this place'**
+  String get safeZoneNameLabel;
+
+  /// No description provided for @safeZoneDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get safeZoneDefaultName;
+
+  /// No description provided for @safeZoneRadiusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Size of the area'**
+  String get safeZoneRadiusLabel;
+
+  /// No description provided for @safeZoneCentreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Centre of the area'**
+  String get safeZoneCentreLabel;
+
+  /// No description provided for @useCurrentLocationButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get useCurrentLocationButton;
+
+  /// No description provided for @centreSetAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Set to your location at {time} (±{accuracy} m)'**
+  String centreSetAt(String time, int accuracy);
+
+  /// No description provided for @centreAlreadySet.
+  ///
+  /// In en, this message translates to:
+  /// **'Centre already set. Tap the button to move it to where you are now.'**
+  String get centreAlreadySet;
+
+  /// No description provided for @centreNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set yet'**
+  String get centreNotSet;
+
+  /// No description provided for @errorLocationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please set the centre using your current location.'**
+  String get errorLocationRequired;
+
+  /// No description provided for @startMonitoringSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Start monitoring now'**
+  String get startMonitoringSwitch;
+
+  /// No description provided for @safeZoneSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe Zone saved successfully.'**
+  String get safeZoneSaved;
+
+  /// No description provided for @monitoringSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe-Zone monitoring'**
+  String get monitoringSwitch;
+
+  /// No description provided for @monitoringOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your location every 15 seconds while the app is open'**
+  String get monitoringOnHint;
+
+  /// No description provided for @monitoringOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitoring is off'**
+  String get monitoringOffHint;
+
+  /// No description provided for @statusInside.
+  ///
+  /// In en, this message translates to:
+  /// **'You are inside {name}'**
+  String statusInside(String name);
+
+  /// No description provided for @statusLeaving.
+  ///
+  /// In en, this message translates to:
+  /// **'You may be leaving {name}. Checking…'**
+  String statusLeaving(String name);
+
+  /// No description provided for @statusOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'You are outside {name}'**
+  String statusOutside(String name);
+
+  /// No description provided for @statusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your location…'**
+  String get statusWaiting;
+
+  /// No description provided for @distanceFromCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'About {distance} from the centre'**
+  String distanceFromCentre(String distance);
+
+  /// No description provided for @lastChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked: {time}'**
+  String lastChecked(String time);
+
+  /// No description provided for @checkNowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get checkNowButton;
+
+  /// No description provided for @locationPermissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is required to use Safe-Zone Monitoring.'**
+  String get locationPermissionRequired;
+
+  /// No description provided for @locationServiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off on this phone. Please turn it on.'**
+  String get locationServiceOff;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current location cannot be detected. Please try again.'**
+  String get locationUnavailable;
+
+  /// No description provided for @locationInaccurate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is not accurate enough yet. Moving near a window or outdoors can help.'**
+  String get locationInaccurate;
+
+  /// No description provided for @openSettingsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettingsButton;
+
+  /// No description provided for @grantPermissionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant permission'**
+  String get grantPermissionButton;
+
+  /// No description provided for @safeZoneExitWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning. You have moved outside your configured Safe Zone.'**
+  String get safeZoneExitWarning;
+
+  /// No description provided for @safeZoneAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have left {name}'**
+  String safeZoneAlertTitle(String name);
+
+  /// No description provided for @caregiverAlertsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver alerts will be sent once a caregiver account is linked (needs cloud sync).'**
+  String get caregiverAlertsPending;
+
+  /// No description provided for @safeZoneHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Safe-Zone alerts'**
+  String get safeZoneHistoryTitle;
+
+  /// No description provided for @safeZoneExitAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Left the Safe Zone: {when}'**
+  String safeZoneExitAt(String when);
 }
 
 class _AppLocalizationsDelegate

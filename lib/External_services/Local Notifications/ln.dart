@@ -130,5 +130,29 @@ class LocalNotificationsExternal {
     );
   }
 
+  /// Shows a high-priority safety notification immediately.
+  Future<void> showSafetyAlert({
+    required int id,
+    required String title,
+    required String body,
+  }) {
+    return _plugin.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'safety_alerts',
+          'Safety alerts',
+          channelDescription: 'Safe-Zone and emergency warnings',
+          importance: Importance.max,
+          priority: Priority.high,
+          category: AndroidNotificationCategory.alarm,
+          styleInformation: BigTextStyleInformation(body),
+        ),
+      ),
+    );
+  }
+
   Future<void> cancel(int id) => _plugin.cancel(id: id);
 }

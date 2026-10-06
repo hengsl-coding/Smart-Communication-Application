@@ -503,4 +503,144 @@ class AppLocalizationsEn extends AppLocalizations {
   String contactSpeech(String name, String relationship) {
     return '$name, your $relationship.';
   }
+
+  @override
+  String get safeZoneIntroTitle => 'Set up a Safe Zone?';
+
+  @override
+  String get safeZoneIntroBody =>
+      'A Safe Zone is an area such as your home. The app can warn you when you leave it. You can also do this later.';
+
+  @override
+  String get setUpSafeZoneButton => 'Set up Safe Zone';
+
+  @override
+  String get skipForNowButton => 'Skip for now';
+
+  @override
+  String get editSafeZoneButton => 'Edit Safe Zone';
+
+  @override
+  String get noSafeZone => 'No Safe Zone has been set up yet.';
+
+  @override
+  String get safeZoneNameLabel => 'Name of this place';
+
+  @override
+  String get safeZoneDefaultName => 'Home';
+
+  @override
+  String get safeZoneRadiusLabel => 'Size of the area';
+
+  @override
+  String get safeZoneCentreLabel => 'Centre of the area';
+
+  @override
+  String get useCurrentLocationButton => 'Use my current location';
+
+  @override
+  String centreSetAt(String time, int accuracy) {
+    return 'Set to your location at $time (±$accuracy m)';
+  }
+
+  @override
+  String get centreAlreadySet =>
+      'Centre already set. Tap the button to move it to where you are now.';
+
+  @override
+  String get centreNotSet => 'Not set yet';
+
+  @override
+  String get errorLocationRequired =>
+      'Please set the centre using your current location.';
+
+  @override
+  String get startMonitoringSwitch => 'Start monitoring now';
+
+  @override
+  String get safeZoneSaved => 'Safe Zone saved successfully.';
+
+  @override
+  String get monitoringSwitch => 'Safe-Zone monitoring';
+
+  @override
+  String get monitoringOnHint =>
+      'Checking your location every 15 seconds while the app is open';
+
+  @override
+  String get monitoringOffHint => 'Monitoring is off';
+
+  @override
+  String statusInside(String name) {
+    return 'You are inside $name';
+  }
+
+  @override
+  String statusLeaving(String name) {
+    return 'You may be leaving $name. Checking…';
+  }
+
+  @override
+  String statusOutside(String name) {
+    return 'You are outside $name';
+  }
+
+  @override
+  String get statusWaiting => 'Waiting for your location…';
+
+  @override
+  String distanceFromCentre(String distance) {
+    return 'About $distance from the centre';
+  }
+
+  @override
+  String lastChecked(String time) {
+    return 'Last checked: $time';
+  }
+
+  @override
+  String get checkNowButton => 'Check now';
+
+  @override
+  String get locationPermissionRequired =>
+      'Location permission is required to use Safe-Zone Monitoring.';
+
+  @override
+  String get locationServiceOff =>
+      'Location is turned off on this phone. Please turn it on.';
+
+  @override
+  String get locationUnavailable =>
+      'Your current location cannot be detected. Please try again.';
+
+  @override
+  String get locationInaccurate =>
+      'Your location is not accurate enough yet. Moving near a window or outdoors can help.';
+
+  @override
+  String get openSettingsButton => 'Open settings';
+
+  @override
+  String get grantPermissionButton => 'Grant permission';
+
+  @override
+  String get safeZoneExitWarning =>
+      'Warning. You have moved outside your configured Safe Zone.';
+
+  @override
+  String safeZoneAlertTitle(String name) {
+    return 'You have left $name';
+  }
+
+  @override
+  String get caregiverAlertsPending =>
+      'Caregiver alerts will be sent once a caregiver account is linked (needs cloud sync).';
+
+  @override
+  String get safeZoneHistoryTitle => 'Recent Safe-Zone alerts';
+
+  @override
+  String safeZoneExitAt(String when) {
+    return 'Left the Safe Zone: $when';
+  }
 }

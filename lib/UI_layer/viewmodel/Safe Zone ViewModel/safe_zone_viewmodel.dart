@@ -1,0 +1,303 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../../Data_layer/repository/Safe Zone Repository/safe_zone.dart';
+import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
+import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_monitor.dart';
+import '../../../Data_layer/repository/Safety Event Repository/safety_event.dart';
+import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
+import '../../../Data_layer/repository/Settings Repository/settings.dart';
+import '../../../Data_layer/service/Location Service/location.dart';
+import '../../../Data_layer/service/Notification Service/notification.dart';
+import '../../../Data_layer/service/Voice Assistance Service/voice_assistance.dart';
+import '../../../l10n/app_localizations.dart';
+import 'safe_zone_problem.dart';
+
+/// Session-scoped Safe-Zone monitoring for the signed-in elderly user
+/// (UC-02, FR2.3 – FR2.11).
+class SafeZoneViewModel extends ChangeNotifier {
+  SafeZoneViewModel({
+    required this._safeZoneRepository,
+    required this._safetyEventRepository,
+    required this._settingsRepository,
+    required this._locationService,
+    required this._notificationService,
+    required this._voiceAssistanceService,
+    required this._strings,
+    this._uuid = const Uuid(),
+  });
+
+  final SafeZoneRepository _safeZoneRepository;
+  final SafetyEventRepository _safetyEventRepository;
+  final SettingsRepository _settingsRepository;
+  final LocationService _locationService;
+  final NotificationService _notificationService;
+  final VoiceAssistanceService _voiceAssistanceService;
+  final AppLocalizations Function() _strings;
+  final Uuid _uuid;
+
+  StreamSubscription<SafeZone?>? _zoneSubscription;
+  StreamSubscription<List<SafetyEvent>>? _eventsSubscription;
+  StreamSubscription<LocationReading>? _readingSubscription;
+  bool _isStarting = false;
+
+  String? _elderlyUserId;
+  SafeZone? _zone;
+  SafeZoneMonitor? _monitor;
+  SafeZoneStatus _status = SafeZoneStatus.unknown;
+  double? _distanceMetres;
+  DateTime? _lastCheckedAt;
+  SafeZoneProblem? _problem;
+  bool _isChecking = false;
+  List<SafetyEvent> _exitEvents = const [];
+
+  SafeZone? get zone => _zone;
+  SafeZoneStatus get status => _status;
+  double? get distanceMetres => _distanceMetres;
+  DateTime? get lastCheckedAt => _lastCheckedAt;
+  SafeZoneProblem? get problem => _problem;
+  bool get isChecking => _isChecking;
+  bool get isMonitoring => _readingSubscription != null;
+
+  /// Confirmed Safe-Zone exits, most recent first.
+  List<SafetyEvent> get exitEvents => _exitEvents;
+
+  /// The optional Safe-Zone step of the initial safety setup (Chapter 3
+  /// §3.1.2) is shown once, until the user sets it up or skips it.
+  bool get needsSetupOffer {
+    final userId = _elderlyUserId;
+    return userId != null &&
+        _zone == null &&
+        !_settingsRepository.isSafeZoneSetupOffered(userId);
+  }
+
+  Future<void> markSetupOffered() async {
+    final userId = _elderlyUserId;
+    if (userId == null) return;
+    await _settingsRepository.markSafeZoneSetupOffered(userId);
+    notifyListeners();
+  }
+
+  void attachUser(String? elderlyUserId) {
+    if (elderlyUserId == _elderlyUserId) return;
+    _stopReadings();
+    _zoneSubscription?.cancel();
+    _eventsSubscription?.cancel();
+    _elderlyUserId = elderlyUserId;
+    _zone = null;
+    _monitor = null;
+    _status = SafeZoneStatus.unknown;
+    _distanceMetres = null;
+    _lastCheckedAt = null;
+    _problem = null;
+    _exitEvents = const [];
+    notifyListeners();
+    if (elderlyUserId == null) return;
+
+    _zoneSubscription = _safeZoneRepository
+        .watchSafeZone(elderlyUserId)
+        .listen(_onZoneChanged);
+    _eventsSubscription = _safetyEventRepository
+        .watchEvents(elderlyUserId)
+        .listen((events) {
+          _exitEvents = events
+              .where((e) => e.eventType == SafetyEventType.safeZoneExit)
+              .toList();
+          notifyListeners();
+        });
+  }
+
+  /// Turns monitoring on (asking for location permission first, FR2.4) or
+  /// off. Returns `false` when it could not be turned on.
+  Future<bool> setMonitoringEnabled(bool enabled) async {
+    final zone = _zone;
+    if (zone == null) return false;
+    if (enabled) {
+      if (!await _startReadings(requestPermission: true)) return false;
+      await _safeZoneRepository.saveSafeZone(
+        zone.copyWith(monitoringEnabled: true, updatedAt: DateTime.now()),
+      );
+      return true;
+    }
+    _stopReadings();
+    final reset = zone.copyWith(
+      monitoringEnabled: false,
+      lastKnownState: SafeZoneStatus.unknown,
+      updatedAt: DateTime.now(),
+    );
+    _monitor = SafeZoneMonitor(reset);
+    _status = SafeZoneStatus.unknown;
+    _distanceMetres = null;
+    _problem = null;
+    notifyListeners();
+    await _safeZoneRepository.saveSafeZone(reset);
+    return true;
+  }
+
+  /// Takes one reading now and shows the current status (also used for the
+  /// CHECK_SAFE_ZONE voice action). The reading counts towards exit
+  /// confirmation like any other.
+  Future<void> checkNow() async {
+    if (_zone == null || _isChecking) return;
+    _isChecking = true;
+    notifyListeners();
+    try {
+      final access = await _locationService.requestAccess();
+      _problem = SafeZoneProblem.fromAccess(access);
+      if (_problem == null) {
+        await _onReading(await _locationService.currentReading());
+      }
+    } on Exception {
+      _problem = SafeZoneProblem.locationUnavailable;
+    } finally {
+      _isChecking = false;
+      notifyListeners();
+    }
+  }
+
+  /// Opens the system screen that fixes the current [problem].
+  Future<void> resolveProblem() async {
+    switch (_problem) {
+      case SafeZoneProblem.serviceDisabled:
+        await _locationService.openLocationSettings();
+      case SafeZoneProblem.permissionDeniedForever:
+        await _locationService.openAppSettings();
+      case SafeZoneProblem.permissionDenied:
+        await setMonitoringEnabled(true);
+      case SafeZoneProblem.inaccurateLocation ||
+          SafeZoneProblem.locationUnavailable ||
+          null:
+        await checkNow();
+    }
+  }
+
+  void _onZoneChanged(SafeZone? zone) {
+    final previous = _zone;
+    _zone = zone;
+    final areaChanged =
+        zone == null || previous == null || !zone.hasSameAreaAs(previous);
+    if (areaChanged) {
+      _monitor = zone == null ? null : SafeZoneMonitor(zone);
+      _status = _monitor?.status ?? SafeZoneStatus.unknown;
+      _distanceMetres = null;
+      _lastCheckedAt = zone?.lastCheckedAt;
+    }
+    if (zone != null && zone.monitoringEnabled) {
+      // Resume after sign-in or restart without prompting; a missing
+      // permission is shown as a problem instead.
+      unawaited(_startReadings(requestPermission: false));
+    } else {
+      _stopReadings();
+    }
+    notifyListeners();
+  }
+
+  Future<bool> _startReadings({required bool requestPermission}) async {
+    if (_readingSubscription != null) return true;
+    if (_isStarting) return false;
+    _isStarting = true;
+    try {
+      final access = requestPermission
+          ? await _locationService.requestAccess()
+          : await _locationService.checkAccess();
+      _problem = SafeZoneProblem.fromAccess(access);
+      if (_problem != null || _readingSubscription != null) {
+        return _problem == null;
+      }
+      _readingSubscription = _locationService.monitor().listen(
+        _onReading,
+        onError: (Object _) {
+          _problem = SafeZoneProblem.locationUnavailable;
+          _stopReadings();
+          notifyListeners();
+        },
+      );
+      return true;
+    } finally {
+      _isStarting = false;
+      notifyListeners();
+    }
+  }
+
+  void _stopReadings() {
+    _readingSubscription?.cancel();
+    _readingSubscription = null;
+  }
+
+  Future<void> _onReading(LocationReading reading) async {
+    final zone = _zone;
+    final monitor = _monitor;
+    if (zone == null || monitor == null) return;
+
+    final check = monitor.evaluate(reading);
+    if (!check.isValid) {
+      // Too inaccurate: never used to confirm an exit (constraint C7).
+      _problem = SafeZoneProblem.inaccurateLocation;
+      notifyListeners();
+      return;
+    }
+    final previousStatus = zone.lastKnownState;
+    _problem = null;
+    _status = check.status;
+    _distanceMetres = check.distanceMetres;
+    _lastCheckedAt = reading.timestamp;
+    notifyListeners();
+
+    if (check.exitConfirmed) await _handleConfirmedExit(zone, reading, check);
+    if (check.status != previousStatus) {
+      await _safeZoneRepository.updateMonitoringState(
+        _zone ?? zone,
+        check.status,
+        reading.timestamp,
+      );
+    }
+  }
+
+  Future<void> _handleConfirmedExit(
+    SafeZone zone,
+    LocationReading reading,
+    SafeZoneCheck check,
+  ) async {
+    final l10n = _strings();
+    await _safetyEventRepository.recordEvent(
+      SafetyEvent(
+        eventId: _uuid.v4(),
+        elderlyUserId: zone.elderlyUserId,
+        safeZoneId: zone.safeZoneId,
+        eventType: SafetyEventType.safeZoneExit,
+        triggerSource: 'location_monitor',
+        triggeredAt: reading.timestamp,
+        latitude: reading.latitude,
+        longitude: reading.longitude,
+        locationAccuracy: reading.accuracyMetres,
+        idempotencyKey:
+            '${zone.safeZoneId}-exit-'
+            '${check.exitStartedAt!.millisecondsSinceEpoch}',
+      ),
+    );
+    _voiceAssistanceService.speak(
+      l10n.safeZoneExitWarning,
+      priority: SpeechPriority.safeZone,
+    );
+    try {
+      await _notificationService.showSafetyAlert(
+        id: NotificationService.safeZoneAlertId,
+        title: l10n.safeZoneAlertTitle(zone.name),
+        body: l10n.safeZoneExitWarning,
+      );
+    } on Exception catch (e) {
+      // The in-app and spoken warnings still reach the user.
+      debugPrint('Safe-Zone notification failed: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    _stopReadings();
+    _zoneSubscription?.cancel();
+    _eventsSubscription?.cancel();
+    super.dispose();
+  }
+}

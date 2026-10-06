@@ -1,0 +1,74 @@
+enum SafetyEventType { manualEmergency, fallEmergency, safeZoneExit }
+
+enum SafetyEventStatus { recorded, resolved }
+
+/// `SafetyEvent` entity (Chapter 4, Table 4.2.2.1): a manual emergency,
+/// possible-fall emergency or confirmed Safe-Zone exit. Location fields are
+/// optional so a missing location never blocks the event (constraint C5).
+class SafetyEvent {
+  const SafetyEvent({
+    required this.eventId,
+    required this.elderlyUserId,
+    required this.eventType,
+    required this.triggerSource,
+    required this.triggeredAt,
+    required this.idempotencyKey,
+    this.safeZoneId,
+    this.latitude,
+    this.longitude,
+    this.locationAccuracy,
+    this.eventStatus = SafetyEventStatus.recorded,
+    this.resolvedAt,
+  });
+
+  final String eventId;
+  final String elderlyUserId;
+  final String? safeZoneId;
+  final SafetyEventType eventType;
+
+  /// e.g. `location_monitor`, `manual_sos`, `fall_detection`, `voice_command`.
+  final String triggerSource;
+  final DateTime triggeredAt;
+  final double? latitude;
+  final double? longitude;
+  final double? locationAccuracy;
+  final SafetyEventStatus eventStatus;
+
+  /// Unique per real-world event, so retries never create duplicates.
+  final String idempotencyKey;
+  final DateTime? resolvedAt;
+
+  bool get hasLocation => latitude != null && longitude != null;
+
+  Map<String, dynamic> toMap() => {
+    'eventId': eventId,
+    'elderlyUserId': elderlyUserId,
+    'safeZoneId': safeZoneId,
+    'eventType': eventType.name,
+    'triggerSource': triggerSource,
+    'triggeredAt': triggeredAt.toIso8601String(),
+    'latitude': latitude,
+    'longitude': longitude,
+    'locationAccuracy': locationAccuracy,
+    'eventStatus': eventStatus.name,
+    'idempotencyKey': idempotencyKey,
+    'resolvedAt': resolvedAt?.toIso8601String(),
+  };
+
+  factory SafetyEvent.fromMap(Map<String, dynamic> map) => SafetyEvent(
+    eventId: map['eventId'] as String,
+    elderlyUserId: map['elderlyUserId'] as String,
+    safeZoneId: map['safeZoneId'] as String?,
+    eventType: SafetyEventType.values.byName(map['eventType'] as String),
+    triggerSource: map['triggerSource'] as String,
+    triggeredAt: DateTime.parse(map['triggeredAt'] as String),
+    latitude: (map['latitude'] as num?)?.toDouble(),
+    longitude: (map['longitude'] as num?)?.toDouble(),
+    locationAccuracy: (map['locationAccuracy'] as num?)?.toDouble(),
+    eventStatus: SafetyEventStatus.values.byName(map['eventStatus'] as String),
+    idempotencyKey: map['idempotencyKey'] as String,
+    resolvedAt: map['resolvedAt'] == null
+        ? null
+        : DateTime.parse(map['resolvedAt'] as String),
+  );
+}

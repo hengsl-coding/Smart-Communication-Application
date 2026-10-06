@@ -15,7 +15,9 @@ Smart Communication Application for Elderly Users — TAR UMT Final Year Project
 - [x] Increment 2 — Smart Reminder Notification (local notifications with Taken /
       Snooze, due-now and next reminder) and Voice Assistance (device TTS, EN/BM,
       priority queue, stop / replay, speech rate, automatic reading)
-- [ ] Increment 3 — Safe-Zone and Location Monitoring
+- [x] Increment 3 — Safe-Zone and Location Monitoring (centre from the phone's
+      GPS, 3 consecutive valid outside readings confirm an exit, SafetyEvent,
+      spoken warning and notification; monitoring runs while the app is open)
 - [ ] Increment 4 — Emergency and Fall Response
 - [ ] Increment 5 — AI subsystem integration
 - [ ] Firebase (Auth, Firestore, FCM, Cloud Functions) — data is stored on the
@@ -40,6 +42,7 @@ lib/
     Local Storage/ls.dart         #   SharedPreferences
     Local Notifications/ln.dart   #   flutter_local_notifications + time zones
     Text To Speech/tts.dart       #   flutter_tts (device engine, offline)
+    Location Services/gl.dart     #   geolocator (device GPS, no map API)
     Phone Dialler/pd.dart         #   url_launcher tel: intent
 
   Data_layer/
@@ -49,12 +52,15 @@ lib/
       Dialler Service/
       Notification Service/       #   schedule / cancel / tap handling
       Voice Assistance Service/   #   speech priority queue, replay, fallback
+      Location Service/           #   permission, current reading, 15 s readings
     repository/                   # models + business rules
       User Repository/            #   UserAccount, UserRepository
       Contact Repository/         #   TrustedContact, ContactRepository, ContactMatcher, PhoneNumber
       Settings Repository/        #   AppLanguage, SettingsRepository
       Reminder Repository/        #   Reminder, ReminderOccurrence, ReminderSchedule
       Profile Repository/         #   voice preferences (speech rate, automatic reading)
+      Safe Zone Repository/       #   SafeZone, SafeZoneMonitor (exit detection)
+      Safety Event Repository/    #   SafetyEvent (Safe-Zone exits; emergencies next)
 
   UI_layer/
     viewmodel/                    # ChangeNotifier state and logic (provider)
@@ -63,6 +69,7 @@ lib/
       Contact Management ViewModel/
       Smart Reminder ViewModel/
       Voice Assistance ViewModel/
+      Safe Zone ViewModel/
       form_validators.dart
     view/                         # widgets only, no business rules
       Language Selection View/
@@ -71,6 +78,7 @@ lib/
       Home View/                  #   elderly + caregiver home, SOS button, widgets/
       Smart Reminder View/        #   list, form, alert, widgets/
       Voice Assistance View/      #   speaking bar, voice settings
+      Safe Zone View/             #   status, setup form, optional setup step
       Settings View/
       Shared Widgets/
 ```
@@ -87,6 +95,27 @@ as Android local notifications, speech from the phone's own Text-to-Speech
 engine. If an emulator has no offline voice installed, the app shows
 "Voice Assistance is currently unavailable" and keeps the text on screen
 (install a voice under Settings → System → Languages → Text-to-speech).
+
+## Known prototype limitations
+
+- **Safe-Zone monitoring runs while the app is open.** geolocator's Android
+  foreground-service mode delivers no locations on Android 15/16
+  ([flutter-geolocator #1739](https://github.com/baseflow/flutter-geolocator/issues/1739),
+  reproduced on the Android 16 emulator), so background monitoring is left as
+  future work, as allowed by Chapter 3 §3.1.2.
+- **Caregiver alerts** (FCM) need linked caregiver accounts and Firebase; Safe-Zone
+  exits are recorded as SafetyEvents on the device until then.
+
+## Demo on the emulator
+
+Simulate GPS from a terminal (longitude first):
+
+```bash
+adb emu geo fix 101.6869 3.1390
+```
+
+Move about 800 m away with `adb emu geo fix 101.6869 3.1462` and keep sending it;
+the third valid reading (about 30–45 s) confirms the exit.
 
 ## Run
 
