@@ -112,6 +112,12 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
     ];
 
     return Scaffold(
+      // Navy behind the status bar, so scrolled content never slides
+      // under the clock and icons.
+      appBar: PreferredSize(
+        preferredSize: Size.zero,
+        child: AppBar(backgroundColor: AppTheme.navy),
+      ),
       body: Stack(
         children: [
           IndexedStack(index: _tab, children: tabs),
@@ -229,12 +235,7 @@ class _ChatsTab extends StatelessWidget {
         // Navy header.
         Container(
           color: AppTheme.navy,
-          padding: EdgeInsets.fromLTRB(
-            20,
-            MediaQuery.paddingOf(context).top + 16,
-            20,
-            20,
-          ),
+          padding: EdgeInsets.fromLTRB(20, 16, 20, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

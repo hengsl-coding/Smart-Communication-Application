@@ -36,7 +36,6 @@ class CaregiverHomeView extends StatelessWidget {
         : hour < 18
         ? l10n.greetingAfternoon
         : l10n.greetingEvening;
-    final topInset = MediaQuery.paddingOf(context).top;
 
     Widget sectionTitle(String text) => Padding(
       padding: const EdgeInsets.only(top: 20, bottom: 10),
@@ -55,13 +54,19 @@ class CaregiverHomeView extends StatelessWidget {
     );
 
     return Scaffold(
+      // Navy behind the status bar, so scrolled content never slides
+      // under the clock and icons.
+      appBar: PreferredSize(
+        preferredSize: Size.zero,
+        child: AppBar(backgroundColor: AppTheme.navy),
+      ),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
           // Header.
           Container(
             color: AppTheme.navy,
-            padding: EdgeInsets.fromLTRB(20, topInset + 16, 12, 24),
+            padding: const EdgeInsets.fromLTRB(20, 16, 12, 24),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -383,7 +388,8 @@ class _AlertCard extends StatelessWidget {
               )
             else
               Text(l10n.noLocationLabel, style: textTheme.bodyMedium),
-            if (!alert.isAcknowledged) ...[
+            // Resolved alerts can still be acknowledged on the alert page.
+            if (isOpen) ...[
               const SizedBox(height: 8),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
