@@ -110,7 +110,7 @@ void main() {
     await pumpApp(tester);
     await registerElderlyWithContact(tester);
 
-    expect(find.text('Hello, Ah Kow'), findsOneWidget);
+    expect(find.byType(ElderlyHomeView), findsOneWidget);
     expect(find.text('Call Mei Ling'), findsOneWidget);
     await signOut(tester);
   });
@@ -143,9 +143,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(tts.spoken.last, startsWith('Medication reminder: Blood pressure'));
 
-    await tester.pageBack();
+    await tester.tap(find.text('Chats'));
     await tester.pumpAndSettle();
-    expect(find.text('Next reminder'), findsOneWidget);
+    expect(find.text('NEXT REMINDER'), findsOneWidget);
     await signOut(tester);
   });
 
@@ -184,17 +184,17 @@ void main() {
     await tapInForm(tester, 'Save');
 
     // Home now shows the Safe Zone tile with its live status.
-    expect(find.text('Hello, Ah Kow'), findsOneWidget);
+    expect(find.byType(ElderlyHomeView), findsOneWidget);
     expect(gps.isMonitoring, isTrue);
     gps.emit(readingNear(metresNorth: 30));
     await tester.pumpAndSettle();
-    expect(find.text('You are inside Home'), findsOneWidget);
+    expect(find.text('Safe Zone: You are inside Home'), findsOneWidget);
 
     for (var i = 0; i < 3; i++) {
       gps.emit(readingNear(metresNorth: 800));
       await tester.pumpAndSettle();
     }
-    expect(find.text('You are outside Home'), findsOneWidget);
+    expect(find.text('Safe Zone: You are outside Home'), findsOneWidget);
     expect(
       tts.spoken.last,
       'Warning. You have moved outside your configured Safe Zone.',
@@ -232,7 +232,7 @@ void main() {
     expect(tts.spoken.last, contains('Tap Call to phone Mei Ling.'));
 
     await tapInForm(tester, 'I am safe now');
-    expect(find.text('Hello, Ah Kow'), findsOneWidget);
+    expect(find.byType(ElderlyHomeView), findsOneWidget);
     await signOut(tester);
   });
 
@@ -285,15 +285,15 @@ void main() {
     await pumpApp(tester);
     await registerElderlyWithContact(tester);
 
-    // The persistent microphone button is its own accessible button (it
-    // sits outside the Navigator) and opens the voice assistant.
+    // On the home screen the persistent "Tap to speak" pill is its own
+    // accessible button and opens the voice assistant.
     final semantics = tester.ensureSemantics();
     expect(
-      tester.getSemantics(find.text('Voice command')),
-      isSemantics(label: 'Voice command', isButton: true, hasTapAction: true),
+      tester.getSemantics(find.text('Tap to speak')),
+      isSemantics(label: 'Tap to speak', isButton: true, hasTapAction: true),
     );
     semantics.dispose();
-    await tester.tap(find.text('Voice command'));
+    await tester.tap(find.text('Tap to speak'));
     await tester.pumpAndSettle();
     expect(find.text('Voice assistant'), findsOneWidget);
 
@@ -309,7 +309,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // TRIGGER_EMERGENCY asks before doing anything.
-    await tester.tap(find.text('Voice command'));
+    await tester.tap(find.text('Tap to speak'));
     await tester.pumpAndSettle();
     await tapInForm(tester, 'Help me');
     expect(
@@ -325,7 +325,7 @@ void main() {
     );
 
     await tapInForm(tester, 'I am safe now');
-    expect(find.text('Hello, Ah Kow'), findsOneWidget);
+    expect(find.byType(ElderlyHomeView), findsOneWidget);
     await signOut(tester);
   });
 

@@ -537,5 +537,13 @@
   "safeZoneFormIntro": "Berdiri di tengah kawasan, contohnya di dalam rumah anda, kemudian tekan \"Guna lokasi semasa saya\".",
   "emergencyStatusTitle": "Apa yang telah berlaku",
   "changePasswordIntro": "Masukkan kata laluan semasa anda, kemudian pilih kata laluan baharu dengan sekurang-kurangnya 6 aksara.",
-  "chatbotMessageRequired": "Sila masukkan mesej sebelum menghantar."
+  "chatbotMessageRequired": "Sila masukkan mesej sebelum menghantar.",
+  "fallWillNotify": "{relationship} · Kenalan utama akan dimaklumkan",
+  "navChats": "Sembang",
+  "navProfile": "Profil",
+  "greetingMorning": "Selamat pagi,",
+  "greetingAfternoon": "Selamat petang,",
+  "greetingEvening": "Selamat malam,",
+  "homeSafeZoneNotSet": "Tetapkan Zon Selamat anda",
+  "wellbeingChatLabel": "Sembang Kesejahteraan"
 }

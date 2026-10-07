@@ -275,7 +275,7 @@ void main() {
       final app = await pumpApp(tester);
       await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Chat with me'));
+      await tester.tap(find.text('Well-being Chat'));
       await tester.pumpAndSettle();
       expect(find.byType(ChatbotView), findsOneWidget);
       expect(
@@ -298,7 +298,7 @@ void main() {
       final app = await pumpApp(tester);
       await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Chat with me'));
+      await tester.tap(find.text('Well-being Chat'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Send'));
       await tester.pump();
@@ -315,7 +315,7 @@ void main() {
       final app = await pumpApp(tester);
       await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Chat with me'));
+      await tester.tap(find.text('Well-being Chat'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'I want to die');
       await tester.testTextInput.receiveAction(TextInputAction.send);
@@ -331,7 +331,7 @@ void main() {
       tester,
     ) async {
       final app = await pumpApp(tester);
-      await tester.tap(find.text('Voice command'));
+      await tester.tap(find.text('Tap to speak'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'I feel lonely');
       await tester.testTextInput.receiveAction(TextInputAction.send);

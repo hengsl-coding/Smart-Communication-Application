@@ -10,7 +10,6 @@ import 'package:smart_communication_app/Data_layer/repository/User Repository/us
 import 'package:smart_communication_app/Data_layer/repository/Scam Detection Repository/scam_detection_record.dart';
 import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
 import 'package:smart_communication_app/UI_layer/view/Messaging View/conversation_view.dart';
-import 'package:smart_communication_app/UI_layer/view/Messaging View/messages_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Scam Check View/scam_check_view.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Messaging ViewModel/conversation_viewmodel.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
@@ -324,10 +323,10 @@ void main() {
       tester,
     ) async {
       final elderly = await pumpElderly(tester, firestore);
-      expect(find.text('1 new message'), findsOneWidget);
-      await tester.tap(find.text('Messages'));
-      await tester.pumpAndSettle();
-      expect(find.byType(MessagesView), findsOneWidget);
+      // The home chat list shows the conversation with its unread count.
+      final semantics = tester.ensureSemantics();
+      expect(find.bySemanticsLabel(RegExp('1 new message')), findsOneWidget);
+      semantics.dispose();
       await tester.tap(find.text('Mei Ling'));
       await tester.pumpAndSettle();
       expect(find.byType(ConversationView), findsOneWidget);

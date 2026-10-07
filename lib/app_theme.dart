@@ -15,139 +15,171 @@ class FeatureColors {
   final Color onContainer;
 }
 
-/// Elderly-friendly Material 3 theme (Chapter 3 accessibility NFRs): body
-/// text of at least 18sp, touch targets of at least 48dp (56dp+ for main
-/// buttons), WCAG AA contrast, and an optional high-contrast mode.
+/// Elderly-friendly Material 3 theme following the "Voice Assist — Safety
+/// Support" UI design (Figma, `Demo version/`): deep navy headers, teal
+/// actions, white and light-grey surfaces, orange for reminders and the
+/// well-being chat, and red only for emergencies.
 ///
-/// The look is soft and modern: tinted background, borderless rounded cards,
-/// filled inputs, pill-shaped buttons and one accent colour per feature so
-/// the home screen is easy to scan.
+/// Accessibility (Chapter 3 NFRs, design brief): body text of at least
+/// 17–18sp, touch targets of at least 48dp (56dp+ for main buttons) and WCAG
+/// AA contrast. White text sits on the darker teal ([tealDark]) because the
+/// design's lighter teal is below 4.5:1 for normal-size text.
 abstract final class AppTheme {
-  static const Color sosRed = Color(0xFFC62828);
+  // Design palette (src/index.css of the design).
+  static const Color navy = Color(0xFF1A2B4A);
+  static const Color navyLight = Color(0xFF243659);
+  static const Color teal = Color(0xFF0E9D8E);
+  static const Color tealDark = Color(0xFF0A8577);
+  static const Color tealSurface = Color(0xFFE8F7F5);
+  static const Color surface = Color(0xFFF5F7FA);
+  static const Color border = Color(0xFFD0DAE8);
+  static const Color mutedText = Color(0xFF5C7099);
+  static const Color headerMuted = Color(0xFF8BA3C7);
+  static const Color orange = Color(0xFFF5820D);
+  static const Color orangeSurface = Color(0xFFFFF3E0);
+  static const Color indigoSurface = Color(0xFFEEF2FF);
+
+  static const Color sosRed = Color(0xFFD32F2F);
+  static const Color sosSurface = Color(0xFFFFEBEE);
   static const Color safeGreen = Color(0xFF2E7D32);
-  static const Color brand = Color(0xFF3949AB);
+  static const Color safeSurface = Color(0xFFE8F5EE);
+  static const Color brand = navy;
 
   /// Corner radii used across the app.
   static const double radiusLarge = 24;
-  static const double radius = 18;
+  static const double radius = 16;
   static const double radiusSmall = 12;
 
-  /// Accent colours of the home features.
+  /// Feature colours (tiles, banners, icon badges).
   static const FeatureColors messages = FeatureColors(
-    container: Color(0xFFE8EAF6),
-    accent: Color(0xFF3949AB),
-    onContainer: Color(0xFF1A237E),
+    container: tealSurface,
+    accent: tealDark,
+    onContainer: Color(0xFF075E54),
   );
   static const FeatureColors contacts = FeatureColors(
-    container: Color(0xFFE0F2F1),
-    accent: Color(0xFF00796B),
-    onContainer: Color(0xFF004D40),
+    container: indigoSurface,
+    accent: navy,
+    onContainer: navy,
   );
   static const FeatureColors reminders = FeatureColors(
-    container: Color(0xFFFFF3E0),
-    accent: Color(0xFFE65100),
-    onContainer: Color(0xFF7A2E00),
+    container: orangeSurface,
+    accent: Color(0xFFD86A00),
+    onContainer: Color(0xFF8A3B00),
   );
   static const FeatureColors safeZone = FeatureColors(
-    container: Color(0xFFE8F5E9),
-    accent: Color(0xFF2E7D32),
-    onContainer: Color(0xFF1B5E20),
+    container: tealSurface,
+    accent: tealDark,
+    onContainer: Color(0xFF075E54),
   );
   static const FeatureColors fall = FeatureColors(
-    container: Color(0xFFF3E5F5),
-    accent: Color(0xFF7B1FA2),
-    onContainer: Color(0xFF4A148C),
+    container: indigoSurface,
+    accent: navyLight,
+    onContainer: navy,
   );
   static const FeatureColors scam = FeatureColors(
-    container: Color(0xFFFFEBEE),
-    accent: Color(0xFFC62828),
-    onContainer: Color(0xFF8E0000),
+    container: sosSurface,
+    accent: sosRed,
+    onContainer: Color(0xFFB71C1C),
   );
   static const FeatureColors voice = FeatureColors(
-    container: Color(0xFFE3F2FD),
-    accent: Color(0xFF1565C0),
-    onContainer: Color(0xFF0D3C78),
+    container: indigoSurface,
+    accent: navy,
+    onContainer: navy,
   );
 
-  /// Background gradient of the well-being chat card and the sign-in header.
+  /// The well-being chat is orange in the design; the sign-in header navy.
   static const List<Color> chatGradient = [
-    Color(0xFF6A1B9A),
-    Color(0xFFAD1457),
+    Color(0xFFF5820D),
+    Color(0xFFE06A00),
   ];
-  static const List<Color> brandGradient = [
-    Color(0xFF283593),
-    Color(0xFF1565C0),
-  ];
+  static const List<Color> brandGradient = [navy, navy];
 
-  static const Size _mainButtonSize = Size(64, 60);
+  static const Size _mainButtonSize = Size(64, 58);
   static const TextStyle _buttonText = TextStyle(
-    fontSize: 20,
-    fontWeight: FontWeight.w600,
+    fontSize: 19,
+    fontWeight: FontWeight.w700,
   );
 
   /// [highContrast] (Profile & Accessibility) uses the strongest contrast
   /// level of the colour scheme and visible outlines.
   static ThemeData light({bool highContrast = false}) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: brand,
-      contrastLevel: highContrast ? 1.0 : 0.0,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: navy,
+          contrastLevel: highContrast ? 1.0 : 0.0,
+        ).copyWith(
+          primary: highContrast ? navy : tealDark,
+          onPrimary: Colors.white,
+          secondary: navy,
+          onSecondary: Colors.white,
+          error: sosRed,
+          onError: Colors.white,
+          surface: Colors.white,
+          onSurface: navy,
+          onSurfaceVariant: highContrast ? navy : mutedText,
+          outline: highContrast ? navy : const Color(0xFF8193B2),
+          outlineVariant: highContrast ? navy : border,
+          surfaceContainerLowest: Colors.white,
+          surfaceContainerLow: Colors.white,
+          surfaceContainer: surface,
+          surfaceContainerHighest: const Color(0xFFE8ECF0),
+        );
     final base = ThemeData(colorScheme: scheme, useMaterial3: true);
-    final text = base.textTheme;
-    final background = highContrast
-        ? scheme.surface
-        : scheme.surfaceContainerLowest;
-    final cardColor = highContrast
-        ? scheme.surface
-        : scheme.surfaceContainerLow;
+    final text = base.textTheme.apply(bodyColor: navy, displayColor: navy);
     final outline = BorderSide(
-      color: highContrast ? scheme.onSurface : Colors.transparent,
+      color: highContrast ? navy : Colors.transparent,
       width: highContrast ? 2 : 0,
     );
     RoundedRectangleBorder rounded(double r) =>
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(r));
 
     return base.copyWith(
-      scaffoldBackgroundColor: background,
+      scaffoldBackgroundColor: highContrast ? Colors.white : surface,
       textTheme: text.copyWith(
         headlineMedium: text.headlineMedium?.copyWith(
-          fontSize: 30,
+          fontSize: 28,
           fontWeight: FontWeight.w800,
-          letterSpacing: -0.5,
+          letterSpacing: -0.3,
         ),
         headlineSmall: text.headlineSmall?.copyWith(
           fontSize: 26,
           fontWeight: FontWeight.w800,
         ),
-        bodyLarge: text.bodyLarge?.copyWith(fontSize: 20),
-        bodyMedium: text.bodyMedium?.copyWith(fontSize: 18),
+        bodyLarge: text.bodyLarge?.copyWith(fontSize: 19),
+        bodyMedium: text.bodyMedium?.copyWith(fontSize: 17),
         bodySmall: text.bodySmall?.copyWith(fontSize: 16),
         titleLarge: text.titleLarge?.copyWith(
-          fontSize: 26,
-          fontWeight: FontWeight.w700,
-        ),
-        titleMedium: text.titleMedium?.copyWith(
-          fontSize: 21,
-          fontWeight: FontWeight.w600,
-        ),
-        labelLarge: text.labelLarge?.copyWith(
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      appBarTheme: AppBarTheme(
-        backgroundColor: background,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        titleTextStyle: TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.w800,
-          color: scheme.onSurface,
+        ),
+        titleMedium: text.titleMedium?.copyWith(
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
+        ),
+        labelLarge: text.labelLarge?.copyWith(
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      // Every inner screen has the design's navy header.
+      appBarTheme: const AppBarTheme(
+        backgroundColor: navy,
+        foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 72,
+        iconTheme: IconThemeData(color: Colors.white, size: 28),
+        actionsIconTheme: IconThemeData(color: Colors.white, size: 28),
+        titleTextStyle: TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+          color: Colors.white,
         ),
       ),
       cardTheme: CardThemeData(
-        elevation: 0,
-        color: cardColor,
+        elevation: highContrast ? 0 : 1,
+        shadowColor: navy.withValues(alpha: 0.12),
+        color: Colors.white,
         surfaceTintColor: Colors.transparent,
         margin: const EdgeInsets.symmetric(vertical: 6),
         shape: RoundedRectangleBorder(
@@ -160,6 +192,8 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           minimumSize: _mainButtonSize,
           textStyle: _buttonText,
+          backgroundColor: highContrast ? navy : tealDark,
+          foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: rounded(radius),
         ),
@@ -168,18 +202,18 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: _mainButtonSize,
           textStyle: _buttonText,
+          foregroundColor: navy,
+          backgroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: rounded(radius),
-          side: BorderSide(
-            color: highContrast ? scheme.onSurface : scheme.outlineVariant,
-            width: highContrast ? 2 : 1.5,
-          ),
+          side: const BorderSide(color: navy, width: 2),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(48, 48),
-          textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          foregroundColor: tealDark,
+          textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           shape: rounded(radiusSmall),
         ),
       ),
@@ -192,55 +226,109 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: highContrast
-            ? scheme.surface
-            : scheme.surfaceContainerHighest.withValues(alpha: 0.6),
+        fillColor: Colors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
-          borderSide: BorderSide(
-            color: highContrast ? scheme.onSurface : scheme.outlineVariant,
-          ),
+          borderSide: const BorderSide(color: border, width: 2),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
-          borderSide: BorderSide(
-            color: highContrast ? scheme.onSurface : scheme.outlineVariant,
-            width: highContrast ? 2 : 1,
-          ),
+          borderSide: BorderSide(color: highContrast ? navy : border, width: 2),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
-          borderSide: BorderSide(color: scheme.primary, width: 2.5),
+          borderSide: const BorderSide(color: tealDark, width: 2.5),
         ),
-        labelStyle: const TextStyle(fontSize: 18),
+        labelStyle: const TextStyle(fontSize: 18, color: mutedText),
+        floatingLabelStyle: const TextStyle(
+          fontSize: 18,
+          color: navy,
+          fontWeight: FontWeight.w700,
+        ),
+        hintStyle: const TextStyle(fontSize: 17, color: AppTheme.mutedText),
+        prefixIconColor: mutedText,
+        suffixIconColor: mutedText,
         errorStyle: const TextStyle(fontSize: 16),
         errorMaxLines: 3,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 20,
+          horizontal: 18,
+          vertical: 18,
         ),
       ),
       listTileTheme: ListTileThemeData(
         shape: rounded(radius),
-        titleTextStyle: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
-          color: scheme.onSurface,
+        iconColor: navy,
+        titleTextStyle: const TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          color: navy,
         ),
         subtitleTextStyle: TextStyle(
-          fontSize: 17,
-          color: scheme.onSurfaceVariant,
+          fontSize: 16,
+          color: highContrast ? navy : mutedText,
         ),
       ),
-      dialogTheme: DialogThemeData(shape: rounded(radiusLarge)),
-      chipTheme: ChipThemeData(shape: rounded(radiusSmall)),
+      // Selected choices are navy (repeat, speech rate, text size …).
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(Size(48, 52)),
+          textStyle: const WidgetStatePropertyAll(
+            TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? navy : Colors.white,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? Colors.white : navy,
+          ),
+          side: const WidgetStatePropertyAll(BorderSide(color: border)),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: rounded(radiusSmall),
+        side: const BorderSide(color: border),
+        backgroundColor: Colors.white,
+        selectedColor: indigoSurface,
+      ),
       switchTheme: SwitchThemeData(
         materialTapTargetSize: MaterialTapTargetSize.padded,
+        thumbColor: const WidgetStatePropertyAll(Colors.white),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? tealDark : border,
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
-      dividerTheme: DividerThemeData(color: scheme.outlineVariant),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 76,
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: tealSurface,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            color: states.contains(WidgetState.selected) ? tealDark : mutedText,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            size: 28,
+            color: states.contains(WidgetState.selected) ? tealDark : mutedText,
+          ),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        shape: rounded(radiusLarge),
+        backgroundColor: Colors.white,
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: tealDark),
+      dividerTheme: const DividerThemeData(color: border),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        contentTextStyle: const TextStyle(fontSize: 18),
+        backgroundColor: navy,
+        contentTextStyle: const TextStyle(fontSize: 18, color: Colors.white),
         shape: rounded(radiusSmall),
       ),
     );

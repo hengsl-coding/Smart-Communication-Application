@@ -3325,6 +3325,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter a message before sending.'**
   String get chatbotMessageRequired;
+
+  /// No description provided for @fallWillNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'{relationship} · Primary contact will be notified'**
+  String fallWillNotify(String relationship);
+
+  /// No description provided for @navChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get navChats;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
+
+  /// No description provided for @greetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning,'**
+  String get greetingMorning;
+
+  /// No description provided for @greetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon,'**
+  String get greetingAfternoon;
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening,'**
+  String get greetingEvening;
+
+  /// No description provided for @homeSafeZoneNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your Safe Zone'**
+  String get homeSafeZoneNotSet;
+
+  /// No description provided for @wellbeingChatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Well-being Chat'**
+  String get wellbeingChatLabel;
 }
 
 class _AppLocalizationsDelegate

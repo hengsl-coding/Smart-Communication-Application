@@ -1073,5 +1073,20 @@
   "safeZoneFormIntro": "Stand at the centre of the area, for example inside your home, then tap \"Use my current location\".",
   "emergencyStatusTitle": "What has happened",
   "changePasswordIntro": "Enter your current password, then choose a new one with at least 6 characters.",
-  "chatbotMessageRequired": "Please enter a message before sending."
+  "chatbotMessageRequired": "Please enter a message before sending.",
+  "fallWillNotify": "{relationship} · Primary contact will be notified",
+  "@fallWillNotify": {
+    "placeholders": {
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "navChats": "Chats",
+  "navProfile": "Profile",
+  "greetingMorning": "Good morning,",
+  "greetingAfternoon": "Good afternoon,",
+  "greetingEvening": "Good evening,",
+  "homeSafeZoneNotSet": "Set up your Safe Zone",
+  "wellbeingChatLabel": "Well-being Chat"
 }

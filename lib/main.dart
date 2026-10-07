@@ -32,6 +32,34 @@ Future<void> main() async {
 
 final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
+/// Number of routes on the navigator, so the app frame knows whether the
+/// elderly home (which has its own "Tap to speak" pill) is on top.
+final _RouteDepth _routeDepth = _RouteDepth();
+
+class _RouteDepth extends NavigatorObserver {
+  final ValueNotifier<int> depth = ValueNotifier(0);
+  int _count = 0;
+
+  // Routes change while the navigator builds, so listeners are told after
+  // the frame.
+  void _changed(int delta) {
+    _count += delta;
+    WidgetsBinding.instance.addPostFrameCallback((_) => depth.value = _count);
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _changed(1);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _changed(-1);
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _changed(-1);
+}
+
 class SmartCommunicationApp extends StatelessWidget {
   final AppDependencies dependencies;
 
@@ -76,6 +104,7 @@ class SmartCommunicationApp extends StatelessWidget {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           navigatorKey: _navigatorKey,
+          navigatorObservers: [_routeDepth],
           home: const AppGate(),
           builder: (context, child) => _AppFrame(child: child!),
         ),
@@ -92,12 +121,21 @@ class _AppFrame extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([ElderlyHomeView.isShown, _routeDepth.depth]),
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final user = context.watch<AuthenticationViewModel>().currentUser;
     final voice = context.watch<VoiceAssistanceViewModel>();
     // Hidden while typing so the keyboard and the bar do not compete.
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final showVoiceBar = user != null && user.isElderly && !keyboardOpen;
+    // On the elderly home itself, its own pill replaces the bar.
+    final homeOnTop =
+        ElderlyHomeView.isShown.value && _routeDepth.depth.value <= 1;
+    final showVoiceBar =
+        user != null && user.isElderly && !keyboardOpen && !homeOnTop;
     final barBelow =
         showVoiceBar || voice.isSpeaking || voice.showUnavailableNotice;
 

@@ -446,7 +446,7 @@ void main() {
       tester,
     ) async {
       final app = await pumpApp(tester);
-      await tester.tap(find.text('Voice command'));
+      await tester.tap(find.text('Tap to speak'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Is this a scam');
       await tester.testTextInput.receiveAction(TextInputAction.send);

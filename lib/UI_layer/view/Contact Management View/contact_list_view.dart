@@ -30,6 +30,7 @@ class ContactListView extends StatelessWidget {
       floatingActionButton: userId == null
           ? null
           : FloatingActionButton.extended(
+              heroTag: null,
               onPressed: () => openContactForm(context, elderlyUserId: userId),
               icon: const Icon(Icons.person_add),
               label: Text(

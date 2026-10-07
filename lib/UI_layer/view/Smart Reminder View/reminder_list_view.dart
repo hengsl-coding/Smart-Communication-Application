@@ -30,6 +30,7 @@ class ReminderListView extends StatelessWidget {
       floatingActionButton: userId == null
           ? null
           : FloatingActionButton.extended(
+              heroTag: null,
               onPressed: () => openReminderForm(context, elderlyUserId: userId),
               icon: const Icon(Icons.add_alarm),
               label: Text(

@@ -131,7 +131,7 @@ void main() {
     await tester.pumpWidget(SmartCommunicationApp(dependencies: app));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Voice command'));
+    await tester.tap(find.text('Tap to speak'));
     await tester.pumpAndSettle();
     expect(find.byType(VoiceCommandView), findsOneWidget);
     await tester.tap(find.text('Tap to speak'));

@@ -13,12 +13,20 @@ class SosHoldButton extends StatefulWidget {
     required this.hint,
     required this.onActivated,
     this.holdDuration = const Duration(seconds: 2),
+    this.size = 160,
+    this.showHint = true,
   });
 
   final String label;
   final String hint;
   final VoidCallback onActivated;
   final Duration holdDuration;
+
+  /// Diameter; the header of the home screen uses a compact one.
+  final double size;
+
+  /// The hint is shown below the button (the label always says it).
+  final bool showHint;
 
   @override
   State<SosHoldButton> createState() => _SosHoldButtonState();
@@ -60,7 +68,7 @@ class _SosHoldButtonState extends State<SosHoldButton>
             onTapUp: (_) => _cancel(),
             onTapCancel: _cancel,
             child: SizedBox.square(
-              dimension: 160,
+              dimension: widget.size,
               child: AnimatedBuilder(
                 animation: _controller,
                 builder: (context, _) => Stack(
@@ -68,12 +76,12 @@ class _SosHoldButtonState extends State<SosHoldButton>
                   children: [
                     CircularProgressIndicator(
                       value: _controller.value,
-                      strokeWidth: 10,
+                      strokeWidth: widget.size * 0.06,
                       color: Colors.white,
                       backgroundColor: AppTheme.sosRed.withValues(alpha: 0.25),
                     ),
                     Padding(
-                      padding: const EdgeInsets.all(12),
+                      padding: EdgeInsets.all(widget.size * 0.075),
                       child: DecoratedBox(
                         decoration: const BoxDecoration(
                           color: AppTheme.sosRed,
@@ -82,9 +90,9 @@ class _SosHoldButtonState extends State<SosHoldButton>
                         child: Center(
                           child: Text(
                             widget.label,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
-                              fontSize: 40,
+                              fontSize: widget.size * 0.25,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -96,8 +104,10 @@ class _SosHoldButtonState extends State<SosHoldButton>
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          Text(widget.hint, style: Theme.of(context).textTheme.bodyMedium),
+          if (widget.showHint) ...[
+            const SizedBox(height: 8),
+            Text(widget.hint, style: Theme.of(context).textTheme.bodyMedium),
+          ],
         ],
       ),
     );

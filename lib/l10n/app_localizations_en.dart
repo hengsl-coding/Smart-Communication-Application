@@ -1877,4 +1877,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatbotMessageRequired => 'Please enter a message before sending.';
+
+  @override
+  String fallWillNotify(String relationship) {
+    return '$relationship · Primary contact will be notified';
+  }
+
+  @override
+  String get navChats => 'Chats';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get greetingMorning => 'Good morning,';
+
+  @override
+  String get greetingAfternoon => 'Good afternoon,';
+
+  @override
+  String get greetingEvening => 'Good evening,';
+
+  @override
+  String get homeSafeZoneNotSet => 'Set up your Safe Zone';
+
+  @override
+  String get wellbeingChatLabel => 'Well-being Chat';
 }
