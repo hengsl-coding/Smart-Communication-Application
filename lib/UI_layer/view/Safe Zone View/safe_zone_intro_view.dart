@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../Shared Widgets/feature_widgets.dart';
+
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import 'safe_zone_form_view.dart';
@@ -23,7 +25,7 @@ class SafeZoneIntroView extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            const Icon(Icons.share_location, size: 96),
+            const HeroIcon(Icons.share_location_rounded),
             const SizedBox(height: 24),
             Text(
               l10n.safeZoneIntroTitle,

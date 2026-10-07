@@ -268,3 +268,28 @@ class FormActions extends StatelessWidget {
     );
   }
 }
+
+/// Large icon in a tinted circle, for the top of setup and intro screens.
+class HeroIcon extends StatelessWidget {
+  const HeroIcon(this.icon, {super.key, this.color = AppTheme.tealDark});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ExcludeSemantics(
+        child: Container(
+          width: 128,
+          height: 128,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, size: 64, color: color),
+        ),
+      ),
+    );
+  }
+}

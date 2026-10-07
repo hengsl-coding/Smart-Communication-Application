@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app_theme.dart';
+
+import '../Shared Widgets/feature_widgets.dart';
+
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import 'contact_form_view.dart';
@@ -32,7 +36,10 @@ class SafetySetupView extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            const Icon(Icons.contact_emergency, size: 96),
+            const HeroIcon(
+              Icons.contact_emergency_rounded,
+              color: AppTheme.sosRed,
+            ),
             const SizedBox(height: 24),
             Text(
               l10n.safetySetupIntro,

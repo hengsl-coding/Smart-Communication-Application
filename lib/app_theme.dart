@@ -323,11 +323,29 @@ abstract final class AppTheme {
           side: const WidgetStatePropertyAll(BorderSide(color: border)),
         ),
       ),
+      // Design: the chosen option is teal, with a teal outline.
       chipTheme: ChipThemeData(
         shape: rounded(radiusSmall),
-        side: const BorderSide(color: border),
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? BorderSide(color: highContrast ? navy : tealDark, width: 2)
+              : const BorderSide(color: border),
+        ),
         backgroundColor: Colors.white,
-        selectedColor: indigoSurface,
+        selectedColor: tealSurface,
+        checkmarkColor: highContrast ? navy : tealDark,
+        labelStyle: const TextStyle(
+          fontFamily: bodyFont,
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: navy,
+        ),
+        secondaryLabelStyle: TextStyle(
+          fontFamily: bodyFont,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          color: highContrast ? navy : tealDark,
+        ),
       ),
       switchTheme: SwitchThemeData(
         materialTapTargetSize: MaterialTapTargetSize.padded,
