@@ -9,6 +9,7 @@ import 'package:smart_communication_app/Data_layer/repository/Command Repository
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
 import 'package:smart_communication_app/Data_layer/repository/Scam Detection Repository/scam_detection_record.dart';
 import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
+import 'package:smart_communication_app/UI_layer/view/Home View/caregiver_alert_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Messaging View/conversation_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Scam Check View/scam_check_view.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Messaging ViewModel/conversation_viewmodel.dart';
@@ -354,6 +355,66 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ScamCheckView), findsOneWidget);
       expect(elderly.app.scamCheckViewModel.result?.riskLevel.name, 'high');
+      await elderly.app.authViewModel.logout();
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('Caregiver alert page', () {
+    testWidgets('alert card → full alert page → acknowledge (FR1.14)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      final (elderly, caregiver) = await tester.runAsync(
+        () => _linkedPair(firestore),
+      ) as (_Phone, _Phone);
+      final home = caregiver.app.caregiverHomeViewModel;
+      await tester.runAsync(() async {
+        await elderly.app.emergencyViewModel.triggerManualSos();
+        await settle();
+        // The in-memory Firestore does not push collection-group updates.
+        home.attachUser(null);
+        home.attachUser(caregiver.uid);
+        await settle();
+        await caregiver.app.authViewModel.restoreSession();
+      });
+      await tester.pumpWidget(
+        SmartCommunicationApp(dependencies: caregiver.app),
+      );
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+
+      // The card on the caregiver home opens the full page.
+      await tester.scrollUntilVisible(
+        find.text('Ah Kow needs help (SOS)'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Ah Kow needs help (SOS)'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CaregiverAlertView), findsOneWidget);
+      expect(find.text('Needs your attention now'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CaregiverAlertView),
+          matching: find.text('Acknowledge'),
+        ),
+      );
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(
+        elderly.app.emergencyViewModel.deliveries.single.isAcknowledged,
+        isTrue,
+      );
+      await caregiver.app.authViewModel.logout();
       await elderly.app.authViewModel.logout();
       await tester.pumpAndSettle();
     });
