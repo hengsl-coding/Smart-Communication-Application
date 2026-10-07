@@ -48,7 +48,8 @@ agreement, commits labelled `[Heng]`)
 - [x] H2 Intent Recognition and Command Routing — text preprocessing,
       rule-based EN/BM intent recognition with confidence and parameters,
       routing to the safety subsystem or to the AI subsystem's own screens,
-      `command_logs` and `integration_logs` (91.3% on 80 prepared commands)
+      `command_logs` and `integration_logs` (98.8% on 80 prepared commands,
+      97.5% on 40 held-out commands)
 - [x] H3 Speech-to-Text — "Tap to speak" with the phone's recogniser (EN /
       Malay), retry messages M1–M7
 - [x] H4 Well-being Chatbot — emotion detection, six categories, personalised
@@ -57,7 +58,7 @@ agreement, commits labelled `[Heng]`)
 - [x] H5 Scam Inbox, Calling and Messaging Detection — message, caller or
       screenshot (on-device ML Kit OCR), risk score and Low / Medium / High with
       reasons, SCAM_WARNING to Voice Assistance, safety actions (explain, tell
-      family, block, report to 997), `scam_detection_records` (93.3% on 30
+      family, block, report to 997), `scam_detection_records` (96.7% on 30
       prepared samples)
 
 **Shared**
@@ -318,6 +319,17 @@ Tests and static analysis:
 flutter test
 flutter analyze
 ```
+
+Release APK (for installing on a phone for the demo):
+
+```bash
+flutter build apk --release --split-per-abi
+```
+
+`--split-per-abi` makes one smaller APK per CPU type; most phones use
+`app-arm64-v8a-release.apk`. `android/app/proguard-rules.pro` lets the
+release shrinker leave out ML Kit's non-Latin text recognisers, which the
+app does not use. The release build connects to the live Firebase project.
 
 UI text lives in `lib/l10n/*.arb`; `flutter run`/`flutter gen-l10n` regenerates
 `app_localizations*.dart`.

@@ -87,17 +87,27 @@ class IntentRecognizer {
     String command, {
     List<String> contactNames = const [],
   }) {
-    final text = _preprocessing.preprocess(command);
+    final text = _preprocessing.preprocess(_expandContractions(command));
     if (text.isEmpty) return IntentResult.unknown;
 
     final scored = <(IntentRule, double, List<String>)>[];
     for (final rule in _rules) {
-      final matched = text.matching(rule.phrases);
+      final matched = <String>[];
+      var points = 0.0;
+      for (final phrase in rule.phrases) {
+        final length = phrase.split(' ').length;
+        if (text.contains(phrase)) {
+          matched.add(phrase);
+          points += length;
+        } else if (length > 1 && _containsWithGaps(text.words, phrase)) {
+          // The phrase's words in order with a few words between them
+          // ("read my new messages"); a little less than an exact match.
+          matched.add(phrase);
+          points += length - 0.5;
+        }
+      }
       if (matched.isEmpty) continue;
-      final score =
-          matched.fold<int>(0, (sum, p) => sum + p.split(' ').length) *
-          rule.weight;
-      scored.add((rule, score, matched));
+      scored.add((rule, points * rule.weight, matched));
     }
     if (scored.isEmpty) return _byContactName(text, contactNames);
 
@@ -115,6 +125,56 @@ class IntentRecognizer {
       matchedPhrases: matched,
       requiresConfirmation: rule.requiresConfirmation,
     );
+  }
+
+  /// Most words allowed between two words of a phrase in a gapped match.
+  static const int maxGap = 2;
+
+  static final Map<RegExp, String> _contractions = {
+    RegExp(r"\bi'?m\b", caseSensitive: false): 'i am',
+    RegExp(r"\bit's\b", caseSensitive: false): 'it is',
+    RegExp(r"\bwhat's\b", caseSensitive: false): 'what is',
+    RegExp(r"\bwhere's\b", caseSensitive: false): 'where is',
+  };
+
+  /// "I'm sad" → "i am sad", so phrases need only one spelling.
+  static String _expandContractions(String command) {
+    var text = command.replaceAll(RegExp(r"[’‘`]"), "'");
+    for (final entry in _contractions.entries) {
+      text = text.replaceAll(entry.key, entry.value);
+    }
+    return text;
+  }
+
+  /// Whether the words of [phrase] appear in order in [words], with at
+  /// most [maxGap] other words between neighbours.
+  static bool _containsWithGaps(List<String> words, String phrase) {
+    final parts = phrase.split(' ');
+    for (var start = 0; start < words.length; start++) {
+      if (words[start] != parts.first) continue;
+      var position = start;
+      var found = true;
+      for (final part in parts.skip(1)) {
+        var next = -1;
+        for (
+          var i = position + 1;
+          i < words.length && i <= position + 1 + maxGap;
+          i++
+        ) {
+          if (words[i] == part) {
+            next = i;
+            break;
+          }
+        }
+        if (next < 0) {
+          found = false;
+          break;
+        }
+        position = next;
+      }
+      if (found) return true;
+    }
+    return false;
   }
 
   IntentResult _byContactName(PreprocessedText text, List<String> names) {

@@ -1,0 +1,9 @@
+# Release shrinking (R8) rules.
+
+# google_mlkit_text_recognition refers to the Chinese, Devanagari, Japanese
+# and Korean recognisers, which this app does not include: Latin script
+# covers English and Bahasa Melayu, and leaving them out keeps the APK small.
+-dontwarn com.google.mlkit.vision.text.chinese.**
+-dontwarn com.google.mlkit.vision.text.devanagari.**
+-dontwarn com.google.mlkit.vision.text.japanese.**
+-dontwarn com.google.mlkit.vision.text.korean.**

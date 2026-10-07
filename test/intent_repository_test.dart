@@ -26,6 +26,18 @@ void main() {
       expect(text.phoneNumbers, ['0123456789']);
     });
 
+    test('messaging and scam-site links are recognised', () {
+      final text = service.preprocess(
+        'WhatsApp wa.me/601122334455 or join t.me/promo, claim at prize.vip',
+      );
+      expect(
+        text.links,
+        containsAll(['wa.me/601122334455', 't.me/promo,', 'prize.vip']),
+      );
+      // A known ending must close the word.
+      expect(service.preprocess('maybank.company').links, isEmpty);
+    });
+
     test('phrases match whole words only', () {
       final text = service.preprocess('Remind me to take medicine');
       expect(text.contains('remind me'), isTrue);

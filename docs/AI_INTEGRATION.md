@@ -35,9 +35,16 @@ Scam detection sends `SCAM_WARNING` the same way, with
 `VoiceCommandViewModel.execute(ActionRequest(...))`.
 
 **Accuracy:** `test/intent_accuracy_test.dart` runs 80 prepared EN and BM
-command samples. The first measurement, without tuning the rules to the
-samples, was **73/80 = 91.3 %** (target ≥ 80 %). The test output lists the
-misses.
+command samples (target ≥ 80 %). The first measurement, without tuning the
+rules to the samples, was **73/80 = 91.3 %**. Two general matching changes
+followed (contractions such as "I'm" are expanded, and a multi-word phrase
+also matches with up to two words between its words, scoring half a word
+less): **79/80 = 98.8 %**. Because that set had shown the weakness,
+`test/intent_heldout_test.dart` measures 40 new commands written after the
+change and never used for tuning: **39/40 = 97.5 %**. The single held-out
+miss, "Tolong telefon anak perempuan saya", is read as an emergency
+("tolong" also means "help"); emergencies always ask for confirmation, so
+this fails safe.
 
 ## Request (AI subsystem → this subsystem)
 

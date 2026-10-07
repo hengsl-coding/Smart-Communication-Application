@@ -21,10 +21,12 @@ agreement), plus the shared in-app messaging.
 - **VCVM:** `voice_command_viewmodel_test.dart`.
 - **Contract:** `ai_integration_contract_test.dart`.
 
-**Results at the time of writing (7 October 2026):** 215 automated tests
+**Results at the time of writing (7 October 2026):** 217 automated tests
 and 11 security-rule tests pass; `flutter analyze` reports no issues.
-Prepared-sample accuracy: intent recognition 91.3 % (73/80), chatbot
-categories 100 % (30/30), scam risk 93.3 % (28/30).
+Prepared-sample accuracy: intent recognition 98.8 % (79/80; first
+measurement 91.3 %) and 97.5 % (39/40) on held-out commands, chatbot
+categories 100 % (30/30), scam risk 96.7 % (29/30). The release APK builds
+(`flutter build apk --release`).
 
 ## Module 1: Emergency and Fall Response
 
@@ -148,7 +150,7 @@ Abbreviations: **Intent** `ai_integration_contract_test.dart`, group *intent rec
 |---|---|---|---|
 | FR02_1 | Preprocess recognised text | Repo: *lower case, symbols removed, single spaces*; *links and phone numbers are picked out first*; *phrases match whole words only* | — |
 | FR02_2 | Use profile preferences and intent rules | `DefaultIntentRules` (EN/BM phrases, weights, priorities); Intent: *a contact name on its own means calling them*; requests carry the profile language; favourite commands shown first (`user_profile_test`) | Favourite commands as quick buttons |
-| FR02_3 | Analyse the text for the intended command | Intent: *English commands*; *Bahasa Melayu commands*; Accuracy: **91.3 % (73/80)** on prepared commands | Typed and example commands |
+| FR02_3 | Analyse the text for the intended command | Intent: *English commands*; *Bahasa Melayu commands*; Accuracy: **98.8 % (79/80)** on prepared commands (first measurement 91.3 %); \`intent_heldout_test\`: **97.5 % (39/40)** on new commands | Typed and example commands |
 | FR02_4 | Determine the intent | Intent: *emergency words outweigh a call ("call for help")*; Accuracy | "Remind me to drink water at 2:43 am" → CREATE_REMINDER |
 | FR02_5 | Generate the action code | Intent: *English commands* / *Bahasa Melayu commands* (expected action codes); *the AI subsystem's own routes (Table 3.2)* | Integration details show the action code |
 | FR02_6 | Extract the required parameters | Intent: contact name, reminder title and time; Flow: *voice commands: call, prefilled reminder, confirmed emergency* | Reminder form filled with "Drink water", 2:43 AM |
@@ -161,7 +163,7 @@ Abbreviations: **Intent** `ai_integration_contract_test.dart`, group *intent rec
 | FR02_13 | Ask for missing or unclear parameters | Intent: *a call without a name still asks for one*; VCVM: *a missing name asks who to call*; *several matches ask which one, then call the choice*; *an unknown speed offers the three choices* | — |
 | FR02_14 | Request confirmation before such commands | VCVM: *asks first; "yes" activates the emergency*; *"No" cancels: no emergency event (A3-1)*; *no answer within 20 seconds cancels the emergency request* | — |
 
-The 7 misses of the accuracy test are listed in `test/intent_accuracy_test.dart`; the rules were not tuned to the samples.
+The first measurement (91.3 %, 7 misses) led to two general matching changes, not to new phrases for the missed sentences: contractions are expanded, and multi-word phrases also match with up to two words in between. The held-out test was written after these changes and never used for tuning. Its one miss ("Tolong telefon anak perempuan saya" read as an emergency) fails safe because emergencies ask for confirmation.
 
 ## Heng Siang Lun: User Profile Management (UC-05)
 
@@ -210,7 +212,7 @@ Constraint C5 (no automatic contact with a caregiver) holds: the chat only offer
 | FR04_1 | Identify the input type | `scam_detection_test`: *the input type is identified* | — |
 | FR04_2, FR04_11 | Preprocess; read screenshot text (ML Kit, on the device) | *screenshot text is read and analysed (A1)*; *unreadable screenshot (M2)…* | Screenshot button (photo picker) |
 | FR04_3 | Use trusted contacts | *a trusted sender lowers the risk but an OTP request still warns* | — |
-| FR04_4–04_7 | Indicators, score, Low / Medium / High | *classifies the prepared samples*: **93.3 % (28/30)**. Misses: a crypto offer with a wa.me link and a "friend of your son" loan request, both rated Medium instead of High | High risk with 8 reasons |
+| FR04_4–04_7 | Indicators, score, Low / Medium / High | *classifies the prepared samples*: **96.7 % (29/30)** (first measurement 93.3 %; links such as wa.me and t.me were not recognised, fixed in the text preprocessing). Remaining miss: a "friend of your son" loan request rated Medium instead of High | High risk with 8 reasons |
 | FR04_8–04_9 | Warning and display (M1, M3, M4) | ViewModel group | Result card |
 | FR04_10 | Store `ScamDetectionRecord` | *high risk: stored…*; synced to `users/{uid}/scam_detection_records` | Recent checks |
 | FR04_12–04_13 | High risk → SCAM_WARNING to Voice Assistance when enabled | *high risk: … SCAM_WARNING sent*; *voice warning and caregiver offer follow the profile* | No TTS voice on this emulator image |

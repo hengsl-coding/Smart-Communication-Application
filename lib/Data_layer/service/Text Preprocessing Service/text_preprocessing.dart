@@ -55,8 +55,11 @@ class PreprocessedText {
 /// analysis (FR2.1): lower case, unnecessary spaces and symbols removed, and
 /// links and phone numbers picked out first.
 class TextPreprocessingService {
+  // Bare domains need a known ending, including those used for messaging
+  // links (wa.me, t.me) and cheap scam sites (.vip, .shop, .top …). The
+  // ending must close the word, so "maybank.company" is not "maybank.com".
   static final RegExp _link = RegExp(
-    r'(https?://\S+|www\.\S+|\b[a-z0-9-]+\.(?:com|net|org|my|xyz|top|info|link|ly|cc|io|co|site|online|click)(?:/\S*)?)',
+    r'(https?://\S+|www\.\S+|\b[a-z0-9-]+\.(?:com|net|org|gov|edu|my|me|app|biz|xyz|top|info|link|ly|cc|io|co|site|online|click|shop|store|vip|live|asia|club|gd|to|tk)(?![a-z0-9])(?:/\S*)?)',
     caseSensitive: false,
   );
 
