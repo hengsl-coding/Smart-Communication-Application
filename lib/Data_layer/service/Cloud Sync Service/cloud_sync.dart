@@ -13,6 +13,7 @@ class SyncedCollection {
     required this.idField,
     required this.ownerField,
     required this.remotePath,
+    this.ownDocumentOnly = false,
   });
 
   final String localName;
@@ -21,6 +22,10 @@ class SyncedCollection {
 
   /// Firestore collection path for the records of [ownerId].
   final String Function(String ownerId) remotePath;
+
+  /// The user may read only their own document (id = user id), not list
+  /// the collection, so it is restored with a single read.
+  final bool ownDocumentOnly;
 }
 
 /// Keeps the signed-in user's on-device records and Cloud Firestore in step.
@@ -98,6 +103,7 @@ class CloudSyncService {
       idField: 'userId',
       ownerField: 'userId',
       remotePath: (uid) => 'user_profiles',
+      ownDocumentOnly: true,
     ),
   ];
 
@@ -139,9 +145,16 @@ class CloudSyncService {
       for (final collection in collections) {
         final List<Map<String, dynamic>> remote;
         try {
-          remote = await cloudDatabaseService
-              .getCollection(collection.remotePath(userId))
-              .timeout(const Duration(seconds: 10));
+          if (collection.ownDocumentOnly) {
+            final own = await cloudDatabaseService
+                .getDocument('${collection.remotePath(userId)}/$userId')
+                .timeout(const Duration(seconds: 10));
+            remote = [?own];
+          } else {
+            remote = await cloudDatabaseService
+                .getCollection(collection.remotePath(userId))
+                .timeout(const Duration(seconds: 10));
+          }
         } catch (e) {
           debugPrint('Cloud restore skipped for ${collection.localName}: $e');
           continue;

@@ -1945,4 +1945,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noOpenAlerts => 'No open alerts';
+
+  @override
+  String get alertSending => 'Sending the alert to your caregivers…';
 }

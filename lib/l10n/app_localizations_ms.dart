@@ -1955,4 +1955,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get noOpenAlerts => 'Tiada amaran terbuka';
+
+  @override
+  String get alertSending => 'Menghantar amaran kepada penjaga anda…';
 }

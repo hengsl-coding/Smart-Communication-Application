@@ -515,6 +515,15 @@ List<Widget> _alertLines(BuildContext context, EmergencyViewModel emergency) {
       ),
     ];
   }
+  if (!emergency.deliveryStatusKnown) {
+    return [
+      _StatusLine(
+        icon: Icons.cloud_upload_outlined,
+        color: muted,
+        text: l10n.alertSending,
+      ),
+    ];
+  }
   if (emergency.deliveries.isEmpty) {
     return [
       _StatusLine(

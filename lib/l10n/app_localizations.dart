@@ -3457,6 +3457,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No open alerts'**
   String get noOpenAlerts;
+
+  /// No description provided for @alertSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending the alert to your caregivers…'**
+  String get alertSending;
 }
 
 class _AppLocalizationsDelegate

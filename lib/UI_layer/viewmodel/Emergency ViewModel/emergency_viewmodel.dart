@@ -99,6 +99,16 @@ class EmergencyViewModel extends ChangeNotifier {
   StreamSubscription<MotionSample>? _gyroscopeSubscription;
   StreamSubscription<List<AlertDelivery>>? _deliveriesSubscription;
   List<AlertDelivery> _deliveries = const [];
+
+  /// Whether the cloud has answered yet; until then the status screen says
+  /// the alert is being sent rather than that no caregiver received it.
+  bool _deliveryStatusKnown = false;
+  Timer? _deliveryRetry;
+  int _deliveryRetries = 0;
+
+  /// How long to wait before watching the alert status again, e.g. while
+  /// the event is still being stored.
+  static const deliveryRetryDelay = Duration(seconds: 2);
   final Set<String> _announcedAcknowledgements = {};
   final Set<String> _announcedFailures = {};
   final StreamController<MotionLevels> _motionLevels =
@@ -134,6 +144,7 @@ class EmergencyViewModel extends ChangeNotifier {
 
   /// Caregiver alert states for the current emergency (FR1.12, FR1.15).
   List<AlertDelivery> get deliveries => _deliveries;
+  bool get deliveryStatusKnown => _deliveryStatusKnown;
 
   /// Active emergency contacts, primary contact first (FR1.9, FR1.17).
   List<TrustedContact> get emergencyContacts => _emergencyContacts;
@@ -365,37 +376,55 @@ class EmergencyViewModel extends ChangeNotifier {
   }
 
   void _watchDeliveries(String eventId) {
+    _deliveryRetry?.cancel();
     _deliveriesSubscription?.cancel();
     _deliveriesSubscription = _safetyEventRepository
         .watchDeliveries(eventId)
-        .listen((deliveries) {
-          if (_event?.eventId != eventId) return;
-          _deliveries = deliveries;
-          notifyListeners();
-          for (final delivery in deliveries) {
-            if (delivery.isAcknowledged &&
-                _announcedAcknowledgements.add(delivery.deliveryId)) {
-              // M1: never claimed before a caregiver really acknowledges.
-              _voiceAssistanceService.speak(
-                _strings().alertAcknowledgedBy(delivery.caregiverName),
-                priority: SpeechPriority.emergency,
-              );
-            } else if (delivery.deliveryStatus == DeliveryStatus.failed &&
-                _announcedFailures.add(delivery.deliveryId)) {
-              // M4 (UC-01 E1.2): displayed and spoken, with the phone call
-              // as the way to reach that caregiver now.
-              _voiceAssistanceService.speak(
-                _strings().alertStatusFailed(delivery.caregiverName),
-                priority: SpeechPriority.emergency,
-              );
+        .listen(
+          (deliveries) {
+            if (_event?.eventId != eventId) return;
+            _deliveries = deliveries;
+            _deliveryStatusKnown = true;
+            notifyListeners();
+            for (final delivery in deliveries) {
+              if (delivery.isAcknowledged &&
+                  _announcedAcknowledgements.add(delivery.deliveryId)) {
+                // M1: never claimed before a caregiver really acknowledges.
+                _voiceAssistanceService.speak(
+                  _strings().alertAcknowledgedBy(delivery.caregiverName),
+                  priority: SpeechPriority.emergency,
+                );
+              } else if (delivery.deliveryStatus == DeliveryStatus.failed &&
+                  _announcedFailures.add(delivery.deliveryId)) {
+                // M4 (UC-01 E1.2): displayed and spoken, with the phone call
+                // as the way to reach that caregiver now.
+                _voiceAssistanceService.speak(
+                  _strings().alertStatusFailed(delivery.caregiverName),
+                  priority: SpeechPriority.emergency,
+                );
+              }
             }
-          }
-        }, onError: (Object e) => debugPrint('Alert status unavailable: $e'));
+          },
+          onError: (Object e) {
+            // Usually the event is not stored in the cloud yet (the security
+            // rules read it), so watching is retried for a while.
+            debugPrint('Alert status unavailable: $e');
+            if (_event?.eventId != eventId || _deliveryRetries >= 15) return;
+            _deliveryRetries++;
+            _deliveryRetry = Timer(deliveryRetryDelay, () {
+              if (_event?.eventId == eventId) _watchDeliveries(eventId);
+            });
+          },
+        );
   }
 
   void _resetEmergency() {
     _deliveriesSubscription?.cancel();
     _deliveriesSubscription = null;
+    _deliveryRetry?.cancel();
+    _deliveryRetry = null;
+    _deliveryRetries = 0;
+    _deliveryStatusKnown = false;
     _deliveries = const [];
     _announcedAcknowledgements.clear();
     _announcedFailures.clear();
@@ -496,6 +525,7 @@ class EmergencyViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _deliveriesSubscription?.cancel();
+    _deliveryRetry?.cancel();
     _stopMonitoring();
     _countdown?.cancel();
     unawaited(_alarmService.stop());

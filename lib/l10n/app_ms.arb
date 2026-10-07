@@ -559,5 +559,6 @@
   "alertDetectedAtLabel": "Dikesan pada",
   "alertLocationLabel": "Lokasi",
   "alertLocationShared": "Dikongsi bersama amaran",
-  "noOpenAlerts": "Tiada amaran terbuka"
+  "noOpenAlerts": "Tiada amaran terbuka",
+  "alertSending": "Menghantar amaran kepada penjaga anda…"
 }

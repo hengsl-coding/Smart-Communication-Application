@@ -1102,5 +1102,6 @@
   "alertDetectedAtLabel": "Detected at",
   "alertLocationLabel": "Location",
   "alertLocationShared": "Shared with the alert",
-  "noOpenAlerts": "No open alerts"
+  "noOpenAlerts": "No open alerts",
+  "alertSending": "Sending the alert to your caregivers…"
 }

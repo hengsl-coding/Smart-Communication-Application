@@ -12,6 +12,7 @@ import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Rep
 import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
 import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
+import 'package:smart_communication_app/Data_layer/repository/Profile Repository/user_profile.dart';
 import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
@@ -141,6 +142,9 @@ void main() {
     await first.start();
     await first.register('Ah Kow', 'ahkow@example.com', UserRole.elderly);
     await first.addContact('Mei Ling', 'Daughter', '0123456789');
+    await first.app.userProfileViewModel.setPreferredName('Uncle Kow');
+    await first.app.userProfileViewModel.setTextSize(TextSizePreference.large);
+    await settle();
     final uid = first.uid;
 
     final contacts = await firestore
@@ -155,6 +159,12 @@ void main() {
     await settle();
     expect(second.app.contactListViewModel.contacts.single.name, 'Mei Ling');
     expect(second.app.contactListViewModel.hasEmergencyContact, isTrue);
+    // The profile is restored from user_profiles/{uid} (a single read).
+    expect(second.app.userProfileViewModel.preferredName, 'Uncle Kow');
+    expect(
+      second.app.userProfileViewModel.textScale,
+      TextSizePreference.large.factor,
+    );
     await second.app.authViewModel.logout();
   });
 
