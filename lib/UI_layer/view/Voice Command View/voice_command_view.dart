@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -202,7 +203,9 @@ class _VoiceCommandViewState extends State<VoiceCommandView> {
                 ),
             ],
           ),
-          if (viewModel.lastResult != null) ...[
+          // The JSON exchanged with the AI subsystem is for testing and
+          // demonstrations; the installed (release) app does not show it.
+          if (viewModel.lastResult != null && !kReleaseMode) ...[
             const SizedBox(height: 16),
             _IntegrationDetails(viewModel),
           ],
