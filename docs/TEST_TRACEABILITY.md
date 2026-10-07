@@ -21,7 +21,7 @@ agreement), plus the shared in-app messaging.
 - **VCVM:** `voice_command_viewmodel_test.dart`.
 - **Contract:** `ai_integration_contract_test.dart`.
 
-**Results at the time of writing (7 October 2026):** 217 automated tests
+**Results at the time of writing (8 October 2026):** 220 automated tests
 and 11 security-rule tests pass; `flutter analyze` reports no issues.
 Prepared-sample accuracy: intent recognition 98.8 % (79/80; first
 measurement 91.3 %) and 97.5 % (39/40) on held-out commands, chatbot
@@ -33,7 +33,7 @@ categories 100 % (30/30), scam risk 96.7 % (29/30). The release APK builds
 | FR | Requirement | Automated | Emulator |
 |---|---|---|---|
 | FR1.1 | SOS button on the main screen | Flow: *SOS: holding the button for two seconds…* | SOS on home |
-| FR1.2 | Hold SOS for 2 s | Flow: a short tap does nothing; a 2 s hold activates | Hold via `input swipe … 2600` |
+| FR1.2 | Hold SOS for 2 s | Flow: a short tap does nothing; a 2 s hold activates; `accessibility_test`: *home cards are separate TalkBack items* (SOS offers TalkBack's double-tap-and-hold) | Hold via `input swipe … 3000` |
 | FR1.3 | Monitor accelerometer and gyroscope when enabled | EVM: *falls are ignored while fall detection is off*; `background_monitoring_test` | Live levels; background service type *health* |
 | FR1.4 | Motion magnitudes | `fall_detector_test`: *magnitude combines the three axes* | Motion check shows m/s² and rad/s |
 | FR1.5 | Detect a possible fall from the configured conditions | `fall_detector_test` (9 cases: impact + rotation + stillness, put down hard, dropped and picked up, thresholds) | Simulated fall detected, in the foreground and with the app in the background |
@@ -45,7 +45,7 @@ categories 100 % (30/30), scam risk 96.7 % (29/30). The release APK builds
 | FR1.11 | Continue without location | EVM: *missing location never stops the emergency (C5)* | "Location permission is not granted…" shown |
 | FR1.12 | Alerts to eligible linked caregivers | Cloud: *an SOS reaches the caregiver…*; *alerts respect the caregiver's preferences…*; Rules: deliveries only for accepted links | Alert reached the caregiver (local Firebase emulators) |
 | FR1.13 | Store event, timestamp, location, status | EVM; `safe_zone_viewmodel_test`: *events with the same key are stored once* | "Emergency recorded at …" |
-| FR1.14 | Caregiver acknowledges | Cloud; Rules: *only that caregiver can acknowledge; a revoked one cannot* | Acknowledge tapped |
+| FR1.14 | Caregiver acknowledges | Cloud; Rules: *only that caregiver can acknowledge; a revoked one cannot*; `messaging_test`: *alert card → full alert page → acknowledge* | Alert card opens the Safety alert page; Acknowledge |
 | FR1.15 | Inform the elderly user of acknowledgement | Cloud: *…who acknowledges it (M1)* (spoken) | Needs two devices at once |
 | FR1.16 | Audible alarm on expiry | EVM: alarm on, Stop alarm | Alarm on `STREAM_ALARM` (`dumpsys audio`) |
 | FR1.17 | Primary contact first | EVM: *SOS records … primary contact first* | "Your primary emergency contact" |
@@ -102,7 +102,7 @@ categories 100 % (30/30), scam risk 96.7 % (29/30). The release APK builds
 |---|---|---|---|
 | FR5.1–5.2 | Read messages and notifications | VCVM: READ_MESSAGE (selected text) | — (chat messages are the AI subsystem's) |
 | FR5.3 | Read contact names | VCVM: READ_CONTACT_NAME | — |
-| FR5.4–5.5 | Spoken emergency and Safe-Zone feedback | EVM; `safe_zone_viewmodel_test` | No offline voice on the emulator; "Voice unavailable" shown |
+| FR5.4–5.5 | Spoken emergency and Safe-Zone feedback | EVM; `safe_zone_viewmodel_test`; `voice_assistance_test`: *one failed attempt is retried before voice is unavailable* | The emulator's voice data fails to load (logcat: *Failed initializing controller*), so "Voice unavailable" is shown |
 | FR5.6–5.7 | Stop and replay | `voice_assistance_test`: *stop clears the queue; replay repeats…* | Speaking bar |
 | FR5.8 | Speech rate | `voice_assistance_test`; VCVM: SET_SPEECH_RATE | Settings |
 | FR5.9 | Safety speech first | `voice_assistance_test`: *a safety warning interrupts…* | — |
@@ -239,8 +239,8 @@ Constraint C5 (no automatic contact with a caregiver) holds: the chat only offer
 
 | Area | Evidence |
 |---|---|
-| Accessibility | `accessibility_test.dart`: 19 screen states (sign-in, register, elderly and caregiver home, contacts, reminders, reminder form, Safe Zone, fall detection, calibration, voice assistant, settings, messages, chat, scam check and result, possible fall, emergency status) at 100 %, 150 % and 200 % text, checked for layout overflow, tap targets of at least 48 dp, TalkBack labels and WCAG text contrast. The redesign was checked the same way; it caught a low-contrast chip label (fixed) |
-| UI design | One Material 3 design for all screens (see the README, *UI design*): feature colours with WCAG AA contrast, high-contrast mode with strong colours and outlines, large pill buttons, grouped cards. Checked on the emulator screen by screen after each redesign step |
+| Accessibility | `accessibility_test.dart`: 19 screen states (sign-in, register, elderly and caregiver home, contacts, reminders, reminder form, Safe Zone, fall detection, calibration, voice assistant, settings, messages, chat, scam check and result, possible fall, emergency status) at 100 %, 150 % and 200 % text, checked for layout overflow, tap targets of at least 48 dp, TalkBack labels and WCAG text contrast, plus a check that home cards are separate TalkBack items. The redesigns were checked the same way; they caught a low-contrast chip label, a 3-pixel overflow at 200 % text and low-contrast hint text (all fixed) |
+| UI design | Follows the team's Figma prototype ("Demo version"): navy headers, teal actions, Nunito and DM Sans fonts, bottom navigation for the elderly home. Colours darkened where needed for WCAG AA contrast, high-contrast mode with strong colours and outlines, large pill buttons, grouped cards. Checked on the emulator screen by screen after each redesign step |
 | Security and privacy | `firestore-tests/rules.test.js` (11 tests): owner-only records, directory lookups only, link state changes, accepted-only caregiver access, caregiver-only acknowledgement, revocation, messages between linked people only |
 | Offline operation | Cloud: *without Firebase the emergency still works on the device*; events recorded offline are republished without duplicates |
 | Background operation | `background_monitoring_test.dart`, plus the background fall and Safe-Zone checks on the emulator. The app stops when it is swiped away from the recent-apps list. |
@@ -273,7 +273,32 @@ Not confirmed on the emulator, covered by automated tests: spoken output
 "Voice Assistance is currently unavailable") and "read my messages" by
 voice.
 
+### Design update (8 October 2026)
+
+After the screens were rebuilt from the Figma prototype, they were checked
+again on the emulator with fresh local accounts.
+
+| Screen | Checked | Result |
+|---|---|---|
+| Language | Radio cards, Continue in the chosen language | Pass |
+| Elderly home | Bottom navigation; Tap to speak and Well-being Chat side by side at 375 dp | Pass |
+| Contacts, Reminders | In-list Add buttons; "Try saying" cards run the phrase | Pass |
+| Safe Zone | Radar shows the position 118 m north-east inside a 200 m zone | Pass |
+| Scam check | Risk banner, message preview, coloured actions; result scrolls into view | Pass |
+| Caregiver | Invitation, accept, linked card, SOS alert, Safety alert page | Pass |
+
 Bugs found and fixed:
+
+- TalkBack could not start SOS: hiding the inner labels had also hidden the
+  hold gesture. It now offers double-tap-and-hold.
+- TalkBack read the Safe Zone card with the "Chats" heading, and the
+  greeting with the SOS or Messages button, as one item.
+- The Well-being Chat button was announced as "Chat with me".
+- The Tap to speak pill and the Well-being Chat button overlapped on narrow
+  phones, and the pill covered the Add buttons on other tabs.
+- The caregiver's linked card said "No safety alerts" above an alert.
+
+Bugs found and fixed earlier:
 
 - The floating "Chat with me" button covered home tiles, worst at large
   text; it is now a card in the home screen.

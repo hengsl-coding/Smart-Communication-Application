@@ -72,39 +72,47 @@ agreement, commits labelled `[Heng]`)
 
 ## UI design
 
-The whole app follows one Material 3 design built for older users:
+The screens follow the team's Figma prototype ("Demo version"), adapted
+for accessibility:
 
-- **Theme** (`lib/app_theme.dart`): soft tinted background, borderless
-  rounded cards, filled rounded text fields, large pill-shaped buttons
-  (60 dp and up), body text of at least 18 sp, rounded dialogs and snack
-  bars.
-- **One colour per feature**, used on its home tile, its screen's intro
-  banner and its icons: Messages indigo, Contacts teal, Reminders orange,
-  Safe Zone green, Fall detection purple, Scam check red, Voice blue.
-  Each colour pair keeps WCAG AA contrast.
-- **Elderly home**: date and greeting (preferred name), SOS and "Call" on
-  one card, a "What would you like to do?" grid of colour-coded tiles with
-  an unread badge, a gradient well-being chat card, and a floating
-  gradient Voice command bar on every screen.
-- **Caregiver home**: greeting header, summary cards (open alerts, people
-  looked after), alert cards with an icon per event type.
-- **Inner screens and forms**: a coloured intro banner, related settings
-  or fields grouped in titled cards, field icons, and the same Save /
-  Cancel buttons on every form.
-- **Sign-in, register and language choice**: gradient brand header with a
-  rounded form sheet.
-- **Emergency screens** stay red so they are unmistakable: a countdown
-  ring on the possible-fall screen, and a red header with a "What has
-  happened" card and the Call button on the emergency status screen.
-- **High-contrast mode** (Profile & Accessibility) switches tiles and
-  banners to strong colours with visible outlines.
+- **Theme** (`lib/app_theme.dart`): navy headers (`#1A2B4A`), teal
+  actions, light `#F5F7FA` background, rounded cards and 2 px field
+  borders. Fonts: Nunito for text and DM Sans for headings
+  (`assets/fonts/`, SIL Open Font License). Teal and orange are darkened
+  where white text sits on them so every pair passes WCAG AA.
+- **Elderly home**: bottom navigation (Chats, Contacts, Reminders,
+  Profile). The Chats tab has a navy header with the greeting and the SOS
+  button, the next reminder, "Call" for the primary contact, the Safe Zone
+  status, Fall detection and Scam check, and the chat list. A "Tap to
+  speak" pill sits on every tab, with the orange Well-being Chat button
+  beside it on Chats.
+- **Language and sign-in**: navy header with the teal microphone logo and
+  a rounded sheet; the language is chosen with radio cards and Continue.
+- **Contacts and Reminders**: soft badges, Call and Edit side by side,
+  tinted Read aloud / Edit / Delete buttons, full-width Add buttons and
+  "Try saying" cards that run the phrase in the voice assistant.
+- **Safe Zone**: status banner, a map-style picture of the last position
+  drawn on the phone from distance and bearing (no map service), and a
+  details grid.
+- **Scam warning**: risk banner with a score bar, the checked message,
+  reasons and coloured safety actions.
+- **Well-being chat**: orange header ("AI companion, not a voice command")
+  so it is not mistaken for voice commands.
+- **Caregiver**: navy greeting header, invitation, linked-person and alert
+  cards; an alert opens a full Safety alert page with Acknowledge.
+- **Emergency screens** stay red: countdown ring on the possible-fall
+  screen, "What has happened" card on the emergency status screen.
+- **Kept from the requirements instead of the prototype**: the 15-second
+  fall countdown (FR1.6), hold-to-activate SOS (FR1.2), email sign-in, and
+  Fall detection and Scam check on the home screen.
+- **High-contrast mode** (Profile & Accessibility) switches to strong
+  colours with visible outlines.
 
-Shared building blocks live in `lib/UI_layer/view/Shared Widgets/`:
-`feature_widgets.dart` (`FeatureBanner`, `IconBadge`, `SectionHeader`,
-`GroupCard`, `FormSection`, `FormActions`, `InitialAvatar`) and
-`brand_header.dart` (`BrandHeader`, `BrandSheet`). The accessibility test
-checks 19 screen states at 100 %, 150 % and 200 % text for overflow, 48 dp
-tap targets, TalkBack labels and WCAG contrast.
+Shared building blocks live in `lib/UI_layer/view/Shared Widgets/`
+(`feature_widgets.dart`, `brand_header.dart`, `voice_tip_card.dart`). The
+accessibility test checks 19 screen states at 100 %, 150 % and 200 % text
+for overflow, 48 dp tap targets, TalkBack labels and WCAG contrast, and
+that home cards are separate TalkBack items.
 
 ## Architecture (MVVM)
 
