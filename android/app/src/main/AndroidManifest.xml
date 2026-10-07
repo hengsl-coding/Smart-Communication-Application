@@ -41,6 +41,17 @@
             android:stopWithTask="true"
             android:exported="false"/>
         <!-- FCM safety alerts use the high-importance channel. -->
+        <!-- White silhouette for notifications (push alerts and the
+             background-monitoring notice). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_notify"/>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_accent"/>
+        <meta-data
+            android:name="my.edu.tarumt.smart_communication_app.NOTIFICATION_ICON"
+            android:resource="@drawable/ic_stat_notify"/>
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="safety_alerts"/>

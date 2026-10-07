@@ -1,0 +1,169 @@
+// Generates the Android launcher, adaptive, themed and notification icons.
+//
+//   flutter test tool/generate_icons_test.dart
+//
+// The icon is drawn in code (a white speech bubble with a heart on the
+// app's indigo-to-blue gradient: communication and care), so every size is
+// sharp and the design can be changed in one place.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _res = 'android/app/src/main/res';
+const _densities = {
+  'mdpi': 1.0,
+  'hdpi': 1.5,
+  'xhdpi': 2.0,
+  'xxhdpi': 3.0,
+  'xxxhdpi': 4.0,
+};
+
+const _gradient = [Color(0xFF283593), Color(0xFF1565C0)];
+const _heart = Color(0xFFE53935);
+
+/// Speech bubble with its tail, in a unit square scaled to [size] and
+/// shifted by [offset].
+Path _bubble(double size, Offset offset) {
+  final s = size;
+  final body = RRect.fromRectAndRadius(
+    Rect.fromLTWH(offset.dx, offset.dy, s, s * 0.74),
+    Radius.circular(s * 0.22),
+  );
+  final tail = Path()
+    ..moveTo(offset.dx + s * 0.22, offset.dy + s * 0.70)
+    ..lineTo(offset.dx + s * 0.12, offset.dy + s * 0.98)
+    ..lineTo(offset.dx + s * 0.46, offset.dy + s * 0.72)
+    ..close();
+  return Path.combine(PathOperation.union, Path()..addRRect(body), tail);
+}
+
+/// Heart centred at [centre], [size] wide.
+Path _heartPath(Offset centre, double size) {
+  final w = size;
+  final x = centre.dx - w / 2;
+  final y = centre.dy - w * 0.42;
+  return Path()
+    ..moveTo(x + w * 0.5, y + w * 0.92)
+    ..cubicTo(
+      x - w * 0.1,
+      y + w * 0.5,
+      x + w * 0.05,
+      y - w * 0.08,
+      x + w * 0.5,
+      y + w * 0.22,
+    )
+    ..cubicTo(
+      x + w * 0.95,
+      y - w * 0.08,
+      x + w * 1.1,
+      y + w * 0.5,
+      x + w * 0.5,
+      y + w * 0.92,
+    )
+    ..close();
+}
+
+/// Bubble and heart inside a square of [extent], using the middle
+/// [fraction] of it.
+void _paintMark(
+  Canvas canvas,
+  double extent, {
+  required double fraction,
+  required Color bubble,
+  Color? heart,
+}) {
+  final size = extent * fraction;
+  final offset = Offset((extent - size) / 2, (extent - size * 0.98) / 2);
+  final bubblePath = _bubble(size, offset);
+  final heartPath = _heartPath(
+    Offset(offset.dx + size / 2, offset.dy + size * 0.38),
+    size * 0.42,
+  );
+  if (heart == null) {
+    // Silhouette: the heart is cut out of the bubble.
+    canvas.drawPath(
+      Path.combine(PathOperation.difference, bubblePath, heartPath),
+      Paint()..color = bubble,
+    );
+  } else {
+    canvas.drawPath(bubblePath, Paint()..color = bubble);
+    canvas.drawPath(heartPath, Paint()..color = heart);
+  }
+}
+
+Future<void> _write(
+  String path,
+  int pixels,
+  void Function(Canvas canvas, double extent) paint,
+) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  paint(canvas, pixels.toDouble());
+  final image = await recorder.endRecording().toImage(pixels, pixels);
+  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+  final file = File(path);
+  await file.parent.create(recursive: true);
+  await file.writeAsBytes(bytes!.buffer.asUint8List());
+}
+
+void main() {
+  test('generate icons', () async {
+    await TestWidgetsFlutterBinding.ensureInitialized().runAsync(() async {
+      for (final MapEntry(key: density, value: scale) in _densities.entries) {
+        // Classic launcher icon (48 dp): rounded square with the gradient.
+        await _write(
+          '$_res/mipmap-$density/ic_launcher.png',
+          (48 * scale).round(),
+          (canvas, extent) {
+            final rect = Rect.fromLTWH(0, 0, extent, extent);
+            canvas.drawRRect(
+              RRect.fromRectAndRadius(rect, Radius.circular(extent * 0.22)),
+              Paint()
+                ..shader = const LinearGradient(
+                  colors: _gradient,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ).createShader(rect),
+            );
+            _paintMark(
+              canvas,
+              extent,
+              fraction: 0.58,
+              bubble: Colors.white,
+              heart: _heart,
+            );
+          },
+        );
+        // Adaptive foreground (108 dp; the visible part is the middle
+        // 72 dp, so the mark stays inside the safe zone).
+        await _write(
+          '$_res/mipmap-$density/ic_launcher_foreground.png',
+          (108 * scale).round(),
+          (canvas, extent) => _paintMark(
+            canvas,
+            extent,
+            fraction: 0.40,
+            bubble: Colors.white,
+            heart: _heart,
+          ),
+        );
+        // Themed (monochrome) icon for Android 13+.
+        await _write(
+          '$_res/mipmap-$density/ic_launcher_monochrome.png',
+          (108 * scale).round(),
+          (canvas, extent) =>
+              _paintMark(canvas, extent, fraction: 0.40, bubble: Colors.white),
+        );
+        // Notification icon (24 dp white silhouette).
+        await _write(
+          '$_res/drawable-$density/ic_stat_notify.png',
+          (24 * scale).round(),
+          (canvas, extent) =>
+              _paintMark(canvas, extent, fraction: 0.86, bubble: Colors.white),
+        );
+      }
+    });
+  });
+}

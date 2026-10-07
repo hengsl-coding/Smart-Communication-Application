@@ -61,6 +61,10 @@ class ForegroundServiceExternal {
         serviceTypes: types,
         notificationTitle: title,
         notificationText: text,
+        notificationIcon: const NotificationIcon(
+          metaDataName:
+              'my.edu.tarumt.smart_communication_app.NOTIFICATION_ICON',
+        ),
       );
       return result is ServiceRequestSuccess;
     } catch (e) {
