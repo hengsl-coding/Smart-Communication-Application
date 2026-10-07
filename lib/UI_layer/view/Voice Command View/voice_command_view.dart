@@ -42,6 +42,10 @@ class VoiceCommandView extends StatefulWidget {
 
   static bool _isOpen = false;
 
+  /// Whether this screen is the top one; the app-wide voice command bar
+  /// would do nothing here, so it is hidden.
+  static final ValueNotifier<bool> isOnTop = ValueNotifier(false);
+
   @override
   State<VoiceCommandView> createState() => _VoiceCommandViewState();
 }
@@ -66,6 +70,9 @@ class _VoiceCommandViewState extends State<VoiceCommandView> {
   @override
   void dispose() {
     VoiceCommandView._isOpen = false;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => VoiceCommandView.isOnTop.value = false,
+    );
     _controller.dispose();
     super.dispose();
   }
@@ -124,6 +131,12 @@ class _VoiceCommandViewState extends State<VoiceCommandView> {
 
   @override
   Widget build(BuildContext context) {
+    final onTop = ModalRoute.of(context)?.isCurrent ?? false;
+    if (VoiceCommandView.isOnTop.value != onTop) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) VoiceCommandView.isOnTop.value = onTop;
+      });
+    }
     final l10n = context.l10n;
     final viewModel = context.watch<VoiceCommandViewModel>();
     final textTheme = Theme.of(context).textTheme;
@@ -301,11 +314,42 @@ class _ResultCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (utterance != null) ...[
-              Text(
-                l10n.youSaid(utterance),
-                style: Theme.of(context).textTheme.bodyMedium,
+              // Design: "YOU SAID" box with the words in quotes.
+              Semantics(
+                label: l10n.youSaid(utterance),
+                excludeSemantics: true,
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surface,
+                    borderRadius: BorderRadius.circular(AppTheme.radius),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.youSaidLabel.toUpperCase(),
+                        style: const TextStyle(
+                          color: AppTheme.mutedText,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '"$utterance"',
+                        style: const TextStyle(
+                          color: AppTheme.navy,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
             ],
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

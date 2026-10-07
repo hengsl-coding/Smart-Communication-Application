@@ -1931,4 +1931,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get chatbotSubtitle => 'Teman AI, bukan arahan suara';
+
+  @override
+  String get youSaidLabel => 'Anda berkata';
 }

@@ -551,5 +551,6 @@
   "lastCheckedLabel": "Terakhir disemak",
   "detailPlaceLabel": "Tempat",
   "detailSizeLabel": "Saiz kawasan",
-  "chatbotSubtitle": "Teman AI, bukan arahan suara"
+  "chatbotSubtitle": "Teman AI, bukan arahan suara",
+  "youSaidLabel": "Anda berkata"
 }

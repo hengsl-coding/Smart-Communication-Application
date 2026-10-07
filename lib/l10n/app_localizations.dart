@@ -3409,6 +3409,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI companion, not a voice command'**
   String get chatbotSubtitle;
+
+  /// No description provided for @youSaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You said'**
+  String get youSaidLabel;
 }
 
 class _AppLocalizationsDelegate

@@ -19,6 +19,7 @@ import 'UI_layer/view/Language Selection View/language_selection_view.dart';
 import 'UI_layer/view/Authentication Login View/login_view.dart';
 import 'UI_layer/view/Contact Management View/safety_setup_view.dart';
 import 'UI_layer/view/Home View/elderly_home_view.dart';
+import 'UI_layer/view/Voice Command View/voice_command_view.dart';
 import 'UI_layer/view/Home View/caregiver_home_view.dart';
 import 'UI_layer/view/Safe Zone View/safe_zone_intro_view.dart';
 import 'UI_layer/view/Voice Assistance View/speaking_banner.dart';
@@ -122,7 +123,11 @@ class _AppFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([ElderlyHomeView.isShown, _routeDepth.depth]),
+    listenable: Listenable.merge([
+      ElderlyHomeView.isShown,
+      VoiceCommandView.isOnTop,
+      _routeDepth.depth,
+    ]),
     builder: (context, _) => _build(context),
   );
 
@@ -135,7 +140,11 @@ class _AppFrame extends StatelessWidget {
     final homeOnTop =
         ElderlyHomeView.isShown.value && _routeDepth.depth.value <= 1;
     final showVoiceBar =
-        user != null && user.isElderly && !keyboardOpen && !homeOnTop;
+        user != null &&
+        user.isElderly &&
+        !keyboardOpen &&
+        !homeOnTop &&
+        !VoiceCommandView.isOnTop.value;
     final barBelow =
         showVoiceBar || voice.isSpeaking || voice.showUnavailableNotice;
 

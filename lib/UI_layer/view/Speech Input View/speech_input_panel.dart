@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Speech Input ViewModel/speech_input_viewmodel.dart';
@@ -52,6 +53,8 @@ class SpeechInputPanel extends StatelessWidget {
           label: Text(listening ? l10n.listeningTapToStop : l10n.tapToSpeak),
         ),
         if (listening) ...[
+          const SizedBox(height: 16),
+          _ListeningRings(wordCount: speech.words.split(' ').length),
           const SizedBox(height: 12),
           Semantics(
             liveRegion: true,
@@ -93,6 +96,54 @@ class SpeechInputPanel extends StatelessWidget {
             ),
         ],
       ],
+    );
+  }
+}
+
+/// Design's listening picture: teal rings around a microphone. The rings
+/// grow a little as words arrive (feedback that the app hears the user)
+/// instead of looping, which suits users sensitive to motion.
+class _ListeningRings extends StatelessWidget {
+  const _ListeningRings({required this.wordCount});
+
+  final int wordCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final grow = (wordCount.clamp(0, 6)) * 4.0;
+    Widget ring(double size, double alpha) => AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      width: size + grow,
+      height: size + grow,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppTheme.tealDark.withValues(alpha: alpha),
+      ),
+    );
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: 150,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            ring(120, 0.10),
+            ring(92, 0.18),
+            Container(
+              width: 68,
+              height: 68,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppTheme.tealDark,
+              ),
+              child: const Icon(
+                Icons.mic_rounded,
+                color: Colors.white,
+                size: 38,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

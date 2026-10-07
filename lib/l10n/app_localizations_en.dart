@@ -1921,4 +1921,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatbotSubtitle => 'AI companion, not a voice command';
+
+  @override
+  String get youSaidLabel => 'You said';
 }

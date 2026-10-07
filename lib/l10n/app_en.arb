@@ -1094,5 +1094,6 @@
   "lastCheckedLabel": "Last checked",
   "detailPlaceLabel": "Place",
   "detailSizeLabel": "Area size",
-  "chatbotSubtitle": "AI companion, not a voice command"
+  "chatbotSubtitle": "AI companion, not a voice command",
+  "youSaidLabel": "You said"
 }
