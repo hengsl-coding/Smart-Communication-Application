@@ -210,6 +210,13 @@ void main() {
     final node = tester.getSemantics(find.text('Set up your Safe Zone'));
     expect(node.label, 'Set up your Safe Zone');
     expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+
+    // SOS is its own button, not part of the greeting.
+    final sos = tester.getSemantics(find.text('SOS'));
+    expect(sos.label, startsWith('SOS'));
+    expect(sos.label, isNot(contains('Ah Kow')));
+    // TalkBack users start it with double-tap-and-hold (a long press).
+    expect(sos.getSemanticsData().hasAction(SemanticsAction.longPress), isTrue);
     await signOut(tester);
     semantics.dispose();
   });

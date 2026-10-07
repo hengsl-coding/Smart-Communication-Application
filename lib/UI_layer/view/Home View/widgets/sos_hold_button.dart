@@ -57,8 +57,12 @@ class _SosHoldButtonState extends State<SosHoldButton>
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       button: true,
       label: '${widget.label}. ${widget.hint}',
+      // TalkBack's double-tap-and-hold, so screen-reader users can start it
+      // too; still a hold, as FR1.2 asks, not a single tap.
+      onLongPress: widget.onActivated,
       // The progress ring and texts would otherwise be read as "0, SOS…".
       excludeSemantics: true,
       child: Column(

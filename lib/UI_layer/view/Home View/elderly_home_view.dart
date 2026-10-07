@@ -242,30 +242,34 @@ class _ChatsTab extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _greeting(l10n),
-                          style: const TextStyle(
-                            color: AppTheme.headerMuted,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            name,
-                            style: const TextStyle(
-                              fontFamily: AppTheme.displayFont,
-                              color: Colors.white,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
+                    // "Good morning, Ah Kow" is read as one heading.
+                    child: MergeSemantics(
+                      child: Semantics(
+                        container: true,
+                        header: true,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _greeting(l10n),
+                              style: const TextStyle(
+                                color: AppTheme.headerMuted,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
+                            Text(
+                              name,
+                              style: const TextStyle(
+                                fontFamily: AppTheme.displayFont,
+                                color: Colors.white,
+                                fontSize: 28,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                   SosHoldButton(
