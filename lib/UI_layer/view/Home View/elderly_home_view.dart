@@ -408,59 +408,66 @@ class _NextReminderBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Material(
-      color: AppTheme.orangeSurface,
-      borderRadius: BorderRadius.circular(AppTheme.radius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+    // Its own TalkBack item, not merged into the header.
+    return Semantics(
+      container: true,
+      button: true,
+      child: Material(
+        color: AppTheme.orangeSurface,
         borderRadius: BorderRadius.circular(AppTheme.radius),
-        onTap: onTap,
-        child: Container(
-          decoration: const BoxDecoration(
-            border: Border(left: BorderSide(color: AppTheme.orange, width: 5)),
-          ),
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              IconBadge(
-                icon: ReminderText.icon(slot.reminder.category),
-                color: AppTheme.reminders.accent,
-                size: 48,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+          onTap: onTap,
+          child: Container(
+            decoration: const BoxDecoration(
+              border: Border(
+                left: BorderSide(color: AppTheme.orange, width: 5),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.nextReminderTitle.toUpperCase(),
-                      style: TextStyle(
-                        color: AppTheme.reminders.onContainer,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                    Text(
-                      slot.reminder.title,
-                      style: const TextStyle(
-                        color: AppTheme.navy,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
-                      ReminderText.when(context, slot.scheduledAt),
-                      style: const TextStyle(
-                        color: AppTheme.navy,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+            ),
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                IconBadge(
+                  icon: ReminderText.icon(slot.reminder.category),
+                  color: AppTheme.reminders.accent,
+                  size: 48,
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.nextReminderTitle.toUpperCase(),
+                        style: TextStyle(
+                          color: AppTheme.reminders.onContainer,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      Text(
+                        slot.reminder.title,
+                        style: const TextStyle(
+                          color: AppTheme.navy,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        ReminderText.when(context, slot.scheduledAt),
+                        style: const TextStyle(
+                          color: AppTheme.navy,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

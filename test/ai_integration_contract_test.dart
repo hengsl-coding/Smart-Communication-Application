@@ -167,6 +167,10 @@ void main() {
           'category': 'medication',
         },
       ]);
+      expect(recognise('Remind me to drink water at 2 pm'), [
+        'CREATE_REMINDER',
+        {'time': '14:00', 'title': 'Drink water', 'category': 'dailyTask'},
+      ]);
     });
 
     test('Bahasa Melayu commands', () {

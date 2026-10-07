@@ -247,6 +247,9 @@ class IntentRecognizer {
     } else if (RegExp(r'appointment|doctor|clinic|temujanji|doktor|klinik')
         .hasMatch(text)) {
       parameters['category'] = 'appointment';
+    } else if (title.isNotEmpty) {
+      // Anything else (drink water, walk, call someone) is a daily task.
+      parameters['category'] = 'dailyTask';
     }
     return parameters;
   }
