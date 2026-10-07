@@ -88,6 +88,12 @@ class CloudSyncService {
       remotePath: (uid) => 'users/$uid/scam_detection_records',
     ),
     SyncedCollection(
+      localName: 'blocked_senders',
+      idField: 'blockId',
+      ownerField: 'userId',
+      remotePath: (uid) => 'users/$uid/blocked_senders',
+    ),
+    SyncedCollection(
       localName: 'user_profiles',
       idField: 'userId',
       ownerField: 'userId',

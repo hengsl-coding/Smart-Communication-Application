@@ -142,6 +142,8 @@ security-rule tests pass.
 | FR04_12–04_13 | High risk → SCAM_WARNING to Voice Assistance when enabled | *high risk: … SCAM_WARNING sent*; *voice warning and caregiver offer follow the profile* | No TTS voice on this emulator image |
 | FR04_14 | Caregiver support when enabled | *calls the primary contact* | "Ask Mei Ling for help" |
 | E3 | Insufficient content (M6) | *insufficient content gives M6 and stores nothing* | — |
+| Fig 4.5.8 | Risk score (0–100) and safety actions chosen by the user: explain aloud, tell linked family by message, block the sender, report to NSRC 997 | *safety actions: explain, block, report*; *a trusted contact cannot be blocked*; `messaging_test`: *"Tell my family" sends the check to linked caregivers* | — |
+| Fig 4.5.8 | Real-time protection: received messages are checked as they arrive (warning on the bubble) | `messaging_test`: *received messages are checked as they arrive* | — |
 
 ## In-app messaging (shared ChatMessage, Figure 4.5.5 / 4.5.9)
 

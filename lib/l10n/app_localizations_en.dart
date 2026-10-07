@@ -1736,4 +1736,100 @@ class AppLocalizationsEn extends AppLocalizations {
   String newMessageSpoken(String name, String text) {
     return 'Message from $name: $text';
   }
+
+  @override
+  String get scamReasonBlocked => 'You blocked this sender before.';
+
+  @override
+  String scamRiskScore(int score) {
+    return 'Risk score: $score / 100';
+  }
+
+  @override
+  String get scamActionsTitle => 'What would you like to do?';
+
+  @override
+  String get scamExplainButton => 'Explain this to me';
+
+  @override
+  String get scamNotifyCaregiverButton => 'Tell my family or caregiver';
+
+  @override
+  String get scamCaregiverNotified => 'Your family or caregiver has been told';
+
+  @override
+  String get scamBlockButton => 'Block this sender';
+
+  @override
+  String get scamSenderBlocked => 'Sender blocked: future checks will warn you';
+
+  @override
+  String get scamReportButton =>
+      'Report to the National Scam Response Centre (997)';
+
+  @override
+  String get scamReportInfo =>
+      'If you have lost money or shared bank details, call 997 and your bank straight away. You can also check a number or account at semakmule.rmp.gov.my.';
+
+  @override
+  String get scamBlockedTitle => 'Blocked senders';
+
+  @override
+  String get scamUnblockButton => 'Unblock';
+
+  @override
+  String get scamUnknownSender => 'an unknown sender';
+
+  @override
+  String scamCaregiverMessage(String level, String sender, String excerpt) {
+    return 'Scam check: $level message from $sender. \"$excerpt\" Could you help me check it?';
+  }
+
+  @override
+  String get scamTipSensitive =>
+      'Banks, the police and government offices never ask for your OTP, PIN, password or IC details by message or phone.';
+
+  @override
+  String get scamTipMoney =>
+      'Do not pay or transfer money to someone you have not met or cannot confirm.';
+
+  @override
+  String get scamTipUrgent =>
+      'Scammers rush or frighten you so you do not stop to think. Take your time.';
+
+  @override
+  String get scamTipPrize =>
+      'You cannot win a prize you never entered, and real prizes never ask for a fee.';
+
+  @override
+  String get scamTipLoan =>
+      'Easy loans, high returns and well-paid home jobs that ask for money first are common scams.';
+
+  @override
+  String get scamTipImpersonation =>
+      'Call the bank, courier or agency on the number on their official website or your card, not the number in the message.';
+
+  @override
+  String get scamTipLink =>
+      'Do not tap links in unexpected messages. Open the official app or website yourself.';
+
+  @override
+  String get scamTipUnknown =>
+      'This sender is not in your trusted contacts. Check with family before you reply.';
+
+  @override
+  String get scamTipBlocked =>
+      'You blocked this sender earlier because of a scam warning.';
+
+  @override
+  String get scamTipNone =>
+      'No common scam signs were found, but stay careful with people you do not know.';
+
+  @override
+  String get messageScamHigh =>
+      'Warning: this message looks like a scam. Do not share money or codes.';
+
+  @override
+  String get messageScamMedium =>
+      'This message may be a scam. Check before you act.';
 }

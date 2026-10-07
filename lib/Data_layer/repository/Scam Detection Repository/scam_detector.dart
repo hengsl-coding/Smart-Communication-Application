@@ -39,7 +39,10 @@ enum ScamIndicator {
   unknownNumber('UNKNOWN_PHONE_NUMBER', 1),
   unknownSender('UNKNOWN_SENDER', 1),
   foreignNumber('FOREIGN_NUMBER', 2),
-  hiddenNumber('HIDDEN_NUMBER', 2);
+  hiddenNumber('HIDDEN_NUMBER', 2),
+
+  /// The user blocked this sender after an earlier check.
+  blockedSender('BLOCKED_SENDER', 6);
 
   const ScamIndicator(this.code, this.weight);
 
@@ -70,6 +73,11 @@ class ScamAnalysis {
   final String? trustedSenderName;
 
   /// The strongest sign, stored as `matchedCategory`.
+  /// The risk score on a 0 – 100 scale for display (a score of
+  /// [ScamDetector.fullScale] or more shows as 100).
+  int get riskPercent =>
+      (riskScore * 100 / ScamDetector.fullScale).round().clamp(0, 100);
+
   ScamIndicator? get mainIndicator => indicators.isEmpty
       ? null
       : (indicators.toList()..sort((a, b) => b.weight - a.weight)).first;
@@ -322,6 +330,7 @@ class ScamDetector {
     String? sender,
     ScamSourceType? sourceType,
     List<TrustedSender> trusted = const [],
+    List<String> blocked = const [],
   }) {
     final text = _preprocessing.preprocess(content);
     final senderText = sender?.trim() ?? '';
@@ -367,6 +376,9 @@ class ScamDetector {
 
     // The sender or caller (FR04_3).
     TrustedSender? trustedSender;
+    if (senderText.isNotEmpty && isBlocked(senderText, blocked)) {
+      indicators.add(ScamIndicator.blockedSender);
+    }
     if (senderText.isNotEmpty) {
       trustedSender = _trustedFor(senderText, trusted);
       final digits = senderText.replaceAll(RegExp(r'[^\d+]'), '');
@@ -431,6 +443,21 @@ class ScamDetector {
   }
 
   /// The trusted contact whose number (last 9 digits) or name is [value].
+  /// A score at which the 0 – 100 risk scale is full.
+  static const int fullScale = 12;
+
+  /// Normalised form of a sender for the block list: the last 9 digits of
+  /// a phone number, otherwise the lower-case name.
+  static String senderKey(String sender) {
+    final digits = sender.replaceAll(RegExp(r'\D'), '');
+    return digits.length >= 8 ? _tail(digits) : sender.trim().toLowerCase();
+  }
+
+  static bool isBlocked(String sender, List<String> blocked) {
+    final key = senderKey(sender);
+    return blocked.any((b) => senderKey(b) == key);
+  }
+
   static TrustedSender? _trustedFor(String value, List<TrustedSender> trusted) {
     final digits = value.replaceAll(RegExp(r'\D'), '');
     final name = value.trim().toLowerCase();

@@ -279,6 +279,9 @@ class AppDependencies {
       userId: () => authViewModel.currentUser?.userId,
       profile: () => userProfileViewModel.profile,
       strings: () => lookupAppLocalizations(languageViewModel.locale),
+      voice: voiceAssistanceViewModel,
+      messaging: messagingViewModel,
+      dial: diallerService.openDialler,
     );
     caregiverLinkViewModel = CaregiverLinkViewModel(caregiverLinkRepository);
     caregiverHomeViewModel = CaregiverHomeViewModel(
@@ -410,6 +413,10 @@ class AppDependencies {
     conversation: conversation,
     messaging: messagingViewModel,
     voice: voiceAssistanceViewModel,
+    riskOf: (message) => scamCheckViewModel.quickRisk(
+      message.messageText,
+      sender: message.senderName,
+    ),
   );
 
   CalibrationViewModel createCalibrationViewModel() => CalibrationViewModel(

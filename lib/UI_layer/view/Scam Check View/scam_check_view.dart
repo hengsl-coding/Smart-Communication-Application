@@ -139,6 +139,20 @@ class _ScamCheckViewState extends State<ScamCheckView> {
               _ProblemCard(problem)
             else if (scam.result case final record?)
               _ResultCard(record: record, analysis: scam.analysis),
+            if (scam.blockedSenders.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              Text(l10n.scamBlockedTitle, style: textTheme.titleMedium),
+              for (final sender in scam.blockedSenders)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.block),
+                  title: Text(sender),
+                  trailing: TextButton(
+                    onPressed: () => scam.unblock(sender),
+                    child: Text(l10n.scamUnblockButton),
+                  ),
+                ),
+            ],
             if (history.isNotEmpty) ...[
               const SizedBox(height: 24),
               Text(l10n.scamHistoryTitle, style: textTheme.titleMedium),
@@ -181,6 +195,7 @@ String indicatorReason(AppLocalizations l10n, ScamIndicator indicator) =>
       ScamIndicator.unknownSender => l10n.scamReasonUnknownSender,
       ScamIndicator.foreignNumber => l10n.scamReasonForeign,
       ScamIndicator.hiddenNumber => l10n.scamReasonHidden,
+      ScamIndicator.blockedSender => l10n.scamReasonBlocked,
     };
 
 class _ResultCard extends StatelessWidget {
@@ -236,6 +251,13 @@ class _ResultCard extends StatelessWidget {
                 ),
               ),
             ),
+            if (analysis case final a?) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.scamRiskScore(a.riskPercent),
+                style: textTheme.bodyLarge,
+              ),
+            ],
             const SizedBox(height: 12),
             Text(record.warningText, style: textTheme.titleMedium),
             if (trustedName != null) ...[
@@ -298,9 +320,109 @@ class _ResultCard extends StatelessWidget {
                 label: Text(l10n.scamAskContact(contact.name)),
               ),
             ],
+            if (record.riskLevel != ScamRiskLevel.low) const _SafetyActions(),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The warning page's safety actions (Figure 4.5.8). Each is done only
+/// when the user taps it.
+class _SafetyActions extends StatelessWidget {
+  const _SafetyActions();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scam = context.watch<ScamCheckViewModel>();
+    final textTheme = Theme.of(context).textTheme;
+    final explained = scam.hasDone(ScamUserAction.explained);
+
+    Widget action({
+      required IconData icon,
+      required String label,
+      required String doneLabel,
+      required bool done,
+      required VoidCallback? onPressed,
+    }) => Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(56),
+          alignment: Alignment.centerLeft,
+        ),
+        onPressed: done ? null : onPressed,
+        icon: Icon(done ? Icons.check_circle : icon),
+        label: Text(done ? doneLabel : label),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 16),
+        Text(l10n.scamActionsTitle, style: textTheme.titleMedium),
+        action(
+          icon: Icons.record_voice_over,
+          label: l10n.scamExplainButton,
+          doneLabel: l10n.scamExplainButton,
+          done: false,
+          onPressed: scam.explain,
+        ),
+        if (explained)
+          for (final tip in scam.explanation())
+            Padding(
+              padding: const EdgeInsets.only(top: 6, left: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.lightbulb_outline),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(tip, style: textTheme.bodyLarge)),
+                ],
+              ),
+            ),
+        if (scam.canNotifyCaregivers)
+          action(
+            icon: Icons.family_restroom,
+            label: l10n.scamNotifyCaregiverButton,
+            doneLabel: l10n.scamCaregiverNotified,
+            done: scam.hasDone(ScamUserAction.caregiverNotified),
+            onPressed: () async {
+              final sent = await scam.notifyCaregivers();
+              if (sent == 0 && context.mounted) {
+                showAppSnackBar(context, l10n.messageSendFailed, isError: true);
+              }
+            },
+          ),
+        if (scam.canBlockSender || scam.senderBlocked)
+          action(
+            icon: Icons.block,
+            label: l10n.scamBlockButton,
+            doneLabel: l10n.scamSenderBlocked,
+            done: scam.senderBlocked,
+            onPressed: scam.blockSender,
+          ),
+        action(
+          icon: Icons.report,
+          label: l10n.scamReportButton,
+          doneLabel: l10n.scamReportButton,
+          done: false,
+          onPressed: () async {
+            final opened = await scam.report();
+            if (!opened && context.mounted) {
+              showAppSnackBar(context, l10n.dialFailed, isError: true);
+            }
+          },
+        ),
+        if (scam.hasDone(ScamUserAction.reported))
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(l10n.scamReportInfo, style: textTheme.bodyLarge),
+          ),
+      ],
     );
   }
 }

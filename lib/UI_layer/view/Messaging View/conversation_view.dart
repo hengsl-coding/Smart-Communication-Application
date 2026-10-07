@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app_dependencies.dart';
+import '../../../app_theme.dart';
+import '../../../Data_layer/repository/Scam Detection Repository/scam_detector.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Messaging ViewModel/conversation_viewmodel.dart';
 import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
@@ -201,6 +203,10 @@ class _MessageBubble extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final foreground = mine ? scheme.onPrimary : scheme.onSurface;
+    // Real-time scam check of received messages.
+    final risk = mine
+        ? null
+        : context.read<ConversationViewModel>().riskOf(message);
     final time = DateFormat.MMMd(Localizations.localeOf(context).languageCode)
         .add_jm()
         .format(message.sentAt);
@@ -252,6 +258,38 @@ class _MessageBubble extends StatelessWidget {
                   ),
               ],
             ),
+            if (risk != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Semantics(
+                  container: true,
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: risk == ScamRiskLevel.high
+                          ? AppTheme.sosRed
+                          : Colors.deepOrange.shade900,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.gpp_maybe, color: Colors.white),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            risk == ScamRiskLevel.high
+                                ? l10n.messageScamHigh
+                                : l10n.messageScamMedium,
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             if (!mine)
               Wrap(
                 children: [

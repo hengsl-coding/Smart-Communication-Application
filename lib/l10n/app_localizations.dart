@@ -3085,6 +3085,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message from {name}: {text}'**
   String newMessageSpoken(String name, String text);
+
+  /// No description provided for @scamReasonBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'You blocked this sender before.'**
+  String get scamReasonBlocked;
+
+  /// No description provided for @scamRiskScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk score: {score} / 100'**
+  String scamRiskScore(int score);
+
+  /// No description provided for @scamActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to do?'**
+  String get scamActionsTitle;
+
+  /// No description provided for @scamExplainButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain this to me'**
+  String get scamExplainButton;
+
+  /// No description provided for @scamNotifyCaregiverButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell my family or caregiver'**
+  String get scamNotifyCaregiverButton;
+
+  /// No description provided for @scamCaregiverNotified.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family or caregiver has been told'**
+  String get scamCaregiverNotified;
+
+  /// No description provided for @scamBlockButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this sender'**
+  String get scamBlockButton;
+
+  /// No description provided for @scamSenderBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender blocked: future checks will warn you'**
+  String get scamSenderBlocked;
+
+  /// No description provided for @scamReportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Report to the National Scam Response Centre (997)'**
+  String get scamReportButton;
+
+  /// No description provided for @scamReportInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'If you have lost money or shared bank details, call 997 and your bank straight away. You can also check a number or account at semakmule.rmp.gov.my.'**
+  String get scamReportInfo;
+
+  /// No description provided for @scamBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked senders'**
+  String get scamBlockedTitle;
+
+  /// No description provided for @scamUnblockButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get scamUnblockButton;
+
+  /// No description provided for @scamUnknownSender.
+  ///
+  /// In en, this message translates to:
+  /// **'an unknown sender'**
+  String get scamUnknownSender;
+
+  /// No description provided for @scamCaregiverMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Scam check: {level} message from {sender}. \"{excerpt}\" Could you help me check it?'**
+  String scamCaregiverMessage(String level, String sender, String excerpt);
+
+  /// No description provided for @scamTipSensitive.
+  ///
+  /// In en, this message translates to:
+  /// **'Banks, the police and government offices never ask for your OTP, PIN, password or IC details by message or phone.'**
+  String get scamTipSensitive;
+
+  /// No description provided for @scamTipMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not pay or transfer money to someone you have not met or cannot confirm.'**
+  String get scamTipMoney;
+
+  /// No description provided for @scamTipUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Scammers rush or frighten you so you do not stop to think. Take your time.'**
+  String get scamTipUrgent;
+
+  /// No description provided for @scamTipPrize.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot win a prize you never entered, and real prizes never ask for a fee.'**
+  String get scamTipPrize;
+
+  /// No description provided for @scamTipLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy loans, high returns and well-paid home jobs that ask for money first are common scams.'**
+  String get scamTipLoan;
+
+  /// No description provided for @scamTipImpersonation.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the bank, courier or agency on the number on their official website or your card, not the number in the message.'**
+  String get scamTipImpersonation;
+
+  /// No description provided for @scamTipLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not tap links in unexpected messages. Open the official app or website yourself.'**
+  String get scamTipLink;
+
+  /// No description provided for @scamTipUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This sender is not in your trusted contacts. Check with family before you reply.'**
+  String get scamTipUnknown;
+
+  /// No description provided for @scamTipBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'You blocked this sender earlier because of a scam warning.'**
+  String get scamTipBlocked;
+
+  /// No description provided for @scamTipNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No common scam signs were found, but stay careful with people you do not know.'**
+  String get scamTipNone;
+
+  /// No description provided for @messageScamHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning: this message looks like a scam. Do not share money or codes.'**
+  String get messageScamHigh;
+
+  /// No description provided for @messageScamMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'This message may be a scam. Check before you act.'**
+  String get messageScamMedium;
 }
 
 class _AppLocalizationsDelegate

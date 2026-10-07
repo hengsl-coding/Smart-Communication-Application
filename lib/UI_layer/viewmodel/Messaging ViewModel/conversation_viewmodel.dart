@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
+import '../../../Data_layer/repository/Scam Detection Repository/scam_detector.dart';
 import 'messaging_viewmodel.dart';
 
 /// One open conversation (Heng Siang Lun, Figure 4.5.9): the messages,
@@ -13,6 +14,7 @@ class ConversationViewModel extends ChangeNotifier {
     required this.conversation,
     required this._messaging,
     required this._voice,
+    this._riskOf = _noRisk,
   }) {
     final repository = _messaging.repository!;
     _messaging.setOpenConversation(conversation.link.linkId);
@@ -31,6 +33,20 @@ class ConversationViewModel extends ChangeNotifier {
   final Conversation conversation;
   final MessagingViewModel _messaging;
   final VoiceAssistanceViewModel _voice;
+
+  /// Scam risk of a received message (real-time protection).
+  final ScamRiskLevel? Function(ChatMessage message) _riskOf;
+  final Map<String, ScamRiskLevel?> _risks = {};
+
+  static ScamRiskLevel? _noRisk(ChatMessage message) => null;
+
+  /// Medium or High risk of a received message, worked out once.
+  ScamRiskLevel? riskOf(ChatMessage message) {
+    if (isMine(message)) return null;
+    final level = _risks.putIfAbsent(message.messageId, () => _riskOf(message));
+    return level == ScamRiskLevel.low ? null : level;
+  }
+
   late final StreamSubscription<List<ChatMessage>> _subscription;
 
   List<ChatMessage> _messagesList = const [];

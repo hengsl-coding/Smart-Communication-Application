@@ -7,6 +7,8 @@ import '../../../Data_layer/repository/Scam Detection Repository/scam_detection_
 import '../../../Data_layer/service/Screenshot Text Service/screenshot_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../Contact Management ViewModel/contact_list_viewmodel.dart';
+import '../Messaging ViewModel/messaging_viewmodel.dart';
+import '../Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 import '../Voice Command ViewModel/voice_command_viewmodel.dart';
 
 export '../../../Data_layer/repository/Scam Detection Repository/scam_detection_record.dart';
@@ -29,8 +31,12 @@ enum ScamCheckProblem {
 /// A High risk is sent to the Voice-Assisted Communication and Safety
 /// Support subsystem as a SCAM_WARNING action when voice warnings are on
 /// (FR04_13), and the primary trusted contact is offered when caregiver
-/// support is on (FR04_14). Results are advice only: nothing is blocked or
-/// done for the user.
+/// support is on (FR04_14).
+///
+/// The warning page's safety actions (Figure 4.5.8) happen only when the
+/// user chooses them: explain the warning aloud, notify linked caregivers
+/// by message, block the sender (later checks from it are High risk), and
+/// report the scam to the National Scam Response Centre (997).
 class ScamCheckViewModel extends ChangeNotifier {
   ScamCheckViewModel({
     required this._repository,
@@ -40,7 +46,13 @@ class ScamCheckViewModel extends ChangeNotifier {
     required this._userId,
     required this._profile,
     required this._strings,
+    required this._voice,
+    required this._messaging,
+    required this._dial,
   });
+
+  /// National Scam Response Centre (Malaysia).
+  static const String scamHotline = '997';
 
   final ScamDetectionRepository _repository;
   final ScreenshotTextService _screenshots;
@@ -49,6 +61,9 @@ class ScamCheckViewModel extends ChangeNotifier {
   final String? Function() _userId;
   final UserProfile? Function() _profile;
   final AppLocalizations Function() _strings;
+  final VoiceAssistanceViewModel _voice;
+  final MessagingViewModel _messaging;
+  final Future<bool> Function(String phoneNumber) _dial;
 
   bool _isBusy = false;
   ScamAnalysis? _analysis;
@@ -80,6 +95,152 @@ class ScamCheckViewModel extends ChangeNotifier {
   List<ScamDetectionRecord> get history {
     final userId = _userId();
     return userId == null ? const [] : _repository.historyFor(userId);
+  }
+
+  List<String> get blockedSenders {
+    final userId = _userId();
+    return userId == null ? const [] : _repository.blockedFor(userId);
+  }
+
+  bool get senderBlocked {
+    final sender = _record?.senderContact;
+    return sender != null && ScamDetector.isBlocked(sender, blockedSenders);
+  }
+
+  /// A sender that is not a trusted contact can be blocked.
+  bool get canBlockSender =>
+      _record?.senderContact != null &&
+      !(_analysis?.senderIsTrusted ?? false) &&
+      !senderBlocked;
+
+  /// Linked caregivers or family members can be messaged.
+  bool get canNotifyCaregivers =>
+      _messaging.isAvailable && _messaging.conversations.isNotEmpty;
+
+  bool hasDone(ScamUserAction action) =>
+      _record?.userActions.contains(action) ?? false;
+
+  /// Plain-language advice for each sign found ("ask the assistant to
+  /// explain").
+  List<String> explanation() {
+    final l10n = _strings();
+    final indicators = _record?.indicators ?? const [];
+    final tips = <String>{
+      for (final i in indicators)
+        switch (i) {
+          ScamIndicator.sensitiveDetails => l10n.scamTipSensitive,
+          ScamIndicator.moneyRequest => l10n.scamTipMoney,
+          ScamIndicator.personalInfo => l10n.scamTipSensitive,
+          ScamIndicator.urgencyOrThreat => l10n.scamTipUrgent,
+          ScamIndicator.prizeOrReward => l10n.scamTipPrize,
+          ScamIndicator.loanOrInvestment => l10n.scamTipLoan,
+          ScamIndicator.impersonation => l10n.scamTipImpersonation,
+          ScamIndicator.verifyOrClick ||
+          ScamIndicator.link ||
+          ScamIndicator.shortOrOddLink => l10n.scamTipLink,
+          ScamIndicator.unknownNumber ||
+          ScamIndicator.unknownSender ||
+          ScamIndicator.foreignNumber ||
+          ScamIndicator.hiddenNumber => l10n.scamTipUnknown,
+          ScamIndicator.blockedSender => l10n.scamTipBlocked,
+        },
+    };
+    return tips.isEmpty ? [l10n.scamTipNone] : tips.toList();
+  }
+
+  /// Reads the warning and the advice aloud.
+  Future<void> explain() async {
+    final record = _record;
+    if (record == null) return;
+    _voice.speak(
+      [record.warningText, ...explanation()].join(' '),
+      priority: SpeechPriority.scamWarning,
+    );
+    await _recordAction(ScamUserAction.explained);
+  }
+
+  /// Sends linked caregivers a message about this check. Returns how many
+  /// were told.
+  Future<int> notifyCaregivers() async {
+    final record = _record;
+    if (record == null) return 0;
+    final l10n = _strings();
+    final excerpt = record.contentText.isEmpty
+        ? (record.senderContact ?? '')
+        : record.contentText.length > 160
+        ? '${record.contentText.substring(0, 160)}…'
+        : record.contentText;
+    final sent = await _messaging.sendToAll(
+      l10n.scamCaregiverMessage(
+        switch (record.riskLevel) {
+          ScamRiskLevel.high => l10n.scamRiskHigh,
+          ScamRiskLevel.medium => l10n.scamRiskMedium,
+          ScamRiskLevel.low => l10n.scamRiskLow,
+        },
+        record.senderContact ?? l10n.scamUnknownSender,
+        excerpt,
+      ),
+    );
+    if (sent > 0) await _recordAction(ScamUserAction.caregiverNotified);
+    return sent;
+  }
+
+  Future<void> blockSender() async {
+    final userId = _userId();
+    final sender = _record?.senderContact;
+    if (userId == null || sender == null) return;
+    await _repository.block(userId, sender);
+    await _recordAction(ScamUserAction.blocked);
+  }
+
+  Future<void> unblock(String sender) async {
+    final userId = _userId();
+    if (userId == null) return;
+    await _repository.unblock(userId, sender);
+    notifyListeners();
+  }
+
+  /// Records the report and opens the dialler at 997 (the user still
+  /// decides whether to call).
+  Future<bool> report() async {
+    await _recordAction(ScamUserAction.reported);
+    return _dial(scamHotline);
+  }
+
+  Future<void> _recordAction(ScamUserAction action) async {
+    final record = _record;
+    if (record == null) return;
+    await _repository.recordAction(record.detectionId, action);
+    final userId = _userId();
+    if (userId != null) {
+      _record = _repository
+          .historyFor(userId)
+          .where((r) => r.detectionId == record.detectionId)
+          .firstOrNull;
+    }
+    notifyListeners();
+  }
+
+  /// A quick risk level for a received message, without storing anything
+  /// (real-time protection in conversations). `null` when there is too
+  /// little text.
+  ScamRiskLevel? quickRisk(String content, {String? sender}) {
+    final userId = _userId();
+    try {
+      return _repository.detector
+          .analyse(
+            content: content,
+            sender: sender,
+            blocked: userId == null ? const [] : _repository.blockedFor(userId),
+            trusted: [
+              for (final c in _contacts.contacts)
+                (name: c.name, phoneNumber: c.phoneNumber),
+            ],
+          )
+          .riskLevel;
+    } on InsufficientContentException {
+      return null;
+    }
   }
 
   /// Clears the last result when the screen opens. Does not notify: it is
@@ -153,6 +314,7 @@ class ScamCheckViewModel extends ChangeNotifier {
         content: content,
         sender: sender,
         sourceType: sourceType,
+        blocked: _repository.blockedFor(userId),
         trusted: [
           for (final c in _contacts.contacts)
             (name: c.name, phoneNumber: c.phoneNumber),

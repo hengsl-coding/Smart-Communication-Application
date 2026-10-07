@@ -1013,5 +1013,51 @@
         "type": "String"
       }
     }
+  },
+  "scamReasonBlocked": "You blocked this sender before.",
+  "scamRiskScore": "Risk score: {score} / 100",
+  "scamActionsTitle": "What would you like to do?",
+  "scamExplainButton": "Explain this to me",
+  "scamNotifyCaregiverButton": "Tell my family or caregiver",
+  "scamCaregiverNotified": "Your family or caregiver has been told",
+  "scamBlockButton": "Block this sender",
+  "scamSenderBlocked": "Sender blocked: future checks will warn you",
+  "scamReportButton": "Report to the National Scam Response Centre (997)",
+  "scamReportInfo": "If you have lost money or shared bank details, call 997 and your bank straight away. You can also check a number or account at semakmule.rmp.gov.my.",
+  "scamBlockedTitle": "Blocked senders",
+  "scamUnblockButton": "Unblock",
+  "scamUnknownSender": "an unknown sender",
+  "scamCaregiverMessage": "Scam check: {level} message from {sender}. \"{excerpt}\" Could you help me check it?",
+  "scamTipSensitive": "Banks, the police and government offices never ask for your OTP, PIN, password or IC details by message or phone.",
+  "scamTipMoney": "Do not pay or transfer money to someone you have not met or cannot confirm.",
+  "scamTipUrgent": "Scammers rush or frighten you so you do not stop to think. Take your time.",
+  "scamTipPrize": "You cannot win a prize you never entered, and real prizes never ask for a fee.",
+  "scamTipLoan": "Easy loans, high returns and well-paid home jobs that ask for money first are common scams.",
+  "scamTipImpersonation": "Call the bank, courier or agency on the number on their official website or your card, not the number in the message.",
+  "scamTipLink": "Do not tap links in unexpected messages. Open the official app or website yourself.",
+  "scamTipUnknown": "This sender is not in your trusted contacts. Check with family before you reply.",
+  "scamTipBlocked": "You blocked this sender earlier because of a scam warning.",
+  "scamTipNone": "No common scam signs were found, but stay careful with people you do not know.",
+  "messageScamHigh": "Warning: this message looks like a scam. Do not share money or codes.",
+  "messageScamMedium": "This message may be a scam. Check before you act.",
+  "@scamRiskScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "@scamCaregiverMessage": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "sender": {
+        "type": "String"
+      },
+      "excerpt": {
+        "type": "String"
+      }
+    }
   }
 }

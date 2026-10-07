@@ -1741,4 +1741,103 @@ class AppLocalizationsMs extends AppLocalizations {
   String newMessageSpoken(String name, String text) {
     return 'Mesej daripada $name: $text';
   }
+
+  @override
+  String get scamReasonBlocked =>
+      'Anda telah menyekat pengirim ini sebelum ini.';
+
+  @override
+  String scamRiskScore(int score) {
+    return 'Skor risiko: $score / 100';
+  }
+
+  @override
+  String get scamActionsTitle => 'Apa yang anda mahu lakukan?';
+
+  @override
+  String get scamExplainButton => 'Terangkan kepada saya';
+
+  @override
+  String get scamNotifyCaregiverButton => 'Beritahu keluarga atau penjaga saya';
+
+  @override
+  String get scamCaregiverNotified =>
+      'Keluarga atau penjaga anda telah diberitahu';
+
+  @override
+  String get scamBlockButton => 'Sekat pengirim ini';
+
+  @override
+  String get scamSenderBlocked =>
+      'Pengirim disekat: semakan akan datang akan memberi amaran';
+
+  @override
+  String get scamReportButton =>
+      'Lapor kepada Pusat Respons Scam Kebangsaan (997)';
+
+  @override
+  String get scamReportInfo =>
+      'Jika anda telah kehilangan wang atau berkongsi butiran bank, telefon 997 dan bank anda dengan segera. Anda juga boleh menyemak nombor atau akaun di semakmule.rmp.gov.my.';
+
+  @override
+  String get scamBlockedTitle => 'Pengirim disekat';
+
+  @override
+  String get scamUnblockButton => 'Nyahsekat';
+
+  @override
+  String get scamUnknownSender => 'pengirim yang tidak diketahui';
+
+  @override
+  String scamCaregiverMessage(String level, String sender, String excerpt) {
+    return 'Semakan penipuan: mesej $level daripada $sender. \"$excerpt\" Boleh tolong saya semak?';
+  }
+
+  @override
+  String get scamTipSensitive =>
+      'Bank, polis dan pejabat kerajaan tidak pernah meminta OTP, PIN, kata laluan atau butiran IC anda melalui mesej atau telefon.';
+
+  @override
+  String get scamTipMoney =>
+      'Jangan bayar atau pindahkan wang kepada orang yang anda tidak kenal atau tidak dapat disahkan.';
+
+  @override
+  String get scamTipUrgent =>
+      'Penipu mendesak atau menakutkan anda supaya anda tidak berfikir. Ambil masa anda.';
+
+  @override
+  String get scamTipPrize =>
+      'Anda tidak boleh memenangi hadiah yang anda tidak sertai, dan hadiah sebenar tidak meminta bayaran.';
+
+  @override
+  String get scamTipLoan =>
+      'Pinjaman mudah, pulangan tinggi dan kerja dari rumah bergaji tinggi yang meminta wang dahulu ialah penipuan biasa.';
+
+  @override
+  String get scamTipImpersonation =>
+      'Telefon bank, kurier atau agensi melalui nombor di laman web rasmi atau kad anda, bukan nombor dalam mesej.';
+
+  @override
+  String get scamTipLink =>
+      'Jangan tekan pautan dalam mesej yang tidak dijangka. Buka sendiri aplikasi atau laman web rasmi.';
+
+  @override
+  String get scamTipUnknown =>
+      'Pengirim ini bukan kenalan dipercayai anda. Semak dengan keluarga sebelum membalas.';
+
+  @override
+  String get scamTipBlocked =>
+      'Anda telah menyekat pengirim ini kerana amaran penipuan sebelum ini.';
+
+  @override
+  String get scamTipNone =>
+      'Tiada tanda penipuan biasa ditemui, tetapi berhati-hati dengan orang yang anda tidak kenal.';
+
+  @override
+  String get messageScamHigh =>
+      'Amaran: mesej ini kelihatan seperti penipuan. Jangan berikan wang atau kod.';
+
+  @override
+  String get messageScamMedium =>
+      'Mesej ini mungkin penipuan. Semak sebelum bertindak.';
 }

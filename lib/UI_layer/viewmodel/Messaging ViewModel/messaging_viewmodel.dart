@@ -147,6 +147,29 @@ class MessagingViewModel extends ChangeNotifier {
     _seen.clear();
   }
 
+  /// Sends [text] to everyone the user is linked to (e.g. "notify my
+  /// caregiver" from the scam warning). Returns how many received it.
+  Future<int> sendToAll(String text) async {
+    final messages = _messages;
+    final userId = _userId;
+    if (messages == null || userId == null) return 0;
+    var sent = 0;
+    for (final link in _accepted) {
+      try {
+        await messages.send(
+          link,
+          senderUserId: userId,
+          senderName: _userName,
+          text: text,
+        );
+        sent++;
+      } on MessageException catch (e) {
+        debugPrint('Could not notify ${link.linkId}: $e');
+      }
+    }
+    return sent;
+  }
+
   /// Tells the ViewModel which conversation is on screen (or none).
   void setOpenConversation(String? linkId) => _openLinkId = linkId;
 

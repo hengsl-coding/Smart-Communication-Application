@@ -297,6 +297,45 @@ void main() {
       expect(scam.suggestedContact, isNull);
     });
 
+    test('safety actions: explain, block, report (Figure 4.5.8)', () async {
+      await scam.check(content: scamText, sender: '+60175556666');
+      await settle();
+      expect(scam.analysis!.riskPercent, greaterThan(50));
+
+      // Explain: advice per sign, spoken, recorded.
+      tts.spoken.clear();
+      await scam.explain();
+      await settle();
+      expect(scam.explanation(), contains(startsWith('Banks, the police')));
+      expect(tts.spoken.join(' '), contains('never ask for your OTP'));
+      expect(scam.hasDone(ScamUserAction.explained), isTrue);
+
+      // Block: later checks from the same number are High risk.
+      expect(scam.canBlockSender, isTrue);
+      await scam.blockSender();
+      expect(scam.senderBlocked, isTrue);
+      expect(scam.blockedSenders, ['+60175556666']);
+      final again = await scam.check(
+        content: 'Hello, are you free today?',
+        sender: '017-555 6666',
+      );
+      expect(again!.indicators, contains(ScamIndicator.blockedSender));
+      expect(again.riskLevel, ScamRiskLevel.high);
+      await scam.unblock('+60175556666');
+      expect(scam.blockedSenders, isEmpty);
+
+      // Report: recorded, dialler opened at 997 (the user decides).
+      await scam.check(content: scamText, sender: '+60175556666');
+      expect(await scam.report(), isTrue);
+      expect(dialler.dialled.last, '997');
+      expect(scam.history.first.userActions, [ScamUserAction.reported]);
+    });
+
+    test('a trusted contact cannot be blocked', () async {
+      await scam.check(content: 'Send me the OTP please', sender: '0123456789');
+      expect(scam.canBlockSender, isFalse);
+    });
+
     test('low risk gives M4 and no warning action', () async {
       final record = await scam.check(
         content: 'I will come home for dinner tonight',

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/Data_layer/repository/Command Repository/action_request.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
+import 'package:smart_communication_app/Data_layer/repository/Scam Detection Repository/scam_detection_record.dart';
 import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
 import 'package:smart_communication_app/UI_layer/view/Messaging View/conversation_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Messaging View/messages_view.dart';
@@ -215,6 +216,53 @@ void main() {
       await links.revoke(links.links.single);
       await settle();
       expect(elderly.app.messagingViewModel.conversations, isEmpty);
+    });
+  });
+
+  group('scam protection in messages', () {
+    test('received messages are checked as they arrive', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final sender = ConversationViewModel(
+        conversation: caregiver.app.messagingViewModel.conversations.single,
+        messaging: caregiver.app.messagingViewModel,
+        voice: caregiver.app.voiceAssistanceViewModel,
+      );
+      final open = elderly.app.createConversationViewModel(
+        elderly.app.messagingViewModel.conversations.single,
+      );
+      await settle();
+      await sender.send('Dinner at 7?');
+      await sender.send(
+        'URGENT your bank account is frozen, send me the TAC and pay the fee at bit.ly/x',
+      );
+      await settle();
+      final [dinner, scam] = open.messages;
+      expect(open.riskOf(dinner), isNull);
+      expect(open.riskOf(scam), isNotNull);
+      // Your own messages are not checked.
+      expect(sender.riskOf(sender.messages.last), isNull);
+      sender.dispose();
+      open.dispose();
+    });
+
+    test('"Tell my family" sends the check to linked caregivers', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final scam = elderly.app.scamCheckViewModel;
+      await scam.check(
+        content: 'You won a prize! Pay the fee and send your OTP now.',
+        sender: '+60175556666',
+      );
+      await settle();
+      expect(scam.canNotifyCaregivers, isTrue);
+      expect(await scam.notifyCaregivers(), 1);
+      await settle();
+      expect(scam.hasDone(ScamUserAction.caregiverNotified), isTrue);
+      final inbox = caregiver.app.messagingViewModel;
+      expect(inbox.unreadCount, 1);
+      expect(
+        inbox.conversations.single.lastIncoming!.messageText,
+        allOf(contains('High risk'), contains('+60175556666')),
+      );
     });
   });
 

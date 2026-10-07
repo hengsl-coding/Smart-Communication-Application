@@ -5,6 +5,19 @@ import 'scam_detector.dart';
 
 export 'scam_detector.dart';
 
+/// Safety actions offered on the scam warning page (Figure 4.5.8). None
+/// happens unless the user chooses it.
+enum ScamUserAction {
+  explained('EXPLAINED'),
+  caregiverNotified('CAREGIVER_NOTIFIED'),
+  blocked('SENDER_BLOCKED'),
+  reported('REPORTED');
+
+  const ScamUserAction(this.code);
+
+  final String code;
+}
+
 /// One stored check (the `ScamDetectionRecord` entity, FR04_10).
 class ScamDetectionRecord {
   const ScamDetectionRecord({
@@ -19,6 +32,7 @@ class ScamDetectionRecord {
     required this.createdAt,
     this.senderContact,
     this.matchedCategory,
+    this.userActions = const [],
   });
 
   factory ScamDetectionRecord.fromMap(Map<String, dynamic> map) =>
@@ -42,6 +56,10 @@ class ScamDetectionRecord {
             ...ScamIndicator.values.where((i) => i.code == code),
         ],
         warningText: map['warningText'] as String? ?? '',
+        userActions: [
+          for (final a in (map['userActions'] as List? ?? const []))
+            ...ScamUserAction.values.where((u) => u.code == a),
+        ],
         createdAt:
             DateTime.tryParse(map['createdAt'] as String? ?? '') ??
             DateTime(2000),
@@ -59,6 +77,9 @@ class ScamDetectionRecord {
   final String warningText;
   final DateTime createdAt;
 
+  /// What the user chose to do about it (Figure 4.5.8).
+  final List<ScamUserAction> userActions;
+
   Map<String, dynamic> toMap() => {
     'detectionId': detectionId,
     'userId': userId,
@@ -70,6 +91,7 @@ class ScamDetectionRecord {
     'matchedCategory': matchedCategory,
     'indicators': [for (final i in indicators) i.code],
     'warningText': warningText,
+    'userActions': [for (final a in userActions) a.code],
     'createdAt': createdAt.toIso8601String(),
   };
 }
@@ -91,6 +113,7 @@ class ScamDetectionRepository {
   final DateTime Function() _clock;
 
   static const String collection = 'scam_detection_records';
+  static const String blockedCollection = 'blocked_senders';
 
   /// Most records kept per user on the phone.
   static const int _maxRecords = 100;
@@ -132,6 +155,50 @@ class ScamDetectionRepository {
       record.toMap(),
     ]);
     return record;
+  }
+
+  /// Records that the user chose [action] for [detectionId].
+  Future<void> recordAction(String detectionId, ScamUserAction action) =>
+      localDatabaseService.setCollection(collection, [
+        for (final r in localDatabaseService.getCollection(collection))
+          if (r['detectionId'] == detectionId)
+            {
+              ...r,
+              'userActions': {
+                ...(r['userActions'] as List? ?? const []),
+                action.code,
+              }.toList(),
+            }
+          else
+            r,
+      ]);
+
+  /// Senders the user blocked (phone numbers or names).
+  List<String> blockedFor(String userId) => [
+    for (final b in localDatabaseService.getCollection(blockedCollection))
+      if (b['userId'] == userId) b['sender'] as String,
+  ];
+
+  Future<void> block(String userId, String sender) async {
+    if (ScamDetector.isBlocked(sender, blockedFor(userId))) return;
+    await localDatabaseService.setCollection(blockedCollection, [
+      ...localDatabaseService.getCollection(blockedCollection),
+      {
+        'blockId': _uuid.v4(),
+        'userId': userId,
+        'sender': sender.trim(),
+        'senderKey': ScamDetector.senderKey(sender),
+        'createdAt': _clock().toIso8601String(),
+      },
+    ]);
+  }
+
+  Future<void> unblock(String userId, String sender) {
+    final key = ScamDetector.senderKey(sender);
+    return localDatabaseService.setCollection(blockedCollection, [
+      for (final b in localDatabaseService.getCollection(blockedCollection))
+        if (b['userId'] != userId || b['senderKey'] != key) b,
+    ]);
   }
 
   /// The user's checks, newest first.
