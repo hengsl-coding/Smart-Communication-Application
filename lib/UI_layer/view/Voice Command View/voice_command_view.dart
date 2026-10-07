@@ -22,11 +22,12 @@ import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import '../Smart Reminder View/reminder_list_view.dart';
 import '../Shared Widgets/feature_widgets.dart';
 
-/// Opens the voice assistant unless it is already showing.
-void openVoiceCommandView(NavigatorState navigator) {
+/// Opens the voice assistant unless it is already showing. [say] runs a
+/// phrase straight away, as if the user had said it (voice tip cards).
+void openVoiceCommandView(NavigatorState navigator, {String? say}) {
   if (VoiceCommandView._isOpen) return;
   navigator.push(
-    MaterialPageRoute<void>(builder: (_) => const VoiceCommandView()),
+    MaterialPageRoute<void>(builder: (_) => VoiceCommandView(say: say)),
   );
 }
 
@@ -34,7 +35,10 @@ void openVoiceCommandView(NavigatorState navigator) {
 /// AI subsystem; until it is integrated the user types or picks what they
 /// would say, and the simulated AI subsystem turns it into an action.
 class VoiceCommandView extends StatefulWidget {
-  const VoiceCommandView({super.key});
+  const VoiceCommandView({super.key, this.say});
+
+  /// A phrase to run as soon as the screen opens.
+  final String? say;
 
   static bool _isOpen = false;
 
@@ -51,6 +55,12 @@ class _VoiceCommandViewState extends State<VoiceCommandView> {
     VoiceCommandView._isOpen = true;
     context.read<VoiceCommandViewModel>().reset();
     context.read<SpeechInputViewModel>().clearResult();
+    final say = widget.say;
+    if (say != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _submit(say);
+      });
+    }
   }
 
   @override

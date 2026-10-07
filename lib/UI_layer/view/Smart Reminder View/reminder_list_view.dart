@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../Shared Widgets/voice_tip_card.dart';
+
 import '../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
@@ -61,6 +63,8 @@ class ReminderListView extends StatelessWidget {
                   ),
                 for (final category in ReminderCategory.values)
                   ..._section(context, viewModel, category, reminders),
+                const SizedBox(height: 16),
+                VoiceTipCard(phrase: l10n.exampleCreateReminder),
               ],
             ),
     );

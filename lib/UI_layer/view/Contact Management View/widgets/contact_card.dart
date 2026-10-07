@@ -42,75 +42,106 @@ class ContactCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final textTheme = Theme.of(context).textTheme;
     final link = this.link;
     final isLinked = link != null && (link.isAccepted || link.isPending);
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
     return Card(
+      // The primary contact (called first in an emergency) stands out.
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+        side: contact.isPrimary
+            ? const BorderSide(color: AppTheme.sosRed, width: 2)
+            : BorderSide.none,
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                if (contact.isPrimary)
+                  _Badge(
+                    l10n.primaryBadge,
+                    Icons.star_rounded,
+                    AppTheme.sosRed,
+                  ),
+                if (contact.isEmergencyContact)
+                  _Badge(
+                    l10n.emergencyBadge,
+                    Icons.emergency_rounded,
+                    const Color(0xFFB23A00),
+                  ),
+                // A phone-only contact can be called but gets no app alerts.
+                if (link != null && link.isAccepted)
+                  _Badge(
+                    l10n.caregiverLinkedBadge,
+                    Icons.notifications_active_rounded,
+                    AppTheme.safeGreen,
+                  )
+                else if (link != null && link.isPending)
+                  _Badge(
+                    l10n.invitationPendingBadge,
+                    Icons.hourglass_top_rounded,
+                    AppTheme.mutedText,
+                  )
+                else
+                  _Badge(
+                    l10n.phoneOnlyBadge,
+                    Icons.phone_rounded,
+                    AppTheme.mutedText,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
             Row(
               children: [
                 InitialAvatar(
                   name: contact.name,
-                  color: AppTheme.contacts.accent,
+                  color: AppTheme.navy,
+                  radius: 30,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(contact.name, style: textTheme.titleMedium),
-                      const SizedBox(height: 2),
                       Text(
-                        '${contact.relationshipLabel} • ${contact.phoneNumber}',
-                        style: textTheme.bodyMedium,
+                        contact.name,
+                        style: const TextStyle(
+                          fontFamily: AppTheme.displayFont,
+                          color: AppTheme.navy,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        contact.relationshipLabel,
+                        style: const TextStyle(
+                          color: AppTheme.mutedText,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        contact.phoneNumber,
+                        style: const TextStyle(
+                          color: AppTheme.mutedText,
+                          fontSize: 17,
+                        ),
                       ),
                     ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                if (contact.isPrimary)
-                  _Badge(l10n.primaryBadge, Icons.star, AppTheme.sosRed),
-                if (contact.isEmergencyContact)
-                  _Badge(
-                    l10n.emergencyBadge,
-                    Icons.emergency,
-                    Colors.deepOrange.shade900,
-                  ),
-                // A phone-only contact can be called but gets no app alerts.
-                if (link != null && link.isAccepted)
-                  _Badge(
-                    l10n.caregiverLinkedBadge,
-                    Icons.notifications_active,
-                    AppTheme.safeGreen,
-                  )
-                else if (link != null && link.isPending)
-                  _Badge(
-                    l10n.invitationPendingBadge,
-                    Icons.hourglass_top,
-                    Colors.blueGrey.shade700,
-                  )
-                else
-                  _Badge(
-                    l10n.phoneOnlyBadge,
-                    Icons.phone,
-                    Colors.blueGrey.shade700,
-                  ),
-              ],
-            ),
             if (link != null &&
                 link.isAccepted &&
                 onAlertPreferencesChanged != null) ...[
+              const SizedBox(height: 4),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(l10n.emergencyAlertsSwitch),
@@ -126,54 +157,78 @@ class ContactCard extends StatelessWidget {
                     onAlertPreferencesChanged!(safeZoneAlerts: value),
               ),
             ],
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: onCall,
-              icon: const Icon(Icons.call),
-              label: Text(l10n.callButton),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.safeGreen,
-                minimumSize: const Size.fromHeight(56),
-              ),
+            const SizedBox(height: 14),
+            // The main actions, as in the design: Call and Edit (stacked
+            // when the text is very large).
+            Flex(
+              direction: largeText ? Axis.vertical : Axis.horizontal,
+              crossAxisAlignment: largeText
+                  ? CrossAxisAlignment.stretch
+                  : CrossAxisAlignment.center,
+              children: [
+                _MaybeExpanded(
+                  expand: !largeText,
+                  flex: 3,
+                  child: FilledButton.icon(
+                    onPressed: onCall,
+                    icon: const Icon(Icons.call_rounded),
+                    label: Text(l10n.callButton),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppTheme.safeGreen,
+                      minimumSize: const Size.fromHeight(60),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10, height: 10),
+                _MaybeExpanded(
+                  expand: !largeText,
+                  flex: 2,
+                  child: OutlinedButton.icon(
+                    onPressed: onEdit,
+                    icon: const Icon(Icons.edit_rounded),
+                    label: Text(l10n.editButton),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(60),
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 8),
+            // Less frequent actions, lighter so they do not compete.
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: 4,
+              runSpacing: 0,
               children: [
-                OutlinedButton.icon(
+                _SmallAction(
+                  icon: Icons.volume_up_rounded,
+                  label: l10n.readNameButton,
                   onPressed: onReadName,
-                  icon: const Icon(Icons.volume_up),
-                  label: Text(l10n.readNameButton),
-                ),
-                OutlinedButton.icon(
-                  onPressed: onEdit,
-                  icon: const Icon(Icons.edit),
-                  label: Text(l10n.editButton),
                 ),
                 if (!contact.isPrimary)
-                  OutlinedButton.icon(
+                  _SmallAction(
+                    icon: Icons.star_outline_rounded,
+                    label: l10n.setPrimaryButton,
                     onPressed: onSetPrimary,
-                    icon: const Icon(Icons.star_outline),
-                    label: Text(l10n.setPrimaryButton),
                   ),
-                OutlinedButton.icon(
-                  onPressed: onRemove,
-                  icon: const Icon(Icons.delete_outline),
-                  label: Text(l10n.removeButton),
-                ),
                 if (onLinkCaregiver != null && !isLinked)
-                  OutlinedButton.icon(
-                    onPressed: onLinkCaregiver,
-                    icon: const Icon(Icons.link),
-                    label: Text(l10n.linkCaregiverButton),
+                  _SmallAction(
+                    icon: Icons.link_rounded,
+                    label: l10n.linkCaregiverButton,
+                    onPressed: onLinkCaregiver!,
                   ),
                 if (onRevokeLink != null && isLinked)
-                  OutlinedButton.icon(
-                    onPressed: onRevokeLink,
-                    icon: const Icon(Icons.link_off),
-                    label: Text(l10n.revokeLinkButton),
+                  _SmallAction(
+                    icon: Icons.link_off_rounded,
+                    label: l10n.revokeLinkButton,
+                    onPressed: onRevokeLink!,
                   ),
+                _SmallAction(
+                  icon: Icons.delete_outline_rounded,
+                  label: l10n.removeButton,
+                  onPressed: onRemove,
+                  color: AppTheme.sosRed,
+                ),
               ],
             ),
           ],
@@ -183,6 +238,29 @@ class ContactCard extends StatelessWidget {
   }
 }
 
+class _SmallAction extends StatelessWidget {
+  const _SmallAction({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.color = AppTheme.navy,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+    onPressed: onPressed,
+    icon: Icon(icon, color: color),
+    label: Text(label, style: TextStyle(color: color, fontSize: 17)),
+    style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+  );
+}
+
+/// Soft pill (design: tinted background, coloured text).
 class _Badge extends StatelessWidget {
   const _Badge(this.label, this.icon, this.color);
 
@@ -191,14 +269,45 @@ class _Badge extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Chip(
-    avatar: Icon(icon, size: 18, color: Colors.white),
-    label: Text(
-      label,
-      style: const TextStyle(color: Colors.white, fontSize: 16),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(999),
     ),
-    backgroundColor: color,
-    side: BorderSide.none,
-    visualDensity: VisualDensity.compact,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ],
+    ),
   );
+}
+
+/// [Expanded] in a row, as-is in a column.
+class _MaybeExpanded extends StatelessWidget {
+  const _MaybeExpanded({
+    required this.expand,
+    required this.flex,
+    required this.child,
+  });
+
+  final bool expand;
+  final int flex;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      expand ? Expanded(flex: flex, child: child) : child;
 }

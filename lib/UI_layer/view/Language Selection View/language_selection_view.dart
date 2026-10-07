@@ -60,6 +60,7 @@ class _LanguageSelectionViewState extends State<LanguageSelectionView> {
                           l10n.appTitle,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
+                            fontFamily: AppTheme.displayFont,
                             color: Colors.white,
                             fontSize: 24,
                             fontWeight: FontWeight.w800,
@@ -98,6 +99,7 @@ class _LanguageSelectionViewState extends State<LanguageSelectionView> {
                             'Choose your language / Pilih bahasa anda',
                             textAlign: TextAlign.center,
                             style: TextStyle(
+                              fontFamily: AppTheme.displayFont,
                               color: AppTheme.navy,
                               fontSize: 26,
                               height: 1.2,
@@ -237,6 +239,7 @@ class _LanguageOption extends StatelessWidget {
                         Text(
                           label,
                           style: const TextStyle(
+                            fontFamily: AppTheme.displayFont,
                             color: AppTheme.navy,
                             fontSize: 20,
                             fontWeight: FontWeight.w800,

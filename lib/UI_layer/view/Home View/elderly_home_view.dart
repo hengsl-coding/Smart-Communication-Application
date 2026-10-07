@@ -259,6 +259,7 @@ class _ChatsTab extends StatelessWidget {
                           child: Text(
                             name,
                             style: const TextStyle(
+                              fontFamily: AppTheme.displayFont,
                               color: Colors.white,
                               fontSize: 28,
                               fontWeight: FontWeight.w800,

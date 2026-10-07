@@ -102,6 +102,10 @@ abstract final class AppTheme {
 
   /// [highContrast] (Profile & Accessibility) uses the strongest contrast
   /// level of the colour scheme and visible outlines.
+  /// Design fonts: Nunito for body text, DM Sans for headings.
+  static const String bodyFont = 'Nunito';
+  static const String displayFont = 'DMSans';
+
   static ThemeData light({bool highContrast = false}) {
     final scheme =
         ColorScheme.fromSeed(
@@ -124,8 +128,14 @@ abstract final class AppTheme {
           surfaceContainer: surface,
           surfaceContainerHighest: const Color(0xFFE8ECF0),
         );
-    final base = ThemeData(colorScheme: scheme, useMaterial3: true);
+    final base = ThemeData(
+      colorScheme: scheme,
+      useMaterial3: true,
+      fontFamily: bodyFont,
+    );
     final text = base.textTheme.apply(bodyColor: navy, displayColor: navy);
+    TextStyle? display(TextStyle? style) =>
+        style?.copyWith(fontFamily: displayFont);
     final outline = BorderSide(
       color: highContrast ? navy : Colors.transparent,
       width: highContrast ? 2 : 0,
@@ -136,22 +146,20 @@ abstract final class AppTheme {
     return base.copyWith(
       scaffoldBackgroundColor: highContrast ? Colors.white : surface,
       textTheme: text.copyWith(
-        headlineMedium: text.headlineMedium?.copyWith(
+        displaySmall: display(text.displaySmall),
+        headlineLarge: display(text.headlineLarge),
+        headlineMedium: display(text.headlineMedium)?.copyWith(
           fontSize: 28,
           fontWeight: FontWeight.w800,
           letterSpacing: -0.3,
         ),
-        headlineSmall: text.headlineSmall?.copyWith(
-          fontSize: 26,
-          fontWeight: FontWeight.w800,
-        ),
+        headlineSmall: display(text.headlineSmall)
+            ?.copyWith(fontSize: 26, fontWeight: FontWeight.w800),
         bodyLarge: text.bodyLarge?.copyWith(fontSize: 19),
         bodyMedium: text.bodyMedium?.copyWith(fontSize: 17),
         bodySmall: text.bodySmall?.copyWith(fontSize: 16),
-        titleLarge: text.titleLarge?.copyWith(
-          fontSize: 24,
-          fontWeight: FontWeight.w800,
-        ),
+        titleLarge: display(text.titleLarge)
+            ?.copyWith(fontSize: 24, fontWeight: FontWeight.w800),
         titleMedium: text.titleMedium?.copyWith(
           fontSize: 19,
           fontWeight: FontWeight.w700,
@@ -171,6 +179,7 @@ abstract final class AppTheme {
         iconTheme: IconThemeData(color: Colors.white, size: 28),
         actionsIconTheme: IconThemeData(color: Colors.white, size: 28),
         titleTextStyle: TextStyle(
+          fontFamily: displayFont,
           fontSize: 22,
           fontWeight: FontWeight.w800,
           color: Colors.white,
@@ -221,6 +230,8 @@ abstract final class AppTheme {
         style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: highContrast ? navy : tealDark,
+        foregroundColor: Colors.white,
         shape: rounded(radius),
         extendedTextStyle: _buttonText,
       ),

@@ -74,6 +74,7 @@ class FeatureTile extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
+                    fontFamily: AppTheme.displayFont,
                     fontSize: 20,
                     height: 1.15,
                     fontWeight: FontWeight.w800,

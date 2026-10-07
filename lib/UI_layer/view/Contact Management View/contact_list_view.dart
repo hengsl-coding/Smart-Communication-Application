@@ -12,6 +12,7 @@ import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
 import '../Caregiver Link View/link_caregiver_view.dart';
 import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
+import '../Shared Widgets/voice_tip_card.dart';
 import 'contact_form_view.dart';
 import 'widgets/contact_card.dart';
 
@@ -52,10 +53,14 @@ class ContactListView extends StatelessWidget {
               ],
             )
           : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-              itemCount: viewModel.contacts.length,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+              // The last item teaches the voice command for calling.
+              itemCount: viewModel.contacts.length + 1,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
+                if (index == viewModel.contacts.length) {
+                  return VoiceTipCard(phrase: l10n.exampleCallDaughter);
+                }
                 final contact = viewModel.contacts[index];
                 final link = links.linkFor(contact);
                 return ContactCard(

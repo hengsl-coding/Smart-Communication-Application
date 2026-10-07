@@ -92,6 +92,7 @@ class VoiceCommandBar extends StatelessWidget {
                               context.l10n.voiceCommandButton,
                               textAlign: TextAlign.center,
                               style: TextStyle(
+                                fontFamily: AppTheme.displayFont,
                                 color: scheme.onPrimary,
                                 fontSize: 22,
                                 fontWeight: FontWeight.w800,

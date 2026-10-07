@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app_theme.dart';
 import '../../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../../../../l10n/l10n_extensions.dart';
 import '../reminder_text.dart';
@@ -31,6 +32,7 @@ class ReminderCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final color = ReminderText.color(reminder.category);
     final next = nextTrigger;
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
     return Card(
       child: Padding(
@@ -46,7 +48,15 @@ class ReminderCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: Text(reminder.title, style: textTheme.titleMedium),
+                  child: Text(
+                    reminder.title,
+                    style: const TextStyle(
+                      fontFamily: AppTheme.displayFont,
+                      color: AppTheme.navy,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
                 Semantics(
                   label: l10n.reminderActiveLabel,
@@ -64,37 +74,84 @@ class ReminderCard extends StatelessWidget {
               ReminderText.schedule(context, reminder),
               style: textTheme.bodyMedium,
             ),
-            const SizedBox(height: 4),
-            Text(
-              !reminder.isActive
-                  ? l10n.reminderOffBadge
-                  : next == null
-                  ? l10n.reminderFinished
-                  : l10n.nextAt(ReminderText.when(context, next)),
-              style: textTheme.bodyLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: reminder.isActive ? color : null,
+            const SizedBox(height: 8),
+            // Next time as a pill, in the category colour.
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: reminder.isActive
+                    ? color.withValues(alpha: 0.1)
+                    : AppTheme.surface,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    reminder.isActive
+                        ? Icons.schedule_rounded
+                        : Icons.notifications_off_rounded,
+                    size: 20,
+                    color: reminder.isActive ? color : AppTheme.mutedText,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      !reminder.isActive
+                          ? l10n.reminderOffBadge
+                          : next == null
+                          ? l10n.reminderFinished
+                          : l10n.nextAt(ReminderText.when(context, next)),
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: reminder.isActive ? color : AppTheme.mutedText,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            const SizedBox(height: 14),
+            // Design: three tinted buttons in a row (stacked when the text
+            // is very large).
+            Flex(
+              direction: largeText ? Axis.vertical : Axis.horizontal,
+              crossAxisAlignment: largeText
+                  ? CrossAxisAlignment.stretch
+                  : CrossAxisAlignment.center,
               children: [
-                OutlinedButton.icon(
-                  onPressed: onReadAloud,
-                  icon: const Icon(Icons.volume_up),
-                  label: Text(l10n.readAloudButton),
+                _grow(
+                  largeText,
+                  _TintedAction(
+                    icon: Icons.volume_up_rounded,
+                    label: l10n.readAloudButton,
+                    color: AppTheme.navy,
+                    background: AppTheme.indigoSurface,
+                    onPressed: onReadAloud,
+                  ),
                 ),
-                OutlinedButton.icon(
-                  onPressed: onEdit,
-                  icon: const Icon(Icons.edit),
-                  label: Text(l10n.editButton),
+                const SizedBox(width: 8, height: 8),
+                _grow(
+                  largeText,
+                  _TintedAction(
+                    icon: Icons.edit_rounded,
+                    label: l10n.editButton,
+                    color: const Color(0xFFB45309),
+                    background: AppTheme.orangeSurface,
+                    onPressed: onEdit,
+                  ),
                 ),
-                OutlinedButton.icon(
-                  onPressed: onDelete,
-                  icon: const Icon(Icons.delete_outline),
-                  label: Text(l10n.deleteButton),
+                const SizedBox(width: 8, height: 8),
+                _grow(
+                  largeText,
+                  _TintedAction(
+                    icon: Icons.delete_outline_rounded,
+                    label: l10n.deleteButton,
+                    color: AppTheme.sosRed,
+                    background: AppTheme.sosSurface,
+                    onPressed: onDelete,
+                  ),
                 ),
               ],
             ),
@@ -104,3 +161,58 @@ class ReminderCard extends StatelessWidget {
     );
   }
 }
+
+class _TintedAction extends StatelessWidget {
+  const _TintedAction({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.background,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final Color background;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(14);
+    return Material(
+      color: background,
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: color, size: 26),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// [Expanded] in a row, as-is when stacked.
+Widget _grow(bool stacked, Widget child) =>
+    stacked ? child : Expanded(child: child);

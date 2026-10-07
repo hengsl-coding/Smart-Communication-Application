@@ -44,6 +44,7 @@ class CaregiverHomeView extends StatelessWidget {
         child: Text(
           text,
           style: const TextStyle(
+            fontFamily: AppTheme.displayFont,
             color: AppTheme.navy,
             fontSize: 20,
             fontWeight: FontWeight.w800,
@@ -79,6 +80,7 @@ class CaregiverHomeView extends StatelessWidget {
                         child: Text(
                           user?.name ?? '',
                           style: const TextStyle(
+                            fontFamily: AppTheme.displayFont,
                             color: Colors.white,
                             fontSize: 28,
                             fontWeight: FontWeight.w800,
@@ -442,6 +444,7 @@ class _LinkedElderlyCard extends StatelessWidget {
                       Text(
                         link.elderlyName,
                         style: const TextStyle(
+                          fontFamily: AppTheme.displayFont,
                           color: AppTheme.navy,
                           fontSize: 20,
                           fontWeight: FontWeight.w800,

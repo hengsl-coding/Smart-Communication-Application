@@ -52,6 +52,7 @@ class BrandHeader extends StatelessWidget {
             child: Text(
               title,
               style: const TextStyle(
+                fontFamily: AppTheme.displayFont,
                 color: Colors.white,
                 fontSize: 30,
                 height: 1.2,

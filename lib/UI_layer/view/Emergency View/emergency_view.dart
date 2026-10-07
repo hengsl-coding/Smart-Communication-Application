@@ -174,6 +174,7 @@ class _PossibleFallScreen extends StatelessWidget {
                                       child: Text(
                                         '$seconds',
                                         style: const TextStyle(
+                                          fontFamily: AppTheme.displayFont,
                                           color: onRed,
                                           fontSize: 26,
                                           fontWeight: FontWeight.w900,
@@ -260,6 +261,7 @@ class _PossibleFallScreen extends StatelessWidget {
                         ),
                       ),
                       textStyle: const TextStyle(
+                        fontFamily: AppTheme.displayFont,
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
                       ),
@@ -288,6 +290,7 @@ class _PossibleFallScreen extends StatelessWidget {
                         ),
                       ),
                       textStyle: const TextStyle(
+                        fontFamily: AppTheme.displayFont,
                         fontSize: 21,
                         fontWeight: FontWeight.w900,
                       ),
@@ -606,7 +609,11 @@ class _CallButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: AppTheme.safeGreen,
         minimumSize: const Size.fromHeight(80),
-        textStyle: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(
+          fontFamily: AppTheme.displayFont,
+          fontSize: 24,
+          fontWeight: FontWeight.w700,
+        ),
       ),
       onPressed: call,
       icon: const Icon(Icons.call, size: 32),

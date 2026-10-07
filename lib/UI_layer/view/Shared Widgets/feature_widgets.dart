@@ -79,6 +79,7 @@ class FeatureBanner extends StatelessWidget {
                   Text(
                     title!,
                     style: TextStyle(
+                      fontFamily: AppTheme.displayFont,
                       fontSize: 21,
                       fontWeight: FontWeight.w800,
                       color: foreground,
