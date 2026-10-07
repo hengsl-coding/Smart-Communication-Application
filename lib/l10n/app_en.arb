@@ -965,5 +965,53 @@
       }
     }
   },
-  "scamReasonPersonal": "It asks for personal details such as your name, address or birth date."
+  "scamReasonPersonal": "It asks for personal details such as your name, address or birth date.",
+  "tileMessages": "Messages",
+  "messagesTitle": "Messages",
+  "unreadMessages": "{count, plural, =1{1 new message} other{{count} new messages}}",
+  "messagesNeedCloud": "Messages need an online account. They are not available in on-device mode.",
+  "messagesNoneElderly": "No one to message yet. Link a family member or caregiver from Contacts, then you can send them messages here.",
+  "messagesNoneCaregiver": "When an elderly user links you and you accept, you can message them here.",
+  "messagesUnavailable": "Messages are currently unavailable. Please check your internet connection.",
+  "conversationEmpty": "No messages yet. Say hello to {name}!",
+  "messageHint": "Type or tap the microphone",
+  "messageSendFailed": "The message could not be sent. Please try again.",
+  "messagesLinkEnded": "This link has ended, so you can no longer send messages.",
+  "messageViaVoice": "Sent by voice",
+  "messageSent": "Sent",
+  "messageRead": "Read",
+  "checkForScamButton": "Check for scam",
+  "newMessageTitle": "Message from {name}",
+  "newMessageSpoken": "Message from {name}: {text}",
+  "@unreadMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@conversationEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@newMessageTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@newMessageSpoken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  }
 }

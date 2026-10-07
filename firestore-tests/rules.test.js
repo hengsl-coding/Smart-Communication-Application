@@ -179,3 +179,60 @@ test("a revoked caregiver can no longer acknowledge", async () => {
   await assertFails(updateDoc(doc(db(CARER), `safety_events/e1/deliveries/${LINK}`),
     {deliveryStatus: "acknowledged", acknowledgedAt: "x", updatedAt: "x"}));
 });
+
+function message(extra = {}) {
+  return {
+    messageId: "m1",
+    linkId: LINK,
+    senderUserId: ELDER,
+    senderName: "Ah Kow",
+    receiverUserId: CARER,
+    messageText: "Hello Mei Ling",
+    sentAt: "2030-01-01T09:00:00",
+    deliveryStatus: "sent",
+    isRead: false,
+    readAt: null,
+    viaVoice: false,
+    ...extra,
+  };
+}
+
+test("messages: only the two people of an accepted link", async () => {
+  const path = `caregiver_links/${LINK}/chat_messages/m1`;
+
+  // Not yet accepted: nobody can send.
+  await seed({[`caregiver_links/${LINK}`]: link("pending")});
+  await assertFails(setDoc(doc(db(ELDER), path), message()));
+
+  await seed({[`caregiver_links/${LINK}`]: link("accepted")});
+  // No sending as someone else, to yourself, or an empty message.
+  await assertFails(setDoc(doc(db(CARER), path), message()));
+  await assertFails(setDoc(doc(db(ELDER), path), message({receiverUserId: ELDER})));
+  await assertFails(setDoc(doc(db(ELDER), path), message({messageText: ""})));
+  await assertFails(setDoc(doc(db(ELDER), path), message({isRead: true})));
+  await assertFails(setDoc(doc(db(STRANGER), path),
+    message({senderUserId: STRANGER})));
+  await assertSucceeds(setDoc(doc(db(ELDER), path), message()));
+
+  // Both read the conversation; a stranger cannot.
+  const conversation = `caregiver_links/${LINK}/chat_messages`;
+  await assertSucceeds(getDocs(collection(db(ELDER), conversation)));
+  await assertSucceeds(getDocs(collection(db(CARER), conversation)));
+  await assertFails(getDocs(collection(db(STRANGER), conversation)));
+  await assertFails(getDoc(doc(db(STRANGER), path)));
+
+  // Only the receiver marks it read; the text never changes.
+  await assertFails(updateDoc(doc(db(ELDER), path), {isRead: true, readAt: "x", deliveryStatus: "read"}));
+  await assertFails(updateDoc(doc(db(CARER), path), {messageText: "changed"}));
+  await assertSucceeds(updateDoc(doc(db(CARER), path), {isRead: true, readAt: "x", deliveryStatus: "read"}));
+});
+
+test("messages: a revoked link can still be read but not written to", async () => {
+  await seed({
+    [`caregiver_links/${LINK}`]: link("revoked"),
+    [`caregiver_links/${LINK}/chat_messages/m1`]: message(),
+  });
+  await assertSucceeds(getDoc(doc(db(CARER), `caregiver_links/${LINK}/chat_messages/m1`)));
+  await assertFails(setDoc(doc(db(CARER), `caregiver_links/${LINK}/chat_messages/m2`),
+    message({messageId: "m2", senderUserId: CARER, receiverUserId: ELDER})));
+});

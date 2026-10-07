@@ -100,6 +100,40 @@ service cloud.firestore {
             && request.resource.data.status == 'accepted'));
     }
 
+    // In-app messages (shared ChatMessage entity) between the two people of
+    // a caregiver link. Both can read the conversation; only an accepted
+    // link can send; only the receiver can mark a message read; nobody can
+    // change or delete what was sent.
+    match /caregiver_links/{linkId}/chat_messages/{messageId} {
+      function link() {
+        return get(linkPath(linkId)).data;
+      }
+
+      function isMember() {
+        return signedIn()
+          && request.auth.uid in [link().elderlyUserId, link().caregiverUserId];
+      }
+
+      allow read: if isMember();
+
+      allow create: if isMember()
+        && link().status == 'accepted'
+        && request.resource.data.messageId == messageId
+        && request.resource.data.linkId == linkId
+        && request.resource.data.senderUserId == request.auth.uid
+        && request.resource.data.receiverUserId != request.auth.uid
+        && request.resource.data.receiverUserId in [link().elderlyUserId, link().caregiverUserId]
+        && request.resource.data.isRead == false
+        && request.resource.data.messageText is string
+        && request.resource.data.messageText.size() > 0
+        && request.resource.data.messageText.size() <= 2000;
+
+      allow update: if signedIn()
+        && resource.data.receiverUserId == request.auth.uid
+        && changesOnly(['isRead', 'readAt', 'deliveryStatus'])
+        && request.resource.data.isRead == true;
+    }
+
     // Safety events (emergencies and Safe-Zone exits) with an optional
     // location snapshot. Visible to the elderly user and their currently
     // accepted caregivers only.

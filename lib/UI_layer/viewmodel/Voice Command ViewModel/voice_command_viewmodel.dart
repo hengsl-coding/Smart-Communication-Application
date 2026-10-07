@@ -58,7 +58,13 @@ class VoiceCommandViewModel extends ChangeNotifier {
     required this._voice,
     required this._strings,
     required this._languageCode,
+    this._messageToRead = _noMessages,
   });
+
+  static String? _noMessages(String? messageId) => null;
+
+  /// The in-app message READ_MESSAGE reads (by id, or the next unread).
+  final String? Function(String? messageId) _messageToRead;
 
   final IntentRepository _intents;
   final String? Function() _userId;
@@ -327,7 +333,8 @@ class VoiceCommandViewModel extends ChangeNotifier {
       case ActionCode.readMessage:
         return _readText(
           request,
-          request.parameter(ActionParameter.selectedMessage),
+          request.parameter(ActionParameter.selectedMessage) ??
+              _messageToRead(request.parameter(ActionParameter.messageId)),
           l10n.messageNotFound,
         );
 

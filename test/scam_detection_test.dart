@@ -364,7 +364,9 @@ void main() {
       tester,
     ) async {
       final app = await pumpApp(tester);
-      await tester.scrollUntilVisible(find.text('Scam check'), 200);
+      // To the end of the home screen, clear of the chat button.
+      await tester.drag(find.byType(ListView).first, const Offset(0, -2000));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Scam check'));
       await tester.pumpAndSettle();
       expect(find.byType(ScamCheckView), findsOneWidget);

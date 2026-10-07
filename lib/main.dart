@@ -60,6 +60,7 @@ class SmartCommunicationApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.speechInputViewModel),
         ChangeNotifierProvider.value(value: dependencies.chatbotViewModel),
         ChangeNotifierProvider.value(value: dependencies.scamCheckViewModel),
+        ChangeNotifierProvider.value(value: dependencies.messagingViewModel),
         ChangeNotifierProvider.value(
           value: dependencies.voiceAssistanceViewModel,
         ),

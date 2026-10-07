@@ -11,6 +11,8 @@ import '../../viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
 import '../Chatbot View/chatbot_view.dart';
 import '../Contact Management View/contact_list_view.dart';
 import '../Scam Check View/scam_check_view.dart';
+import '../Messaging View/messages_view.dart';
+import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import '../Emergency View/emergency_view.dart';
 import '../Emergency View/fall_detection_view.dart';
 import '../Safe Zone View/safe_zone_text.dart';
@@ -89,6 +91,7 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
     final reminders = context.watch<ReminderViewModel>();
     final safeZone = context.watch<SafeZoneViewModel>();
     final emergency = context.watch<EmergencyViewModel>();
+    final unread = context.watch<MessagingViewModel>().unreadCount;
     final zone = safeZone.zone;
     final primary = contacts.primaryContact;
     final next = reminders.nextUpcoming;
@@ -165,6 +168,12 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
             const SizedBox(height: 24),
             FeatureTileGrid(
               tiles: [
+                FeatureTile(
+                  icon: unread > 0 ? Icons.mark_chat_unread : Icons.forum,
+                  label: l10n.tileMessages,
+                  subtitle: unread > 0 ? l10n.unreadMessages(unread) : null,
+                  onTap: () => openMessagesView(Navigator.of(context)),
+                ),
                 FeatureTile(
                   icon: Icons.contacts,
                   label: l10n.tileContacts,

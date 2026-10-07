@@ -1,0 +1,209 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
+import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
+import '../../../Data_layer/repository/Message Repository/message.dart';
+import '../../../Data_layer/service/Notification Service/notification.dart';
+import '../../../l10n/app_localizations.dart';
+import '../Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
+
+export '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
+export '../../../Data_layer/repository/Message Repository/message.dart';
+
+/// One conversation in the Messages list.
+class Conversation {
+  const Conversation({
+    required this.link,
+    required this.otherName,
+    required this.unread,
+    this.lastIncoming,
+  });
+
+  final CaregiverLink link;
+  final String otherName;
+  final int unread;
+  final ChatMessage? lastIncoming;
+}
+
+/// The signed-in user's conversations with the people they are linked to
+/// (accepted caregiver links) and their unread counts. Each accepted link's
+/// conversation is watched while signed in; a new message is read aloud
+/// when automatic reading is on (READ_MESSAGE) and shown as a notification
+/// while the app is in the background.
+///
+/// Only available with Firebase; both people need an account.
+class MessagingViewModel extends ChangeNotifier {
+  MessagingViewModel({
+    required this._messages,
+    required this._links,
+    required this._voice,
+    required this._notifications,
+    required this._strings,
+    required this._isAppInForeground,
+  });
+
+  final MessageRepository? _messages;
+  final CaregiverLinkRepository? _links;
+  final VoiceAssistanceViewModel _voice;
+  final NotificationService _notifications;
+  final AppLocalizations Function() _strings;
+  final bool Function() _isAppInForeground;
+
+  StreamSubscription<List<CaregiverLink>>? _linkSubscription;
+
+  /// One listener per accepted link's conversation (a user has few links).
+  final Map<String, StreamSubscription<List<ChatMessage>>> _conversationSubs =
+      {};
+
+  /// Messages received, per link.
+  final Map<String, List<ChatMessage>> _incoming = {};
+
+  /// Message ids already known per link; a link's first snapshot is its
+  /// history and is not announced.
+  final Map<String, Set<String>> _seen = {};
+  String? _userId;
+  String _userName = '';
+  bool _isElderly = false;
+  List<CaregiverLink> _accepted = const [];
+
+  /// The conversation on screen, whose new messages are not announced.
+  String? _openLinkId;
+
+  bool get isAvailable => _messages != null && _links != null;
+  String? get userId => _userId;
+  String get userName => _userName;
+  MessageRepository? get repository => _messages;
+
+  List<Conversation> get conversations => [
+    for (final link in _accepted)
+      Conversation(
+        link: link,
+        otherName: _otherName(link),
+        unread: (_incoming[link.linkId] ?? const [])
+            .where((m) => !m.isRead)
+            .length,
+        lastIncoming: _incoming[link.linkId]?.lastOrNull,
+      ),
+  ];
+
+  int get unreadCount => conversations.fold(0, (sum, c) => sum + c.unread);
+
+  String _otherName(CaregiverLink link) =>
+      _isElderly ? link.caregiverName : link.elderlyName;
+
+  void attachUser(String? userId, {bool isElderly = false, String name = ''}) {
+    if (userId == _userId) return;
+    _linkSubscription?.cancel();
+    _stopConversations();
+    _userId = userId;
+    _userName = name;
+    _isElderly = isElderly;
+    _accepted = const [];
+    notifyListeners();
+    final links = _links;
+    if (userId == null || links == null || _messages == null) return;
+    _linkSubscription =
+        (isElderly
+                ? links.watchForElderly(userId)
+                : links.watchForCaregiver(userId))
+            .listen(
+              _onLinks,
+              onError: (Object e) {
+                debugPrint('Links unavailable: $e');
+              },
+            );
+  }
+
+  void _onLinks(List<CaregiverLink> all) {
+    _accepted = all.where((l) => l.isAccepted).toList();
+    final ids = {for (final l in _accepted) l.linkId};
+    for (final id in _conversationSubs.keys.toList()) {
+      if (!ids.contains(id)) {
+        _conversationSubs.remove(id)?.cancel();
+        _incoming.remove(id);
+        _seen.remove(id);
+      }
+    }
+    for (final id in ids) {
+      _conversationSubs[id] ??= _messages!
+          .watchConversation(id)
+          .listen(
+            (messages) => _onConversation(id, messages),
+            onError: (Object e) =>
+                debugPrint('Conversation $id unavailable: $e'),
+          );
+    }
+    notifyListeners();
+  }
+
+  void _stopConversations() {
+    for (final subscription in _conversationSubs.values) {
+      subscription.cancel();
+    }
+    _conversationSubs.clear();
+    _incoming.clear();
+    _seen.clear();
+  }
+
+  /// Tells the ViewModel which conversation is on screen (or none).
+  void setOpenConversation(String? linkId) => _openLinkId = linkId;
+
+  void _onConversation(String linkId, List<ChatMessage> messages) {
+    final received = [
+      for (final m in messages)
+        if (m.receiverUserId == _userId) m,
+    ];
+    _incoming[linkId] = received;
+    final seen = _seen[linkId];
+    _seen[linkId] = {for (final m in received) m.messageId};
+    notifyListeners();
+    if (seen == null) return;
+    for (final message in received) {
+      if (!seen.contains(message.messageId) && !message.isRead) {
+        _announce(message);
+      }
+    }
+  }
+
+  void _announce(ChatMessage message) {
+    final l10n = _strings();
+    final spoken = l10n.newMessageSpoken(
+      message.senderName,
+      message.messageText,
+    );
+    if (!_isAppInForeground()) {
+      final index = _accepted.indexWhere((l) => l.linkId == message.linkId);
+      unawaited(
+        _notifications.showMessage(
+          id: NotificationService.messageAlertBaseId + (index < 0 ? 0 : index),
+          title: l10n.newMessageTitle(message.senderName),
+          body: message.messageText,
+        ),
+      );
+    }
+    if (_voice.automaticReadingEnabled && message.linkId != _openLinkId) {
+      _voice.speak(spoken, priority: SpeechPriority.message);
+    }
+  }
+
+  /// What READ_MESSAGE reads: the oldest unread message, otherwise the most
+  /// recent one. `null` when there are no messages.
+  String? messageToRead({String? messageId}) {
+    final mine = [for (final l in _accepted) ...?_incoming[l.linkId]]
+      ..sort((a, b) => a.sentAt.compareTo(b.sentAt));
+    final message = messageId != null
+        ? mine.where((m) => m.messageId == messageId).firstOrNull
+        : mine.where((m) => !m.isRead).firstOrNull ?? mine.lastOrNull;
+    if (message == null) return null;
+    return _strings().newMessageSpoken(message.senderName, message.messageText);
+  }
+
+  @override
+  void dispose() {
+    _linkSubscription?.cancel();
+    _stopConversations();
+    super.dispose();
+  }
+}

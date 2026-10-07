@@ -9,15 +9,26 @@ import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Scam Check ViewModel/scam_check_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 
-Future<void> openScamCheckView(NavigatorState navigator) => navigator.push(
-  MaterialPageRoute<void>(builder: (_) => const ScamCheckView()),
+/// [message] and [sender] (e.g. from a received message) are filled in
+/// and checked straight away.
+Future<void> openScamCheckView(
+  NavigatorState navigator, {
+  String? message,
+  String? sender,
+}) => navigator.push(
+  MaterialPageRoute<void>(
+    builder: (_) => ScamCheckView(message: message, sender: sender),
+  ),
 );
 
 /// Scam checking screen (Heng Siang Lun, UC-04, Figure 4.5.8): paste or
 /// type a message, enter who sent it or who called, or pick a screenshot;
 /// then the risk level, the reasons and what to do.
 class ScamCheckView extends StatefulWidget {
-  const ScamCheckView({super.key});
+  const ScamCheckView({super.key, this.message, this.sender});
+
+  final String? message;
+  final String? sender;
 
   @override
   State<ScamCheckView> createState() => _ScamCheckViewState();
@@ -31,6 +42,13 @@ class _ScamCheckViewState extends State<ScamCheckView> {
   void initState() {
     super.initState();
     context.read<ScamCheckViewModel>().reset();
+    _message.text = widget.message ?? '';
+    _sender.text = widget.sender ?? '';
+    if (widget.message != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _check();
+      });
+    }
   }
 
   @override

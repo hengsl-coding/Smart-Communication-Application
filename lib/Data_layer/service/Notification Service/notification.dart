@@ -95,6 +95,16 @@ class NotificationService {
     body: body,
   );
 
+  /// Messages use one notification per conversation, from this id up.
+  static const int messageAlertBaseId = 99000;
+
+  Future<void> showMessage({
+    required int id,
+    required String title,
+    required String body,
+  }) =>
+      localNotificationsExternal.showMessage(id: id, title: title, body: body);
+
   Future<void> showAlarm({required String title, required String body}) =>
       localNotificationsExternal.showAlarm(
         id: emergencyAlarmId,

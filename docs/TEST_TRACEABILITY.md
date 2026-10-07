@@ -143,12 +143,26 @@ security-rule tests pass.
 | FR04_14 | Caregiver support when enabled | *calls the primary contact* | "Ask Mei Ling for help" |
 | E3 | Insufficient content (M6) | *insufficient content gives M6 and stores nothing* | — |
 
+## In-app messaging (shared ChatMessage, Figure 4.5.5 / 4.5.9)
+
+| Behaviour | Automated |
+|---|---|
+| An accepted caregiver link becomes a conversation on both sides; a revoked one ends it | `messaging_test`: *an accepted link becomes a conversation…*; *a revoked link ends the conversation* |
+| Send, store as `ChatMessage` (sender, receiver, text, sentAt, deliveryStatus, isRead) | *send → unread, spoken, stored as a ChatMessage → read* |
+| New message read aloud when automatic reading is on; not for the conversation on screen; notification in the background | same test; *the conversation on screen is not announced again*; *automatic reading off: shown, not spoken* |
+| READ_MESSAGE ("read my messages") reads the next unread message | same test |
+| Opening a conversation marks received messages read (shown to the sender as "Read") | same test |
+| Speech-to-Text fills the field for review before sending (Figure 4.5.9) | *home tile → conversation → dictate, review, send* |
+| A received message can be checked for scams | same widget test (High risk) |
+| On-device mode: Messages explains that an online account is needed | *messaging is unavailable in on-device mode* |
+| Only the two people of an accepted link can send; both can read; only the receiver marks read; text never changes | `firestore-tests`: *messages: only the two people of an accepted link*; *a revoked link can still be read but not written to* |
+
 ## Non-functional checks
 
 | Area | Evidence |
 |---|---|
-| Accessibility | `accessibility_test.dart`: 16 screens at 100 %, 150 % and 200 % text checked for layout overflow, tap targets of at least 48 dp, TalkBack labels and WCAG text contrast |
-| Security and privacy | `firestore-tests/rules.test.js` (8 tests): owner-only records, directory lookups only, link state changes, accepted-only caregiver access, caregiver-only acknowledgement, revocation |
+| Accessibility | `accessibility_test.dart`: 17 screens at 100 %, 150 % and 200 % text checked for layout overflow, tap targets of at least 48 dp, TalkBack labels and WCAG text contrast |
+| Security and privacy | `firestore-tests/rules.test.js` (11 tests): owner-only records, directory lookups only, link state changes, accepted-only caregiver access, caregiver-only acknowledgement, revocation, messages between linked people only |
 | Offline operation | Cloud: *without Firebase the emergency still works on the device*; events recorded offline are republished without duplicates |
 | Background operation | `background_monitoring_test.dart`, plus the background fall and Safe-Zone checks on the emulator. The app stops when it is swiped away from the recent-apps list. |
 | Fall-detection accuracy (≥ 90 % detection, ≤ 10 % false alarms) | **To be measured on a real phone** with Fall detection → Calibration trials (20 falls and 40 normal activities per set), then exported as CSV |

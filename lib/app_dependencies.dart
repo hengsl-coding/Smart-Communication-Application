@@ -74,6 +74,8 @@ import 'UI_layer/viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import 'UI_layer/viewmodel/Speech Input ViewModel/speech_input_viewmodel.dart';
 import 'UI_layer/viewmodel/Chatbot ViewModel/chatbot_viewmodel.dart';
 import 'UI_layer/viewmodel/Scam Check ViewModel/scam_check_viewmodel.dart';
+import 'UI_layer/viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
+import 'UI_layer/viewmodel/Messaging ViewModel/conversation_viewmodel.dart';
 
 /// Wires the external services, data-layer services, repositories and the
 /// app-wide ViewModels:
@@ -236,6 +238,18 @@ class AppDependencies {
       voice: voiceAssistanceViewModel,
       strings: () => lookupAppLocalizations(languageViewModel.locale),
       languageCode: () => languageViewModel.language.code,
+      messageToRead: (id) => messagingViewModel.messageToRead(messageId: id),
+    );
+    messagingViewModel = MessagingViewModel(
+      messages: cloudDatabaseService == null
+          ? null
+          : MessageRepository(cloudDatabaseService),
+      links: caregiverLinkRepository,
+      voice: voiceAssistanceViewModel,
+      notifications: notificationService,
+      strings: () => lookupAppLocalizations(languageViewModel.locale),
+      isAppInForeground: () =>
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
     );
     chatbotViewModel = ChatbotViewModel(
       repository: ChatbotRepository(
@@ -343,6 +357,7 @@ class AppDependencies {
   late final SpeechInputViewModel speechInputViewModel;
   late final ChatbotViewModel chatbotViewModel;
   late final ScamCheckViewModel scamCheckViewModel;
+  late final MessagingViewModel messagingViewModel;
   late final TextPreprocessingService textPreprocessingService;
   late final IntentRepository intentRepository;
 
@@ -388,6 +403,14 @@ class AppDependencies {
       defaultReadAloud: voiceAssistanceViewModel.automaticReadingEnabled,
     );
   }
+
+  ConversationViewModel createConversationViewModel(
+    Conversation conversation,
+  ) => ConversationViewModel(
+    conversation: conversation,
+    messaging: messagingViewModel,
+    voice: voiceAssistanceViewModel,
+  );
 
   CalibrationViewModel createCalibrationViewModel() => CalibrationViewModel(
     repository: _calibrationTrialRepository,
@@ -436,6 +459,11 @@ class AppDependencies {
     emergencyViewModel.attachUser(elderlyUserId);
     voiceAssistanceViewModel.attachUser(user?.userId);
     userProfileViewModel.attachUser(user?.userId);
+    messagingViewModel.attachUser(
+      user?.userId,
+      isElderly: user?.isElderly ?? false,
+      name: user?.name ?? '',
+    );
     if (sync != null && elderlyUserId != null) {
       // Reminders restored from the cloud need notifications on this phone.
       unawaited(reminderViewModel.rescheduleNotifications());

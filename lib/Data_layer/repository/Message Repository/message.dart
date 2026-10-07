@@ -1,0 +1,105 @@
+import 'dart:async';
+
+import 'package:uuid/uuid.dart';
+
+import '../../service/Cloud Database Service/cloud_database.dart';
+import '../Caregiver Link Repository/caregiver_link_model.dart';
+import 'chat_message.dart';
+
+export 'chat_message.dart';
+
+class MessageException implements Exception {
+  const MessageException(this.cause);
+
+  final Object cause;
+
+  @override
+  String toString() => 'MessageException: $cause';
+}
+
+/// In-app messages between an elderly user and their linked caregivers or
+/// family members (the shared `ChatMessage` entity, `chat_messages`).
+///
+/// Messages need the cloud: both people must have accounts and an accepted
+/// caregiver link. Firestore queues sends made while offline.
+class MessageRepository {
+  MessageRepository(
+    this.cloudDatabaseService, {
+    this._uuid = const Uuid(),
+    this._clock = DateTime.now,
+  });
+
+  final CloudDatabaseService cloudDatabaseService;
+  final Uuid _uuid;
+  final DateTime Function() _clock;
+
+  static const String collection = 'chat_messages';
+
+  /// Longest message accepted (also enforced by the security rules).
+  static const int maxLength = 2000;
+
+  static String _path(String linkId) => 'caregiver_links/$linkId/$collection';
+
+  /// Sends [text] from [senderUserId] to the other person of [link].
+  Future<ChatMessage> send(
+    CaregiverLink link, {
+    required String senderUserId,
+    required String senderName,
+    required String text,
+    bool viaVoice = false,
+  }) async {
+    final trimmed = text.trim();
+    final message = ChatMessage(
+      messageId: _uuid.v4(),
+      linkId: link.linkId,
+      senderUserId: senderUserId,
+      senderName: senderName,
+      receiverUserId: senderUserId == link.elderlyUserId
+          ? link.caregiverUserId
+          : link.elderlyUserId,
+      messageText: trimmed.length > maxLength
+          ? trimmed.substring(0, maxLength)
+          : trimmed,
+      sentAt: _clock(),
+      viaVoice: viaVoice,
+    );
+    try {
+      // Offline, the write is queued and completes later; the message
+      // already shows in the conversation from the local cache.
+      await cloudDatabaseService
+          .setDocument(
+            '${_path(link.linkId)}/${message.messageId}',
+            message.toMap(),
+          )
+          .timeout(const Duration(seconds: 5));
+    } on TimeoutException {
+      // Queued by Firestore.
+    } catch (e) {
+      throw MessageException(e);
+    }
+    return message;
+  }
+
+  /// The conversation of [linkId], oldest first.
+  Stream<List<ChatMessage>> watchConversation(String linkId) =>
+      cloudDatabaseService.watchCollection(_path(linkId)).map(_sorted);
+
+  /// Marks [messages] received by the signed-in user as read.
+  Future<void> markRead(Iterable<ChatMessage> messages) async {
+    final now = _clock().toIso8601String();
+    for (final message in messages.where((m) => !m.isRead)) {
+      try {
+        await cloudDatabaseService.updateDocument(
+          '${_path(message.linkId)}/${message.messageId}',
+          {'isRead': true, 'readAt': now, 'deliveryStatus': 'read'},
+        );
+      } catch (_) {
+        // Retried the next time the conversation is opened.
+      }
+    }
+  }
+
+  static List<ChatMessage> _sorted(List<Map<String, dynamic>> maps) =>
+      [for (final m in maps) ChatMessage.fromMap(m)]
+        ..sort((a, b) => a.sentAt.compareTo(b.sentAt));
+}

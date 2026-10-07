@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../Messaging View/messages_view.dart';
+import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
+
 import '../../../app_theme.dart';
 import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
-import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
@@ -29,6 +31,23 @@ class CaregiverHomeView extends StatelessWidget {
       appBar: AppBar(
         title: Text(l10n.caregiverHomeTitle),
         actions: [
+          Builder(
+            builder: (context) {
+              final unread = context.watch<MessagingViewModel>().unreadCount;
+              return IconButton(
+                iconSize: 32,
+                tooltip: unread > 0
+                    ? '${l10n.messagesTitle}: ${l10n.unreadMessages(unread)}'
+                    : l10n.messagesTitle,
+                icon: Badge(
+                  isLabelVisible: unread > 0,
+                  label: Text('$unread'),
+                  child: const Icon(Icons.forum),
+                ),
+                onPressed: () => openMessagesView(Navigator.of(context)),
+              );
+            },
+          ),
           IconButton(
             iconSize: 32,
             tooltip: l10n.settingsTitle,

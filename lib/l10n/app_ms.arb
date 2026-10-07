@@ -480,5 +480,22 @@
   "scamUnavailable": "Pengesanan penipuan tidak tersedia buat masa ini. Sila cuba lagi.",
   "scamInsufficient": "Maklumat tidak mencukupi untuk menganalisis komunikasi ini. Sila berikan kandungan tambahan.",
   "scamHistoryTitle": "Semakan terkini",
-  "scamReasonPersonal": "Ia meminta maklumat peribadi seperti nama, alamat atau tarikh lahir."
+  "scamReasonPersonal": "Ia meminta maklumat peribadi seperti nama, alamat atau tarikh lahir.",
+  "tileMessages": "Mesej",
+  "messagesTitle": "Mesej",
+  "unreadMessages": "{count, plural, =1{1 mesej baharu} other{{count} mesej baharu}}",
+  "messagesNeedCloud": "Mesej memerlukan akaun dalam talian. Ia tidak tersedia dalam mod peranti sahaja.",
+  "messagesNoneElderly": "Belum ada sesiapa untuk dihantar mesej. Pautkan ahli keluarga atau penjaga dari Kenalan, kemudian anda boleh menghantar mesej di sini.",
+  "messagesNoneCaregiver": "Apabila pengguna warga emas memautkan anda dan anda menerimanya, anda boleh menghantar mesej kepada mereka di sini.",
+  "messagesUnavailable": "Mesej tidak tersedia buat masa ini. Sila semak sambungan internet anda.",
+  "conversationEmpty": "Belum ada mesej. Sapa {name}!",
+  "messageHint": "Taip atau tekan mikrofon",
+  "messageSendFailed": "Mesej tidak dapat dihantar. Sila cuba lagi.",
+  "messagesLinkEnded": "Pautan ini telah tamat, jadi anda tidak lagi boleh menghantar mesej.",
+  "messageViaVoice": "Dihantar melalui suara",
+  "messageSent": "Dihantar",
+  "messageRead": "Dibaca",
+  "checkForScamButton": "Semak penipuan",
+  "newMessageTitle": "Mesej daripada {name}",
+  "newMessageSpoken": "Mesej daripada {name}: {text}"
 }

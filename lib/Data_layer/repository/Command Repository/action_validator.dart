@@ -29,9 +29,6 @@ abstract final class ActionValidator {
     ActionCode.callContact: [
       [ActionParameter.contactName],
     ],
-    ActionCode.readMessage: [
-      [ActionParameter.messageId, ActionParameter.selectedMessage],
-    ],
     ActionCode.readNotification: [
       [ActionParameter.notificationId, ActionParameter.selectedNotification],
     ],

@@ -16,6 +16,7 @@ import 'package:smart_communication_app/UI_layer/view/Voice Command View/voice_c
 import 'package:smart_communication_app/app_dependencies.dart';
 import 'package:smart_communication_app/UI_layer/view/Chatbot View/chatbot_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Scam Check View/scam_check_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Messaging View/messages_view.dart';
 import 'package:smart_communication_app/main.dart';
 
 import 'fakes.dart';
@@ -108,6 +109,7 @@ void main() {
         ('fall detection', const FallDetectionView()),
         ('voice assistant', const VoiceCommandView()),
         ('settings', const SettingsView()),
+        ('messages', const MessagesView()),
       ]) {
         await open(tester, screen);
         await expectAccessible(tester, name);

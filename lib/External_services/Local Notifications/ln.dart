@@ -145,6 +145,30 @@ class LocalNotificationsExternal {
     );
   }
 
+  /// Shows a new in-app message (used while the app is in the background).
+  Future<void> showMessage({
+    required int id,
+    required String title,
+    required String body,
+  }) {
+    return _plugin.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'messages',
+          'Messages',
+          channelDescription: 'Messages from family and caregivers',
+          importance: Importance.high,
+          priority: Priority.high,
+          category: AndroidNotificationCategory.message,
+          styleInformation: BigTextStyleInformation(body),
+        ),
+      ),
+    );
+  }
+
   /// Shows a high-priority safety notification immediately.
   Future<void> showSafetyAlert({
     required int id,

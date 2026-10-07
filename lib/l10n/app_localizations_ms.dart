@@ -1671,4 +1671,74 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get scamReasonPersonal =>
       'Ia meminta maklumat peribadi seperti nama, alamat atau tarikh lahir.';
+
+  @override
+  String get tileMessages => 'Mesej';
+
+  @override
+  String get messagesTitle => 'Mesej';
+
+  @override
+  String unreadMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mesej baharu',
+      one: '1 mesej baharu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messagesNeedCloud =>
+      'Mesej memerlukan akaun dalam talian. Ia tidak tersedia dalam mod peranti sahaja.';
+
+  @override
+  String get messagesNoneElderly =>
+      'Belum ada sesiapa untuk dihantar mesej. Pautkan ahli keluarga atau penjaga dari Kenalan, kemudian anda boleh menghantar mesej di sini.';
+
+  @override
+  String get messagesNoneCaregiver =>
+      'Apabila pengguna warga emas memautkan anda dan anda menerimanya, anda boleh menghantar mesej kepada mereka di sini.';
+
+  @override
+  String get messagesUnavailable =>
+      'Mesej tidak tersedia buat masa ini. Sila semak sambungan internet anda.';
+
+  @override
+  String conversationEmpty(String name) {
+    return 'Belum ada mesej. Sapa $name!';
+  }
+
+  @override
+  String get messageHint => 'Taip atau tekan mikrofon';
+
+  @override
+  String get messageSendFailed => 'Mesej tidak dapat dihantar. Sila cuba lagi.';
+
+  @override
+  String get messagesLinkEnded =>
+      'Pautan ini telah tamat, jadi anda tidak lagi boleh menghantar mesej.';
+
+  @override
+  String get messageViaVoice => 'Dihantar melalui suara';
+
+  @override
+  String get messageSent => 'Dihantar';
+
+  @override
+  String get messageRead => 'Dibaca';
+
+  @override
+  String get checkForScamButton => 'Semak penipuan';
+
+  @override
+  String newMessageTitle(String name) {
+    return 'Mesej daripada $name';
+  }
+
+  @override
+  String newMessageSpoken(String name, String text) {
+    return 'Mesej daripada $name: $text';
+  }
 }

@@ -1,0 +1,314 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:smart_communication_app/Data_layer/repository/Command Repository/action_request.dart';
+import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
+import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
+import 'package:smart_communication_app/UI_layer/view/Messaging View/conversation_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Messaging View/messages_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Scam Check View/scam_check_view.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Messaging ViewModel/conversation_viewmodel.dart';
+import 'package:smart_communication_app/app_dependencies.dart';
+import 'package:smart_communication_app/main.dart';
+
+import 'fakes.dart';
+
+/// One phone running the app against a shared (in-memory) Firestore.
+class _Phone {
+  _Phone(this.firestore);
+
+  final FakeFirebaseFirestore firestore;
+  final auth = MockFirebaseAuth();
+  final tts = FakeTextToSpeechExternal(autoComplete: true);
+  final notifications = FakeLocalNotificationsExternal();
+  final mic = FakeSpeechRecognitionExternal();
+  late final AppDependencies app;
+
+  String get uid => app.authViewModel.currentUser!.userId;
+
+  Future<void> start() async {
+    await initializeDateFormatting();
+    app = AppDependencies(
+      await SharedPreferences.getInstance(),
+      localNotificationsExternal: notifications,
+      textToSpeechExternal: tts,
+      locationExternal: FakeLocationExternal(),
+      motionSensorsExternal: FakeMotionSensorsExternal(),
+      foregroundServiceExternal: FakeForegroundServiceExternal(),
+      speechRecognitionExternal: mic,
+      firebaseExternal: FirebaseExternal(auth: auth, firestore: firestore),
+    );
+  }
+
+  Future<void> register(String name, String email, UserRole role) async {
+    expect(
+      await app.authViewModel.register(
+        name: name,
+        age: role == UserRole.elderly ? 75 : 45,
+        role: role,
+        email: email,
+        password: 'secret1',
+      ),
+      isTrue,
+    );
+    await settle();
+  }
+}
+
+/// Ah Kow (elderly) and Mei Ling (caregiver) with an accepted link.
+Future<(_Phone, _Phone)> _linkedPair(FakeFirebaseFirestore firestore) async {
+  SharedPreferences.setMockInitialValues({'preferred_language': 'en'});
+  final elderly = _Phone(firestore);
+  await elderly.start();
+  await elderly.register('Ah Kow', 'ahkow@example.com', UserRole.elderly);
+  final form =
+      elderly.app.createContactFormViewModel(
+          elderlyUserId: elderly.uid,
+          isInitialSetup: true,
+        )
+        ..name = 'Mei Ling'
+        ..phone = '0123456789'
+        ..setRelationship('Daughter')
+        ..setPrimary(true);
+  await form.save();
+  await elderly.app.safeZoneViewModel.markSetupOffered();
+  await settle();
+
+  final caregiver = _Phone(firestore);
+  await caregiver.start();
+  await caregiver.register(
+    'Mei Ling',
+    'meiling@example.com',
+    UserRole.caregiver,
+  );
+
+  await elderly.app.caregiverLinkViewModel.invite(
+    elderly.app.contactListViewModel.contacts.single,
+    'meiling@example.com',
+  );
+  await settle();
+  final home = caregiver.app.caregiverHomeViewModel;
+  await home.respond(home.invitations.single, accept: true);
+  await settle();
+  return (elderly, caregiver);
+}
+
+void main() {
+  late FakeFirebaseFirestore firestore;
+
+  setUp(() => firestore = FakeFirebaseFirestore());
+
+  group('MessagingViewModel', () {
+    test('an accepted link becomes a conversation on both sides', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      expect(
+        elderly.app.messagingViewModel.conversations.single.otherName,
+        'Mei Ling',
+      );
+      expect(
+        caregiver.app.messagingViewModel.conversations.single.otherName,
+        'Ah Kow',
+      );
+    });
+
+    test('send → unread, spoken, stored as a ChatMessage → read', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final mine = ConversationViewModel(
+        conversation: caregiver.app.messagingViewModel.conversations.single,
+        messaging: caregiver.app.messagingViewModel,
+        voice: caregiver.app.voiceAssistanceViewModel,
+      );
+      await settle();
+      expect(await mine.send('Pa, I will visit at 6 tonight.'), isTrue);
+      await settle();
+
+      // Stored under the link, with the agreed fields.
+      final link = elderly.app.messagingViewModel.conversations.single.link;
+      final stored = await firestore
+          .collection('caregiver_links/${link.linkId}/chat_messages')
+          .get();
+      final data = stored.docs.single.data();
+      expect(data['senderUserId'], caregiver.uid);
+      expect(data['receiverUserId'], elderly.uid);
+      expect(data['deliveryStatus'], 'sent');
+      expect(data['isRead'], isFalse);
+
+      // The elderly user sees it as unread and hears it.
+      final messaging = elderly.app.messagingViewModel;
+      expect(messaging.unreadCount, 1);
+      expect(
+        elderly.tts.spoken.last,
+        'Message from Mei Ling: Pa, I will visit at 6 tonight.',
+      );
+      // READ_MESSAGE ("read my messages") reads it.
+      final read = await elderly.app.voiceCommandViewModel.execute(
+        ActionRequest(
+          requestId: 'r1',
+          actionName: ActionCode.readMessage.wireName,
+        ),
+      );
+      expect(read.isSuccess, isTrue);
+      expect(read.message, contains('I will visit at 6'));
+
+      // Opening the conversation marks it read for both.
+      final theirs = ConversationViewModel(
+        conversation: messaging.conversations.single,
+        messaging: messaging,
+        voice: elderly.app.voiceAssistanceViewModel,
+      );
+      await settle();
+      expect(theirs.messages.single.messageText, contains('visit at 6'));
+      expect(theirs.isMine(theirs.messages.single), isFalse);
+      await settle();
+      expect(messaging.unreadCount, 0);
+      expect(mine.messages.single.isRead, isTrue);
+      mine.dispose();
+      theirs.dispose();
+    });
+
+    test('the conversation on screen is not announced again', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final open = ConversationViewModel(
+        conversation: elderly.app.messagingViewModel.conversations.single,
+        messaging: elderly.app.messagingViewModel,
+        voice: elderly.app.voiceAssistanceViewModel,
+      );
+      final sender = ConversationViewModel(
+        conversation: caregiver.app.messagingViewModel.conversations.single,
+        messaging: caregiver.app.messagingViewModel,
+        voice: caregiver.app.voiceAssistanceViewModel,
+      );
+      await settle();
+      elderly.tts.spoken.clear();
+      await sender.send('Hello Pa');
+      await settle();
+      expect(elderly.tts.spoken, isEmpty);
+      expect(open.messages.single.messageText, 'Hello Pa');
+      open.dispose();
+      sender.dispose();
+    });
+
+    test('automatic reading off: shown, not spoken', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      await elderly.app.voiceAssistanceViewModel.setAutomaticReading(false);
+      elderly.tts.spoken.clear();
+      final sender = ConversationViewModel(
+        conversation: caregiver.app.messagingViewModel.conversations.single,
+        messaging: caregiver.app.messagingViewModel,
+        voice: caregiver.app.voiceAssistanceViewModel,
+      );
+      await settle();
+      await sender.send('Hi');
+      await settle();
+      expect(elderly.app.messagingViewModel.unreadCount, 1);
+      expect(elderly.tts.spoken, isEmpty);
+      sender.dispose();
+    });
+
+    test('a revoked link ends the conversation', () async {
+      final (elderly, _) = await _linkedPair(firestore);
+      final links = elderly.app.caregiverLinkViewModel;
+      await links.revoke(links.links.single);
+      await settle();
+      expect(elderly.app.messagingViewModel.conversations, isEmpty);
+    });
+  });
+
+  group('without Firebase', () {
+    test('messaging is unavailable in on-device mode', () async {
+      SharedPreferences.setMockInitialValues({});
+      final app = AppDependencies(
+        await SharedPreferences.getInstance(),
+        localNotificationsExternal: FakeLocalNotificationsExternal(),
+        textToSpeechExternal: FakeTextToSpeechExternal(autoComplete: true),
+        locationExternal: FakeLocationExternal(),
+        motionSensorsExternal: FakeMotionSensorsExternal(),
+      );
+      expect(app.messagingViewModel.isAvailable, isFalse);
+      expect(app.messagingViewModel.messageToRead(), isNull);
+    });
+  });
+
+  group('Messages screens', () {
+    Future<_Phone> pumpElderly(
+      WidgetTester tester,
+      FakeFirebaseFirestore firestore,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      final (elderly, caregiver) = await tester.runAsync(
+        () => _linkedPair(firestore),
+      ) as (_Phone, _Phone);
+      // Mei Ling has already written.
+      final sender = ConversationViewModel(
+        conversation: caregiver.app.messagingViewModel.conversations.single,
+        messaging: caregiver.app.messagingViewModel,
+        voice: caregiver.app.voiceAssistanceViewModel,
+      );
+      await tester.runAsync(() async {
+        await settle();
+        await sender.send(
+          'Your account is blocked. Send me the OTP now at bit.ly/x',
+        );
+        await settle();
+      });
+      sender.dispose();
+      // AppDependencies.initialise() normally restores the session.
+      await tester.runAsync(elderly.app.authViewModel.restoreSession);
+      await tester.pumpWidget(SmartCommunicationApp(dependencies: elderly.app));
+      // Lets the fake Firestore's real futures finish.
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      return elderly;
+    }
+
+    testWidgets('home tile → conversation → dictate, review, send', (
+      tester,
+    ) async {
+      final elderly = await pumpElderly(tester, firestore);
+      expect(find.text('1 new message'), findsOneWidget);
+      await tester.tap(find.text('Messages'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MessagesView), findsOneWidget);
+      await tester.tap(find.text('Mei Ling'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ConversationView), findsOneWidget);
+      expect(find.textContaining('Your account is blocked'), findsOneWidget);
+
+      // Speech goes into the field for review; Send sends it.
+      await tester.tap(find.byTooltip('Tap to speak'));
+      await tester.pumpAndSettle();
+      elderly.mic.say('I am fine thank you');
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, 'I am fine thank you'), findsOne);
+      await tester.tap(find.byTooltip('Send'));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      final conversation = tester
+          .element(find.byType(ConversationView))
+          .read<ConversationViewModel>();
+      final reply = conversation.messages.last;
+      expect(reply.messageText, 'I am fine thank you');
+      expect(reply.viaVoice, isTrue);
+      expect(find.text('I am fine thank you'), findsOneWidget);
+
+      // A received message can be checked for scams.
+      await tester.tap(find.text('Check for scam'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ScamCheckView), findsOneWidget);
+      expect(elderly.app.scamCheckViewModel.result?.riskLevel.name, 'high');
+      await elderly.app.authViewModel.logout();
+      await tester.pumpAndSettle();
+    });
+  });
+}

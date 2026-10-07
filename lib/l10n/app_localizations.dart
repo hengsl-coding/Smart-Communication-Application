@@ -2983,6 +2983,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It asks for personal details such as your name, address or birth date.'**
   String get scamReasonPersonal;
+
+  /// No description provided for @tileMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get tileMessages;
+
+  /// No description provided for @messagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messagesTitle;
+
+  /// No description provided for @unreadMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new message} other{{count} new messages}}'**
+  String unreadMessages(int count);
+
+  /// No description provided for @messagesNeedCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages need an online account. They are not available in on-device mode.'**
+  String get messagesNeedCloud;
+
+  /// No description provided for @messagesNoneElderly.
+  ///
+  /// In en, this message translates to:
+  /// **'No one to message yet. Link a family member or caregiver from Contacts, then you can send them messages here.'**
+  String get messagesNoneElderly;
+
+  /// No description provided for @messagesNoneCaregiver.
+  ///
+  /// In en, this message translates to:
+  /// **'When an elderly user links you and you accept, you can message them here.'**
+  String get messagesNoneCaregiver;
+
+  /// No description provided for @messagesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages are currently unavailable. Please check your internet connection.'**
+  String get messagesUnavailable;
+
+  /// No description provided for @conversationEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Say hello to {name}!'**
+  String conversationEmpty(String name);
+
+  /// No description provided for @messageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type or tap the microphone'**
+  String get messageHint;
+
+  /// No description provided for @messageSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The message could not be sent. Please try again.'**
+  String get messageSendFailed;
+
+  /// No description provided for @messagesLinkEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This link has ended, so you can no longer send messages.'**
+  String get messagesLinkEnded;
+
+  /// No description provided for @messageViaVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent by voice'**
+  String get messageViaVoice;
+
+  /// No description provided for @messageSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get messageSent;
+
+  /// No description provided for @messageRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get messageRead;
+
+  /// No description provided for @checkForScamButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for scam'**
+  String get checkForScamButton;
+
+  /// No description provided for @newMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message from {name}'**
+  String newMessageTitle(String name);
+
+  /// No description provided for @newMessageSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Message from {name}: {text}'**
+  String newMessageSpoken(String name, String text);
 }
 
 class _AppLocalizationsDelegate

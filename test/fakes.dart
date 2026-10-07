@@ -24,6 +24,14 @@ class FakeLocalNotificationsExternal extends LocalNotificationsExternal {
   final Map<int, ScheduledNotification> scheduled = {};
   final List<int> cancelled = [];
   final List<({int id, String title, String body})> safetyAlerts = [];
+  final List<({int id, String title, String body})> messages = [];
+
+  @override
+  Future<void> showMessage({
+    required int id,
+    required String title,
+    required String body,
+  }) async => messages.add((id: id, title: title, body: body));
   int alarmsShown = 0;
   bool isAlarmShowing = false;
   bool enabled = true;

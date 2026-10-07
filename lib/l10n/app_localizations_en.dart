@@ -1665,4 +1665,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scamReasonPersonal =>
       'It asks for personal details such as your name, address or birth date.';
+
+  @override
+  String get tileMessages => 'Messages';
+
+  @override
+  String get messagesTitle => 'Messages';
+
+  @override
+  String unreadMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new messages',
+      one: '1 new message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messagesNeedCloud =>
+      'Messages need an online account. They are not available in on-device mode.';
+
+  @override
+  String get messagesNoneElderly =>
+      'No one to message yet. Link a family member or caregiver from Contacts, then you can send them messages here.';
+
+  @override
+  String get messagesNoneCaregiver =>
+      'When an elderly user links you and you accept, you can message them here.';
+
+  @override
+  String get messagesUnavailable =>
+      'Messages are currently unavailable. Please check your internet connection.';
+
+  @override
+  String conversationEmpty(String name) {
+    return 'No messages yet. Say hello to $name!';
+  }
+
+  @override
+  String get messageHint => 'Type or tap the microphone';
+
+  @override
+  String get messageSendFailed =>
+      'The message could not be sent. Please try again.';
+
+  @override
+  String get messagesLinkEnded =>
+      'This link has ended, so you can no longer send messages.';
+
+  @override
+  String get messageViaVoice => 'Sent by voice';
+
+  @override
+  String get messageSent => 'Sent';
+
+  @override
+  String get messageRead => 'Read';
+
+  @override
+  String get checkForScamButton => 'Check for scam';
+
+  @override
+  String newMessageTitle(String name) {
+    return 'Message from $name';
+  }
+
+  @override
+  String newMessageSpoken(String name, String text) {
+    return 'Message from $name: $text';
+  }
 }
