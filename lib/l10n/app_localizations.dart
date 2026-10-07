@@ -3265,6 +3265,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open alerts'**
   String get openAlertsLabel;
+
+  /// No description provided for @contactFormIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Add someone you trust. You can call them with one tap, and the primary contact is called first in an emergency.'**
+  String get contactFormIntro;
+
+  /// No description provided for @contactDetailsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get contactDetailsSection;
+
+  /// No description provided for @contactEmergencySection.
+  ///
+  /// In en, this message translates to:
+  /// **'In an emergency'**
+  String get contactEmergencySection;
+
+  /// No description provided for @reminderWhatSection.
+  ///
+  /// In en, this message translates to:
+  /// **'What to remember'**
+  String get reminderWhatSection;
+
+  /// No description provided for @reminderWhenSection.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get reminderWhenSection;
+
+  /// No description provided for @reminderAlertSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert'**
+  String get reminderAlertSection;
+
+  /// No description provided for @safeZoneFormIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand at the centre of the area, for example inside your home, then tap \"Use my current location\".'**
+  String get safeZoneFormIntro;
+
+  /// No description provided for @emergencyStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What has happened'**
+  String get emergencyStatusTitle;
+
+  /// No description provided for @changePasswordIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password, then choose a new one with at least 6 characters.'**
+  String get changePasswordIntro;
 }
 
 class _AppLocalizationsDelegate

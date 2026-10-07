@@ -10,6 +10,7 @@ import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart
 import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Smart Reminder View/reminder_text.dart';
+import '../Shared Widgets/feature_widgets.dart';
 
 Future<void> openEmergencyView(BuildContext context) =>
     Navigator.of(context)
@@ -67,6 +68,13 @@ class _EmergencyViewState extends State<EmergencyView> {
   }
 }
 
+/// Background of the emergency screens.
+const LinearGradient _emergencyGradient = LinearGradient(
+  colors: [Color(0xFFD32F2F), Color(0xFF8E0000)],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);
+
 /// Figure 4.5.2: countdown with "I am OK" and "Send Help Now".
 class _PossibleFallScreen extends StatelessWidget {
   const _PossibleFallScreen(this.emergency);
@@ -85,98 +93,131 @@ class _PossibleFallScreen extends StatelessWidget {
     // and countdown scroll above them if they do not fit.
     return Scaffold(
       backgroundColor: AppTheme.sosRed,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-                children: [
-                  const Icon(
-                    Icons.warning_amber_rounded,
-                    size: 72,
-                    color: onRed,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.possibleFallTitle,
-                    textAlign: TextAlign.center,
-                    style: textTheme.headlineMedium?.copyWith(
-                      color: onRed,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.possibleFallQuestion,
-                    textAlign: TextAlign.center,
-                    style: textTheme.titleLarge?.copyWith(color: onRed),
-                  ),
-                  const SizedBox(height: 16),
-                  Semantics(
-                    liveRegion: true,
-                    label: '$seconds ${l10n.countdownSecondsLabel}',
-                    excludeSemantics: true,
-                    child: Column(
-                      children: [
-                        Text(
-                          '$seconds',
-                          textAlign: TextAlign.center,
-                          style: textTheme.displayLarge?.copyWith(
-                            color: onRed,
-                            fontSize: 96,
-                            fontWeight: FontWeight.w800,
-                          ),
+      body: DecoratedBox(
+        decoration: const BoxDecoration(gradient: _emergencyGradient),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 88,
+                        height: 88,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          shape: BoxShape.circle,
                         ),
-                        Text(
-                          l10n.countdownSecondsLabel,
-                          textAlign: TextAlign.center,
-                          style: textTheme.titleMedium?.copyWith(color: onRed),
+                        child: const Icon(
+                          Icons.warning_amber_rounded,
+                          size: 56,
+                          color: onRed,
                         ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppTheme.safeGreen,
-                      foregroundColor: onRed,
-                      minimumSize: const Size.fromHeight(88),
-                      textStyle: const TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    onPressed: () {
-                      // Shown before the view closes itself.
-                      showAppSnackBar(context, l10n.emergencyCancelledMessage);
-                      emergency.confirmSafe();
-                    },
-                    icon: const Icon(Icons.check_circle, size: 36),
-                    label: Text(l10n.iAmOkButton),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: onRed,
-                      side: const BorderSide(color: onRed, width: 2),
-                      minimumSize: const Size.fromHeight(72),
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.possibleFallTitle,
+                      textAlign: TextAlign.center,
+                      style: textTheme.headlineMedium?.copyWith(
+                        color: onRed,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                    onPressed: emergency.sendHelpNow,
-                    icon: const Icon(Icons.sos, size: 32),
-                    label: Text(l10n.sendHelpNowButton),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.possibleFallQuestion,
+                      textAlign: TextAlign.center,
+                      style: textTheme.titleLarge?.copyWith(color: onRed),
+                    ),
+                    const SizedBox(height: 24),
+                    Semantics(
+                      liveRegion: true,
+                      label: '$seconds ${l10n.countdownSecondsLabel}',
+                      excludeSemantics: true,
+                      child: Center(
+                        child: SizedBox.square(
+                          dimension: 200,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              CircularProgressIndicator(
+                                value:
+                                    seconds /
+                                    EmergencyViewModel.fallConfirmationSeconds,
+                                strokeWidth: 12,
+                                strokeCap: StrokeCap.round,
+                                color: onRed,
+                                backgroundColor: Colors.white24,
+                              ),
+                              Center(
+                                child: Text(
+                                  '$seconds',
+                                  style: textTheme.displayLarge?.copyWith(
+                                    color: onRed,
+                                    fontSize: 88,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.countdownSecondsLabel,
+                      textAlign: TextAlign.center,
+                      style: textTheme.titleMedium?.copyWith(color: onRed),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.safeGreen,
+                        foregroundColor: onRed,
+                        minimumSize: const Size.fromHeight(88),
+                        textStyle: const TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      onPressed: () {
+                        // Shown before the view closes itself.
+                        showAppSnackBar(
+                          context,
+                          l10n.emergencyCancelledMessage,
+                        );
+                        emergency.confirmSafe();
+                      },
+                      icon: const Icon(Icons.check_circle, size: 36),
+                      label: Text(l10n.iAmOkButton),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: onRed,
+                        side: const BorderSide(color: onRed, width: 2),
+                        minimumSize: const Size.fromHeight(72),
+                      ),
+                      onPressed: emergency.sendHelpNow,
+                      icon: const Icon(Icons.sos, size: 32),
+                      label: Text(l10n.sendHelpNowButton),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -198,110 +239,177 @@ class _EmergencyStatusScreen extends StatelessWidget {
     final primary = emergency.primaryContact;
     final others = emergency.emergencyContacts.skip(1).toList();
 
+    final ready = !emergency.isProcessing && event != null;
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: AppTheme.sosRed,
-        foregroundColor: Colors.white,
-        // The theme's title style sets its own colour.
-        titleTextStyle: Theme.of(context).appBarTheme.titleTextStyle
-            ?.copyWith(color: Colors.white),
-        title: Text(l10n.emergencyTitle),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (emergency.isProcessing || event == null) ...[
-              const SizedBox(height: 32),
-              const Center(child: CircularProgressIndicator()),
-              const SizedBox(height: 16),
-              Text(
-                l10n.emergencyProcessing,
-                textAlign: TextAlign.center,
-                style: textTheme.titleMedium,
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          // Red header with the emergency state.
+          Container(
+            decoration: const BoxDecoration(
+              gradient: _emergencyGradient,
+              borderRadius: BorderRadius.vertical(
+                bottom: Radius.circular(AppTheme.radiusLarge + 8),
               ),
-            ] else ...[
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  emergency.type == SafetyEventType.fallEmergency
-                      ? l10n.fallEmergencyActivatedMessage
-                      : l10n.emergencyActivatedMessage,
-                  style: textTheme.titleLarge?.copyWith(color: AppTheme.sosRed),
+            ),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              MediaQuery.paddingOf(context).top + 16,
+              20,
+              24,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.sos_rounded,
+                        color: Colors.white,
+                        size: 36,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          l10n.emergencyTitle,
+                          style: textTheme.headlineMedium?.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 12),
-              _StatusLine(
-                icon: Icons.check_circle,
-                color: AppTheme.safeGreen,
-                text: l10n.emergencyRecordedAt(
-                  ReminderText.time(context, event.triggeredAt),
-                ),
-              ),
-              _StatusLine(
-                icon: event.hasLocation
-                    ? Icons.location_on
-                    : Icons.location_off,
-                color: event.hasLocation
-                    ? AppTheme.safeGreen
-                    : Theme.of(context).colorScheme.error,
-                text: event.hasLocation
-                    ? l10n.emergencyLocationSaved
-                    : switch (emergency.locationProblem) {
-                        EmergencyLocationProblem.permissionMissing =>
-                          l10n.emergencyLocationPermissionMissing,
-                        EmergencyLocationProblem.serviceDisabled =>
-                          l10n.emergencyLocationServiceOff,
-                        _ => l10n.emergencyLocationUnavailable,
-                      },
-              ),
-              ..._alertLines(context, emergency),
-              const SizedBox(height: 16),
-              if (primary == null)
-                Text(l10n.emergencyNoContact, style: textTheme.titleMedium)
-              else ...[
-                Text(
-                  l10n.emergencyPrimaryContactTitle,
-                  style: textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                _CallButton(contact: primary, isPrimary: true),
-              ],
-              if (others.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Text(
-                  l10n.emergencyOtherContactsTitle,
-                  style: textTheme.titleMedium,
-                ),
-                for (final contact in others) ...[
-                  const SizedBox(height: 8),
-                  _CallButton(contact: contact, isPrimary: false),
+                if (ready) ...[
+                  const SizedBox(height: 16),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      emergency.type == SafetyEventType.fallEmergency
+                          ? l10n.fallEmergencyActivatedMessage
+                          : l10n.emergencyActivatedMessage,
+                      style: textTheme.titleLarge?.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
                 ],
               ],
-              const SizedBox(height: 24),
-              if (emergency.isAlarmPlaying) ...[
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(64),
-                  ),
-                  onPressed: emergency.stopAlarm,
-                  icon: const Icon(Icons.volume_off),
-                  label: Text(l10n.stopAlarmButton),
-                ),
-                const SizedBox(height: 12),
-              ],
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(64),
-                ),
-                onPressed: emergency.resolve,
-                icon: const Icon(Icons.verified_user),
-                label: Text(l10n.imSafeNowButton),
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!ready) ...[
+                    const SizedBox(height: 32),
+                    const Center(child: CircularProgressIndicator()),
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.emergencyProcessing,
+                      textAlign: TextAlign.center,
+                      style: textTheme.titleMedium,
+                    ),
+                  ] else ...[
+                    SectionHeader(
+                      l10n.emergencyStatusTitle,
+                      icon: Icons.fact_check_rounded,
+                    ),
+                    GroupCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      children: [
+                        _StatusLine(
+                          icon: Icons.check_circle,
+                          color: AppTheme.safeGreen,
+                          text: l10n.emergencyRecordedAt(
+                            ReminderText.time(context, event.triggeredAt),
+                          ),
+                        ),
+                        _StatusLine(
+                          icon: event.hasLocation
+                              ? Icons.location_on
+                              : Icons.location_off,
+                          color: event.hasLocation
+                              ? AppTheme.safeGreen
+                              : Theme.of(context).colorScheme.error,
+                          text: event.hasLocation
+                              ? l10n.emergencyLocationSaved
+                              : switch (emergency.locationProblem) {
+                                  EmergencyLocationProblem.permissionMissing =>
+                                    l10n.emergencyLocationPermissionMissing,
+                                  EmergencyLocationProblem.serviceDisabled =>
+                                    l10n.emergencyLocationServiceOff,
+                                  _ => l10n.emergencyLocationUnavailable,
+                                },
+                        ),
+                        ..._alertLines(context, emergency),
+                      ],
+                    ),
+                    if (primary == null) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.emergencyNoContact,
+                        style: textTheme.titleMedium,
+                      ),
+                    ] else ...[
+                      SectionHeader(
+                        l10n.emergencyPrimaryContactTitle,
+                        icon: Icons.call_rounded,
+                      ),
+                      _CallButton(contact: primary, isPrimary: true),
+                    ],
+                    if (others.isNotEmpty) ...[
+                      SectionHeader(
+                        l10n.emergencyOtherContactsTitle,
+                        icon: Icons.contacts_rounded,
+                      ),
+                      for (final contact in others) ...[
+                        const SizedBox(height: 8),
+                        _CallButton(contact: contact, isPrimary: false),
+                      ],
+                    ],
+                    const SizedBox(height: 24),
+                    if (emergency.isAlarmPlaying) ...[
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(64),
+                        ),
+                        onPressed: emergency.stopAlarm,
+                        icon: const Icon(Icons.volume_off),
+                        label: Text(l10n.stopAlarmButton),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(64),
+                      ),
+                      onPressed: emergency.resolve,
+                      icon: const Icon(Icons.verified_user),
+                      label: Text(l10n.imSafeNowButton),
+                    ),
+                  ],
+                ],
               ),
-            ],
-          ],
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }

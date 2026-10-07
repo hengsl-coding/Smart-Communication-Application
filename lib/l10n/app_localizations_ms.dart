@@ -1853,4 +1853,34 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get openAlertsLabel => 'Amaran terbuka';
+
+  @override
+  String get contactFormIntro =>
+      'Tambah orang yang anda percayai. Anda boleh menelefon mereka dengan satu tekan, dan kenalan utama ditelefon dahulu semasa kecemasan.';
+
+  @override
+  String get contactDetailsSection => 'Butiran';
+
+  @override
+  String get contactEmergencySection => 'Semasa kecemasan';
+
+  @override
+  String get reminderWhatSection => 'Apa yang perlu diingat';
+
+  @override
+  String get reminderWhenSection => 'Bila';
+
+  @override
+  String get reminderAlertSection => 'Amaran';
+
+  @override
+  String get safeZoneFormIntro =>
+      'Berdiri di tengah kawasan, contohnya di dalam rumah anda, kemudian tekan \"Guna lokasi semasa saya\".';
+
+  @override
+  String get emergencyStatusTitle => 'Apa yang telah berlaku';
+
+  @override
+  String get changePasswordIntro =>
+      'Masukkan kata laluan semasa anda, kemudian pilih kata laluan baharu dengan sekurang-kurangnya 6 aksara.';
 }

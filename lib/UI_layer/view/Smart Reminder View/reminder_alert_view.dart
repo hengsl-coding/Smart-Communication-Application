@@ -8,6 +8,7 @@ import '../../viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
 import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 import 'reminder_actions.dart';
 import 'reminder_text.dart';
+import '../Shared Widgets/feature_widgets.dart';
 
 Future<void> openReminderAlert(BuildContext context, ReminderSlot slot) =>
     Navigator.of(context).push(
@@ -81,30 +82,63 @@ class _ReminderAlertViewState extends State<ReminderAlertView> {
       appBar: AppBar(title: Text(reminder.category.label(l10n))),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(16),
           children: [
-            Icon(ReminderText.icon(reminder.category), size: 96, color: color),
-            const SizedBox(height: 16),
-            Text(
-              reminder.title,
-              style: textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+            // Coloured card with the reminder, in its category colour.
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
               ),
-              textAlign: TextAlign.center,
-            ),
-            if (reminder.details != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                reminder.details!,
-                style: textTheme.titleMedium,
-                textAlign: TextAlign.center,
+              child: Column(
+                children: [
+                  IconBadge(
+                    icon: ReminderText.icon(reminder.category),
+                    color: color,
+                    size: 96,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    reminder.title,
+                    style: textTheme.headlineMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  if (reminder.details != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      reminder.details!,
+                      style: textTheme.titleMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: BorderRadius.circular(AppTheme.radius),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.schedule_rounded),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            ReminderText.when(context, slot.scheduledAt),
+                            style: textTheme.titleLarge,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-            const SizedBox(height: 8),
-            Text(
-              ReminderText.when(context, slot.scheduledAt),
-              style: textTheme.titleLarge,
-              textAlign: TextAlign.center,
             ),
             if (slot.status != OccurrenceStatus.pending) ...[
               const SizedBox(height: 8),

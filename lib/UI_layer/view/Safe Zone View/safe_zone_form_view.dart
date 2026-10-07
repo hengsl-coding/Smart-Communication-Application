@@ -11,6 +11,7 @@ import '../Shared Widgets/app_snack_bar.dart';
 import '../Smart Reminder View/reminder_text.dart';
 import 'safe_zone_text.dart';
 import 'widgets/location_problem_card.dart';
+import '../Shared Widgets/feature_widgets.dart';
 
 /// Opens the Safe-Zone form. Resolves to `true` when it was saved.
 Future<bool> openSafeZoneForm(
@@ -94,103 +95,115 @@ class _SafeZoneFormViewState extends State<SafeZoneFormView> {
         child: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
+              FeatureBanner(
+                colors: AppTheme.safeZone,
+                icon: Icons.add_location_alt_rounded,
+                text: l10n.safeZoneFormIntro,
+              ),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _name,
-                decoration: InputDecoration(labelText: l10n.safeZoneNameLabel),
+                decoration: InputDecoration(
+                  labelText: l10n.safeZoneNameLabel,
+                  prefixIcon: const Icon(Icons.home_rounded),
+                ),
                 textCapitalization: TextCapitalization.words,
                 onChanged: (v) => form.name = v,
                 validator: (_) => form.nameError?.message(l10n),
               ),
-              const SizedBox(height: 24),
-              Text(l10n.safeZoneCentreLabel, style: textTheme.titleMedium),
-              const SizedBox(height: 8),
-              Row(
+              FormSection(
+                title: l10n.safeZoneCentreLabel,
+                icon: Icons.my_location_rounded,
                 children: [
-                  Icon(
-                    form.hasCentre ? Icons.check_circle : Icons.location_on,
-                    color: form.hasCentre ? AppTheme.safeGreen : null,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      centre != null
-                          ? l10n.centreSetAt(
-                              ReminderText.time(context, centre.timestamp),
-                              centre.accuracyMetres.round(),
-                            )
-                          : form.hasCentre
-                          ? l10n.centreAlreadySet
-                          : l10n.centreNotSet,
-                      style: textTheme.bodyLarge,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              FilledButton.icon(
-                onPressed: form.isLocating ? null : form.useCurrentLocation,
-                icon: form.isLocating
-                    ? const SizedBox.square(
-                        dimension: 24,
-                        child: CircularProgressIndicator(strokeWidth: 3),
-                      )
-                    : const Icon(Icons.my_location),
-                label: Text(l10n.useCurrentLocationButton),
-              ),
-              if (form.locationProblem != null) ...[
-                const SizedBox(height: 8),
-                LocationProblemCard(
-                  problem: form.locationProblem!,
-                  onResolve: form.useCurrentLocation,
-                ),
-              ],
-              if (centreError != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  centreError.message(l10n),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.error,
-                    fontSize: 16,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 24),
-              Text(l10n.safeZoneRadiusLabel, style: textTheme.titleMedium),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final metres in SafeZoneFormViewModel.radiusOptions)
-                    ChoiceChip(
-                      label: Text(
-                        SafeZoneText.distance(metres),
-                        style: const TextStyle(fontSize: 18),
+                  Row(
+                    children: [
+                      Icon(
+                        form.hasCentre ? Icons.check_circle : Icons.location_on,
+                        color: form.hasCentre ? AppTheme.safeGreen : null,
                       ),
-                      selected: form.radiusMetres == metres,
-                      onSelected: (_) => form.setRadius(metres),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          centre != null
+                              ? l10n.centreSetAt(
+                                  ReminderText.time(context, centre.timestamp),
+                                  centre.accuracyMetres.round(),
+                                )
+                              : form.hasCentre
+                              ? l10n.centreAlreadySet
+                              : l10n.centreNotSet,
+                          style: textTheme.bodyLarge,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                    onPressed: form.isLocating ? null : form.useCurrentLocation,
+                    icon: form.isLocating
+                        ? const SizedBox.square(
+                            dimension: 24,
+                            child: CircularProgressIndicator(strokeWidth: 3),
+                          )
+                        : const Icon(Icons.my_location),
+                    label: Text(l10n.useCurrentLocationButton),
+                  ),
+                  if (form.locationProblem != null) ...[
+                    const SizedBox(height: 8),
+                    LocationProblemCard(
+                      problem: form.locationProblem!,
+                      onResolve: form.useCurrentLocation,
                     ),
+                  ],
+                  if (centreError != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      centreError.message(l10n),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
                 ],
               ),
-              const SizedBox(height: 16),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.startMonitoringSwitch),
-                subtitle: Text(l10n.monitoringOnHint),
-                value: form.startMonitoring,
-                onChanged: form.setStartMonitoring,
+              FormSection(
+                title: l10n.safeZoneRadiusLabel,
+                icon: Icons.straighten_rounded,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final metres in SafeZoneFormViewModel.radiusOptions)
+                        ChoiceChip(
+                          label: Text(
+                            SafeZoneText.distance(metres),
+                            style: const TextStyle(fontSize: 18),
+                          ),
+                          selected: form.radiusMetres == metres,
+                          onSelected: (_) => form.setRadius(metres),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.startMonitoringSwitch),
+                    subtitle: Text(l10n.monitoringOnHint),
+                    value: form.startMonitoring,
+                    onChanged: form.setStartMonitoring,
+                  ),
+                ],
               ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: form.isSaving ? null : () => _save(form),
-                child: Text(l10n.saveButton),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(l10n.cancelButton),
+              FormActions(
+                saveLabel: l10n.saveButton,
+                cancelLabel: l10n.cancelButton,
+                isSaving: form.isSaving,
+                onSave: () => _save(form),
+                onCancel: () => Navigator.of(context).pop(false),
               ),
             ],
           ),

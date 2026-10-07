@@ -1844,4 +1844,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openAlertsLabel => 'Open alerts';
+
+  @override
+  String get contactFormIntro =>
+      'Add someone you trust. You can call them with one tap, and the primary contact is called first in an emergency.';
+
+  @override
+  String get contactDetailsSection => 'Details';
+
+  @override
+  String get contactEmergencySection => 'In an emergency';
+
+  @override
+  String get reminderWhatSection => 'What to remember';
+
+  @override
+  String get reminderWhenSection => 'When';
+
+  @override
+  String get reminderAlertSection => 'Alert';
+
+  @override
+  String get safeZoneFormIntro =>
+      'Stand at the centre of the area, for example inside your home, then tap \"Use my current location\".';
+
+  @override
+  String get emergencyStatusTitle => 'What has happened';
+
+  @override
+  String get changePasswordIntro =>
+      'Enter your current password, then choose a new one with at least 6 characters.';
 }

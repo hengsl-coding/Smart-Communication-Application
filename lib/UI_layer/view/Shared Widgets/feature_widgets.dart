@@ -193,3 +193,77 @@ class InitialAvatar extends StatelessWidget {
     );
   }
 }
+
+/// A titled group of form fields: [SectionHeader] above a padded card.
+class FormSection extends StatelessWidget {
+  const FormSection({
+    super.key,
+    required this.title,
+    required this.children,
+    this.icon,
+  });
+
+  final String title;
+  final IconData? icon;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(title, icon: icon),
+        GroupCard(padding: const EdgeInsets.all(16), children: children),
+      ],
+    );
+  }
+}
+
+/// Save and Cancel at the end of a form.
+class FormActions extends StatelessWidget {
+  const FormActions({
+    super.key,
+    required this.saveLabel,
+    required this.cancelLabel,
+    required this.onSave,
+    required this.onCancel,
+    this.isSaving = false,
+  });
+
+  final String saveLabel;
+  final String cancelLabel;
+  final VoidCallback onSave;
+  final VoidCallback onCancel;
+  final bool isSaving;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(64),
+            ),
+            onPressed: isSaving ? null : onSave,
+            icon: isSaving
+                ? const SizedBox.square(
+                    dimension: 24,
+                    child: CircularProgressIndicator(strokeWidth: 3),
+                  )
+                : const Icon(Icons.check_rounded, size: 28),
+            label: Text(saveLabel),
+          ),
+          const SizedBox(height: 12),
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+            onPressed: onCancel,
+            child: Text(cancelLabel),
+          ),
+        ],
+      ),
+    );
+  }
+}

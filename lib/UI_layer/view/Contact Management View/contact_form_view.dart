@@ -7,6 +7,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../viewmodel/Contact Management ViewModel/contact_form_viewmodel.dart';
+import '../../../app_theme.dart';
+import '../Shared Widgets/feature_widgets.dart';
 
 /// Opens the add/edit form. Resolves to `true` when a contact was saved.
 Future<bool> openContactForm(
@@ -98,77 +100,101 @@ class _ContactFormViewState extends State<ContactFormView> {
         child: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-              TextFormField(
-                controller: _name,
-                decoration: InputDecoration(labelText: l10n.nameLabel),
-                textCapitalization: TextCapitalization.words,
-                onChanged: (v) => viewModel.name = v,
-                validator: (_) => viewModel.nameError?.message(l10n),
+              FeatureBanner(
+                colors: AppTheme.contacts,
+                icon: Icons.person_add_alt_1_rounded,
+                text: l10n.contactFormIntro,
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _relationship,
-                decoration: InputDecoration(labelText: l10n.relationshipLabel),
-                textCapitalization: TextCapitalization.sentences,
-                onChanged: (v) => viewModel.relationship = v,
-                validator: (_) => viewModel.relationshipError?.message(l10n),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+              FormSection(
+                title: l10n.contactDetailsSection,
+                icon: Icons.badge_rounded,
                 children: [
-                  for (final label in _relationshipSuggestions(l10n))
-                    ChoiceChip(
-                      label: Text(label, style: const TextStyle(fontSize: 18)),
-                      selected: viewModel.relationship == label,
-                      onSelected: (_) {
-                        _relationship.text = label;
-                        viewModel.setRelationship(label);
-                      },
+                  TextFormField(
+                    controller: _name,
+                    decoration: InputDecoration(
+                      labelText: l10n.nameLabel,
+                      prefixIcon: const Icon(Icons.person_rounded),
                     ),
+                    textCapitalization: TextCapitalization.words,
+                    onChanged: (v) => viewModel.name = v,
+                    validator: (_) => viewModel.nameError?.message(l10n),
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _relationship,
+                    decoration: InputDecoration(
+                      labelText: l10n.relationshipLabel,
+                      prefixIcon: const Icon(Icons.diversity_1_rounded),
+                    ),
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: (v) => viewModel.relationship = v,
+                    validator: (_) =>
+                        viewModel.relationshipError?.message(l10n),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final label in _relationshipSuggestions(l10n))
+                        ChoiceChip(
+                          label: Text(
+                            label,
+                            style: const TextStyle(fontSize: 18),
+                          ),
+                          selected: viewModel.relationship == label,
+                          onSelected: (_) {
+                            _relationship.text = label;
+                            viewModel.setRelationship(label);
+                          },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _phone,
+                    decoration: InputDecoration(
+                      labelText: l10n.phoneLabel,
+                      prefixIcon: const Icon(Icons.phone_rounded),
+                    ),
+                    keyboardType: TextInputType.phone,
+                    onChanged: (v) => viewModel.phone = v,
+                    validator: (_) => viewModel.phoneError?.message(l10n),
+                  ),
                 ],
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _phone,
-                decoration: InputDecoration(labelText: l10n.phoneLabel),
-                keyboardType: TextInputType.phone,
-                onChanged: (v) => viewModel.phone = v,
-                validator: (_) => viewModel.phoneError?.message(l10n),
+              FormSection(
+                title: l10n.contactEmergencySection,
+                icon: Icons.emergency_rounded,
+                children: [
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.emergencyContactSwitch),
+                    subtitle: Text(l10n.emergencyContactHint),
+                    value: viewModel.isEmergencyContact,
+                    onChanged: viewModel.canChangeEmergency
+                        ? viewModel.setEmergencyContact
+                        : null,
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.primaryContactSwitch),
+                    subtitle: Text(l10n.primaryContactHint),
+                    value: viewModel.isPrimary,
+                    onChanged: viewModel.canChangePrimary
+                        ? viewModel.setPrimary
+                        : null,
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.emergencyContactSwitch),
-                subtitle: Text(l10n.emergencyContactHint),
-                value: viewModel.isEmergencyContact,
-                onChanged: viewModel.canChangeEmergency
-                    ? viewModel.setEmergencyContact
-                    : null,
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.primaryContactSwitch),
-                subtitle: Text(l10n.primaryContactHint),
-                value: viewModel.isPrimary,
-                onChanged: viewModel.canChangePrimary
-                    ? viewModel.setPrimary
-                    : null,
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: viewModel.isSaving ? null : () => _save(viewModel),
-                child: viewModel.isSaving
-                    ? const CircularProgressIndicator()
-                    : Text(l10n.saveButton),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(l10n.cancelButton),
+              FormActions(
+                saveLabel: l10n.saveButton,
+                cancelLabel: l10n.cancelButton,
+                isSaving: viewModel.isSaving,
+                onSave: () => _save(viewModel),
+                onCancel: () => Navigator.of(context).pop(false),
               ),
             ],
           ),

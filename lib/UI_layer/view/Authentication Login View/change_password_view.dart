@@ -6,6 +6,8 @@ import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/form_validators.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/password_field.dart';
+import '../../../app_theme.dart';
+import '../Shared Widgets/feature_widgets.dart';
 
 /// Change Password from Profile & Accessibility (as in MysteryMalaysia's
 /// profile): the current password is checked first.
@@ -58,8 +60,14 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(16),
           children: [
+            FeatureBanner(
+              colors: AppTheme.voice,
+              icon: Icons.lock_rounded,
+              text: l10n.changePasswordIntro,
+            ),
+            const SizedBox(height: 20),
             PasswordField(
               controller: _current,
               label: l10n.currentPasswordLabel,
