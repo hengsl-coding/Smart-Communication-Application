@@ -268,6 +268,8 @@ void main() {
       tester,
     ) async {
       final app = await pumpApp(tester);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Chat with me'));
       await tester.pumpAndSettle();
       expect(find.byType(ChatbotView), findsOneWidget);
@@ -289,6 +291,8 @@ void main() {
 
     testWidgets('distress shows the support lines', (tester) async {
       final app = await pumpApp(tester);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Chat with me'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'I want to die');

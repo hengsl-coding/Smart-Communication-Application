@@ -115,12 +115,23 @@ class _AppFrame extends StatelessWidget {
         children: [
           Expanded(
             // The bars below keep clear of the system navigation area, so the
-            // screens above them do not need to. Built from [scaled] so the
-            // text size is kept.
-            child: MediaQuery(
-              data: scaled.removePadding(removeBottom: barBelow),
-              child: child,
-            ),
+            // screens above them do not need to. Without a bar, the screens
+            // are kept clear of it here (e.g. the last button of a list).
+            // Built from [scaled] so the text size is kept.
+            child: barBelow
+                ? MediaQuery(
+                    data: scaled.removePadding(removeBottom: true),
+                    child: child,
+                  )
+                : ColoredBox(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    child: SafeArea(
+                      top: false,
+                      left: false,
+                      right: false,
+                      child: child,
+                    ),
+                  ),
           ),
           if (showVoiceBar) VoiceCommandBar(navigatorKey: _navigatorKey),
           const SpeakingBanner(),

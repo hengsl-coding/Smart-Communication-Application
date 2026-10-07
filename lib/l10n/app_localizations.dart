@@ -3241,6 +3241,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This message may be a scam. Check before you act.'**
   String get messageScamMedium;
+
+  /// No description provided for @homeActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to do?'**
+  String get homeActionsTitle;
+
+  /// No description provided for @chatbotCardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk about how you feel, any time'**
+  String get chatbotCardSubtitle;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay connected and safe, every day.'**
+  String get loginSubtitle;
+
+  /// No description provided for @openAlertsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open alerts'**
+  String get openAlertsLabel;
 }
 
 class _AppLocalizationsDelegate

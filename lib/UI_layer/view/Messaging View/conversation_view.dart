@@ -44,6 +44,12 @@ class _ConversationViewState extends State<ConversationView> {
   bool _dictated = false;
 
   @override
+  void initState() {
+    super.initState();
+    context.read<SpeechInputViewModel>().clearResult();
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();

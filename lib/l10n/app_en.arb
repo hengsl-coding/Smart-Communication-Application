@@ -1059,5 +1059,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "homeActionsTitle": "What would you like to do?",
+  "chatbotCardSubtitle": "Talk about how you feel, any time",
+  "loginSubtitle": "Stay connected and safe, every day.",
+  "openAlertsLabel": "Open alerts"
 }

@@ -39,6 +39,16 @@ class SpeechInputViewModel extends ChangeNotifier {
   /// `true` right after a successful recognition (M1).
   bool get recognised => _recognised;
 
+  /// Clears the last result or retry message when another screen starts
+  /// using speech input. Called before that screen first builds, so
+  /// listeners are not notified.
+  void clearResult() {
+    if (isListening) return;
+    _words = '';
+    _failure = null;
+    _recognised = false;
+  }
+
   /// Starts listening; [onRecognised] gets the final text.
   Future<void> start(void Function(String text) onRecognised) async {
     if (isListening) return;

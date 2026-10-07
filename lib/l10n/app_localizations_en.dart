@@ -1832,4 +1832,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get messageScamMedium =>
       'This message may be a scam. Check before you act.';
+
+  @override
+  String get homeActionsTitle => 'What would you like to do?';
+
+  @override
+  String get chatbotCardSubtitle => 'Talk about how you feel, any time';
+
+  @override
+  String get loginSubtitle => 'Stay connected and safe, every day.';
+
+  @override
+  String get openAlertsLabel => 'Open alerts';
 }

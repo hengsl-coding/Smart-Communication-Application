@@ -36,6 +36,7 @@ class _ChatbotViewState extends State<ChatbotView> {
   @override
   void initState() {
     super.initState();
+    context.read<SpeechInputViewModel>().clearResult();
     final opening = widget.opening;
     if (opening != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

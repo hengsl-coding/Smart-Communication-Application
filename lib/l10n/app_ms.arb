@@ -523,5 +523,9 @@
   "scamTipBlocked": "Anda telah menyekat pengirim ini kerana amaran penipuan sebelum ini.",
   "scamTipNone": "Tiada tanda penipuan biasa ditemui, tetapi berhati-hati dengan orang yang anda tidak kenal.",
   "messageScamHigh": "Amaran: mesej ini kelihatan seperti penipuan. Jangan berikan wang atau kod.",
-  "messageScamMedium": "Mesej ini mungkin penipuan. Semak sebelum bertindak."
+  "messageScamMedium": "Mesej ini mungkin penipuan. Semak sebelum bertindak.",
+  "homeActionsTitle": "Apa yang anda mahu lakukan?",
+  "chatbotCardSubtitle": "Bercerita tentang perasaan anda, bila-bila masa",
+  "loginSubtitle": "Kekal berhubung dan selamat, setiap hari.",
+  "openAlertsLabel": "Amaran terbuka"
 }

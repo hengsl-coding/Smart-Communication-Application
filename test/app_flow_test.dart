@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
+import 'package:smart_communication_app/UI_layer/view/Home View/elderly_home_view.dart';
 import 'package:smart_communication_app/main.dart';
 
 import 'fakes.dart';
@@ -254,7 +255,7 @@ void main() {
 
     await tester.tap(find.text('I am OK'));
     await tester.pumpAndSettle();
-    expect(find.text('Hello, Ah Kow'), findsOneWidget);
+    expect(find.byType(ElderlyHomeView), findsOneWidget);
     expect(find.text('Emergency response cancelled.'), findsOneWidget);
 
     // This time nobody answers.
@@ -270,7 +271,7 @@ void main() {
     await tapInForm(tester, 'Stop alarm');
     expect(notifications.isAlarmShowing, isFalse);
     await tapInForm(tester, 'I am safe now');
-    expect(find.text('Hello, Ah Kow'), findsOneWidget);
+    expect(find.byType(ElderlyHomeView), findsOneWidget);
     await signOut(tester);
   });
 

@@ -9,6 +9,7 @@ import '../../../app_theme.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Voice Command ViewModel/voice_command_viewmodel.dart';
+import '../../viewmodel/Speech Input ViewModel/speech_input_viewmodel.dart';
 import '../Contact Management View/contact_list_view.dart';
 import '../Safe Zone View/safe_zone_view.dart';
 import '../Smart Reminder View/reminder_form_view.dart';
@@ -47,6 +48,7 @@ class _VoiceCommandViewState extends State<VoiceCommandView> {
     super.initState();
     VoiceCommandView._isOpen = true;
     context.read<VoiceCommandViewModel>().reset();
+    context.read<SpeechInputViewModel>().clearResult();
   }
 
   @override

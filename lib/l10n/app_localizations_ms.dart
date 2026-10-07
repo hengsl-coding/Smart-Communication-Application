@@ -1840,4 +1840,17 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get messageScamMedium =>
       'Mesej ini mungkin penipuan. Semak sebelum bertindak.';
+
+  @override
+  String get homeActionsTitle => 'Apa yang anda mahu lakukan?';
+
+  @override
+  String get chatbotCardSubtitle =>
+      'Bercerita tentang perasaan anda, bila-bila masa';
+
+  @override
+  String get loginSubtitle => 'Kekal berhubung dan selamat, setiap hari.';
+
+  @override
+  String get openAlertsLabel => 'Amaran terbuka';
 }

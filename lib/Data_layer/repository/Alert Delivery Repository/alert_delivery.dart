@@ -25,6 +25,10 @@ class AlertDeliveryRepository {
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
+  /// Events resolved on this phone, so deliveries created afterwards are
+  /// marked resolved as well.
+  final Map<String, DateTime> _resolvedAt = {};
+
   static String _eventPath(String eventId) => 'safety_events/$eventId';
   static String _deliveriesPath(String eventId) =>
       '${_eventPath(eventId)}/deliveries';
@@ -59,12 +63,19 @@ class AlertDeliveryRepository {
       for (final link in eligible)
         if (!existing.contains(link.linkId)) _deliveryFor(event, link, now),
     ];
+    // Resolved while the deliveries were being prepared (e.g. "I am OK"
+    // right after the countdown ended): they carry the resolution too.
+    final resolvedAt = _resolvedAt[event.eventId];
     if (created.isNotEmpty) {
       await cloudDatabaseService.writeBatch([
         for (final d in created)
           (
             path: '${_deliveriesPath(event.eventId)}/${d.deliveryId}',
-            data: d.toMap(),
+            data: {
+              ...d.toMap(),
+              if (resolvedAt != null)
+                'eventResolvedAt': resolvedAt.toIso8601String(),
+            },
           ),
       ]);
     }
@@ -73,6 +84,8 @@ class AlertDeliveryRepository {
 
   /// Marks the event as resolved for everyone following it.
   Future<void> publishResolved(SafetyEvent event) async {
+    final resolvedAt = event.resolvedAt;
+    if (resolvedAt != null) _resolvedAt[event.eventId] = resolvedAt;
     await cloudDatabaseService.setDocument(
       _eventPath(event.eventId),
       event.toMap(),
