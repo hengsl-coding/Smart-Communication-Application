@@ -126,16 +126,18 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
               right: 16,
               bottom: 12,
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Flexible(
+                    flex: 3,
                     child: _TapToSpeakPill(
                       onTap: () => openVoiceCommandView(Navigator.of(context)),
                     ),
                   ),
-                  const Spacer(),
                   const SizedBox(width: 12),
                   Flexible(
+                    flex: 2,
                     child: _WellbeingChatButton(
                       onTap: () => openChatbotView(Navigator.of(context)),
                     ),
@@ -709,6 +711,8 @@ class _TapToSpeakPill extends StatelessWidget {
                 Flexible(
                   child: Text(
                     context.l10n.tapToSpeak,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
