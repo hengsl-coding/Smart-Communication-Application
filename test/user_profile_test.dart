@@ -3,6 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/Data_layer/repository/Profile Repository/user_profile.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
+import 'package:smart_communication_app/Data_layer/repository/Profile Repository/profile.dart';
+import 'package:smart_communication_app/Data_layer/service/Local Database Service/local_database.dart';
+import 'package:smart_communication_app/Data_layer/service/Permission Service/permission.dart';
+import 'package:smart_communication_app/External_services/Local Storage/ls.dart';
+import 'package:smart_communication_app/External_services/Permissions/permissions.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/view/Settings View/settings_view.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
 import 'package:smart_communication_app/main.dart';
 
@@ -126,4 +133,79 @@ void main() {
     await app.authViewModel.logout();
     await tester.pumpAndSettle();
   });
+
+  testWidgets('saving the profile confirms it (FR05_5)', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    await start();
+    await tester.pumpWidget(SmartCommunicationApp(dependencies: app));
+    await tester.pumpAndSettle();
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(MaterialPageRoute<void>(builder: (_) => const SettingsView()));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'What should the chatbot call you?'),
+      'Uncle Kow',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Your profile has been updated successfully.'),
+      findsOneWidget,
+    );
+    expect(app.userProfileViewModel.preferredName, 'Uncle Kow');
+    await app.authViewModel.logout();
+    await tester.pumpAndSettle();
+  });
+
+  test('permission status is shown and can be requested (FR05_8)', () async {
+    SharedPreferences.setMockInitialValues({});
+    final permissions = _FakePermissions()
+      ..granted = {AppPermission.notifications};
+    final profile = UserProfileViewModel(
+      ProfileRepository(
+        LocalDatabaseService(
+          LocalStorageExternal(await SharedPreferences.getInstance()),
+        ),
+      ),
+      PermissionService(permissions),
+    );
+    await profile.refreshPermissions();
+    expect(profile.isGranted(AppPermission.notifications), isTrue);
+    expect(profile.isGranted(AppPermission.microphone), isFalse);
+
+    // Granted when asked.
+    permissions.grantOnRequest = true;
+    await profile.requestPermission(AppPermission.microphone);
+    expect(profile.isGranted(AppPermission.microphone), isTrue);
+    expect(permissions.settingsOpened, isFalse);
+
+    // Refused: the phone settings are opened instead.
+    permissions.grantOnRequest = false;
+    await profile.requestPermission(AppPermission.location);
+    expect(profile.isGranted(AppPermission.location), isFalse);
+    expect(permissions.settingsOpened, isTrue);
+  });
+}
+
+class _FakePermissions extends PermissionsExternal {
+  Set<AppPermission> granted = {};
+  bool grantOnRequest = false;
+  bool settingsOpened = false;
+
+  @override
+  Future<bool> isGranted(AppPermission permission) async =>
+      granted.contains(permission);
+
+  @override
+  Future<bool> request(AppPermission permission) async {
+    if (grantOnRequest) granted.add(permission);
+    return grantOnRequest;
+  }
+
+  @override
+  Future<bool> openSettings() async => settingsOpened = true;
 }

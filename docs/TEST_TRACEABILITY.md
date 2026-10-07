@@ -21,7 +21,7 @@ agreement), plus the shared in-app messaging.
 - **VCVM:** `voice_command_viewmodel_test.dart`.
 - **Contract:** `ai_integration_contract_test.dart`.
 
-**Results at the time of writing (7 October 2026):** 204 automated tests
+**Results at the time of writing (7 October 2026):** 213 automated tests
 and 11 security-rule tests pass; `flutter analyze` reports no issues.
 Prepared-sample accuracy: intent recognition 91.3 % (73/80), chatbot
 categories 100 % (30/30), scam risk 93.3 % (28/30).
@@ -121,6 +121,64 @@ categories 100 % (30/30), scam risk 93.3 % (28/30).
 | FR6.6 | Show or speak the result | VCVM: spoken results |
 | FR6.7 | Language from the profile | Requests carry `languageCode` |
 | FR6.8 | All agreed codes | Contract: *every agreed action code is supported* |
+
+## Heng Siang Lun: Speech-to-Text Processing (UC-01)
+
+Abbreviation: **STT** `speech_to_text_test.dart`.
+
+| FR | Requirement | Automated | Emulator |
+|---|---|---|---|
+| FR01_1 | Check microphone permission when voice input is activated | STT: *microphone permission refused (M3) vs service missing (M6)* | Android asked for microphone access on the first tap |
+| FR01_2 | Activate the microphone when permission is granted | STT: *recognised words are passed on (M1)* (listening starts) | "Listening… tap to stop" |
+| FR01_3 | Capture the spoken command through the microphone | STT: *recognised words are passed on (M1)* | Listened until the timeout |
+| FR01_4 | Send captured voice for speech recognition | STT: device recogniser with `en_US`; *Bahasa Melayu is recognised with the Malay locale* (`ms_MY`) | — |
+| FR01_5 | Convert speech into recognised text | STT: *recognised words are passed on (M1)* | — (silent emulator microphone) |
+| FR01_6 | Display the recognised text | STT: *saying "Call my daughter" opens the dialler* (words, then "Speech recognised successfully.") | — |
+| FR01_7 | Forward valid text to Intent Recognition | STT: *saying "Call my daughter" opens the dialler* (recognised → CALL_CONTACT → dialler) | — |
+| FR01_8 | Request microphone permission when not granted | STT: permission test; `user_profile_test`: *permission status is shown and can be requested (FR05_8)* | Permission prompt, and Profile → Microphone "Allow" |
+| FR01_9 | Notify when speech cannot be recognised | STT: *each failure gives the matching retry message*; *Android recogniser errors are mapped* | "No speech was detected. Please try again." (M7) |
+| FR01_10 | Let the user repeat the command | STT: *each failure gives the matching retry message* (listening starts again after each failure) | "Tap to speak" available again |
+| FR01_11 | Do not forward empty or failed results | STT: *stopping with nothing heard means no speech (M7)*; failures never call the recogniser callback | Nothing was sent after the timeout |
+
+## Heng Siang Lun: Intent Recognition and Command Routing (UC-02)
+
+Abbreviations: **Intent** `ai_integration_contract_test.dart`, group *intent recognition*; **Repo** `intent_repository_test.dart`; **Accuracy** `intent_accuracy_test.dart`.
+
+| FR | Requirement | Automated | Emulator |
+|---|---|---|---|
+| FR02_1 | Preprocess recognised text | Repo: *lower case, symbols removed, single spaces*; *links and phone numbers are picked out first*; *phrases match whole words only* | — |
+| FR02_2 | Use profile preferences and intent rules | `DefaultIntentRules` (EN/BM phrases, weights, priorities); Intent: *a contact name on its own means calling them*; requests carry the profile language; favourite commands shown first (`user_profile_test`) | Favourite commands as quick buttons |
+| FR02_3 | Analyse the text for the intended command | Intent: *English commands*; *Bahasa Melayu commands*; Accuracy: **91.3 % (73/80)** on prepared commands | Typed and example commands |
+| FR02_4 | Determine the intent | Intent: *emergency words outweigh a call ("call for help")*; Accuracy | "Remind me to drink water at 2:43 am" → CREATE_REMINDER |
+| FR02_5 | Generate the action code | Intent: *English commands* / *Bahasa Melayu commands* (expected action codes); *the AI subsystem's own routes (Table 3.2)* | Integration details show the action code |
+| FR02_6 | Extract the required parameters | Intent: contact name, reminder title and time; Flow: *voice commands: call, prefilled reminder, confirmed emergency* | Reminder form filled with "Drink water", 2:43 AM |
+| FR02_7 | Decide whether confirmation is needed | VCVM: *asks first; "yes" activates the emergency* (TRIGGER_EMERGENCY needs confirmation) | — |
+| FR02_8 | Determine the target module | Intent: *the AI subsystem's own routes (Table 3.2)* (chatbot, scam check, profile stay in the AI subsystem); VCVM: *typed phrases go through the AI subsystem first* | "I feel lonely" opened the chat; "Is this a scam" the scam check (tests) |
+| FR02_9 | Route the action code and parameters | Contract: *parses the JSON sent by the AI subsystem*; VCVM: one group per safety module | Dialler opened from "Call my daughter" (earlier walkthrough) |
+| FR02_10 | Show the result or feedback | VCVM: result messages; `_ResultCard` shows and speaks them | Result card in the voice assistant |
+| FR02_11 | Record command processing | Repo: *every recognised command is recorded with its intent*; *unrecognised commands are recorded as unknown*; *logs belong to their user and are capped at 200*; integration logs (VCVM, `scam_detection_test`); synced to `users/{uid}/command_logs` and `integration_logs` | — |
+| FR02_12 | Ask to repeat or clarify an unrecognised command | Intent: *the AI subsystem's own routes (Table 3.2)* ("What a lovely day" → ASK_REPEAT_COMMAND) | — |
+| FR02_13 | Ask for missing or unclear parameters | Intent: *a call without a name still asks for one*; VCVM: *a missing name asks who to call*; *several matches ask which one, then call the choice*; *an unknown speed offers the three choices* | — |
+| FR02_14 | Request confirmation before such commands | VCVM: *asks first; "yes" activates the emergency*; *"No" cancels: no emergency event (A3-1)*; *no answer within 20 seconds cancels the emergency request* | — |
+
+The 7 misses of the accuracy test are listed in `test/intent_accuracy_test.dart`; the rules were not tuned to the samples.
+
+## Heng Siang Lun: User Profile Management (UC-05)
+
+Abbreviation: **Profile** `user_profile_test.dart`.
+
+| FR | Requirement | Automated | Emulator |
+|---|---|---|---|
+| FR05_1 | Retrieve the stored profile and preferences | Profile: *profiles saved before these fields existed still load*; synced `user_profiles/{uid}` (`cloud_test`) | Settings opened with the saved values |
+| FR05_2 | Display profile information and preference settings | `accessibility_test`: settings screen at three text sizes | Profile & Accessibility screen |
+| FR05_3 | Let the user update permitted information and preferences | Profile: *name and age can be updated (FR5.3)*; *favourite commands: no duplicates, at most six* | Preferred name "Uncle Kow" saved |
+| FR05_4 | Save valid updates only | Profile: *favourite commands: no duplicates, at most six*; invalid name or age rejected (`profileInvalid`) | — |
+| FR05_5 | Confirm a successful update | Profile: *saving the profile confirms it (FR05_5)* ("Your profile has been updated successfully.") | — |
+| FR05_6 | Make preferences available to other modules | Profile: *profile changes are saved and reach Voice Assistance live*; `chatbot_test`: *the preferred name personalises replies*; *replies are read aloud only when the profile says so*; `scam_detection_test`: *voice warning and caregiver offer follow the profile* | Home greeting "Hello, Uncle Kow" |
+| FR05_7 | View and change accessibility settings | Profile: *the chosen text size applies to the whole app*; `accessibility_test` (high contrast and text sizes) | Extra-large text and high contrast across the app |
+| FR05_8 | (Same text as FR05_7 in Chapter 4; covered here as the permission status on the same screen) | Profile: *permission status is shown and can be requested (FR05_8)* | Notifications / Location / Microphone shown as Allowed or Not allowed with "Allow" |
+
+FR05_7 and FR05_8 have the same wording in Heng's Chapter 4; the report may want FR05_8 reworded (for example "view device permission status").
 
 ## Heng Siang Lun: Well-being Chatbot (UC-03)
 
