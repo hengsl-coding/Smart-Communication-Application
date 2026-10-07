@@ -72,6 +72,7 @@ void main() {
   /// Safe-Zone step.
   Future<void> registerUntilSafeZoneStep(WidgetTester tester) async {
     await tester.tap(find.text('English'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('New here? Create an account'));
@@ -332,6 +333,8 @@ void main() {
   testWidgets('switching to Bahasa Melayu translates the UI', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Bahasa Melayu'));
+    await tester.pump();
+    await tester.tap(find.text('Teruskan'));
     await tester.pumpAndSettle();
 
     expect(find.text('Log masuk'), findsWidgets);

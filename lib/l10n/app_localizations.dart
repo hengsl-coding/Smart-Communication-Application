@@ -3373,6 +3373,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Well-being Chat'**
   String get wellbeingChatLabel;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Communication and safety support'**
+  String get appTagline;
 }
 
 class _AppLocalizationsDelegate

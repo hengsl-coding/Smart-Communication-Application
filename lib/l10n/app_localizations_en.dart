@@ -1903,4 +1903,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wellbeingChatLabel => 'Well-being Chat';
+
+  @override
+  String get appTagline => 'Communication and safety support';
 }

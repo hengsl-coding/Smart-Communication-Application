@@ -1913,4 +1913,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get wellbeingChatLabel => 'Sembang Kesejahteraan';
+
+  @override
+  String get appTagline => 'Sokongan komunikasi dan keselamatan';
 }
