@@ -1883,4 +1883,8 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get changePasswordIntro =>
       'Masukkan kata laluan semasa anda, kemudian pilih kata laluan baharu dengan sekurang-kurangnya 6 aksara.';
+
+  @override
+  String get chatbotMessageRequired =>
+      'Sila masukkan mesej sebelum menghantar.';
 }

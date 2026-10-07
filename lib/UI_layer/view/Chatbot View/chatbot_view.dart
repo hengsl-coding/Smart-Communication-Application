@@ -53,7 +53,11 @@ class _ChatbotViewState extends State<ChatbotView> {
   }
 
   void _send(String text) {
-    if (text.trim().isEmpty) return;
+    if (text.trim().isEmpty) {
+      // M2: nothing is processed (FR03_11).
+      showAppSnackBar(context, context.l10n.chatbotMessageRequired);
+      return;
+    }
     _controller.clear();
     context.read<ChatbotViewModel>().send(text);
   }

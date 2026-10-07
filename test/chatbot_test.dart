@@ -234,6 +234,11 @@ void main() {
       expect(dialler.dialled, ['+60123456789']);
     });
 
+    test('empty messages are not processed (FR03_11)', () async {
+      expect(await app.chatbotViewModel.send('   '), isNull);
+      expect(app.chatbotViewModel.messages, isEmpty);
+    });
+
     test('an opening is answered only when it expresses a feeling', () async {
       await app.chatbotViewModel.open(opening: 'Open the chatbot');
       expect(app.chatbotViewModel.messages, isEmpty);
@@ -285,6 +290,23 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Call Mei Ling'), findsOneWidget);
+      await app.authViewModel.logout();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('sending nothing shows M2 (FR03_11)', (tester) async {
+      final app = await pumpApp(tester);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Chat with me'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      expect(
+        find.text('Please enter a message before sending.'),
+        findsOneWidget,
+      );
+      expect(app.chatbotViewModel.messages, isEmpty);
       await app.authViewModel.logout();
       await tester.pumpAndSettle();
     });

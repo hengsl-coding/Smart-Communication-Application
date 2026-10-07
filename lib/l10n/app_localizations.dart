@@ -3319,6 +3319,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your current password, then choose a new one with at least 6 characters.'**
   String get changePasswordIntro;
+
+  /// No description provided for @chatbotMessageRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a message before sending.'**
+  String get chatbotMessageRequired;
 }
 
 class _AppLocalizationsDelegate

@@ -1874,4 +1874,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get changePasswordIntro =>
       'Enter your current password, then choose a new one with at least 6 characters.';
+
+  @override
+  String get chatbotMessageRequired => 'Please enter a message before sending.';
 }

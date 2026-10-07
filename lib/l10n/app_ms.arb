@@ -536,5 +536,6 @@
   "reminderAlertSection": "Amaran",
   "safeZoneFormIntro": "Berdiri di tengah kawasan, contohnya di dalam rumah anda, kemudian tekan \"Guna lokasi semasa saya\".",
   "emergencyStatusTitle": "Apa yang telah berlaku",
-  "changePasswordIntro": "Masukkan kata laluan semasa anda, kemudian pilih kata laluan baharu dengan sekurang-kurangnya 6 aksara."
+  "changePasswordIntro": "Masukkan kata laluan semasa anda, kemudian pilih kata laluan baharu dengan sekurang-kurangnya 6 aksara.",
+  "chatbotMessageRequired": "Sila masukkan mesej sebelum menghantar."
 }

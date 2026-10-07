@@ -21,7 +21,7 @@ agreement), plus the shared in-app messaging.
 - **VCVM:** `voice_command_viewmodel_test.dart`.
 - **Contract:** `ai_integration_contract_test.dart`.
 
-**Results at the time of writing (7 October 2026):** 213 automated tests
+**Results at the time of writing (7 October 2026):** 215 automated tests
 and 11 security-rule tests pass; `flutter analyze` reports no issues.
 Prepared-sample accuracy: intent recognition 91.3 % (73/80), chatbot
 categories 100 % (30/30), scam risk 93.3 % (28/30).
@@ -180,16 +180,28 @@ Abbreviation: **Profile** `user_profile_test.dart`.
 
 FR05_7 and FR05_8 have the same wording in Heng's Chapter 4; the report may want FR05_8 reworded (for example "view device permission status").
 
-## Heng Siang Lun: Well-being Chatbot (UC-03)
+## Heng Siang Lun: Chatbot Assistance (UC-03)
+
+Abbreviation: **Chat** `chatbot_test.dart`.
 
 | FR | Requirement | Automated | Emulator |
 |---|---|---|---|
-| FR3.1–3.3 | Receive a message, preprocess it, detect the emotion | `chatbot_test`: 30 prepared EN/BM samples (all categorised correctly) | Quick reply "I feel lonely" |
-| FR3.4 | Category and reply template | `chatbot_test`: categories; wording varies by turn | Reply shown |
-| FR3.5 | Personalised (preferred name); read aloud when enabled | `chatbot_test`: *the preferred name personalises replies*; *read aloud only when the profile says so* | "…, Ah Kow." |
-| FR3.6 | Store `ChatbotRecord` | `chatbot_test`: *stores a ChatbotRecord…*; synced to `users/{uid}/chatbot_records` | — |
-| FR3.7 | Suggest a trusted contact on distress (M3) | `chatbot_test`: support lines, SOS, *calls the primary contact* | "Call Mei Ling" |
-| FR3.8 | No medical or money advice (M4) | `chatbot_test`: *no medical or money advice* | — |
+| FR03_1 | Display the chatbot interface when Chatbot Assistance is opened | Chat: *home chat button → quick reply → reply with a call button* (greeting with the name, quick replies); `accessibility_test`: chat at three text sizes | "Chat with me" card opens the Well-being chat |
+| FR03_2 | Receive and preprocess the message | Chat: *categorises the prepared samples* (messages go through the shared `TextPreprocessingService`, e.g. "I'm scared to go out") | Typed and quick-reply messages |
+| FR03_3 | Retrieve profile information and chatbot preferences | Chat: *the preferred name personalises replies*; *replies are read aloud only when the profile says so* | Replies use "Ah Kow" / preferred name |
+| FR03_4 | Analyse the message for emotional keywords | Chat: *categorises the prepared samples* (EN/BM keyword emotions) | "I am worried" recognised as worry |
+| FR03_5 | Classify the message into a category | Chat: *categorises the prepared samples*: **100 % (30/30)** across the six categories | Worry reply |
+| FR03_6 | Detect strong emotional distress | Chat: *strong distress offers a contact and the support lines (M3)*; *distress is checked before unsupported requests* | "I want to die" detected |
+| FR03_7 | Retrieve a response template for the category | Chat: *categorises the prepared samples* (template per category); *the wording varies from turn to turn* | — |
+| FR03_8 | Generate and personalise the response | Chat: *replies are personalised and tidy without a name (FR3.5)*; *confusion support tells the date in the user language*; *the preferred name personalises replies* | "It's okay to feel worried, Ah Kow…" |
+| FR03_9 | Display the response | Chat: *home chat button → quick reply → reply with a call button*; *"I feel lonely" to the voice assistant opens the chat* | Reply bubble shown (and spoken when the profile allows) |
+| FR03_10 | Store the conversation record | Chat: *stores a ChatbotRecord for each exchange (FR3.6)*; *clearing removes only that user's conversation*; synced to `users/{uid}/chatbot_records` | — |
+| FR03_11 | Do not process empty or invalid messages (M2) | Chat: *empty messages are not processed (FR03_11)*; *sending nothing shows M2 (FR03_11)* ("Please enter a message before sending.") | — |
+| FR03_12 | Supportive response on strong distress | Chat: *strong distress offers a contact and the support lines (M3)*; *a described emergency points to SOS*; *distress shows the support lines*; distress replies are always spoken | Supportive reply with Befrienders KL, Talian Kasih and 999 |
+| FR03_13 | Suggest trusted caregiver or family support on distress (M3) | Chat: *calls the primary contact (M3)*; *distress shows the support lines* ("Call Mei Ling") | "Call Mei Ling" under the reply |
+| FR03_14 | Safety or support message for requests the chatbot cannot handle (M4) | Chat: *no medical or money advice (M4)* | — |
+
+Constraint C5 (no automatic contact with a caregiver) holds: the chat only offers a call button; nothing is sent or dialled without the user tapping it.
 
 ## Heng Siang Lun: Scam Inbox, Calling and Messaging Detection (UC-04)
 
