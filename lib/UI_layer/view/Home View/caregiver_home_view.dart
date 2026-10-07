@@ -66,41 +66,46 @@ class CaregiverHomeView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        greeting,
-                        style: const TextStyle(
-                          color: AppTheme.headerMuted,
-                          fontSize: 17,
-                        ),
-                      ),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          user?.name ?? '',
-                          style: const TextStyle(
-                            fontFamily: AppTheme.displayFont,
-                            color: Colors.white,
-                            fontSize: 28,
-                            fontWeight: FontWeight.w800,
+                  // One heading: "Good morning, Mei Ling, Caregiver".
+                  child: MergeSemantics(
+                    child: Semantics(
+                      container: true,
+                      header: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            greeting,
+                            style: const TextStyle(
+                              color: AppTheme.headerMuted,
+                              fontSize: 17,
+                            ),
                           ),
-                        ),
+                          Text(
+                            user?.name ?? '',
+                            style: const TextStyle(
+                              fontFamily: AppTheme.displayFont,
+                              color: Colors.white,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            l10n.caregiverHomeTitle,
+                            style: const TextStyle(
+                              color: AppTheme.headerMuted,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        l10n.caregiverHomeTitle,
-                        style: const TextStyle(
-                          color: AppTheme.headerMuted,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
                 // The label says how many messages are unread; the badge
                 // itself is not read out.
                 Semantics(
+                  container: true,
                   button: true,
                   label: unread > 0
                       ? '${l10n.messagesTitle}: ${l10n.unreadMessages(unread)}'
