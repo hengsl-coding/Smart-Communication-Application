@@ -1927,4 +1927,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSettingsTitle => 'Profile & settings';
+
+  @override
+  String get alertDetailTitle => 'Safety alert';
+
+  @override
+  String get alertNeedsAttention => 'Needs your attention now';
+
+  @override
+  String get alertDetectedAtLabel => 'Detected at';
+
+  @override
+  String get alertLocationLabel => 'Location';
+
+  @override
+  String get alertLocationShared => 'Shared with the alert';
 }

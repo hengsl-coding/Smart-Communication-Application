@@ -553,5 +553,10 @@
   "detailSizeLabel": "Saiz kawasan",
   "chatbotSubtitle": "Teman AI, bukan arahan suara",
   "youSaidLabel": "Anda berkata",
-  "profileSettingsTitle": "Profil & tetapan"
+  "profileSettingsTitle": "Profil & tetapan",
+  "alertDetailTitle": "Amaran keselamatan",
+  "alertNeedsAttention": "Perlukan perhatian anda sekarang",
+  "alertDetectedAtLabel": "Dikesan pada",
+  "alertLocationLabel": "Lokasi",
+  "alertLocationShared": "Dikongsi bersama amaran"
 }

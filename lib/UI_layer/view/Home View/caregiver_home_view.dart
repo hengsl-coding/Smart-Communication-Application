@@ -10,6 +10,7 @@ import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
 import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import '../Messaging View/conversation_view.dart';
+import 'caregiver_alert_view.dart';
 import '../Messaging View/messages_view.dart';
 import '../Settings View/settings_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
@@ -315,38 +316,48 @@ class _AlertCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: colors.accent,
-                    borderRadius: BorderRadius.circular(AppTheme.radius),
+            // Tap for the full alert page.
+            InkWell(
+              borderRadius: BorderRadius.circular(AppTheme.radius),
+              onTap: () => openCaregiverAlertView(Navigator.of(context), alert),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: colors.accent,
+                      borderRadius: BorderRadius.circular(AppTheme.radius),
+                    ),
+                    child: Icon(icon, color: Colors.white, size: 30),
                   ),
-                  child: Icon(icon, color: Colors.white, size: 30),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        CaregiverHomeViewModel.alertTitle(l10n, alert),
-                        style: textTheme.titleMedium?.copyWith(
-                          color: isOpen ? AppTheme.sosRed : null,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          CaregiverHomeViewModel.alertTitle(l10n, alert),
+                          style: textTheme.titleMedium?.copyWith(
+                            color: isOpen ? AppTheme.sosRed : null,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        ReminderText.when(context, alert.triggeredAt),
-                        style: textTheme.bodyMedium,
-                      ),
-                    ],
+                        const SizedBox(height: 2),
+                        Text(
+                          ReminderText.when(context, alert.triggeredAt),
+                          style: textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppTheme.mutedText,
+                    size: 30,
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 8),
             if (alert.eventResolvedAt != null)

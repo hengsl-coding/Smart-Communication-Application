@@ -3421,6 +3421,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile & settings'**
   String get profileSettingsTitle;
+
+  /// No description provided for @alertDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety alert'**
+  String get alertDetailTitle;
+
+  /// No description provided for @alertNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your attention now'**
+  String get alertNeedsAttention;
+
+  /// No description provided for @alertDetectedAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected at'**
+  String get alertDetectedAtLabel;
+
+  /// No description provided for @alertLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get alertLocationLabel;
+
+  /// No description provided for @alertLocationShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with the alert'**
+  String get alertLocationShared;
 }
 
 class _AppLocalizationsDelegate

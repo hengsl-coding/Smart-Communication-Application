@@ -1937,4 +1937,19 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get profileSettingsTitle => 'Profil & tetapan';
+
+  @override
+  String get alertDetailTitle => 'Amaran keselamatan';
+
+  @override
+  String get alertNeedsAttention => 'Perlukan perhatian anda sekarang';
+
+  @override
+  String get alertDetectedAtLabel => 'Dikesan pada';
+
+  @override
+  String get alertLocationLabel => 'Lokasi';
+
+  @override
+  String get alertLocationShared => 'Dikongsi bersama amaran';
 }
