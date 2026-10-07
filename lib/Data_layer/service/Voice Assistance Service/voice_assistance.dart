@@ -47,6 +47,9 @@ class VoiceAssistanceService {
   bool _isDraining = false;
   bool _isUnavailable = false;
 
+  /// Pause before the one retry of a failed phrase.
+  static const retryDelay = Duration(milliseconds: 500);
+
   /// Emits whenever speaking state changes.
   Stream<void> get changes => _changes.stream;
 
@@ -109,7 +112,13 @@ class VoiceAssistanceService {
       final request = _queue.removeAt(0);
       _current = request;
       _changes.add(null);
-      final result = await textToSpeechExternal.speak(request.text);
+      var result = await textToSpeechExternal.speak(request.text);
+      if (result == SpeakResult.failed) {
+        // The engine may still be starting (e.g. just after the phone
+        // boots): try once more before reporting voice as unavailable.
+        await Future<void>.delayed(retryDelay);
+        result = await textToSpeechExternal.speak(request.text);
+      }
       _setUnavailable(result == SpeakResult.failed);
       _lastSpoken = request;
       _current = null;

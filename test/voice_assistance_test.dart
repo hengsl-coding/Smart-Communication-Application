@@ -61,6 +61,7 @@ void main() {
       () async {
         tts.failNext = true;
         service.speak('hello');
+        await Future<void>.delayed(VoiceAssistanceService.retryDelay * 2);
         await settle();
         expect(service.isUnavailable, isTrue);
 
@@ -71,6 +72,17 @@ void main() {
         expect(service.isUnavailable, isFalse);
       },
     );
+
+    test('one failed attempt is retried before voice is unavailable', () async {
+      tts.failOnce();
+      service.speak('hello');
+      await Future<void>.delayed(VoiceAssistanceService.retryDelay * 2);
+      await settle();
+      expect(tts.spoken, ['hello', 'hello']);
+      tts.finishCurrent();
+      await settle();
+      expect(service.isUnavailable, isFalse);
+    });
 
     test('falls back to English when no Malay voice is installed', () async {
       tts.availableLanguages = {'en-US'};

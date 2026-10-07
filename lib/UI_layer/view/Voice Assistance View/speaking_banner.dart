@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app_theme.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 
 /// Shown below every screen while the app is speaking, with Stop and Replay
-/// (FR5.6, FR5.7), or when spoken output is unavailable (UC-05 E1).
+/// (FR5.6, FR5.7), or when spoken output is unavailable (UC-05 E1). Styled
+/// as the design's "Reading aloud" panel.
 class SpeakingBanner extends StatelessWidget {
   const SpeakingBanner({super.key});
 
@@ -13,62 +15,121 @@ class SpeakingBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final voice = context.watch<VoiceAssistanceViewModel>();
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
 
     if (voice.showUnavailableNotice) {
-      return _Bar(
-        color: scheme.errorContainer,
-        foreground: scheme.onErrorContainer,
-        icon: Icons.volume_off,
-        message: l10n.voiceUnavailable,
-        actions: [
-          // No tooltip: this bar is outside the Navigator's Overlay.
-          IconButton(
-            color: scheme.onErrorContainer,
-            icon: Icon(Icons.close, semanticLabel: l10n.closeButton),
-            onPressed: voice.dismissUnavailableNotice,
-          ),
-        ],
+      return _Panel(
+        color: AppTheme.sosSurface,
+        child: Row(
+          children: [
+            const Icon(
+              Icons.volume_off_rounded,
+              color: AppTheme.sosRed,
+              size: 28,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                l10n.voiceUnavailable,
+                style: const TextStyle(color: Color(0xFF8E1B1B), fontSize: 17),
+              ),
+            ),
+            // No tooltip: this panel is outside the Navigator's Overlay.
+            IconButton(
+              color: const Color(0xFF8E1B1B),
+              icon: Icon(Icons.close_rounded, semanticLabel: l10n.closeButton),
+              onPressed: voice.dismissUnavailableNotice,
+            ),
+          ],
+        ),
       );
     }
     if (!voice.isSpeaking) return const SizedBox.shrink();
 
-    return _Bar(
-      color: scheme.inverseSurface,
-      foreground: scheme.onInverseSurface,
-      icon: Icons.record_voice_over,
-      message: '${l10n.speakingNow} ${voice.currentText ?? ''}',
-      actions: [
-        TextButton.icon(
-          style: TextButton.styleFrom(foregroundColor: scheme.onInverseSurface),
-          onPressed: voice.replay,
-          icon: const Icon(Icons.replay),
-          label: Text(l10n.replayButton),
-        ),
-        FilledButton.icon(
-          onPressed: voice.stop,
-          icon: const Icon(Icons.stop),
-          label: Text(l10n.stopButton),
-        ),
-      ],
+    return _Panel(
+      color: AppTheme.navy,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  color: AppTheme.tealDark,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.graphic_eq_rounded,
+                  color: Colors.white,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                l10n.speakingNow,
+                style: const TextStyle(
+                  color: AppTheme.headerMuted,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          if (voice.currentText case final text? when text.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              text,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    backgroundColor: Colors.transparent,
+                    side: const BorderSide(color: Colors.white, width: 2),
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: voice.replay,
+                  icon: const Icon(Icons.replay_rounded),
+                  label: Text(l10n.replayButton),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppTheme.tealDark,
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: voice.stop,
+                  icon: const Icon(Icons.stop_rounded),
+                  label: Text(l10n.stopButton),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _Bar extends StatelessWidget {
-  const _Bar({
-    required this.color,
-    required this.foreground,
-    required this.icon,
-    required this.message,
-    required this.actions,
-  });
+class _Panel extends StatelessWidget {
+  const _Panel({required this.color, required this.child});
 
   final Color color;
-  final Color foreground;
-  final IconData icon;
-  final String message;
-  final List<Widget> actions;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
@@ -79,25 +140,12 @@ class _Bar extends StatelessWidget {
       child: Material(
         color: color,
         elevation: 8,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-            child: Row(
-              children: [
-                Icon(icon, color: foreground, size: 28),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    message,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: foreground, fontSize: 18),
-                  ),
-                ),
-                ...actions,
-              ],
-            ),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: child,
           ),
         ),
       ),

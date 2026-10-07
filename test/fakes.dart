@@ -112,7 +112,14 @@ class FakeTextToSpeechExternal extends TextToSpeechExternal {
   Set<String> availableLanguages = {'en-US', 'ms-MY'};
   String? language;
   double? speechRate;
-  bool failNext = false;
+
+  /// Fails the next phrase, including the service's one retry.
+  set failNext(bool value) => _failsLeft = value ? 2 : 0;
+  bool get failNext => _failsLeft > 0;
+  int _failsLeft = 0;
+
+  /// Fails only the first attempt, so the retry succeeds.
+  void failOnce() => _failsLeft = 1;
   Completer<SpeakResult>? _current;
 
   void finishCurrent() => _complete(SpeakResult.completed);
@@ -130,8 +137,8 @@ class FakeTextToSpeechExternal extends TextToSpeechExternal {
   @override
   Future<SpeakResult> speak(String text) {
     spoken.add(text);
-    if (failNext) {
-      failNext = false;
+    if (_failsLeft > 0) {
+      _failsLeft--;
       return Future.value(SpeakResult.failed);
     }
     if (autoComplete) return Future.value(SpeakResult.completed);
