@@ -10,7 +10,7 @@ class BrandHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
-    this.icon = Icons.connect_without_contact_rounded,
+    this.icon = Icons.mic_none_rounded,
     this.leading,
   });
 
@@ -41,7 +41,7 @@ class BrandHeader extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
+              color: AppTheme.teal,
               borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
             ),
             child: Icon(icon, size: 40, color: Colors.white),

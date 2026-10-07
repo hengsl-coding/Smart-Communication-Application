@@ -59,7 +59,10 @@ class _LoginViewState extends State<LoginView> {
                   const SizedBox(height: 20),
                   TextFormField(
                     controller: _email,
-                    decoration: InputDecoration(labelText: l10n.emailLabel),
+                    decoration: InputDecoration(
+                      labelText: l10n.emailLabel,
+                      prefixIcon: const Icon(Icons.mail_outline_rounded),
+                    ),
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
                     validator: (v) => FormValidators.email(v)?.message(l10n),
@@ -106,7 +109,7 @@ class _LoginViewState extends State<LoginView> {
                         : Text(l10n.loginButton),
                   ),
                   const SizedBox(height: 16),
-                  TextButton(
+                  OutlinedButton(
                     onPressed: () {
                       viewModel.clearError();
                       Navigator.of(context).push(

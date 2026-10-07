@@ -42,6 +42,7 @@ class _PasswordFieldState extends State<PasswordField> {
       onFieldSubmitted: widget.onSubmitted,
       decoration: InputDecoration(
         labelText: widget.label,
+        prefixIcon: const Icon(Icons.lock_outline_rounded),
         suffixIcon: IconButton(
           tooltip: _visible ? l10n.hidePassword : l10n.showPassword,
           icon: Icon(_visible ? Icons.visibility_off : Icons.visibility),
