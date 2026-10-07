@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-import '../Messaging View/messages_view.dart';
-import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 
 import '../../../app_theme.dart';
 import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
@@ -12,13 +8,18 @@ import '../../../Data_layer/repository/Safety Event Repository/safety_event_mode
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
+import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
+import '../Messaging View/conversation_view.dart';
+import '../Messaging View/messages_view.dart';
 import '../Settings View/settings_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
+import '../Shared Widgets/feature_widgets.dart';
 import '../Smart Reminder View/reminder_text.dart';
 
-/// Caregiver / family-member home: invitations to accept or decline, the
-/// people they look after, and safety alerts to acknowledge (FR1.14,
-/// FR4.14). Needs cloud sync (Firebase).
+/// Caregiver / family-member home (design frame "Caregiver Home"): a navy
+/// greeting header, invitations to accept or decline, the people they look
+/// after and the safety alerts to acknowledge (FR1.14, FR4.14). Needs cloud
+/// sync (Firebase).
 class CaregiverHomeView extends StatelessWidget {
   const CaregiverHomeView({super.key});
 
@@ -27,26 +28,39 @@ class CaregiverHomeView extends StatelessWidget {
     final l10n = context.l10n;
     final user = context.watch<AuthenticationViewModel>().currentUser;
     final home = context.watch<CaregiverHomeViewModel>();
-    final textTheme = Theme.of(context).textTheme;
-
-    final scheme = Theme.of(context).colorScheme;
     final unread = context.watch<MessagingViewModel>().unreadCount;
-    final today = DateFormat.MMMMEEEEd(
-      Localizations.localeOf(context).languageCode,
-    ).format(DateTime.now());
-    final openAlerts = home.openAlerts.length;
+    final hour = DateTime.now().hour;
+    final greeting = hour < 12
+        ? l10n.greetingMorning
+        : hour < 18
+        ? l10n.greetingAfternoon
+        : l10n.greetingEvening;
+    final topInset = MediaQuery.paddingOf(context).top;
 
     Widget sectionTitle(String text) => Padding(
-      padding: const EdgeInsets.only(top: 20, bottom: 8),
-      child: Text(text, style: textTheme.titleLarge),
+      padding: const EdgeInsets.only(top: 20, bottom: 10),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: const TextStyle(
+            color: AppTheme.navy,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
     );
 
     return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          children: [
-            Row(
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          // Header.
+          Container(
+            color: AppTheme.navy,
+            padding: EdgeInsets.fromLTRB(20, topInset + 16, 12, 24),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -54,17 +68,28 @@ class CaregiverHomeView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${l10n.caregiverHomeTitle} · $today',
-                        style: textTheme.titleMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
+                        greeting,
+                        style: const TextStyle(
+                          color: AppTheme.headerMuted,
+                          fontSize: 17,
                         ),
                       ),
-                      const SizedBox(height: 2),
                       Semantics(
                         header: true,
                         child: Text(
-                          l10n.homeGreeting(user?.name ?? ''),
-                          style: textTheme.headlineMedium,
+                          user?.name ?? '',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        l10n.caregiverHomeTitle,
+                        style: const TextStyle(
+                          color: AppTheme.headerMuted,
+                          fontSize: 16,
                         ),
                       ),
                     ],
@@ -78,10 +103,12 @@ class CaregiverHomeView extends StatelessWidget {
                       ? '${l10n.messagesTitle}: ${l10n.unreadMessages(unread)}'
                       : l10n.messagesTitle,
                   excludeSemantics: true,
-                  child: IconButton.filledTonal(
+                  child: IconButton(
                     iconSize: 30,
+                    color: Colors.white,
                     style: IconButton.styleFrom(
                       minimumSize: const Size(56, 56),
+                      backgroundColor: AppTheme.navyLight,
                     ),
                     icon: Badge(
                       isLabelVisible: unread > 0,
@@ -92,9 +119,13 @@ class CaregiverHomeView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                IconButton.filledTonal(
+                IconButton(
                   iconSize: 30,
-                  style: IconButton.styleFrom(minimumSize: const Size(56, 56)),
+                  color: Colors.white,
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(56, 56),
+                    backgroundColor: AppTheme.navyLight,
+                  ),
                   tooltip: l10n.settingsTitle,
                   icon: const Icon(Icons.settings_rounded),
                   onPressed: () => Navigator.of(context).push(
@@ -105,124 +136,78 @@ class CaregiverHomeView extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            if (!home.isAvailable)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(l10n.caregiverNeedsCloud),
-                ),
-              )
-            else ...[
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: _StatCard(
-                        colors: openAlerts > 0
-                            ? AppTheme.scam
-                            : AppTheme.safeZone,
-                        icon: openAlerts > 0
-                            ? Icons.notification_important_rounded
-                            : Icons.verified_user_rounded,
-                        value: '$openAlerts',
-                        label: l10n.openAlertsLabel,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!home.isAvailable)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: _EmptyCard(l10n.caregiverNeedsCloud),
+                  )
+                else ...[
+                  if (!home.pushRegistered)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: Text(
+                        l10n.pushNotRegistered,
+                        style: const TextStyle(
+                          color: AppTheme.sosRed,
+                          fontSize: 16,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: _StatCard(
-                        colors: AppTheme.contacts,
-                        icon: Icons.diversity_1_rounded,
-                        value: '${home.linkedElderly.length}',
-                        label: l10n.linkedElderlyTitle,
-                      ),
-                    ),
+                  if (home.invitations.isNotEmpty) ...[
+                    sectionTitle(l10n.invitationsTitle),
+                    for (final invitation in home.invitations)
+                      _InvitationCard(invitation),
                   ],
-                ),
-              ),
-              if (!home.pushRegistered)
-                Padding(
-                  padding: const EdgeInsets.only(top: 16),
-                  child: Text(
-                    l10n.pushNotRegistered,
-                    style: textTheme.bodyMedium?.copyWith(color: scheme.error),
-                  ),
-                ),
-              if (home.invitations.isNotEmpty) ...[
-                sectionTitle(l10n.invitationsTitle),
-                for (final invitation in home.invitations)
-                  _InvitationCard(invitation),
+                  sectionTitle(l10n.linkedElderlyTitle),
+                  if (home.linkedElderly.isEmpty)
+                    _EmptyCard(l10n.noLinkedElderly),
+                  for (final link in home.linkedElderly)
+                    _LinkedElderlyCard(
+                      link,
+                      openAlerts: home.openAlerts
+                          .where((a) => a.caregiverLinkId == link.linkId)
+                          .length,
+                    ),
+                  sectionTitle(l10n.safetyAlertsTitle),
+                  if (home.alerts.isEmpty) _EmptyCard(l10n.noSafetyAlerts),
+                  for (final alert in home.alerts) _AlertCard(alert),
+                ],
               ],
-              sectionTitle(l10n.safetyAlertsTitle),
-              if (home.alerts.isEmpty)
-                Text(l10n.noSafetyAlerts, style: textTheme.bodyLarge),
-              for (final alert in home.alerts) _AlertCard(alert),
-              sectionTitle(l10n.linkedElderlyTitle),
-              if (home.linkedElderly.isEmpty)
-                Text(l10n.noLinkedElderly, style: textTheme.bodyLarge),
-              for (final link in home.linkedElderly) _LinkedElderlyCard(link),
-            ],
-          ],
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// A number with a label, on a feature colour.
-class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.colors,
-    required this.icon,
-    required this.value,
-    required this.label,
-  });
+class _EmptyCard extends StatelessWidget {
+  const _EmptyCard(this.text);
 
-  final FeatureColors colors;
-  final IconData icon;
-  final String value;
-  final String label;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      child: Container(
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: colors.container,
-          borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: colors.accent, size: 32),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 34,
-                fontWeight: FontWeight.w800,
-                color: colors.onContainer,
-              ),
-            ),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                color: colors.onContainer,
-              ),
-            ),
-          ],
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 17, color: AppTheme.mutedText),
         ),
       ),
     );
   }
 }
 
+/// Orange card (design "Pending Invitations") with Decline and Accept.
 class _InvitationCard extends StatelessWidget {
   const _InvitationCard(this.invitation);
 
@@ -232,39 +217,59 @@ class _InvitationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final home = context.read<CaregiverHomeViewModel>();
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.invitationText(
-                invitation.elderlyName,
-                invitation.relationshipType,
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.orangeSurface,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        border: Border.all(color: AppTheme.orange, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const IconBadge(
+                icon: Icons.mail_rounded,
+                color: Color(0xFFD86A00),
+                size: 48,
               ),
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => home.respond(invitation, accept: false),
-                    child: Text(l10n.declineButton),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  l10n.invitationText(
+                    invitation.elderlyName,
+                    invitation.relationshipType,
+                  ),
+                  style: const TextStyle(
+                    color: AppTheme.navy,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => home.respond(invitation, accept: true),
-                    child: Text(l10n.acceptButton),
-                  ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => home.respond(invitation, accept: false),
+                  child: Text(l10n.declineButton),
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => home.respond(invitation, accept: true),
+                  child: Text(l10n.acceptButton),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -395,49 +400,116 @@ class _AlertCard extends StatelessWidget {
   }
 }
 
+/// A person the caregiver looks after (design "Linked Elderly User"):
+/// status, a Message button and the alert switches.
 class _LinkedElderlyCard extends StatelessWidget {
-  const _LinkedElderlyCard(this.link);
+  const _LinkedElderlyCard(this.link, {required this.openAlerts});
 
   final CaregiverLink link;
+  final int openAlerts;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final home = context.read<CaregiverHomeViewModel>();
+    final conversation = context
+        .watch<MessagingViewModel>()
+        .conversations
+        .where((c) => c.link.linkId == link.linkId)
+        .firstOrNull;
+    final attention = openAlerts > 0;
+    final statusColor = attention ? AppTheme.sosRed : AppTheme.safeGreen;
+
     return Card(
-      child: Column(
-        children: [
-          ListTile(
-            leading: CircleAvatar(
-              radius: 26,
-              backgroundColor: AppTheme.contacts.accent,
-              child: Text(
-                link.elderlyName.isEmpty
-                    ? '?'
-                    : link.elderlyName.characters.first.toUpperCase(),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                InitialAvatar(
+                  name: link.elderlyName,
+                  color: AppTheme.navy,
+                  radius: 28,
                 ),
-              ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        link.elderlyName,
+                        style: const TextStyle(
+                          color: AppTheme.navy,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        l10n.linkedAsRelationship(link.relationshipType),
+                        style: const TextStyle(
+                          color: AppTheme.mutedText,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Icon(
+                            attention
+                                ? Icons.error_rounded
+                                : Icons.check_circle_rounded,
+                            size: 18,
+                            color: statusColor,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              attention
+                                  ? '${l10n.openAlertsLabel}: $openAlerts'
+                                  : l10n.noSafetyAlerts,
+                              style: TextStyle(
+                                color: statusColor,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            title: Text(link.elderlyName),
-            subtitle: Text(l10n.linkedAsRelationship(link.relationshipType)),
-          ),
-          SwitchListTile(
-            title: Text(l10n.emergencyAlertsSwitch),
-            value: link.emergencyAlertEnabled,
-            onChanged: (value) =>
-                home.setAlertPreferences(link, emergencyAlerts: value),
-          ),
-          SwitchListTile(
-            title: Text(l10n.safeZoneAlertsSwitch),
-            value: link.safeZoneAlertEnabled,
-            onChanged: (value) =>
-                home.setAlertPreferences(link, safeZoneAlerts: value),
-          ),
-        ],
+            if (conversation != null) ...[
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () =>
+                    openConversationView(Navigator.of(context), conversation),
+                icon: const Icon(Icons.chat_rounded),
+                label: Text(l10n.messagesTitle),
+              ),
+            ],
+            const Divider(height: 24),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.emergencyAlertsSwitch),
+              value: link.emergencyAlertEnabled,
+              onChanged: (value) =>
+                  home.setAlertPreferences(link, emergencyAlerts: value),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.safeZoneAlertsSwitch),
+              value: link.safeZoneAlertEnabled,
+              onChanged: (value) =>
+                  home.setAlertPreferences(link, safeZoneAlerts: value),
+            ),
+          ],
+        ),
       ),
     );
   }
