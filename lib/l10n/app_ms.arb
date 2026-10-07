@@ -550,5 +550,6 @@
   "distanceLabel": "Jarak",
   "lastCheckedLabel": "Terakhir disemak",
   "detailPlaceLabel": "Tempat",
-  "detailSizeLabel": "Saiz kawasan"
+  "detailSizeLabel": "Saiz kawasan",
+  "chatbotSubtitle": "Teman AI, bukan arahan suara"
 }

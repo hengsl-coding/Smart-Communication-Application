@@ -9,7 +9,6 @@ import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Speech Input View/speech_input_panel.dart';
-import '../Shared Widgets/feature_widgets.dart';
 
 /// Opens the well-being chat; [opening] is what the user told the voice
 /// assistant (answered straight away when it expresses a feeling).
@@ -110,10 +109,26 @@ class _ChatbotViewState extends State<ChatbotView> {
 
     // Newest at the bottom: the list is reversed so it starts there.
     final items = <Widget>[
-      FeatureBanner(
-        colors: AppTheme.fall,
-        icon: Icons.favorite_rounded,
-        text: l10n.chatbotDisclaimer,
+      // Design: "This chat is for emotional support only."
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppTheme.orangeSurface,
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.info_outline_rounded, color: AppTheme.orangeDark),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                l10n.chatbotDisclaimer,
+                style: const TextStyle(color: Color(0xFF7A3E00), fontSize: 17),
+              ),
+            ),
+          ],
+        ),
       ),
       const SizedBox(height: 8),
       _Bubble(text: greeting, fromUser: false),
@@ -125,7 +140,12 @@ class _ChatbotViewState extends State<ChatbotView> {
           children: [
             for (final reply in quickReplies)
               OutlinedButton(
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 56),
+                  backgroundColor: AppTheme.orangeSurface,
+                  foregroundColor: const Color(0xFF7A3E00),
+                  side: const BorderSide(color: AppTheme.orange, width: 2),
+                ),
                 onPressed: chatbot.isBusy ? null : () => _send(reply),
                 child: Text(reply),
               ),
@@ -146,8 +166,23 @@ class _ChatbotViewState extends State<ChatbotView> {
     ].reversed.toList();
 
     return Scaffold(
+      // Design: orange header, so it is not mistaken for voice commands.
       appBar: AppBar(
-        title: Text(l10n.chatbotTitle),
+        backgroundColor: AppTheme.orangeDark,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.chatbotTitle),
+            Text(
+              l10n.chatbotSubtitle,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
         actions: [
           if (messages.isNotEmpty)
             IconButton(
@@ -222,6 +257,7 @@ class _ChatbotViewState extends State<ChatbotView> {
                     iconSize: 32,
                     style: IconButton.styleFrom(
                       minimumSize: const Size(56, 56),
+                      backgroundColor: AppTheme.orangeDark,
                     ),
                     tooltip: l10n.sendCommandButton,
                     onPressed: chatbot.isBusy
@@ -247,30 +283,54 @@ class _Bubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Align(
-      alignment: fromUser ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width * 0.8,
-        ),
-        margin: const EdgeInsets.symmetric(vertical: 6),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: fromUser ? scheme.primary : scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: Radius.circular(fromUser ? 16 : 4),
-            bottomRight: Radius.circular(fromUser ? 4 : 16),
-          ),
-        ),
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(color: fromUser ? scheme.onPrimary : scheme.onSurface),
+    // Design: navy bubbles for the user; white ones with the companion's
+    // orange heart for replies.
+    final bubble = Container(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width * 0.75,
+      ),
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: fromUser ? AppTheme.navy : Colors.white,
+        border: fromUser ? null : Border.all(color: AppTheme.border),
+        borderRadius: BorderRadius.only(
+          topLeft: const Radius.circular(18),
+          topRight: const Radius.circular(18),
+          bottomLeft: Radius.circular(fromUser ? 18 : 4),
+          bottomRight: Radius.circular(fromUser ? 4 : 18),
         ),
       ),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(color: fromUser ? Colors.white : AppTheme.navy),
+      ),
+    );
+    if (fromUser) {
+      return Align(alignment: Alignment.centerRight, child: bubble);
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        ExcludeSemantics(
+          child: Container(
+            width: 36,
+            height: 36,
+            margin: const EdgeInsets.only(right: 8, bottom: 8),
+            decoration: const BoxDecoration(
+              color: AppTheme.orangeDark,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.favorite_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
+        ),
+        Flexible(child: bubble),
+      ],
     );
   }
 }

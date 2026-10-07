@@ -3403,6 +3403,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Area size'**
   String get detailSizeLabel;
+
+  /// No description provided for @chatbotSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI companion, not a voice command'**
+  String get chatbotSubtitle;
 }
 
 class _AppLocalizationsDelegate

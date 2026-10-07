@@ -1918,4 +1918,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailSizeLabel => 'Area size';
+
+  @override
+  String get chatbotSubtitle => 'AI companion, not a voice command';
 }

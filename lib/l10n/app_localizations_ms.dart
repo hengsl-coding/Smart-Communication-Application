@@ -1928,4 +1928,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get detailSizeLabel => 'Saiz kawasan';
+
+  @override
+  String get chatbotSubtitle => 'Teman AI, bukan arahan suara';
 }

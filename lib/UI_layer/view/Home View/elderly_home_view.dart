@@ -740,10 +740,10 @@ class _WellbeingChatButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: context.l10n.chatbotFab,
+      label: context.l10n.wellbeingChatLabel,
       excludeSemantics: true,
       child: Material(
-        color: const Color(0xFFD86A00),
+        color: AppTheme.orangeDark,
         elevation: 4,
         shadowColor: AppTheme.orange.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(AppTheme.radius),

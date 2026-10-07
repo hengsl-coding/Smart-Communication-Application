@@ -36,6 +36,9 @@ abstract final class AppTheme {
   static const Color mutedText = Color(0xFF5C7099);
   static const Color headerMuted = Color(0xFF8BA3C7);
   static const Color orange = Color(0xFFF5820D);
+
+  /// The design's orange, darkened so white text on it passes WCAG AA.
+  static const Color orangeDark = Color(0xFFB45309);
   static const Color orangeSurface = Color(0xFFFFF3E0);
   static const Color indigoSurface = Color(0xFFEEF2FF);
 

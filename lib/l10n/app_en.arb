@@ -1093,5 +1093,6 @@
   "distanceLabel": "Distance",
   "lastCheckedLabel": "Last checked",
   "detailPlaceLabel": "Place",
-  "detailSizeLabel": "Area size"
+  "detailSizeLabel": "Area size",
+  "chatbotSubtitle": "AI companion, not a voice command"
 }
