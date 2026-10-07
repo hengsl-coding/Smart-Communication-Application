@@ -428,7 +428,10 @@ void main() {
         300,
         scrollable: list,
       );
-      expect(find.text('High risk'), findsWidgets);
+      expect(
+        find.textContaining(RegExp('high risk', caseSensitive: false)),
+        findsWidgets,
+      );
       expect(
         find.text('It asks for an OTP, PIN, password or personal details.'),
         findsOneWidget,

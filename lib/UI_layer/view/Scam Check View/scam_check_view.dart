@@ -39,6 +39,25 @@ class _ScamCheckViewState extends State<ScamCheckView> {
   final _message = TextEditingController();
   final _sender = TextEditingController();
 
+  /// Brings a new result into view, so it is not missed below the form.
+  final _resultKey = GlobalKey();
+  Object? _shownResult;
+
+  void _revealResult(Object? result) {
+    if (result == null || identical(result, _shownResult)) return;
+    _shownResult = result;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _resultKey.currentContext;
+      if (target != null && target.mounted) {
+        Scrollable.ensureVisible(
+          target,
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -77,6 +96,7 @@ class _ScamCheckViewState extends State<ScamCheckView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scam = context.watch<ScamCheckViewModel>();
+    _revealResult(scam.result);
     final textTheme = Theme.of(context).textTheme;
     final history = scam.history;
 
@@ -143,7 +163,10 @@ class _ScamCheckViewState extends State<ScamCheckView> {
             if (scam.problem case final problem?)
               _ProblemCard(problem)
             else if (scam.result case final record?)
-              _ResultCard(record: record, analysis: scam.analysis),
+              KeyedSubtree(
+                key: _resultKey,
+                child: _ResultCard(record: record, analysis: scam.analysis),
+              ),
             if (scam.blockedSenders.isNotEmpty) ...[
               const SizedBox(height: 24),
               Text(l10n.scamBlockedTitle, style: textTheme.titleMedium),
@@ -219,115 +242,228 @@ class _ResultCard extends StatelessWidget {
     final screenshotText = scam.screenshotText;
     final trustedName = analysis?.trustedSenderName;
 
+    final score = analysis?.riskPercent ?? record.riskScore;
     return Card(
+      clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: color, width: 3),
-        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: color, width: 2),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.scamAnalysisCompleted, style: textTheme.bodyMedium),
-            const SizedBox(height: 8),
-            Semantics(
-              liveRegion: true,
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    Icon(icon, color: Colors.white, size: 36),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        levelLabel(l10n, record.riskLevel),
-                        style: textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (analysis case final a?) ...[
-              const SizedBox(height: 8),
-              Text(
-                l10n.scamRiskScore(a.riskPercent),
-                style: textTheme.bodyLarge,
-              ),
-            ],
-            const SizedBox(height: 12),
-            Text(record.warningText, style: textTheme.titleMedium),
-            if (trustedName != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                l10n.scamTrustedSender(trustedName),
-                style: textTheme.bodyLarge,
-              ),
-            ],
-            if (record.indicators.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(l10n.scamReasonsTitle, style: textTheme.titleMedium),
-              for (final indicator in record.indicators)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Risk banner (design: "HIGH RISK" with the confidence bar).
+          Semantics(
+            liveRegion: true,
+            child: Container(
+              color: color,
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
                     children: [
-                      Icon(Icons.warning_amber, color: color),
-                      const SizedBox(width: 8),
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(icon, color: Colors.white, size: 34),
+                      ),
+                      const SizedBox(width: 14),
                       Expanded(
-                        child: Text(
-                          indicatorReason(l10n, indicator),
-                          style: textTheme.bodyLarge,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.scamAnalysisCompleted,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                              ),
+                            ),
+                            Text(
+                              levelLabel(l10n, record.riskLevel).toUpperCase(),
+                              style: const TextStyle(
+                                fontFamily: AppTheme.displayFont,
+                                color: Colors.white,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              if (analysis case final a? when a.matchedWords.isNotEmpty) ...[
-                const SizedBox(height: 8),
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.scamRiskScore(score),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  ExcludeSemantics(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(99),
+                      child: LinearProgressIndicator(
+                        value: score / 100,
+                        minHeight: 10,
+                        color: Colors.white,
+                        backgroundColor: Colors.white.withValues(alpha: 0.3),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Text(
-                  l10n.scamMatchedWords(a.matchedWords.join(', ')),
-                  style: textTheme.bodyMedium,
+                  record.warningText,
+                  style: const TextStyle(
+                    color: AppTheme.navy,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
+                if (record.contentText.trim().isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  // Message preview (design: the checked message, quoted).
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(AppTheme.radius),
+                      border: Border.all(color: color.withValues(alpha: 0.4)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (record.senderContact case final sender?
+                            when sender.trim().isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.person_outline_rounded,
+                                  size: 20,
+                                  color: AppTheme.mutedText,
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    sender,
+                                    style: const TextStyle(
+                                      color: AppTheme.mutedText,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        Text(
+                          '"${record.contentText.trim()}"',
+                          maxLines: 6,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppTheme.navy,
+                            fontSize: 17,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (trustedName != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.scamTrustedSender(trustedName),
+                    style: textTheme.bodyLarge,
+                  ),
+                ],
+                if (record.indicators.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(l10n.scamReasonsTitle, style: textTheme.titleMedium),
+                  for (final indicator in record.indicators)
+                    Container(
+                      margin: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.warning_amber_rounded, color: color),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              indicatorReason(l10n, indicator),
+                              style: textTheme.bodyLarge,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (analysis case final a?
+                      when a.matchedWords.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.scamMatchedWords(a.matchedWords.join(', ')),
+                      style: textTheme.bodyMedium,
+                    ),
+                  ],
+                ],
+                if (screenshotText != null) ...[
+                  const SizedBox(height: 12),
+                  ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    title: Text(l10n.scamScreenshotTextTitle),
+                    children: [SelectableText(screenshotText)],
+                  ),
+                ],
+                if (contact != null) ...[
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppTheme.safeGreen,
+                      minimumSize: const Size.fromHeight(64),
+                    ),
+                    onPressed: () async {
+                      final opened = await scam.callSuggestedContact();
+                      if (!opened && context.mounted) {
+                        showAppSnackBar(
+                          context,
+                          l10n.dialFailed,
+                          isError: true,
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.call),
+                    label: Text(l10n.scamAskContact(contact.name)),
+                  ),
+                ],
+                if (record.riskLevel != ScamRiskLevel.low)
+                  const _SafetyActions(),
               ],
-            ],
-            if (screenshotText != null) ...[
-              const SizedBox(height: 12),
-              ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                title: Text(l10n.scamScreenshotTextTitle),
-                children: [SelectableText(screenshotText)],
-              ),
-            ],
-            if (contact != null) ...[
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.safeGreen,
-                  minimumSize: const Size.fromHeight(64),
-                ),
-                onPressed: () async {
-                  final opened = await scam.callSuggestedContact();
-                  if (!opened && context.mounted) {
-                    showAppSnackBar(context, l10n.dialFailed, isError: true);
-                  }
-                },
-                icon: const Icon(Icons.call),
-                label: Text(l10n.scamAskContact(contact.name)),
-              ),
-            ],
-            if (record.riskLevel != ScamRiskLevel.low) const _SafetyActions(),
-          ],
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -345,21 +481,27 @@ class _SafetyActions extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final explained = scam.hasDone(ScamUserAction.explained);
 
+    // Design: each safety action in its own colour.
     Widget action({
       required IconData icon,
       required String label,
       required String doneLabel,
       required bool done,
       required VoidCallback? onPressed,
+      Color color = AppTheme.navy,
     }) => Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(56),
+      padding: const EdgeInsets.only(top: 10),
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          backgroundColor: color,
+          disabledBackgroundColor: AppTheme.safeSurface,
+          disabledForegroundColor: AppTheme.safeGreen,
+          minimumSize: const Size.fromHeight(60),
           alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
         ),
         onPressed: done ? null : onPressed,
-        icon: Icon(done ? Icons.check_circle : icon),
+        icon: Icon(done ? Icons.check_circle_rounded : icon),
         label: Text(done ? doneLabel : label),
       ),
     );
@@ -370,11 +512,12 @@ class _SafetyActions extends StatelessWidget {
         const SizedBox(height: 16),
         Text(l10n.scamActionsTitle, style: textTheme.titleMedium),
         action(
-          icon: Icons.record_voice_over,
+          icon: Icons.record_voice_over_rounded,
           label: l10n.scamExplainButton,
           doneLabel: l10n.scamExplainButton,
           done: false,
           onPressed: scam.explain,
+          color: AppTheme.navyLight,
         ),
         if (explained)
           for (final tip in scam.explanation())
@@ -395,6 +538,7 @@ class _SafetyActions extends StatelessWidget {
             label: l10n.scamNotifyCaregiverButton,
             doneLabel: l10n.scamCaregiverNotified,
             done: scam.hasDone(ScamUserAction.caregiverNotified),
+            color: AppTheme.tealDark,
             onPressed: () async {
               final sent = await scam.notifyCaregivers();
               if (sent == 0 && context.mounted) {
@@ -409,6 +553,7 @@ class _SafetyActions extends StatelessWidget {
             doneLabel: l10n.scamSenderBlocked,
             done: scam.senderBlocked,
             onPressed: scam.blockSender,
+            color: AppTheme.sosRed,
           ),
         action(
           icon: Icons.report,
