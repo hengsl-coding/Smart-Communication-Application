@@ -558,5 +558,6 @@
   "alertNeedsAttention": "Perlukan perhatian anda sekarang",
   "alertDetectedAtLabel": "Dikesan pada",
   "alertLocationLabel": "Lokasi",
-  "alertLocationShared": "Dikongsi bersama amaran"
+  "alertLocationShared": "Dikongsi bersama amaran",
+  "noOpenAlerts": "Tiada amaran terbuka"
 }

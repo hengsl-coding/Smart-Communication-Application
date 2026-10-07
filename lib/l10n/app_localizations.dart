@@ -3451,6 +3451,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shared with the alert'**
   String get alertLocationShared;
+
+  /// No description provided for @noOpenAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'No open alerts'**
+  String get noOpenAlerts;
 }
 
 class _AppLocalizationsDelegate

@@ -1101,5 +1101,6 @@
   "alertNeedsAttention": "Needs your attention now",
   "alertDetectedAtLabel": "Detected at",
   "alertLocationLabel": "Location",
-  "alertLocationShared": "Shared with the alert"
+  "alertLocationShared": "Shared with the alert",
+  "noOpenAlerts": "No open alerts"
 }

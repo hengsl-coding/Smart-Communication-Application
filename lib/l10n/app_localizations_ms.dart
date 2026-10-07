@@ -1952,4 +1952,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get alertLocationShared => 'Dikongsi bersama amaran';
+
+  @override
+  String get noOpenAlerts => 'Tiada amaran terbuka';
 }

@@ -1942,4 +1942,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertLocationShared => 'Shared with the alert';
+
+  @override
+  String get noOpenAlerts => 'No open alerts';
 }

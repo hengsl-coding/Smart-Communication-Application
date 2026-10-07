@@ -483,7 +483,7 @@ class _LinkedElderlyCard extends StatelessWidget {
                             child: Text(
                               attention
                                   ? '${l10n.openAlertsLabel}: $openAlerts'
-                                  : l10n.noSafetyAlerts,
+                                  : l10n.noOpenAlerts,
                               style: TextStyle(
                                 color: statusColor,
                                 fontSize: 15,
