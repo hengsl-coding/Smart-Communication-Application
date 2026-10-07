@@ -1095,5 +1095,6 @@
   "detailPlaceLabel": "Place",
   "detailSizeLabel": "Area size",
   "chatbotSubtitle": "AI companion, not a voice command",
-  "youSaidLabel": "You said"
+  "youSaidLabel": "You said",
+  "profileSettingsTitle": "Profile & settings"
 }

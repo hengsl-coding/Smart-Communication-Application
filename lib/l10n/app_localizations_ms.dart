@@ -1934,4 +1934,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get youSaidLabel => 'Anda berkata';
+
+  @override
+  String get profileSettingsTitle => 'Profil & tetapan';
 }

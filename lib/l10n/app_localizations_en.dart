@@ -1924,4 +1924,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get youSaidLabel => 'You said';
+
+  @override
+  String get profileSettingsTitle => 'Profile & settings';
 }

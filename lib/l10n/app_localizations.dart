@@ -3415,6 +3415,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You said'**
   String get youSaidLabel;
+
+  /// No description provided for @profileSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & settings'**
+  String get profileSettingsTitle;
 }
 
 class _AppLocalizationsDelegate

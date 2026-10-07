@@ -12,6 +12,7 @@ import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import '../Authentication Login View/change_password_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Voice Assistance View/voice_settings_section.dart';
+import '../../../app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
 
 /// Profile & Accessibility (Heng Siang Lun's User Profile Management,
@@ -48,11 +49,60 @@ class _SettingsViewState extends State<SettingsView> {
     const inset = EdgeInsets.all(16);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      appBar: AppBar(title: Text(l10n.profileSettingsTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
         children: [
           if (user != null) ...[
+            // Design: profile card with the name, age and role.
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    InitialAvatar(
+                      name: user.name,
+                      color: AppTheme.navy,
+                      radius: 36,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            user.name,
+                            style: const TextStyle(
+                              fontFamily: AppTheme.displayFont,
+                              color: AppTheme.navy,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            '${l10n.ageLabel} ${user.age} · '
+                            '${isElderly ? l10n.roleElderly : l10n.caregiverHomeTitle}',
+                            style: const TextStyle(
+                              color: AppTheme.mutedText,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            user.email,
+                            style: const TextStyle(
+                              color: AppTheme.mutedText,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             heading(l10n.profileDetailsTitle, Icons.person_rounded),
             _AccountCard(
               key: ValueKey(user.userId),
