@@ -30,6 +30,8 @@ class VoiceSettingsSection extends StatelessWidget {
             Text(l10n.speechRateLabel, style: textTheme.titleMedium),
             const SizedBox(height: 8),
             SegmentedButton<SpeechRate>(
+              // The navy fill shows the choice; a tick would squeeze the words.
+              showSelectedIcon: false,
               segments: [
                 ButtonSegment(
                   value: SpeechRate.slow,

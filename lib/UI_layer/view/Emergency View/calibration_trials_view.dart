@@ -59,6 +59,8 @@ class CalibrationTrialsView extends StatelessWidget {
           Text(l10n.calibrationIntro, style: textTheme.bodyMedium),
           const SizedBox(height: 16),
           SegmentedButton<TrialSet>(
+            // The navy fill shows the choice; a tick would squeeze the words.
+            showSelectedIcon: false,
             segments: [
               ButtonSegment(
                 value: TrialSet.calibration,

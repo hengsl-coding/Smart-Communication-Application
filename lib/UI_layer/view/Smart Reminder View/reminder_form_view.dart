@@ -192,6 +192,8 @@ class _ReminderFormViewState extends State<ReminderFormView> {
                   Text(l10n.repeatLabel, style: textTheme.titleMedium),
                   const SizedBox(height: 8),
                   SegmentedButton<ReminderRecurrence>(
+                    // The navy fill shows the choice; a tick would squeeze the words.
+                    showSelectedIcon: false,
                     segments: [
                       ButtonSegment(
                         value: ReminderRecurrence.once,

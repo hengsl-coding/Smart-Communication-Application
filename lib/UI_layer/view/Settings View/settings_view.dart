@@ -155,6 +155,8 @@ class _SettingsViewState extends State<SettingsView> {
                 Text(l10n.textSizeLabel, style: textTheme.titleMedium),
                 const SizedBox(height: 8),
                 SegmentedButton<TextSizePreference>(
+                  // The navy fill shows the choice; a tick would squeeze the words.
+                  showSelectedIcon: false,
                   segments: [
                     for (final size in TextSizePreference.values)
                       ButtonSegment(
