@@ -362,12 +362,14 @@ class _ChatsTab extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Semantics(
+                container: true,
                 header: true,
                 child: Text(l10n.navChats, style: textTheme.titleLarge),
               ),
               const SizedBox(height: 8),
               if (!messaging.isAvailable || messaging.conversations.isEmpty)
                 Card(
+                  semanticContainer: true,
                   margin: EdgeInsets.zero,
                   child: Padding(
                     padding: const EdgeInsets.all(16),
@@ -477,34 +479,39 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: colors.container,
-      borderRadius: BorderRadius.circular(AppTheme.radius),
-      child: InkWell(
+    // Its own TalkBack item, not merged with the heading below.
+    return Semantics(
+      container: true,
+      button: true,
+      child: Material(
+        color: colors.container,
         borderRadius: BorderRadius.circular(AppTheme.radius),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.radius),
-            border: Border.all(color: colors.accent, width: 1.5),
-          ),
-          child: Row(
-            children: [
-              Icon(icon, color: colors.accent, size: 28),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  text,
-                  style: TextStyle(
-                    color: colors.onContainer,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppTheme.radius),
+              border: Border.all(color: colors.accent, width: 1.5),
+            ),
+            child: Row(
+              children: [
+                Icon(icon, color: colors.accent, size: 28),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: TextStyle(
+                      color: colors.onContainer,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: colors.accent),
-            ],
+                Icon(Icons.chevron_right_rounded, color: colors.accent),
+              ],
+            ),
           ),
         ),
       ),

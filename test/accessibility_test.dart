@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
@@ -198,4 +199,18 @@ void main() {
       },
     );
   }
+
+  testWidgets('home cards are separate TalkBack items', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await start(tester, 1.0);
+    await signInElderly(tester);
+
+    // The Safe Zone card is read on its own, not merged with the heading
+    // or the chat list below it.
+    final node = tester.getSemantics(find.text('Set up your Safe Zone'));
+    expect(node.label, 'Set up your Safe Zone');
+    expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    await signOut(tester);
+    semantics.dispose();
+  });
 }
