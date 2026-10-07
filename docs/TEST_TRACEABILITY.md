@@ -150,7 +150,7 @@ Abbreviations: **Intent** `ai_integration_contract_test.dart`, group *intent rec
 |---|---|---|---|
 | FR02_1 | Preprocess recognised text | Repo: *lower case, symbols removed, single spaces*; *links and phone numbers are picked out first*; *phrases match whole words only* | — |
 | FR02_2 | Use profile preferences and intent rules | `DefaultIntentRules` (EN/BM phrases, weights, priorities); Intent: *a contact name on its own means calling them*; requests carry the profile language; favourite commands shown first (`user_profile_test`) | Favourite commands as quick buttons |
-| FR02_3 | Analyse the text for the intended command | Intent: *English commands*; *Bahasa Melayu commands*; Accuracy: **98.8 % (79/80)** on prepared commands (first measurement 91.3 %); \`intent_heldout_test\`: **97.5 % (39/40)** on new commands | Typed and example commands |
+| FR02_3 | Analyse the text for the intended command | Intent: *English commands*; *Bahasa Melayu commands*; Accuracy: **98.8 % (79/80)** on prepared commands (first measurement 91.3 %); `intent_heldout_test`: **97.5 % (39/40)** on new commands | Typed and example commands |
 | FR02_4 | Determine the intent | Intent: *emergency words outweigh a call ("call for help")*; Accuracy | "Remind me to drink water at 2:43 am" → CREATE_REMINDER |
 | FR02_5 | Generate the action code | Intent: *English commands* / *Bahasa Melayu commands* (expected action codes); *the AI subsystem's own routes (Table 3.2)* | Integration details show the action code |
 | FR02_6 | Extract the required parameters | Intent: contact name, reminder title and time; Flow: *voice commands: call, prefilled reminder, confirmed emergency* | Reminder form filled with "Drink water", 2:43 AM |
