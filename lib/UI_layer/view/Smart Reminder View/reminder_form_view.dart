@@ -132,14 +132,30 @@ class _ReminderFormViewState extends State<ReminderFormView> {
                     runSpacing: 8,
                     children: [
                       for (final category in ReminderCategory.values)
+                        // The category colour shows the choice; the default
+                        // checkmark would cover the icon with a grey circle.
                         ChoiceChip(
+                          showCheckmark: false,
                           avatar: Icon(
                             ReminderText.icon(category),
                             color: ReminderText.color(category),
                           ),
                           label: Text(
                             category.label(l10n),
-                            style: const TextStyle(fontSize: 18),
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: viewModel.category == category
+                                  ? FontWeight.w800
+                                  : FontWeight.w500,
+                            ),
+                          ),
+                          selectedColor: ReminderText.color(category)
+                              .withValues(alpha: 0.16),
+                          side: BorderSide(
+                            color: viewModel.category == category
+                                ? ReminderText.color(category)
+                                : Theme.of(context).colorScheme.outlineVariant,
+                            width: viewModel.category == category ? 2 : 1,
                           ),
                           selected: viewModel.category == category,
                           onSelected: (_) => viewModel.setCategory(category),
