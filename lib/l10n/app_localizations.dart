@@ -3463,6 +3463,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sending the alert to your caregivers…'**
   String get alertSending;
+
+  /// No description provided for @safeZoneCaregiversAlerted.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} has been sent an alert in their app.'**
+  String safeZoneCaregiversAlerted(String names);
 }
 
 class _AppLocalizationsDelegate

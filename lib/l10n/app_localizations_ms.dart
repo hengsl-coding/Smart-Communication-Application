@@ -1958,4 +1958,9 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get alertSending => 'Menghantar amaran kepada penjaga anda…';
+
+  @override
+  String safeZoneCaregiversAlerted(String names) {
+    return '$names telah dihantar amaran dalam aplikasi mereka.';
+  }
 }

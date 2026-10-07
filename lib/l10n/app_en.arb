@@ -1103,5 +1103,13 @@
   "alertLocationLabel": "Location",
   "alertLocationShared": "Shared with the alert",
   "noOpenAlerts": "No open alerts",
-  "alertSending": "Sending the alert to your caregivers…"
+  "alertSending": "Sending the alert to your caregivers…",
+  "safeZoneCaregiversAlerted": "{names} has been sent an alert in their app.",
+  "@safeZoneCaregiversAlerted": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -23,7 +23,10 @@ class SafeZoneView extends StatelessWidget {
   final String elderlyUserId;
 
   /// Who receives a Safe-Zone alert (FR2.9, FR2.10).
-  static String _caregiverAlertText(BuildContext context) {
+  static String _caregiverAlertText(
+    BuildContext context, {
+    bool alerted = false,
+  }) {
     final l10n = context.l10n;
     final links = context.watch<CaregiverLinkViewModel>();
     if (!links.isAvailable) return l10n.caregiverAlertsPending;
@@ -33,6 +36,8 @@ class SafeZoneView extends StatelessWidget {
     ];
     return names.isEmpty
         ? l10n.safeZoneNoCaregiverAlerts
+        : alerted
+        ? l10n.safeZoneCaregiversAlerted(names.join(', '))
         : l10n.safeZoneCaregiverAlerts(names.join(', '));
   }
 
@@ -125,7 +130,12 @@ class SafeZoneView extends StatelessWidget {
                         ),
                         if (outside)
                           Text(
-                            _caregiverAlertText(context),
+                            _caregiverAlertText(
+                              context,
+                              alerted:
+                                  viewModel.status ==
+                                  SafeZoneStatus.outsideAlerted,
+                            ),
                             style: const TextStyle(
                               color: AppTheme.sosRed,
                               fontSize: 16,

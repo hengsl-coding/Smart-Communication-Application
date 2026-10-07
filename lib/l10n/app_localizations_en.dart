@@ -1948,4 +1948,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertSending => 'Sending the alert to your caregivers…';
+
+  @override
+  String safeZoneCaregiversAlerted(String names) {
+    return '$names has been sent an alert in their app.';
+  }
 }
