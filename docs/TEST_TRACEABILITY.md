@@ -1,7 +1,9 @@
 # Requirements-to-test traceability
 
-Siah Soon Kang's subsystem, Voice-Assisted Communication and Safety Support,
-traced against the functional requirements of Chapter 4.
+Both subsystems traced against the functional requirements of Chapter 4:
+Siah Soon Kang's Voice-Assisted Communication and Safety Support, and Heng
+Siang Lun's AI-Based Speech and Intent Recognition (built with his
+agreement), plus the shared in-app messaging.
 
 **Test types**
 - **Automated:** test files in `test/`, run with `flutter test`.
@@ -19,8 +21,10 @@ traced against the functional requirements of Chapter 4.
 - **VCVM:** `voice_command_viewmodel_test.dart`.
 - **Contract:** `ai_integration_contract_test.dart`.
 
-**Results at the time of writing:** 142 automated tests pass and 8
-security-rule tests pass.
+**Results at the time of writing (7 October 2026):** 204 automated tests
+and 11 security-rule tests pass; `flutter analyze` reports no issues.
+Prepared-sample accuracy: intent recognition 91.3 % (73/80), chatbot
+categories 100 % (30/30), scam risk 93.3 % (28/30).
 
 ## Module 1: Emergency and Fall Response
 
@@ -163,8 +167,47 @@ security-rule tests pass.
 
 | Area | Evidence |
 |---|---|
-| Accessibility | `accessibility_test.dart`: 17 screens at 100 %, 150 % and 200 % text checked for layout overflow, tap targets of at least 48 dp, TalkBack labels and WCAG text contrast |
+| Accessibility | `accessibility_test.dart`: 19 screen states (sign-in, register, elderly and caregiver home, contacts, reminders, reminder form, Safe Zone, fall detection, calibration, voice assistant, settings, messages, chat, scam check and result, possible fall, emergency status) at 100 %, 150 % and 200 % text, checked for layout overflow, tap targets of at least 48 dp, TalkBack labels and WCAG text contrast. The redesign was checked the same way; it caught a low-contrast chip label (fixed) |
+| UI design | One Material 3 design for all screens (see the README, *UI design*): feature colours with WCAG AA contrast, high-contrast mode with strong colours and outlines, large pill buttons, grouped cards. Checked on the emulator screen by screen after each redesign step |
 | Security and privacy | `firestore-tests/rules.test.js` (11 tests): owner-only records, directory lookups only, link state changes, accepted-only caregiver access, caregiver-only acknowledgement, revocation, messages between linked people only |
 | Offline operation | Cloud: *without Firebase the emergency still works on the device*; events recorded offline are republished without duplicates |
 | Background operation | `background_monitoring_test.dart`, plus the background fall and Safe-Zone checks on the emulator. The app stops when it is swiped away from the recent-apps list. |
 | Fall-detection accuracy (≥ 90 % detection, ≤ 10 % false alarms) | **To be measured on a real phone** with Fall detection → Calibration trials (20 falls and 40 normal activities per set), then exported as CSV |
+
+## Emulator walkthrough
+
+On 7 October 2026 every module was used end to end on the Android 16
+emulator, starting from a fresh install, with the local Firebase emulators
+and two accounts (Ah Kow, elderly; Mei Ling, caregiver).
+
+| Module | Checked | Result |
+|---|---|---|
+| Language, sign-in, register | EN / BM choice, forgot password, show password, both roles | Pass |
+| Contact Management | Safety setup, primary contact, Call opens the dialler with +60 12-345 6789, caregiver invitation | Pass |
+| Smart Reminders | "Remind me to drink water at 2:43 am" fills the form; notification fired on time; Taken | Pass |
+| Safe Zone | Centre from GPS (±5 m); moved 800 m away: "You have left Home" notification and status | Pass |
+| Fall detection | Simulated fall opens the countdown; "I am OK" cancels; no answer starts the emergency | Pass |
+| SOS | 2-second hold; emergency recorded with location; primary contact shown | Pass |
+| Caregiver link and alerts | Invite, accept; caregiver sees SOS, fall and Safe-Zone alerts with Maps link; Acknowledge | Pass |
+| Speech-to-Text | Microphone permission, listening, "No speech was detected" (silent emulator microphone) | Pass |
+| Well-being chat | Worry reply; distress shows Call Mei Ling and the support lines | Pass |
+| Scam check | Screenshot read on the device by ML Kit: High risk with reasons; Explain, Block, Report (dialler at 997) | Pass |
+| Profile & Accessibility | Preferred name in the greeting, extra-large text, high contrast | Pass |
+| Messaging | Caregiver sends; elderly home shows "2 new messages"; reply shows Sent | Pass |
+| Bahasa Melayu | Whole app including dates ("3:01 PG") | Pass |
+
+Not confirmed on the emulator, covered by automated tests: spoken output
+(the emulator image has no text-to-speech voice, so the app correctly showed
+"Voice Assistance is currently unavailable") and "read my messages" by
+voice.
+
+Bugs found and fixed:
+
+- The floating "Chat with me" button covered home tiles, worst at large
+  text; it is now a card in the home screen.
+- The last button of a screen (Sign out) could sit under the gesture bar.
+- A speech retry message from one screen reappeared on the next.
+- TalkBack read the caregiver's Messages button as "1".
+- A caregiver alert created after "I am OK" missed the "marked safe" state.
+- A chip label on the reminder form had too little contrast (found by the
+  accessibility test during the redesign).

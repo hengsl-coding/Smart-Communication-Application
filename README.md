@@ -65,6 +65,45 @@ agreement, commits labelled `[Heng]`)
 - [x] In-app messaging (`ChatMessage`) between an elderly user and linked
       caregivers: dictated messages reviewed before sending, Sent / Read,
       read aloud, real-time scam check of received messages
+- [x] Modern, elderly-friendly UI design (see [UI design](#ui-design))
+- [x] Full emulator walkthrough of every module, with the bugs it found
+      fixed (see [docs/TEST_TRACEABILITY.md](docs/TEST_TRACEABILITY.md#emulator-walkthrough))
+
+## UI design
+
+The whole app follows one Material 3 design built for older users:
+
+- **Theme** (`lib/app_theme.dart`): soft tinted background, borderless
+  rounded cards, filled rounded text fields, large pill-shaped buttons
+  (60 dp and up), body text of at least 18 sp, rounded dialogs and snack
+  bars.
+- **One colour per feature**, used on its home tile, its screen's intro
+  banner and its icons: Messages indigo, Contacts teal, Reminders orange,
+  Safe Zone green, Fall detection purple, Scam check red, Voice blue.
+  Each colour pair keeps WCAG AA contrast.
+- **Elderly home**: date and greeting (preferred name), SOS and "Call" on
+  one card, a "What would you like to do?" grid of colour-coded tiles with
+  an unread badge, a gradient well-being chat card, and a floating
+  gradient Voice command bar on every screen.
+- **Caregiver home**: greeting header, summary cards (open alerts, people
+  looked after), alert cards with an icon per event type.
+- **Inner screens and forms**: a coloured intro banner, related settings
+  or fields grouped in titled cards, field icons, and the same Save /
+  Cancel buttons on every form.
+- **Sign-in, register and language choice**: gradient brand header with a
+  rounded form sheet.
+- **Emergency screens** stay red so they are unmistakable: a countdown
+  ring on the possible-fall screen, and a red header with a "What has
+  happened" card and the Call button on the emergency status screen.
+- **High-contrast mode** (Profile & Accessibility) switches tiles and
+  banners to strong colours with visible outlines.
+
+Shared building blocks live in `lib/UI_layer/view/Shared Widgets/`:
+`feature_widgets.dart` (`FeatureBanner`, `IconBadge`, `SectionHeader`,
+`GroupCard`, `FormSection`, `FormActions`, `InitialAvatar`) and
+`brand_header.dart` (`BrandHeader`, `BrandSheet`). The accessibility test
+checks 19 screen states at 100 %, 150 % and 200 % text for overflow, 48 dp
+tap targets, TalkBack labels and WCAG contrast.
 
 ## Architecture (MVVM)
 
@@ -78,7 +117,7 @@ View  →  ViewModel  →  Repository  →  Service  →  External service
 lib/
   main.dart                       # app entry, providers, AppGate (first-screen routing)
   app_dependencies.dart           # wires externals → services → repositories → ViewModels
-  app_theme.dart                  # elderly-friendly theme (large text, high contrast option)
+  app_theme.dart                  # Material 3 theme, feature colours, high-contrast mode
   l10n/                           # app_en.arb / app_ms.arb (English, Bahasa Melayu)
 
   External_services/              # thin gateways to SDKs / device APIs
@@ -139,6 +178,7 @@ lib/
       Voice Command View/         #   voice assistant, persistent microphone bar
       Speech Input View/          #   "Tap to speak" panel
       Chatbot View/  Scam Check View/  Messaging View/  Settings View/ …
+      Shared Widgets/             #   feature_widgets.dart, brand_header.dart, password field
 ```
 
 Views read ViewModels with `context.watch` / `context.read`.
