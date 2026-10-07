@@ -286,6 +286,8 @@ again on the emulator with fresh local accounts.
 | Safe Zone | Radar shows the position 118 m north-east inside a 200 m zone | Pass |
 | Scam check | Risk banner, message preview, coloured actions; result scrolls into view | Pass |
 | Caregiver | Invitation, accept, linked card, SOS alert, Safety alert page | Pass |
+| Full module walkthrough | Fresh install; language, register, forgot password; Safe Zone set up and an 801 m exit (notification, red radar dot); simulated fall and countdown expiry; reminder created by voice fired on time with Taken; microphone listening; scam check; Malay; profile restored after clearing the app; caregiver received SOS, fall and Safe-Zone alerts and acknowledged one | Pass |
+| Security rules | `firestore-tests/rules.test.js` against the running emulator | 11 / 11 pass |
 
 Bugs found and fixed:
 
@@ -297,6 +299,21 @@ Bugs found and fixed:
 - The Tap to speak pill and the Well-being Chat button overlapped on narrow
   phones, and the pill covered the Add buttons on other tabs.
 - The caregiver's linked card said "No safety alerts" above an alert.
+- The emergency status screen said "No linked caregiver account received
+  this alert" although the alert had been delivered: it watched the
+  deliveries before the event reached Firestore and the rules refused the
+  watch. It now says the alert is being sent and retries.
+- After reinstalling, the profile (preferred name, text size) was not
+  restored: the restore listed the whole `user_profiles` collection, which
+  the rules refuse. It now reads `user_profiles/{uid}`.
+- Buttons and theme texts were in the default font; the design fonts now
+  apply everywhere. Register and forgot-password fields got icons.
+- "Standard" was split across two lines in the text-size choice; dates were
+  cut off on the reminder form; "Tekan untuk bercakap" was cut off in Malay.
+- A voice reminder such as "drink water" was filed under Medication; it is
+  now a daily task.
+- Scrolled content slid under the status bar on both homes; resolved
+  alerts still offered Acknowledge on the caregiver list.
 
 Bugs found and fixed earlier:
 
