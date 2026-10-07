@@ -321,7 +321,11 @@ class _PickerButton extends StatelessWidget {
           ),
           onPressed: onPressed,
           icon: Icon(icon),
-          label: Text(value, overflow: TextOverflow.ellipsis),
+          label: FittedBox(
+            // Shrinks a long date a little instead of cutting it off.
+            fit: BoxFit.scaleDown,
+            child: Text(value, maxLines: 1),
+          ),
         ),
       ],
     );
