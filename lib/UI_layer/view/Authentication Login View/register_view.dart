@@ -103,14 +103,20 @@ class _RegisterViewState extends State<RegisterView> {
                   const SizedBox(height: 24),
                   TextFormField(
                     controller: _name,
-                    decoration: InputDecoration(labelText: l10n.nameLabel),
+                    decoration: InputDecoration(
+                      labelText: l10n.nameLabel,
+                      prefixIcon: const Icon(Icons.person_outline_rounded),
+                    ),
                     textCapitalization: TextCapitalization.words,
                     validator: (v) => FormValidators.required(v)?.message(l10n),
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _age,
-                    decoration: InputDecoration(labelText: l10n.ageLabel),
+                    decoration: InputDecoration(
+                      labelText: l10n.ageLabel,
+                      prefixIcon: const Icon(Icons.cake_outlined),
+                    ),
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     validator: (v) => FormValidators.age(v)?.message(l10n),
@@ -118,7 +124,10 @@ class _RegisterViewState extends State<RegisterView> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _email,
-                    decoration: InputDecoration(labelText: l10n.emailLabel),
+                    decoration: InputDecoration(
+                      labelText: l10n.emailLabel,
+                      prefixIcon: const Icon(Icons.mail_outline_rounded),
+                    ),
                     keyboardType: TextInputType.emailAddress,
                     validator: (v) => FormValidators.email(v)?.message(l10n),
                   ),

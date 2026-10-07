@@ -89,7 +89,10 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                     const SizedBox(height: 24),
                     TextFormField(
                       controller: _email,
-                      decoration: InputDecoration(labelText: l10n.emailLabel),
+                      decoration: InputDecoration(
+                        labelText: l10n.emailLabel,
+                        prefixIcon: const Icon(Icons.mail_outline_rounded),
+                      ),
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
                       validator: (v) => FormValidators.email(v)?.message(l10n),

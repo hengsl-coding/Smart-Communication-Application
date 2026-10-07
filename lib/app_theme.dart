@@ -99,6 +99,7 @@ abstract final class AppTheme {
 
   static const Size _mainButtonSize = Size(64, 58);
   static const TextStyle _buttonText = TextStyle(
+    fontFamily: AppTheme.displayFont,
     fontSize: 19,
     fontWeight: FontWeight.w700,
   );
@@ -225,7 +226,11 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(
           minimumSize: const Size(48, 48),
           foregroundColor: tealDark,
-          textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(
+            fontFamily: AppTheme.displayFont,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+          ),
           shape: rounded(radiusSmall),
         ),
       ),
@@ -253,16 +258,28 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(radius),
           borderSide: const BorderSide(color: tealDark, width: 2.5),
         ),
-        labelStyle: const TextStyle(fontSize: 18, color: mutedText),
+        labelStyle: const TextStyle(
+          fontFamily: AppTheme.bodyFont,
+          fontSize: 18,
+          color: mutedText,
+        ),
         floatingLabelStyle: const TextStyle(
+          fontFamily: AppTheme.bodyFont,
           fontSize: 18,
           color: navy,
           fontWeight: FontWeight.w700,
         ),
-        hintStyle: const TextStyle(fontSize: 17, color: AppTheme.mutedText),
+        hintStyle: const TextStyle(
+          fontFamily: AppTheme.bodyFont,
+          fontSize: 17,
+          color: AppTheme.mutedText,
+        ),
         prefixIconColor: mutedText,
         suffixIconColor: mutedText,
-        errorStyle: const TextStyle(fontSize: 16),
+        errorStyle: const TextStyle(
+          fontFamily: AppTheme.bodyFont,
+          fontSize: 16,
+        ),
         errorMaxLines: 3,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 18,
@@ -273,11 +290,13 @@ abstract final class AppTheme {
         shape: rounded(radius),
         iconColor: navy,
         titleTextStyle: const TextStyle(
+          fontFamily: AppTheme.bodyFont,
           fontSize: 18,
           fontWeight: FontWeight.w700,
           color: navy,
         ),
         subtitleTextStyle: TextStyle(
+          fontFamily: AppTheme.bodyFont,
           fontSize: 16,
           color: highContrast ? navy : mutedText,
         ),
@@ -287,7 +306,11 @@ abstract final class AppTheme {
         style: ButtonStyle(
           minimumSize: const WidgetStatePropertyAll(Size(48, 52)),
           textStyle: const WidgetStatePropertyAll(
-            TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            TextStyle(
+              fontFamily: AppTheme.displayFont,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           backgroundColor: WidgetStateProperty.resolveWith(
             (states) =>
@@ -321,6 +344,7 @@ abstract final class AppTheme {
         indicatorColor: tealSurface,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
+            fontFamily: AppTheme.displayFont,
             fontSize: 15,
             fontWeight: FontWeight.w800,
             color: states.contains(WidgetState.selected) ? tealDark : mutedText,
@@ -342,7 +366,11 @@ abstract final class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: navy,
-        contentTextStyle: const TextStyle(fontSize: 18, color: Colors.white),
+        contentTextStyle: const TextStyle(
+          fontFamily: AppTheme.bodyFont,
+          fontSize: 18,
+          color: Colors.white,
+        ),
         shape: rounded(radiusSmall),
       ),
     );
