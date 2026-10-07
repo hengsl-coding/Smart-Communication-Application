@@ -10,32 +10,61 @@ Smart Communication Application for Elderly Users — TAR UMT Final Year Project
 
 ## Status
 
-- [x] Increment 1 — app foundation (language selection EN/BM, sign-in, role-based
-      navigation, initial safety setup) and Contact Management
+All modules of both subsystems are implemented. Requirement-by-requirement
+test evidence: [docs/TEST_TRACEABILITY.md](docs/TEST_TRACEABILITY.md).
+
+**Siah Soon Kang — Voice-Assisted Communication & Safety Support**
+
+- [x] Increment 1 — app foundation (language selection EN/BM, sign-in with
+      forgot / change password, role-based navigation, initial safety setup)
+      and Contact Management
 - [x] Increment 2 — Smart Reminder Notification (local notifications with Taken /
       Snooze, due-now and next reminder) and Voice Assistance (device TTS, EN/BM,
       priority queue, stop / replay, speech rate, automatic reading)
 - [x] Increment 3 — Safe-Zone and Location Monitoring (centre from the phone's
       GPS, 3 consecutive valid outside readings confirm an exit, SafetyEvent,
-      spoken warning and notification; monitoring runs while the app is open)
+      spoken warning and notification, also in the background)
 - [x] Increment 4 — Emergency and Fall Response (2-second SOS hold, possible-fall
       detection from accelerometer + gyroscope, 15-second "I am OK" countdown,
       audible alarm, emergency contacts with primary first, location attempt that
-      never blocks, SafetyEvent record, spoken status, one-tap call)
+      never blocks, SafetyEvent record, spoken status, one-tap call,
+      calibration trials)
 - [x] Increment 5 — AI subsystem integration: all 15 agreed action codes
       (Table 3.1.6.1) validated, executed and reported back; persistent
       "Voice command" button; clarification instead of guessing; confirmed
-      voice emergencies. A simulated AI subsystem stands in until Heng Siang
-      Lun's speech and intent recognition is connected — see
-      [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md)
-- [x] Firebase code: Authentication, Cloud Firestore sync, caregiver linking
+      voice emergencies — see [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md)
+- [x] Firebase: Authentication, Cloud Firestore sync, caregiver linking
       (Pending / Accepted / Rejected / Revoked), safety-alert deliveries with
       explicit caregiver acknowledgement, FCM device registration, security
       rules (tested on the Firestore emulator) and the `submitSafetyAlert`
-      Cloud Function
-- [x] Connected to Firebase project `smart-communication-fyp` (rules and index
-      deployed). Push to a closed caregiver app still needs the Cloud Function
-      (Blaze plan)
+      Cloud Function (needs the Blaze plan to deploy)
+
+**Heng Siang Lun — AI-Based Speech & Intent Recognition** (built with his
+agreement, commits labelled `[Heng]`)
+
+- [x] H1 User Profile Management — Profile & Accessibility screen: preferred
+      name, text size, high contrast, chatbot and scam-warning preferences,
+      favourite commands, permission status (`user_profiles/{uid}`)
+- [x] H2 Intent Recognition and Command Routing — text preprocessing,
+      rule-based EN/BM intent recognition with confidence and parameters,
+      routing to the safety subsystem or to the AI subsystem's own screens,
+      `command_logs` and `integration_logs` (91.3% on 80 prepared commands)
+- [x] H3 Speech-to-Text — "Tap to speak" with the phone's recogniser (EN /
+      Malay), retry messages M1–M7
+- [x] H4 Well-being Chatbot — emotion detection, six categories, personalised
+      replies read aloud, distress safeguards (trusted contact, Befrienders,
+      Talian Kasih, 999, SOS), no medical or money advice, `chatbot_records`
+- [x] H5 Scam Inbox, Calling and Messaging Detection — message, caller or
+      screenshot (on-device ML Kit OCR), risk score and Low / Medium / High with
+      reasons, SCAM_WARNING to Voice Assistance, safety actions (explain, tell
+      family, block, report to 997), `scam_detection_records` (93.3% on 30
+      prepared samples)
+
+**Shared**
+
+- [x] In-app messaging (`ChatMessage`) between an elderly user and linked
+      caregivers: dictated messages reviewed before sending, Sent / Read,
+      read aloud, real-time scam check of received messages
 
 ## Architecture (MVVM)
 
@@ -49,68 +78,70 @@ View  →  ViewModel  →  Repository  →  Service  →  External service
 lib/
   main.dart                       # app entry, providers, AppGate (first-screen routing)
   app_dependencies.dart           # wires externals → services → repositories → ViewModels
-  app_theme.dart                  # elderly-friendly theme (large text and touch targets)
+  app_theme.dart                  # elderly-friendly theme (large text, high contrast option)
   l10n/                           # app_en.arb / app_ms.arb (English, Bahasa Melayu)
 
   External_services/              # thin gateways to SDKs / device APIs
+    Firebase/                     #   Firebase Auth, Firestore, Messaging (+ local emulators)
     Local Storage/ls.dart         #   SharedPreferences
     Local Notifications/ln.dart   #   flutter_local_notifications + time zones
     Text To Speech/tts.dart       #   flutter_tts (device engine, offline)
+    Speech Recognition/stt.dart   #   speech_to_text (device recogniser)
     Location Services/gl.dart     #   geolocator (device GPS, no map API)
-    Phone Dialler/pd.dart         #   url_launcher tel: intent
     Motion Sensors/ms.dart        #   sensors_plus accelerometer + gyroscope
+    Foreground Service/fs.dart    #   background monitoring service
+    Permissions/permissions.dart  #   permission_handler
+    Phone Dialler/pd.dart         #   url_launcher tel: intent
+    Image Picker/ip.dart          #   image_picker (screenshots)
+    Text Recognition/tr.dart      #   google_mlkit_text_recognition (on-device OCR)
 
   Data_layer/
     service/                      # data access built on the external services
       Local Database Service/     #   collection read/write/watch (Firestore-shaped)
-      Local Auth Service/         #   device-only sign-in (salted SHA-256)
-      Dialler Service/
+      Auth Service/               #   AuthService interface
+      Local Auth Service/         #   device-only accounts (salted SHA-256)
+      Firebase Auth Service/
+      Cloud Database Service/     #   Firestore documents and queries
+      Cloud Sync Service/         #   mirrors the user's records to Firestore
       Notification Service/       #   schedule / cancel / tap handling
       Voice Assistance Service/   #   speech priority queue, replay, fallback
+      Speech To Text Service/
+      Text Preprocessing Service/ #   shared by intents, chatbot and scam detection
+      Screenshot Text Service/    #   pick a screenshot and read its text
       Location Service/           #   permission, current reading, 15 s readings
-      Motion Sensor Service/      #   sensor readings for fall detection
-      Alarm Service/              #   alarm-tone notification on / off
-      AI Integration Service/     #   action requests in, results out
+      Motion Sensor Service/
+      Background Monitoring Service/
+      Alarm Service/
+      Permission Service/
+      Dialler Service/
     repository/                   # models + business rules
       User Repository/            #   UserAccount, UserRepository
-      Contact Repository/         #   TrustedContact, ContactRepository, ContactMatcher, PhoneNumber
-      Settings Repository/        #   AppLanguage, SettingsRepository
+      Settings Repository/        #   AppLanguage
+      Profile Repository/         #   UserProfile (shared)
+      Contact Repository/         #   TrustedContact, ContactMatcher, PhoneNumber
       Reminder Repository/        #   Reminder, ReminderOccurrence, ReminderSchedule
-      Profile Repository/         #   voice preferences (speech rate, automatic reading)
       Safe Zone Repository/       #   SafeZone, SafeZoneMonitor (exit detection)
-      Safety Event Repository/    #   SafetyEvent (emergencies and Safe-Zone exits)
-      Emergency Repository/       #   FallDetector (impact → rotation → stillness)
+      Safety Event Repository/    #   SafetyEvent
+      Emergency Repository/       #   FallDetector, CalibrationTrial
+      Caregiver Link Repository/  #   CaregiverLink
+      Alert Delivery Repository/  #   AlertDelivery (per caregiver)
+      Device Repository/          #   RegisteredDevice (FCM)
       Command Repository/         #   ActionCode, ActionRequest, ActionResult, ActionValidator
+      Intent Repository/          #   IntentRule, IntentRecognizer, CommandLog, IntegrationLog
+      Chatbot Repository/         #   ChatbotEngine (templates), ChatbotRecord
+      Scam Detection Repository/  #   ScamDetector, ScamDetectionRecord, blocked senders
+      Message Repository/         #   ChatMessage
 
   UI_layer/
     viewmodel/                    # ChangeNotifier state and logic (provider)
-      Authentication Login ViewModel/
-      Language ViewModel/
-      Contact Management ViewModel/
-      Smart Reminder ViewModel/
-      Voice Assistance ViewModel/
-      Safe Zone ViewModel/
-      Emergency ViewModel/
-      Voice Command ViewModel/    #   command execution for the global voice assistant
-      form_validators.dart
     view/                         # widgets only, no business rules
-      Language Selection View/
-      Authentication Login View/
-      Contact Management View/    #   list, add/edit form, safety setup, widgets/
-      Home View/                  #   elderly + caregiver home, SOS button, widgets/
-      Smart Reminder View/        #   list, form, alert, widgets/
-      Voice Assistance View/      #   speaking bar, voice settings
-      Safe Zone View/             #   status, setup form, optional setup step
-      Emergency View/             #   fall countdown, emergency status, fall detection settings
-      Voice Command View/         #   voice assistant screen, persistent microphone bar
-      Settings View/
-      Shared Widgets/
+      Home View/                  #   elderly + caregiver home, SOS button
+      Voice Command View/         #   voice assistant, persistent microphone bar
+      Speech Input View/          #   "Tap to speak" panel
+      Chatbot View/  Scam Check View/  Messaging View/  Settings View/ …
 ```
 
-Views read ViewModels with `context.watch` / `context.read`. Adding Firebase
-means adding `External_services/Firebase…` gateways and Firestore / Firebase
-Auth services, then passing them to the repositories in
-`app_dependencies.dart` — ViewModels and Views stay unchanged.
+Views read ViewModels with `context.watch` / `context.read`.
 
 ## On-device mode and cloud mode
 
@@ -175,10 +206,13 @@ Studio's Java):
 cd firestore-tests && npm install && JAVA_HOME="/c/Program Files/Android/Android Studio/jbr" npm test
 ```
 
-Firestore layout follows Chapter 4, Table 4.2.5.1, except that reminder
-occurrences are stored at `users/{uid}/reminder_occurrences` (flat, for
-simpler sync) and voice preferences at `users/{uid}/voice_profile` so they never
-overwrite the AI subsystem's `user_profiles`.
+Firestore layout follows Chapter 4, Table 4.2.5.1, with these choices:
+reminder occurrences are stored flat at `users/{uid}/reminder_occurrences`
+for simpler sync, and in-app messages live under the caregiver link
+(`caregiver_links/{linkId}/chat_messages`) so the rules can allow exactly
+the two linked people. Intent rules and chatbot response templates are kept
+in code (`DefaultIntentRules`, `ChatbotEngine`) rather than in Firestore, so
+they work offline and are covered by the accuracy tests.
 
 ## Known prototype limitations
 

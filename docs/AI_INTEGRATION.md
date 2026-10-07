@@ -54,8 +54,8 @@ misses.
 |---|---|---|
 | `CALL_CONTACT` | `contactName` | One match opens the dialler; several matches ask which one; no match reports "not found" |
 | `OPEN_CONTACTS` | none | Opens trusted contacts |
-| `READ_MESSAGE` | `messageId` **or** `selectedMessage` | Reads `selectedMessage` (an id alone is reported "not found" until the chat message store exists) |
-| `READ_NOTIFICATION` | `notificationId` **or** `selectedNotification` | Same as `READ_MESSAGE` |
+| `READ_MESSAGE` | optional `messageId` or `selectedMessage` | Reads `selectedMessage`; otherwise the in-app message with `messageId`, or the next unread message ("read my messages"). "Not found" when there are no messages |
+| `READ_NOTIFICATION` | `notificationId` **or** `selectedNotification` | Reads `selectedNotification` (an id alone is reported "not found") |
 | `READ_CONTACT_NAME` | `contactName` **or** `contactId` | Reads "{name}, your {relationship}." |
 | `CREATE_REMINDER` | none (optional `title`, `time` `HH:mm`, `date` `yyyy-MM-dd`, `category` `medication`/`appointment`/`dailyTask`, `recurrence` `once`/`daily`/`weekly`) | Opens the reminder form prefilled; the user taps Save |
 | `READ_REMINDER` | `reminderId` **or** `selectedReminder` (title text, or `next`) | Reads the reminder |
