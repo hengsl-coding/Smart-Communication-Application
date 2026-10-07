@@ -140,8 +140,7 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
                       onTap: () => openChatbotView(Navigator.of(context)),
                     ),
                   ),
-                ] else
-                  const Spacer(flex: 2),
+                ],
               ],
             ),
           ),
@@ -730,7 +729,7 @@ class _TapToSpeakPill extends StatelessWidget {
                 Flexible(
                   child: Text(
                     context.l10n.tapToSpeak,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
