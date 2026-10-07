@@ -1916,4 +1916,16 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get appTagline => 'Sokongan komunikasi dan keselamatan';
+
+  @override
+  String get distanceLabel => 'Jarak';
+
+  @override
+  String get lastCheckedLabel => 'Terakhir disemak';
+
+  @override
+  String get detailPlaceLabel => 'Tempat';
+
+  @override
+  String get detailSizeLabel => 'Saiz kawasan';
 }

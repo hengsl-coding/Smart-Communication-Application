@@ -1906,4 +1906,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appTagline => 'Communication and safety support';
+
+  @override
+  String get distanceLabel => 'Distance';
+
+  @override
+  String get lastCheckedLabel => 'Last checked';
+
+  @override
+  String get detailPlaceLabel => 'Place';
+
+  @override
+  String get detailSizeLabel => 'Area size';
 }

@@ -1089,5 +1089,9 @@
   "greetingEvening": "Good evening,",
   "homeSafeZoneNotSet": "Set up your Safe Zone",
   "wellbeingChatLabel": "Well-being Chat",
-  "appTagline": "Communication and safety support"
+  "appTagline": "Communication and safety support",
+  "distanceLabel": "Distance",
+  "lastCheckedLabel": "Last checked",
+  "detailPlaceLabel": "Place",
+  "detailSizeLabel": "Area size"
 }

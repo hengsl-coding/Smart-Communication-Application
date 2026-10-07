@@ -405,6 +405,7 @@ class _NextReminderBanner extends StatelessWidget {
     return Material(
       color: AppTheme.orangeSurface,
       borderRadius: BorderRadius.circular(AppTheme.radius),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         borderRadius: BorderRadius.circular(AppTheme.radius),
         onTap: onTap,

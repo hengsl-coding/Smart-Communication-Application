@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
@@ -48,6 +49,7 @@ class SafeZoneViewModel extends ChangeNotifier {
   SafeZoneMonitor? _monitor;
   SafeZoneStatus _status = SafeZoneStatus.unknown;
   double? _distanceMetres;
+  double? _bearingDegrees;
   DateTime? _lastCheckedAt;
   SafeZoneProblem? _problem;
   bool _isChecking = false;
@@ -56,6 +58,10 @@ class SafeZoneViewModel extends ChangeNotifier {
   SafeZone? get zone => _zone;
   SafeZoneStatus get status => _status;
   double? get distanceMetres => _distanceMetres;
+
+  /// Direction of the last reading from the centre (0 = north), for the
+  /// Safe Zone picture. Kept in memory only, like the distance.
+  double? get bearingDegrees => _bearingDegrees;
   DateTime? get lastCheckedAt => _lastCheckedAt;
   SafeZoneProblem? get problem => _problem;
   bool get isChecking => _isChecking;
@@ -90,6 +96,7 @@ class SafeZoneViewModel extends ChangeNotifier {
     _monitor = null;
     _status = SafeZoneStatus.unknown;
     _distanceMetres = null;
+    _bearingDegrees = null;
     _lastCheckedAt = null;
     _problem = null;
     _exitEvents = const [];
@@ -130,6 +137,7 @@ class SafeZoneViewModel extends ChangeNotifier {
     _monitor = SafeZoneMonitor(reset);
     _status = SafeZoneStatus.unknown;
     _distanceMetres = null;
+    _bearingDegrees = null;
     _problem = null;
     notifyListeners();
     await _safeZoneRepository.saveSafeZone(reset);
@@ -182,6 +190,7 @@ class SafeZoneViewModel extends ChangeNotifier {
       _monitor = zone == null ? null : SafeZoneMonitor(zone);
       _status = _monitor?.status ?? SafeZoneStatus.unknown;
       _distanceMetres = null;
+      _bearingDegrees = null;
       _lastCheckedAt = zone?.lastCheckedAt;
     }
     if (zone != null && zone.monitoringEnabled) {
@@ -242,6 +251,12 @@ class SafeZoneViewModel extends ChangeNotifier {
     _problem = null;
     _status = check.status;
     _distanceMetres = check.distanceMetres;
+    _bearingDegrees = _bearing(
+      zone.centreLatitude,
+      zone.centreLongitude,
+      reading.latitude,
+      reading.longitude,
+    );
     _lastCheckedAt = reading.timestamp;
     notifyListeners();
 
@@ -299,5 +314,16 @@ class SafeZoneViewModel extends ChangeNotifier {
     _zoneSubscription?.cancel();
     _eventsSubscription?.cancel();
     super.dispose();
+  }
+
+  /// Initial bearing from one point to another, in degrees from north.
+  static double _bearing(double lat1, double lon1, double lat2, double lon2) {
+    double rad(double d) => d * math.pi / 180;
+    final dLon = rad(lon2 - lon1);
+    final y = math.sin(dLon) * math.cos(rad(lat2));
+    final x =
+        math.cos(rad(lat1)) * math.sin(rad(lat2)) -
+        math.sin(rad(lat1)) * math.cos(rad(lat2)) * math.cos(dLon);
+    return (math.atan2(y, x) * 180 / math.pi + 360) % 360;
   }
 }

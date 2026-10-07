@@ -3379,6 +3379,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Communication and safety support'**
   String get appTagline;
+
+  /// No description provided for @distanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get distanceLabel;
+
+  /// No description provided for @lastCheckedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked'**
+  String get lastCheckedLabel;
+
+  /// No description provided for @detailPlaceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get detailPlaceLabel;
+
+  /// No description provided for @detailSizeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Area size'**
+  String get detailSizeLabel;
 }
 
 class _AppLocalizationsDelegate

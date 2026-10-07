@@ -546,5 +546,9 @@
   "greetingEvening": "Selamat malam,",
   "homeSafeZoneNotSet": "Tetapkan Zon Selamat anda",
   "wellbeingChatLabel": "Sembang Kesejahteraan",
-  "appTagline": "Sokongan komunikasi dan keselamatan"
+  "appTagline": "Sokongan komunikasi dan keselamatan",
+  "distanceLabel": "Jarak",
+  "lastCheckedLabel": "Terakhir disemak",
+  "detailPlaceLabel": "Tempat",
+  "detailSizeLabel": "Saiz kawasan"
 }

@@ -10,7 +10,9 @@ import '../../viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import '../Smart Reminder View/reminder_text.dart';
 import 'safe_zone_form_view.dart';
 import 'safe_zone_text.dart';
+import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
 import 'widgets/location_problem_card.dart';
+import 'widgets/safe_zone_radar.dart';
 
 /// Safe-Zone status and monitoring control (Figure 4.5.4). Shows an
 /// understandable status instead of raw coordinates and keeps no history of
@@ -72,53 +74,108 @@ class SafeZoneView extends StatelessWidget {
     );
     final lastChecked = viewModel.lastCheckedAt;
     final distance = viewModel.distanceMetres;
+    final outside =
+        enabled &&
+        (viewModel.status == SafeZoneStatus.leaving ||
+            viewModel.status == SafeZoneStatus.outsideAlerted);
 
     return Scaffold(
       appBar: AppBar(title: Text(zone.name)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Status hero in the status colour (inside / outside / off).
-          Container(
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-              border: Border.all(color: color, width: 2),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
+          // Status banner in the status colour (inside / outside / off).
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppTheme.radius),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(AppTheme.radius),
+                border: Border(left: BorderSide(color: color, width: 6)),
+              ),
+              child: Row(
                 children: [
                   Container(
-                    width: 96,
-                    height: 96,
+                    width: 56,
+                    height: 56,
                     decoration: BoxDecoration(
                       color: color,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       SafeZoneText.icon(viewModel.status, enabled: enabled),
-                      size: 56,
+                      size: 32,
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    SafeZoneText.status(context, zone, viewModel.status),
-                    style: textTheme.titleLarge?.copyWith(color: color),
-                    textAlign: TextAlign.center,
-                  ),
-                  if (enabled && distance != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.distanceFromCentre(SafeZoneText.distance(distance)),
-                      style: textTheme.bodyLarge,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          SafeZoneText.status(context, zone, viewModel.status),
+                          style: TextStyle(
+                            fontFamily: AppTheme.displayFont,
+                            color: color,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        if (outside)
+                          Text(
+                            _caregiverAlertText(context),
+                            style: const TextStyle(
+                              color: AppTheme.sosRed,
+                              fontSize: 16,
+                            ),
+                          ),
+                      ],
                     ),
-                  ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (enabled) ...[
+            const SizedBox(height: 12),
+            SafeZoneRadar(
+              radiusMetres: zone.radiusMetres.toDouble(),
+              radiusLabel: SafeZoneText.distance(zone.radiusMetres),
+              distanceMetres: distance,
+              bearingDegrees: viewModel.bearingDegrees,
+              outside: outside,
+              semanticLabel: [
+                SafeZoneText.status(context, zone, viewModel.status),
+                if (distance != null)
+                  l10n.distanceFromCentre(SafeZoneText.distance(distance)),
+              ].join('. '),
+            ),
+          ],
+          const SizedBox(height: 12),
+          // Details grid (design: SAFE ZONE / RADIUS / LAST CHECKED / ...).
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Wrap(
+                runSpacing: 14,
+                children: [
+                  _Detail(l10n.detailPlaceLabel, zone.name),
+                  _Detail(
+                    l10n.detailSizeLabel,
+                    SafeZoneText.distance(zone.radiusMetres),
+                  ),
+                  if (enabled && distance != null)
+                    _Detail(
+                      l10n.distanceLabel,
+                      SafeZoneText.distance(distance),
+                    ),
                   if (enabled && lastChecked != null)
-                    Text(
-                      l10n.lastChecked(ReminderText.when(context, lastChecked)),
-                      style: textTheme.bodyMedium,
+                    _Detail(
+                      l10n.lastCheckedLabel,
+                      ReminderText.when(context, lastChecked),
                     ),
                 ],
               ),
@@ -176,13 +233,6 @@ class SafeZoneView extends StatelessWidget {
           GroupCard(
             children: [
               ListTile(
-                leading: const Icon(Icons.straighten_rounded, size: 30),
-                title: Text(
-                  '${l10n.safeZoneRadiusLabel}: '
-                  '${SafeZoneText.distance(zone.radiusMetres)}',
-                ),
-              ),
-              ListTile(
                 leading: const Icon(Icons.family_restroom_rounded, size: 30),
                 title: Text(
                   _caregiverAlertText(context),
@@ -215,6 +265,49 @@ class SafeZoneView extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// One labelled value in the details grid, half the width.
+class _Detail extends StatelessWidget {
+  const _Detail(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SizedBox(
+        width: constraints.maxWidth / 2,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label.toUpperCase(),
+              style: const TextStyle(
+                color: AppTheme.mutedText,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(
+                value,
+                style: const TextStyle(
+                  color: AppTheme.navy,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
