@@ -50,7 +50,7 @@ class _SettingsViewState extends State<SettingsView> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
         children: [
           if (user != null) ...[
             heading(l10n.profileDetailsTitle, Icons.person_rounded),

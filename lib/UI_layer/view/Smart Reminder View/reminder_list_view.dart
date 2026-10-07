@@ -29,21 +29,10 @@ class ReminderListView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.remindersTitle)),
-      floatingActionButton: userId == null
-          ? null
-          : FloatingActionButton.extended(
-              heroTag: null,
-              onPressed: () => openReminderForm(context, elderlyUserId: userId),
-              icon: const Icon(Icons.add_alarm),
-              label: Text(
-                l10n.addReminder,
-                style: const TextStyle(fontSize: 18),
-              ),
-            ),
       body: viewModel.isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
               children: [
                 if (!viewModel.notificationsEnabled)
                   const _NotificationsOffBanner(),
@@ -64,6 +53,18 @@ class ReminderListView extends StatelessWidget {
                 for (final category in ReminderCategory.values)
                   ..._section(context, viewModel, category, reminders),
                 const SizedBox(height: 16),
+                // Design: a full-width teal button at the end of the list.
+                if (userId != null)
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(60),
+                    ),
+                    onPressed: () =>
+                        openReminderForm(context, elderlyUserId: userId),
+                    icon: const Icon(Icons.add_alarm_rounded),
+                    label: Text(l10n.addReminder),
+                  ),
+                const SizedBox(height: 12),
                 VoiceTipCard(phrase: l10n.exampleCreateReminder),
               ],
             ),

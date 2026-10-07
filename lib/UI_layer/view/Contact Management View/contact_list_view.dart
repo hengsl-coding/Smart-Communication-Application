@@ -25,20 +25,20 @@ class ContactListView extends StatelessWidget {
     final viewModel = context.watch<ContactListViewModel>();
     final links = context.watch<CaregiverLinkViewModel>();
     final userId = viewModel.elderlyUserId;
+    // Design: a full-width teal button at the end of the list.
+    final addButton = userId == null
+        ? const SizedBox.shrink()
+        : FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(60),
+            ),
+            onPressed: () => openContactForm(context, elderlyUserId: userId),
+            icon: const Icon(Icons.person_add_rounded),
+            label: Text(l10n.addContact),
+          );
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.contactsTitle)),
-      floatingActionButton: userId == null
-          ? null
-          : FloatingActionButton.extended(
-              heroTag: null,
-              onPressed: () => openContactForm(context, elderlyUserId: userId),
-              icon: const Icon(Icons.person_add),
-              label: Text(
-                l10n.addContact,
-                style: const TextStyle(fontSize: 18),
-              ),
-            ),
       body: viewModel.isLoading
           ? const Center(child: CircularProgressIndicator())
           : viewModel.contacts.isEmpty
@@ -50,15 +50,20 @@ class ContactListView extends StatelessWidget {
                   icon: Icons.contacts_rounded,
                   text: l10n.noContacts,
                 ),
+                const SizedBox(height: 16),
+                addButton,
+                const SizedBox(height: 12),
+                VoiceTipCard(phrase: l10n.exampleCallDaughter),
               ],
             )
           : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 104),
               // The last item teaches the voice command for calling.
-              itemCount: viewModel.contacts.length + 1,
+              itemCount: viewModel.contacts.length + 2,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
-                if (index == viewModel.contacts.length) {
+                if (index == viewModel.contacts.length) return addButton;
+                if (index > viewModel.contacts.length) {
                   return VoiceTipCard(phrase: l10n.exampleCallDaughter);
                 }
                 final contact = viewModel.contacts[index];

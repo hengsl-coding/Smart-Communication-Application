@@ -36,10 +36,8 @@ import 'widgets/sos_hold_button.dart';
 class ElderlyHomeView extends StatefulWidget {
   const ElderlyHomeView({super.key});
 
-  /// Whether this screen is mounted on its Chats tab; with nothing pushed
-  /// on top, its own "Tap to speak" pill replaces the app-wide voice
-  /// command bar. The other tabs (which have their own add buttons) keep
-  /// the bar below them.
+  /// Whether this screen is mounted; with nothing pushed on top, its own
+  /// "Tap to speak" pill replaces the app-wide voice command bar.
   static final ValueNotifier<bool> isShown = ValueNotifier(false);
 
   @override
@@ -57,7 +55,7 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
     super.initState();
     // Told after the frame: this runs while the tree is being built.
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => ElderlyHomeView.isShown.value = mounted && _tab == 0,
+      (_) => ElderlyHomeView.isShown.value = mounted,
     );
     // Open the reminder the user tapped in a notification.
     _reminders = context.read<ReminderViewModel>()
@@ -117,24 +115,24 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
       body: Stack(
         children: [
           IndexedStack(index: _tab, children: tabs),
-          // On Chats: "Tap to speak" (the global bar is hidden here) and the
-          // well-being chat kept apart from it. One row, so they share the
-          // width instead of overlapping on narrow phones.
-          if (_tab == 0)
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 12,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Flexible(
-                    flex: 3,
-                    child: _TapToSpeakPill(
-                      onTap: () => openVoiceCommandView(Navigator.of(context)),
-                    ),
+          // "Tap to speak" on every tab (the global bar is hidden here) and,
+          // on Chats, the well-being chat kept apart from it. One row, so
+          // they share the width instead of overlapping on narrow phones.
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 12,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Flexible(
+                  flex: 3,
+                  child: _TapToSpeakPill(
+                    onTap: () => openVoiceCommandView(Navigator.of(context)),
                   ),
+                ),
+                if (_tab == 0) ...[
                   const SizedBox(width: 12),
                   Flexible(
                     flex: 2,
@@ -142,16 +140,17 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
                       onTap: () => openChatbotView(Navigator.of(context)),
                     ),
                   ),
-                ],
-              ),
+                ] else
+                  const Spacer(flex: 2),
+              ],
             ),
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (index) {
           setState(() => _tab = index);
-          ElderlyHomeView.isShown.value = index == 0;
         },
         destinations: [
           NavigationDestination(
