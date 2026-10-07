@@ -12,6 +12,7 @@ import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import '../Authentication Login View/change_password_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Voice Assistance View/voice_settings_section.dart';
+import '../Shared Widgets/feature_widgets.dart';
 
 /// Profile & Accessibility (Heng Siang Lun's User Profile Management,
 /// Figure 4.5.6, UC-05): personal details, language, voice, display,
@@ -42,10 +43,9 @@ class _SettingsViewState extends State<SettingsView> {
     final profile = context.watch<UserProfileViewModel>();
     final isElderly = user != null && user.isElderly;
 
-    Widget heading(String text) => Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 8),
-      child: Text(text, style: textTheme.titleLarge),
-    );
+    Widget heading(String text, IconData icon) =>
+        SectionHeader(text, icon: icon);
+    const inset = EdgeInsets.all(16);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -53,8 +53,7 @@ class _SettingsViewState extends State<SettingsView> {
         padding: const EdgeInsets.all(16),
         children: [
           if (user != null) ...[
-            Text(l10n.profileDetailsTitle, style: textTheme.titleLarge),
-            const SizedBox(height: 8),
+            heading(l10n.profileDetailsTitle, Icons.person_rounded),
             _AccountCard(
               key: ValueKey(user.userId),
               name: user.name,
@@ -76,102 +75,125 @@ class _SettingsViewState extends State<SettingsView> {
               label: Text(l10n.changePasswordTitle),
             ),
           ],
-          heading(l10n.languageSetting),
-          RadioGroup<AppLanguage>(
-            groupValue: language.language,
-            onChanged: (value) => language.selectLanguage(value!),
-            child: Column(
-              children: [
-                RadioListTile(
-                  value: AppLanguage.english,
-                  title: Text(l10n.languageEnglish),
+          heading(l10n.languageSetting, Icons.translate_rounded),
+          GroupCard(
+            children: [
+              RadioGroup<AppLanguage>(
+                groupValue: language.language,
+                onChanged: (value) => language.selectLanguage(value!),
+                child: Column(
+                  children: [
+                    RadioListTile(
+                      value: AppLanguage.english,
+                      title: Text(l10n.languageEnglish),
+                    ),
+                    RadioListTile(
+                      value: AppLanguage.malay,
+                      title: Text(l10n.languageMalay),
+                    ),
+                  ],
                 ),
-                RadioListTile(
-                  value: AppLanguage.malay,
-                  title: Text(l10n.languageMalay),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
           if (user != null) ...[
-            const SizedBox(height: 16),
             const VoiceSettingsSection(),
-            heading(l10n.displaySettingsTitle),
-            Text(l10n.textSizeLabel, style: textTheme.titleMedium),
-            const SizedBox(height: 8),
-            SegmentedButton<TextSizePreference>(
-              segments: [
-                for (final size in TextSizePreference.values)
-                  ButtonSegment(
-                    value: size,
-                    label: Text(_textSizeLabel(l10n, size)),
-                  ),
+            heading(l10n.displaySettingsTitle, Icons.text_fields_rounded),
+            GroupCard(
+              padding: inset,
+              children: [
+                Text(l10n.textSizeLabel, style: textTheme.titleMedium),
+                const SizedBox(height: 8),
+                SegmentedButton<TextSizePreference>(
+                  segments: [
+                    for (final size in TextSizePreference.values)
+                      ButtonSegment(
+                        value: size,
+                        label: Text(_textSizeLabel(l10n, size)),
+                      ),
+                  ],
+                  selected: {
+                    profile.profile?.textSize ?? TextSizePreference.standard,
+                  },
+                  onSelectionChanged: (s) => profile.setTextSize(s.single),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.highContrastSwitch),
+                  subtitle: Text(l10n.highContrastHint),
+                  value: profile.highContrast,
+                  onChanged: profile.setHighContrast,
+                ),
               ],
-              selected: {
-                profile.profile?.textSize ?? TextSizePreference.standard,
-              },
-              onSelectionChanged: (s) => profile.setTextSize(s.single),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.highContrastSwitch),
-              subtitle: Text(l10n.highContrastHint),
-              value: profile.highContrast,
-              onChanged: profile.setHighContrast,
             ),
           ],
           if (isElderly) ...[
-            heading(l10n.chatbotSettingsTitle),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.chatbotAloudSwitch),
-              value: profile.profile?.chatbotRepliesAloud ?? true,
-              onChanged: profile.setChatbotRepliesAloud,
-            ),
-            heading(l10n.scamSettingsTitle),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.scamAloudSwitch),
-              value: profile.profile?.scamWarningsAloud ?? true,
-              onChanged: profile.setScamWarningsAloud,
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.scamCaregiverSwitch),
-              value: profile.profile?.scamSuggestCaregiver ?? true,
-              onChanged: profile.setScamSuggestCaregiver,
-            ),
-            heading(l10n.commonCommandsTitle),
-            Text(l10n.commonCommandsHint, style: textTheme.bodyMedium),
-            for (final command in profile.commonCommands)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.mic),
-                title: Text(command),
-                trailing: IconButton(
-                  tooltip: l10n.removeButton,
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => profile.removeCommonCommand(command),
+            heading(l10n.chatbotSettingsTitle, Icons.favorite_rounded),
+            GroupCard(
+              children: [
+                SwitchListTile(
+                  title: Text(l10n.chatbotAloudSwitch),
+                  value: profile.profile?.chatbotRepliesAloud ?? true,
+                  onChanged: profile.setChatbotRepliesAloud,
                 ),
-              ),
-            const _AddCommandField(),
+              ],
+            ),
+            heading(l10n.scamSettingsTitle, Icons.gpp_maybe_rounded),
+            GroupCard(
+              children: [
+                SwitchListTile(
+                  title: Text(l10n.scamAloudSwitch),
+                  value: profile.profile?.scamWarningsAloud ?? true,
+                  onChanged: profile.setScamWarningsAloud,
+                ),
+                SwitchListTile(
+                  title: Text(l10n.scamCaregiverSwitch),
+                  value: profile.profile?.scamSuggestCaregiver ?? true,
+                  onChanged: profile.setScamSuggestCaregiver,
+                ),
+              ],
+            ),
+            heading(l10n.commonCommandsTitle, Icons.star_rounded),
+            GroupCard(
+              padding: inset,
+              children: [
+                Text(l10n.commonCommandsHint, style: textTheme.bodyMedium),
+                for (final command in profile.commonCommands)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.mic_rounded),
+                    title: Text(command),
+                    trailing: IconButton(
+                      tooltip: l10n.removeButton,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => profile.removeCommonCommand(command),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                const _AddCommandField(),
+              ],
+            ),
           ],
           if (user != null) ...[
-            heading(l10n.permissionsTitle),
-            for (final permission in AppPermission.values)
-              _PermissionTile(permission: permission),
+            heading(l10n.permissionsTitle, Icons.verified_user_rounded),
+            GroupCard(
+              children: [
+                for (final permission in AppPermission.values)
+                  _PermissionTile(permission: permission),
+              ],
+            ),
           ],
-          const SizedBox(height: 24),
-          Row(
+          const SizedBox(height: 16),
+          GroupCard(
             children: [
-              Icon(
-                context.watch<CloudSyncViewModel>().isEnabled
-                    ? Icons.cloud_done
-                    : Icons.cloud_off,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
+              ListTile(
+                leading: Icon(
+                  context.watch<CloudSyncViewModel>().isEnabled
+                      ? Icons.cloud_done_rounded
+                      : Icons.cloud_off_rounded,
+                  size: 30,
+                ),
+                title: Text(
                   context.watch<CloudSyncViewModel>().isEnabled
                       ? l10n.cloudSyncOn
                       : l10n.cloudSyncOff,
@@ -182,6 +204,13 @@ class _SettingsViewState extends State<SettingsView> {
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.error,
+                width: 1.5,
+              ),
+            ),
             onPressed: () async {
               final auth = context.read<AuthenticationViewModel>();
               Navigator.of(context).popUntil((r) => r.isFirst);

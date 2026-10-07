@@ -81,6 +81,10 @@ void main() {
     await tester.enterText(fields.at(1), '75');
     await tester.enterText(fields.at(2), 'ahkow@example.com');
     await tester.enterText(fields.at(3), 'secret1');
+    await tester.ensureVisible(
+      find.widgetWithText(FilledButton, 'Create account'),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
     await tester.pumpAndSettle();
 

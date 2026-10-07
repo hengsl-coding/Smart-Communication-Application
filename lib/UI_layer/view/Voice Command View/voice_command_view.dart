@@ -19,6 +19,7 @@ import '../Scam Check View/scam_check_view.dart';
 import '../Speech Input View/speech_input_panel.dart';
 import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import '../Smart Reminder View/reminder_list_view.dart';
+import '../Shared Widgets/feature_widgets.dart';
 
 /// Opens the voice assistant unless it is already showing.
 void openVoiceCommandView(NavigatorState navigator) {
@@ -132,18 +133,10 @@ class _VoiceCommandViewState extends State<VoiceCommandView> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(Icons.info_outline),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.voiceSimulatorNote,
-                  style: textTheme.bodyMedium,
-                ),
-              ),
-            ],
+          FeatureBanner(
+            colors: AppTheme.voice,
+            icon: Icons.record_voice_over_rounded,
+            text: l10n.voiceSimulatorNote,
           ),
           const SizedBox(height: 16),
           SpeechInputPanel(onRecognised: _submit),

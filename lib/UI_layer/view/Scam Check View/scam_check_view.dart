@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Scam Check ViewModel/scam_check_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
+import '../Shared Widgets/feature_widgets.dart';
 
 /// [message] and [sender] (e.g. from a received message) are filled in
 /// and checked straight away.
@@ -85,7 +86,11 @@ class _ScamCheckViewState extends State<ScamCheckView> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(l10n.scamCheckIntro, style: textTheme.bodyLarge),
+            FeatureBanner(
+              colors: AppTheme.scam,
+              icon: Icons.gpp_maybe_rounded,
+              text: l10n.scamCheckIntro,
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: _message,

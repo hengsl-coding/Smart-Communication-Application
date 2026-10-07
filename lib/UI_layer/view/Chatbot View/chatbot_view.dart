@@ -9,6 +9,7 @@ import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Speech Input View/speech_input_panel.dart';
+import '../Shared Widgets/feature_widgets.dart';
 
 /// Opens the well-being chat; [opening] is what the user told the voice
 /// assistant (answered straight away when it expresses a feeling).
@@ -105,18 +106,10 @@ class _ChatbotViewState extends State<ChatbotView> {
 
     // Newest at the bottom: the list is reversed so it starts there.
     final items = <Widget>[
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.info_outline),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              l10n.chatbotDisclaimer,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ),
-        ],
+      FeatureBanner(
+        colors: AppTheme.fall,
+        icon: Icons.favorite_rounded,
+        text: l10n.chatbotDisclaimer,
       ),
       const SizedBox(height: 8),
       _Bubble(text: greeting, fromUser: false),

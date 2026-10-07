@@ -6,6 +6,8 @@ import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import 'conversation_view.dart';
+import '../../../app_theme.dart';
+import '../Shared Widgets/feature_widgets.dart';
 
 Future<void> openMessagesView(NavigatorState navigator) => navigator.push(
   MaterialPageRoute<void>(builder: (_) => const MessagesView()),
@@ -24,18 +26,9 @@ class MessagesView extends StatelessWidget {
         context.watch<AuthenticationViewModel>().currentUser?.isElderly ??
         false;
     final conversations = messaging.conversations;
-    final textTheme = Theme.of(context).textTheme;
 
-    Widget notice(IconData icon, String text) => Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        children: [
-          Icon(icon, size: 64),
-          const SizedBox(height: 16),
-          Text(text, textAlign: TextAlign.center, style: textTheme.titleMedium),
-        ],
-      ),
-    );
+    Widget notice(IconData icon, String text) =>
+        FeatureBanner(colors: AppTheme.messages, icon: icon, text: text);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.messagesTitle)),
@@ -80,14 +73,10 @@ class _ConversationTile extends StatelessWidget {
     return Card(
       child: ListTile(
         minVerticalPadding: 16,
-        leading: CircleAvatar(
+        leading: InitialAvatar(
+          name: conversation.otherName,
+          color: AppTheme.messages.accent,
           radius: 28,
-          child: Text(
-            conversation.otherName.isEmpty
-                ? '?'
-                : conversation.otherName.characters.first.toUpperCase(),
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
         ),
         title: Text(
           conversation.otherName,

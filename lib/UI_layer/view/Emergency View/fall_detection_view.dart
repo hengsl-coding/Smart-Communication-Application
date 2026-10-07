@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import 'calibration_trials_view.dart';
+import '../../../app_theme.dart';
+import '../Shared Widgets/feature_widgets.dart';
 
 /// Turns automatic possible-fall detection on or off (FR1.3) and shows live
 /// motion levels, which support the threshold calibration trials of
@@ -46,23 +48,23 @@ class FallDetectionView extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 16),
-          Text(l10n.fallDetectionHint, style: textTheme.bodyLarge),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(Icons.info_outline),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.fallDetectionDisclaimer,
-                  style: textTheme.bodyMedium,
+          FeatureBanner(
+            colors: AppTheme.fall,
+            icon: Icons.personal_injury_rounded,
+            text: l10n.fallDetectionHint,
+            trailing: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                l10n.fallDetectionDisclaimer,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontStyle: FontStyle.italic,
+                  color: AppTheme.fall.onContainer,
                 ),
               ),
-            ],
+            ),
           ),
-          const SizedBox(height: 24),
-          Text(l10n.motionCheckTitle, style: textTheme.titleMedium),
+          SectionHeader(l10n.motionCheckTitle, icon: Icons.sensors_rounded),
           const SizedBox(height: 4),
           Text(l10n.motionCheckHint, style: textTheme.bodyMedium),
           const SizedBox(height: 8),

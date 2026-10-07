@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app_theme.dart';
+import '../Shared Widgets/feature_widgets.dart';
+
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import '../../viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
@@ -42,16 +45,14 @@ class SafeZoneView extends StatelessWidget {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.tileSafeZone)),
         body: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(16),
           children: [
-            const Icon(Icons.share_location, size: 96),
-            const SizedBox(height: 16),
-            Text(
-              l10n.noSafeZone,
-              style: textTheme.bodyLarge,
-              textAlign: TextAlign.center,
+            FeatureBanner(
+              colors: AppTheme.safeZone,
+              icon: Icons.share_location_rounded,
+              text: l10n.noSafeZone,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             FilledButton.icon(
               onPressed: () =>
                   openSafeZoneForm(context, elderlyUserId: elderlyUserId),
@@ -77,19 +78,29 @@ class SafeZoneView extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
-            shape: RoundedRectangleBorder(
-              side: BorderSide(color: color, width: 3),
-              borderRadius: BorderRadius.circular(16),
+          // Status hero in the status colour (inside / outside / off).
+          Container(
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+              border: Border.all(color: color, width: 2),
             ),
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  Icon(
-                    SafeZoneText.icon(viewModel.status, enabled: enabled),
-                    size: 80,
-                    color: color,
+                  Container(
+                    width: 96,
+                    height: 96,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      SafeZoneText.icon(viewModel.status, enabled: enabled),
+                      size: 56,
+                      color: Colors.white,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -120,14 +131,23 @@ class SafeZoneView extends StatelessWidget {
               onResolve: viewModel.resolveProblem,
             ),
           ],
-          const SizedBox(height: 8),
-          SwitchListTile(
-            title: Text(l10n.monitoringSwitch),
-            subtitle: Text(
-              enabled ? l10n.monitoringOnHint : l10n.monitoringOffHint,
-            ),
-            value: enabled,
-            onChanged: viewModel.setMonitoringEnabled,
+          const SizedBox(height: 12),
+          GroupCard(
+            children: [
+              SwitchListTile(
+                secondary: IconBadge(
+                  icon: Icons.radar_rounded,
+                  color: AppTheme.safeZone.accent,
+                  size: 44,
+                ),
+                title: Text(l10n.monitoringSwitch),
+                subtitle: Text(
+                  enabled ? l10n.monitoringOnHint : l10n.monitoringOffHint,
+                ),
+                value: enabled,
+                onChanged: viewModel.setMonitoringEnabled,
+              ),
+            ],
           ),
           if (enabled) ...[
             const SizedBox(height: 8),
@@ -152,27 +172,47 @@ class SafeZoneView extends StatelessWidget {
             icon: const Icon(Icons.edit_location_alt),
             label: Text(l10n.editSafeZoneButton),
           ),
-          const SizedBox(height: 16),
-          Text(
-            '${l10n.safeZoneRadiusLabel}: '
-            '${SafeZoneText.distance(zone.radiusMetres)}',
-            style: textTheme.bodyLarge,
-          ),
-          const SizedBox(height: 8),
-          Text(_caregiverAlertText(context), style: textTheme.bodyMedium),
-          if (viewModel.exitEvents.isNotEmpty) ...[
-            const Divider(height: 32),
-            Text(l10n.safeZoneHistoryTitle, style: textTheme.titleMedium),
-            for (final event in viewModel.exitEvents.take(5))
+          const SizedBox(height: 12),
+          GroupCard(
+            children: [
               ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.warning_amber_rounded),
+                leading: const Icon(Icons.straighten_rounded, size: 30),
                 title: Text(
-                  l10n.safeZoneExitAt(
-                    ReminderText.when(context, event.triggeredAt),
-                  ),
+                  '${l10n.safeZoneRadiusLabel}: '
+                  '${SafeZoneText.distance(zone.radiusMetres)}',
                 ),
               ),
+              ListTile(
+                leading: const Icon(Icons.family_restroom_rounded, size: 30),
+                title: Text(
+                  _caregiverAlertText(context),
+                  style: textTheme.bodyLarge,
+                ),
+              ),
+            ],
+          ),
+          if (viewModel.exitEvents.isNotEmpty) ...[
+            SectionHeader(
+              l10n.safeZoneHistoryTitle,
+              icon: Icons.history_rounded,
+            ),
+            GroupCard(
+              children: [
+                for (final event in viewModel.exitEvents.take(5))
+                  ListTile(
+                    leading: Icon(
+                      Icons.wrong_location_rounded,
+                      color: AppTheme.reminders.accent,
+                      size: 30,
+                    ),
+                    title: Text(
+                      l10n.safeZoneExitAt(
+                        ReminderText.when(context, event.triggeredAt),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ],
         ],
       ),

@@ -7,6 +7,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
+import '../../../app_theme.dart';
+import '../Shared Widgets/feature_widgets.dart';
 
 Future<void> openLinkCaregiverView(
   BuildContext context,
@@ -73,9 +75,10 @@ class _LinkCaregiverViewState extends State<LinkCaregiverView> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(
-              l10n.linkCaregiverIntro(widget.contact.name),
-              style: Theme.of(context).textTheme.bodyLarge,
+            FeatureBanner(
+              colors: AppTheme.contacts,
+              icon: Icons.link_rounded,
+              text: l10n.linkCaregiverIntro(widget.contact.name),
             ),
             const SizedBox(height: 16),
             TextFormField(

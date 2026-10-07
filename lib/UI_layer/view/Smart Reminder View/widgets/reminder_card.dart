@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../../../../l10n/l10n_extensions.dart';
 import '../reminder_text.dart';
+import '../../Shared Widgets/feature_widgets.dart';
 
 /// One reminder in the Reminders list: schedule, next time, on/off switch
 /// and Read aloud / Edit / Delete actions.
@@ -39,16 +40,11 @@ class ReminderCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(
-                  radius: 26,
-                  backgroundColor: color.withValues(alpha: 0.15),
-                  child: Icon(
-                    ReminderText.icon(reminder.category),
-                    color: color,
-                    size: 30,
-                  ),
+                IconBadge(
+                  icon: ReminderText.icon(reminder.category),
+                  color: reminder.isActive ? color : Colors.grey.shade600,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Text(reminder.title, style: textTheme.titleMedium),
                 ),

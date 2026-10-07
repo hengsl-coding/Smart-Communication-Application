@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app_theme.dart';
 import '../Shared Widgets/app_snack_bar.dart';
+import '../Shared Widgets/feature_widgets.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../../Data_layer/repository/Contact Repository/contact.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
@@ -38,9 +40,18 @@ class ContactListView extends StatelessWidget {
       body: viewModel.isLoading
           ? const Center(child: CircularProgressIndicator())
           : viewModel.contacts.isEmpty
-          ? Center(child: Text(l10n.noContacts))
+          ? ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                FeatureBanner(
+                  colors: AppTheme.contacts,
+                  icon: Icons.contacts_rounded,
+                  text: l10n.noContacts,
+                ),
+              ],
+            )
           : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
               itemCount: viewModel.contacts.length,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {

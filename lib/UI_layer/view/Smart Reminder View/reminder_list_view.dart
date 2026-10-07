@@ -10,6 +10,8 @@ import 'reminder_form_view.dart';
 import 'reminder_text.dart';
 import 'widgets/due_reminder_card.dart';
 import 'widgets/reminder_card.dart';
+import '../Shared Widgets/feature_widgets.dart';
+import '../../../app_theme.dart';
 
 /// Reminders grouped by Medication, Appointment and Daily Task (Figure 4.5.5).
 class ReminderListView extends StatelessWidget {
@@ -22,7 +24,6 @@ class ReminderListView extends StatelessWidget {
     final userId = viewModel.elderlyUserId;
     final reminders = viewModel.reminders;
     final due = viewModel.dueNow;
-    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.remindersTitle)),
@@ -44,19 +45,18 @@ class ReminderListView extends StatelessWidget {
                 if (!viewModel.notificationsEnabled)
                   const _NotificationsOffBanner(),
                 if (due.isNotEmpty) ...[
-                  Text(l10n.dueNowTitle, style: textTheme.titleLarge),
-                  const SizedBox(height: 8),
+                  SectionHeader(
+                    l10n.dueNowTitle,
+                    icon: Icons.notifications_active_rounded,
+                  ),
                   for (final slot in due) DueReminderCard(slot: slot),
                   const SizedBox(height: 16),
                 ],
                 if (reminders.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 48),
-                    child: Text(
-                      l10n.noReminders,
-                      style: textTheme.bodyLarge,
-                      textAlign: TextAlign.center,
-                    ),
+                  FeatureBanner(
+                    colors: AppTheme.reminders,
+                    icon: Icons.medication_rounded,
+                    text: l10n.noReminders,
                   ),
                 for (final category in ReminderCategory.values)
                   ..._section(context, viewModel, category, reminders),
@@ -75,22 +75,7 @@ class ReminderListView extends StatelessWidget {
     if (reminders.isEmpty) return const [];
     final l10n = context.l10n;
     return [
-      Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 8),
-        child: Row(
-          children: [
-            Icon(
-              ReminderText.icon(category),
-              color: ReminderText.color(category),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              category.label(l10n),
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ],
-        ),
-      ),
+      SectionHeader(category.label(l10n), icon: ReminderText.icon(category)),
       for (final reminder in reminders)
         ReminderCard(
           reminder: reminder,

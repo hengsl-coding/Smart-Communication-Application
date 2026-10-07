@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/form_validators.dart';
+import '../../../app_theme.dart';
+import '../Shared Widgets/feature_widgets.dart';
 
 /// Forgot Password (Heng Siang Lun, Figure 4.5.2), adapted from the
 /// MysteryMalaysia flow: enter the e-mail, then a "check your e-mail" step.
@@ -79,7 +81,11 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                     ),
                   ]
                 : [
-                    Text(l10n.forgotPasswordIntro, style: textTheme.bodyLarge),
+                    FeatureBanner(
+                      colors: AppTheme.voice,
+                      icon: Icons.lock_reset_rounded,
+                      text: l10n.forgotPasswordIntro,
+                    ),
                     const SizedBox(height: 24),
                     TextFormField(
                       controller: _email,

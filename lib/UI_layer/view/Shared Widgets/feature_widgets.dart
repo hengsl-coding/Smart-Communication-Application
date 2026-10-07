@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../app_theme.dart';
+import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
+
+/// Building blocks shared by the inner screens so they match the home
+/// screen: each screen uses its feature's [FeatureColors].
+
+/// Rounded square with a white icon on the feature's accent colour.
+class IconBadge extends StatelessWidget {
+  const IconBadge({
+    super.key,
+    required this.icon,
+    required this.color,
+    this.size = 52,
+  });
+
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(size * 0.34),
+      ),
+      child: Icon(icon, color: Colors.white, size: size * 0.56),
+    );
+  }
+}
+
+/// Coloured introduction at the top of a screen: icon badge, optional
+/// title and explanation. High-contrast mode uses the plain surface.
+class FeatureBanner extends StatelessWidget {
+  const FeatureBanner({
+    super.key,
+    required this.colors,
+    required this.icon,
+    required this.text,
+    this.title,
+    this.trailing,
+  });
+
+  final FeatureColors colors;
+  final IconData icon;
+  final String? title;
+  final String text;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final highContrast = context.watch<UserProfileViewModel>().highContrast;
+    final foreground = highContrast ? scheme.onSurface : colors.onContainer;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: highContrast ? scheme.surface : colors.container,
+        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+        border: highContrast
+            ? Border.all(color: scheme.onSurface, width: 2)
+            : null,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconBadge(icon: icon, color: colors.accent),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (title != null) ...[
+                  Text(
+                    title!,
+                    style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      color: foreground,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                ],
+                Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 18,
+                    height: 1.3,
+                    color: foreground,
+                  ),
+                ),
+                ?trailing,
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bold section title used between groups of cards.
+class SectionHeader extends StatelessWidget {
+  const SectionHeader(this.text, {super.key, this.icon});
+
+  final String text;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 20, bottom: 8),
+      child: Semantics(
+        header: true,
+        child: Row(
+          children: [
+            if (icon != null) ...[
+              Icon(icon, color: scheme.primary, size: 26),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontSize: 22),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A card that groups related settings or details, with padding.
+class GroupCard extends StatelessWidget {
+  const GroupCard({super.key, required this.children, this.padding});
+
+  final List<Widget> children;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      child: Padding(
+        padding: padding ?? const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    );
+  }
+}
+
+/// Circle with the first letter of [name] on [color].
+class InitialAvatar extends StatelessWidget {
+  const InitialAvatar({
+    super.key,
+    required this.name,
+    required this.color,
+    this.radius = 26,
+  });
+
+  final String name;
+  final Color color;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: CircleAvatar(
+        radius: radius,
+        backgroundColor: color,
+        child: Text(
+          name.trim().isEmpty
+              ? '?'
+              : name.trim().characters.first.toUpperCase(),
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: radius * 0.85,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+    );
+  }
+}

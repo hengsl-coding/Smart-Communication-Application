@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app_theme.dart';
 import '../../../../l10n/l10n_extensions.dart';
+import '../../Shared Widgets/feature_widgets.dart';
 import '../../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
 import '../../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 
@@ -51,13 +52,29 @@ class ContactCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(contact.name, style: textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(
-              '${contact.relationshipLabel} • ${contact.phoneNumber}',
-              style: textTheme.bodyMedium,
+            Row(
+              children: [
+                InitialAvatar(
+                  name: contact.name,
+                  color: AppTheme.contacts.accent,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(contact.name, style: textTheme.titleMedium),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${contact.relationshipLabel} • ${contact.phoneNumber}',
+                        style: textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             Wrap(
               spacing: 8,
               runSpacing: 4,
