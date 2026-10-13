@@ -1,0 +1,576 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import '../../../app_theme.dart';
+import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
+import '../../../l10n/l10n_extensions.dart';
+import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
+import '../../viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
+import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
+import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
+import '../../viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
+import '../../viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
+import '../../viewmodel/Speech Input ViewModel/speech_input_viewmodel.dart';
+import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
+import '../Home View/caregiver_alert_view.dart';
+import '../Messaging View/conversation_view.dart';
+import '../Safe Zone View/safe_zone_text.dart';
+import '../Safe Zone View/safe_zone_view.dart';
+import '../Smart Reminder View/reminder_alert_view.dart';
+import '../Smart Reminder View/reminder_list_view.dart';
+
+/// One thing happening right now, shown in the [LiveIsland].
+class LiveActivity {
+  const LiveActivity({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.title,
+    this.trailing,
+    this.detail,
+    this.actionLabel,
+    this.action,
+  });
+
+  final IconData icon;
+  final Color color;
+
+  /// Short text for the collapsed island.
+  final String label;
+  final String? trailing;
+
+  /// Text for the expanded island.
+  final String title;
+  final String? detail;
+  final String? actionLabel;
+  final VoidCallback? action;
+}
+
+/// "Dynamic Island" for Android phones: a black pill at the top centre, next
+/// to the camera, that shows what is happening right now (listening,
+/// speaking, a reminder that is due, a new message, a caregiver alert, the
+/// Safe Zone) and opens into a card with details and an action when tapped.
+///
+/// Drawn by the app itself, so it works on every Android phone, whether the
+/// camera is a punch-hole, a notch or none, and needs no extra permission. It hides
+/// when nothing is happening and during an emergency, whose own screen
+/// takes over.
+class LiveIsland extends StatefulWidget {
+  const LiveIsland({super.key, required this.navigatorKey});
+
+  final GlobalKey<NavigatorState> navigatorKey;
+
+  /// How long a new message is shown before the island shrinks back.
+  static const messagePeek = Duration(seconds: 6);
+
+  /// How long the expanded island stays open without a tap.
+  static const autoCollapse = Duration(seconds: 6);
+
+  @override
+  State<LiveIsland> createState() => _LiveIslandState();
+}
+
+class _LiveIslandState extends State<LiveIsland> {
+  bool _expanded = false;
+  Timer? _collapseTimer;
+  Timer? _peekTimer;
+  int _lastUnread = 0;
+  Conversation? _peek;
+
+  @override
+  void dispose() {
+    _collapseTimer?.cancel();
+    _peekTimer?.cancel();
+    super.dispose();
+  }
+
+  NavigatorState? get _navigator => widget.navigatorKey.currentState;
+
+  void _setExpanded(bool value) {
+    if (_expanded == value) return;
+    if (value) HapticFeedback.lightImpact();
+    setState(() => _expanded = value);
+    _collapseTimer?.cancel();
+    if (value) {
+      _collapseTimer = Timer(LiveIsland.autoCollapse, () {
+        if (mounted) setState(() => _expanded = false);
+      });
+    }
+  }
+
+  void _run(VoidCallback? action) {
+    _setExpanded(false);
+    action?.call();
+  }
+
+  /// A new message briefly takes over the island, as on a phone call.
+  void _watchMessages(MessagingViewModel messaging) {
+    final unread = messaging.unreadCount;
+    if (unread > _lastUnread) {
+      final latest = messaging.conversations
+          .where((c) => c.unread > 0 && c.lastIncoming != null)
+          .fold<Conversation?>(
+            null,
+            (best, c) =>
+                best == null ||
+                    c.lastIncoming!.sentAt.isAfter(best.lastIncoming!.sentAt)
+                ? c
+                : best,
+          );
+      if (latest != null) {
+        _peek = latest;
+        _peekTimer?.cancel();
+        _peekTimer = Timer(LiveIsland.messagePeek, () {
+          if (mounted) setState(() => _peek = null);
+        });
+      }
+    }
+    _lastUnread = unread;
+  }
+
+  List<LiveActivity> _activities(BuildContext context) {
+    final l10n = context.l10n;
+    final user = context.watch<AuthenticationViewModel>().currentUser;
+    if (user == null) return const [];
+    final voice = context.watch<VoiceAssistanceViewModel>();
+    final speech = context.watch<SpeechInputViewModel>();
+    final messaging = context.watch<MessagingViewModel>();
+    _watchMessages(messaging);
+
+    final activities = <LiveActivity>[
+      if (speech.isListening)
+        LiveActivity(
+          icon: Icons.mic_rounded,
+          color: AppTheme.teal,
+          label: l10n.islandListening,
+          title: l10n.islandListening,
+          detail: speech.words.isEmpty ? l10n.listeningHint : speech.words,
+          actionLabel: l10n.stopButton,
+          action: speech.stop,
+        ),
+      if (voice.isSpeaking)
+        LiveActivity(
+          icon: Icons.graphic_eq_rounded,
+          color: AppTheme.teal,
+          label: l10n.speakingNow,
+          title: l10n.speakingNow,
+          detail: voice.currentText,
+          actionLabel: l10n.stopButton,
+          action: voice.stop,
+        ),
+      if (_peek case final peek?)
+        LiveActivity(
+          icon: Icons.chat_bubble_rounded,
+          color: const Color(0xFF6E8BFF),
+          label: peek.otherName,
+          trailing: l10n.islandNew,
+          title: l10n.islandNewMessageFrom(peek.otherName),
+          detail: peek.lastIncoming?.messageText,
+          actionLabel: l10n.islandOpen,
+          action: () {
+            final navigator = _navigator;
+            if (navigator != null) openConversationView(navigator, peek);
+          },
+        ),
+    ];
+
+    if (user.isElderly) {
+      final reminders = context.watch<ReminderViewModel>();
+      final safeZone = context.watch<SafeZoneViewModel>();
+      final emergency = context.watch<EmergencyViewModel>();
+      final due = reminders.dueNow;
+      final next = reminders.nextUpcoming;
+      if (due.isNotEmpty) {
+        final slot = due.first;
+        activities.add(
+          LiveActivity(
+            icon: Icons.notifications_active_rounded,
+            color: AppTheme.orange,
+            label: slot.reminder.title,
+            trailing: l10n.islandNow,
+            title: slot.reminder.title,
+            detail: slot.reminder.category.label(l10n),
+            actionLabel: l10n.islandOpen,
+            action: () {
+              final target = widget.navigatorKey.currentContext;
+              if (target != null) openReminderAlert(target, slot);
+            },
+          ),
+        );
+      } else if (next != null) {
+        final minutes = next.scheduledAt.difference(DateTime.now()).inMinutes;
+        if (minutes >= 0 && minutes <= 15) {
+          activities.add(
+            LiveActivity(
+              icon: Icons.alarm_rounded,
+              color: AppTheme.orange,
+              label: next.reminder.title,
+              trailing: l10n.islandInMinutes(minutes),
+              title: next.reminder.title,
+              detail: l10n.islandInMinutes(minutes),
+              actionLabel: l10n.islandOpen,
+              action: () => _navigator?.push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ReminderListView(),
+                ),
+              ),
+            ),
+          );
+        }
+      }
+      final zone = safeZone.zone;
+      if (zone != null && zone.monitoringEnabled) {
+        final outside =
+            safeZone.status == SafeZoneStatus.leaving ||
+            safeZone.status == SafeZoneStatus.outsideAlerted;
+        if (outside) {
+          activities.add(
+            LiveActivity(
+              icon: Icons.wrong_location_rounded,
+              color: const Color(0xFFFF6B6B),
+              label: l10n.islandOutside(zone.name),
+              title: SafeZoneText.status(context, zone, safeZone.status),
+              actionLabel: l10n.islandOpen,
+              action: () => _openSafeZone(user.userId),
+            ),
+          );
+        }
+      }
+      // Quiet background protection: icons only when nothing else is on.
+      if (activities.isEmpty) {
+        final protections = <String>[
+          if (zone != null && zone.monitoringEnabled)
+            SafeZoneText.status(context, zone, safeZone.status),
+          if (emergency.fallDetectionEnabled) l10n.islandFallOn,
+        ];
+        if (protections.isNotEmpty) {
+          activities.add(
+            LiveActivity(
+              icon: Icons.verified_user_rounded,
+              color: const Color(0xFF4CD18A),
+              label: l10n.islandProtected,
+              title: l10n.islandProtectedTitle,
+              detail: protections.join('\n'),
+              actionLabel: zone != null ? l10n.islandOpen : null,
+              action: zone != null ? () => _openSafeZone(user.userId) : null,
+            ),
+          );
+        }
+      }
+    } else {
+      final home = context.watch<CaregiverHomeViewModel>();
+      final open = home.openAlerts;
+      if (open.isNotEmpty) {
+        activities.insert(
+          0,
+          LiveActivity(
+            icon: Icons.notification_important_rounded,
+            color: const Color(0xFFFF6B6B),
+            label: l10n.islandOpenAlerts(open.length),
+            title: CaregiverHomeViewModel.alertTitle(l10n, open.first),
+            detail: l10n.islandOpenAlerts(open.length),
+            actionLabel: l10n.islandOpen,
+            action: () {
+              final navigator = _navigator;
+              if (navigator != null) {
+                openCaregiverAlertView(navigator, open.first);
+              }
+            },
+          ),
+        );
+      }
+    }
+    return activities;
+  }
+
+  void _openSafeZone(String userId) => _navigator?.push(
+    MaterialPageRoute<void>(
+      builder: (_) => SafeZoneView(elderlyUserId: userId),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final emergency = context.watch<EmergencyViewModel>();
+    final activities = _activities(context);
+    // The emergency screens take over the whole display.
+    final hidden = activities.isEmpty || emergency.phase != EmergencyPhase.idle;
+    if (hidden && _expanded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _setExpanded(false));
+    }
+
+    final media = MediaQuery.of(context);
+    final width = media.size.width;
+    // Sits in the status bar, around a centre camera, like the original.
+    final top = (media.padding.top - 30).clamp(4.0, 12.0);
+    final main = hidden ? null : activities.first;
+
+    // Outside the Navigator, so it brings its own Material for text styles.
+    return Material(
+      type: MaterialType.transparency,
+      child: Stack(
+        children: [
+          // Tapping anywhere else closes the expanded island.
+          if (_expanded && !hidden)
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _setExpanded(false),
+              ),
+            ),
+          Positioned(
+            top: top,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: main == null
+                    ? const SizedBox.shrink()
+                    : MediaQuery(
+                        // Fixed size like the system UI it imitates; the
+                        // expanded card still grows with large text a little.
+                        data: media.copyWith(
+                          textScaler: media.textScaler.clamp(
+                            maxScaleFactor: _expanded ? 1.4 : 1.15,
+                          ),
+                        ),
+                        child: _Island(
+                          key: const ValueKey('island'),
+                          activities: activities,
+                          expanded: _expanded,
+                          maxWidth: width - 24,
+                          // Keeps the open card's content below the clock.
+                          statusBarGap: (media.padding.top - top).clamp(
+                            0.0,
+                            60.0,
+                          ),
+                          onTap: () => _setExpanded(!_expanded),
+                          onAction: _run,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Island extends StatelessWidget {
+  const _Island({
+    super.key,
+    required this.activities,
+    required this.expanded,
+    required this.maxWidth,
+    required this.statusBarGap,
+    required this.onTap,
+    required this.onAction,
+  });
+
+  final List<LiveActivity> activities;
+  final bool expanded;
+  final double maxWidth;
+  final double statusBarGap;
+  final VoidCallback onTap;
+  final void Function(VoidCallback? action) onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final main = activities.first;
+    final others = activities.skip(1).take(2).toList();
+
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      button: true,
+      expanded: expanded,
+      label: [main.label, ?main.trailing].join(', '),
+      hint: expanded ? null : l10n.islandExpandHint,
+      onTap: onTap,
+      child: GestureDetector(
+        // Android keeps touches in the status bar for itself, so the
+        // collapsed island also answers taps just below it.
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: expanded ? 0 : 28),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutBack,
+            constraints: BoxConstraints(
+              minWidth: 128,
+              // Collapsed, it stays between the clock and the status icons.
+              maxWidth: expanded ? maxWidth : maxWidth * 0.5,
+              minHeight: 36,
+            ),
+            padding: expanded
+                ? EdgeInsets.fromLTRB(18, 8 + statusBarGap, 18, 16)
+                : const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.black,
+              borderRadius: BorderRadius.circular(expanded ? 32 : 22),
+              boxShadow: const [
+                BoxShadow(color: Color(0x33000000), blurRadius: 12),
+              ],
+            ),
+            child: AnimatedSize(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: expanded
+                  ? _Expanded(activities: activities, onAction: onAction)
+                  : _Collapsed(main: main, others: others),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Collapsed extends StatelessWidget {
+  const _Collapsed({required this.main, required this.others});
+
+  final LiveActivity main;
+  final List<LiveActivity> others;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Dot(icon: main.icon, color: main.color),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              main.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          if (main.trailing case final trailing?) ...[
+            const SizedBox(width: 10),
+            Text(
+              trailing,
+              style: TextStyle(
+                color: main.color,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+          // Other ongoing activities as small icons, like the split island.
+          for (final other in others) ...[
+            const SizedBox(width: 8),
+            Icon(other.icon, color: other.color, size: 18),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Expanded extends StatelessWidget {
+  const _Expanded({required this.activities, required this.onAction});
+
+  final List<LiveActivity> activities;
+  final void Function(VoidCallback? action) onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, activity) in activities.take(3).indexed) ...[
+          if (index > 0) const Divider(color: Color(0x33FFFFFF), height: 24),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _Dot(icon: activity.icon, color: activity.color, size: 44),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      activity.title,
+                      style: const TextStyle(
+                        fontFamily: AppTheme.displayFont,
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    if (activity.detail case final detail?
+                        when detail.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          detail,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFD0D6E2),
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (activity.actionLabel case final label?) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: activity.color,
+                  foregroundColor: Colors.black,
+                  minimumSize: const Size(120, 48),
+                ),
+                onPressed: () => onAction(activity.action),
+                child: Text(label),
+              ),
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+class _Dot extends StatelessWidget {
+  const _Dot({required this.icon, required this.color, this.size = 26});
+
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.22),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, color: color, size: size * 0.6),
+    );
+  }
+}

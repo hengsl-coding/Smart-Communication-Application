@@ -10,6 +10,7 @@ import 'package:smart_communication_app/Data_layer/repository/User Repository/us
 import 'package:smart_communication_app/Data_layer/repository/Scam Detection Repository/scam_detection_record.dart';
 import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
 import 'package:smart_communication_app/UI_layer/view/Home View/caregiver_alert_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Home View/elderly_home_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Messaging View/conversation_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Scam Check View/scam_check_view.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Messaging ViewModel/conversation_viewmodel.dart';
@@ -328,7 +329,13 @@ void main() {
       final semantics = tester.ensureSemantics();
       expect(find.bySemanticsLabel(RegExp('1 new message')), findsOneWidget);
       semantics.dispose();
-      await tester.tap(find.text('Mei Ling'));
+      // The chat tile on the home screen (the live island shows the name too).
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ElderlyHomeView),
+          matching: find.text('Mei Ling'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(ConversationView), findsOneWidget);
       expect(find.textContaining('Your account is blocked'), findsOneWidget);

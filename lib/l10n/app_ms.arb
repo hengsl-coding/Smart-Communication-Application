@@ -561,5 +561,17 @@
   "alertLocationShared": "Dikongsi bersama amaran",
   "noOpenAlerts": "Tiada amaran terbuka",
   "alertSending": "Menghantar amaran kepada penjaga anda…",
-  "safeZoneCaregiversAlerted": "{names} telah dihantar amaran dalam aplikasi mereka."
+  "safeZoneCaregiversAlerted": "{names} telah dihantar amaran dalam aplikasi mereka.",
+  "islandListening": "Mendengar…",
+  "islandNew": "Baharu",
+  "islandNewMessageFrom": "Mesej baharu daripada {name}",
+  "islandOpen": "Buka",
+  "islandNow": "Sekarang",
+  "islandInMinutes": "Dalam {minutes} min",
+  "islandOutside": "Di luar {name}",
+  "islandFallOn": "Pengesanan jatuh dihidupkan",
+  "islandProtected": "Dilindungi",
+  "islandProtectedTitle": "Menjaga keselamatan anda",
+  "islandOpenAlerts": "{count, plural, =1{1 amaran terbuka} other{{count} amaran terbuka}}",
+  "islandExpandHint": "Ketik dua kali untuk butiran"
 }

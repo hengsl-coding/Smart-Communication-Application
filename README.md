@@ -100,6 +100,14 @@ for accessibility:
   so it is not mistaken for voice commands.
 - **Caregiver**: navy greeting header, invitation, linked-person and alert
   cards; an alert opens a full Safety alert page with Acknowledge.
+- **Live Island** (Android, `Shared Widgets/live_island.dart`): a Dynamic
+  Island style black pill at the top centre of every screen that shows what
+  is happening now (listening, speaking, a reminder due within 15 minutes,
+  a new message, being outside the Safe Zone, a caregiver's open alerts,
+  or a quiet "Protected" when fall detection or the Safe Zone is on). Tap
+  it to open a card with details and an Open / Stop button. It is drawn by
+  the app, so it works on any Android phone and needs no extra permission;
+  it hides during an emergency, whose own screen takes over.
 - **Emergency screens** stay red: countdown ring on the possible-fall
   screen, "What has happened" card on the emergency status screen.
 - **Kept from the requirements instead of the prototype**: the 15-second

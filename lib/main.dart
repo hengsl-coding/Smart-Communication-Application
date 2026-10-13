@@ -20,6 +20,7 @@ import 'UI_layer/view/Authentication Login View/login_view.dart';
 import 'UI_layer/view/Contact Management View/safety_setup_view.dart';
 import 'UI_layer/view/Home View/elderly_home_view.dart';
 import 'UI_layer/view/Voice Command View/voice_command_view.dart';
+import 'UI_layer/view/Shared Widgets/live_island.dart';
 import 'UI_layer/view/Home View/caregiver_home_view.dart';
 import 'UI_layer/view/Safe Zone View/safe_zone_intro_view.dart';
 import 'UI_layer/view/Voice Assistance View/speaking_banner.dart';
@@ -158,30 +159,36 @@ class _AppFrame extends StatelessWidget {
     );
     return MediaQuery(
       data: scaled,
-      child: Column(
+      // The live island floats over every screen, at the top centre.
+      child: Stack(
         children: [
-          Expanded(
-            // The bars below keep clear of the system navigation area, so the
-            // screens above them do not need to. Without a bar, the screens
-            // are kept clear of it here (e.g. the last button of a list).
-            // Built from [scaled] so the text size is kept.
-            child: barBelow
-                ? MediaQuery(
-                    data: scaled.removePadding(removeBottom: true),
-                    child: child,
-                  )
-                : ColoredBox(
-                    color: Theme.of(context).scaffoldBackgroundColor,
-                    child: SafeArea(
-                      top: false,
-                      left: false,
-                      right: false,
-                      child: child,
-                    ),
-                  ),
+          Column(
+            children: [
+              Expanded(
+                // The bars below keep clear of the system navigation area, so the
+                // screens above them do not need to. Without a bar, the screens
+                // are kept clear of it here (e.g. the last button of a list).
+                // Built from [scaled] so the text size is kept.
+                child: barBelow
+                    ? MediaQuery(
+                        data: scaled.removePadding(removeBottom: true),
+                        child: child,
+                      )
+                    : ColoredBox(
+                        color: Theme.of(context).scaffoldBackgroundColor,
+                        child: SafeArea(
+                          top: false,
+                          left: false,
+                          right: false,
+                          child: child,
+                        ),
+                      ),
+              ),
+              if (showVoiceBar) VoiceCommandBar(navigatorKey: _navigatorKey),
+              const SpeakingBanner(),
+            ],
           ),
-          if (showVoiceBar) VoiceCommandBar(navigatorKey: _navigatorKey),
-          const SpeakingBanner(),
+          LiveIsland(navigatorKey: _navigatorKey),
         ],
       ),
     );

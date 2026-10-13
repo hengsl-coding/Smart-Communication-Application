@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
+import 'package:smart_communication_app/UI_layer/view/Smart Reminder View/reminder_list_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Home View/elderly_home_view.dart';
 import 'package:smart_communication_app/main.dart';
 
@@ -134,8 +135,16 @@ void main() {
     );
     await tapInForm(tester, 'Save');
 
-    expect(find.text('Blood pressure pill'), findsOneWidget);
-    expect(find.text('Medication'), findsOneWidget);
+    // On the list (the live island at the top may show it too).
+    final list = find.byType(ReminderListView);
+    expect(
+      find.descendant(of: list, matching: find.text('Blood pressure pill')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: list, matching: find.text('Medication')),
+      findsOneWidget,
+    );
     final scheduled = notifications.scheduled.values.single;
     expect(scheduled.title, 'Blood pressure pill');
     expect(scheduled.actionLabels, ['Taken', 'Snooze 10 min']);
