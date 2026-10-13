@@ -21,7 +21,7 @@ agreement), plus the shared in-app messaging.
 - **VCVM:** `voice_command_viewmodel_test.dart`.
 - **Contract:** `ai_integration_contract_test.dart`.
 
-**Results at the time of writing (8 October 2026):** 220 automated tests
+**Results at the time of writing (14 October 2026):** 223 automated tests
 and 11 security-rule tests pass; `flutter analyze` reports no issues.
 Prepared-sample accuracy: intent recognition 98.8 % (79/80; first
 measurement 91.3 %) and 97.5 % (39/40) on held-out commands, chatbot
@@ -235,12 +235,42 @@ Constraint C5 (no automatic contact with a caregiver) holds: the chat only offer
 | On-device mode: Messages explains that an online account is needed | *messaging is unavailable in on-device mode* |
 | Only the two people of an accepted link can send; both can read; only the receiver marks read; text never changes | `firestore-tests`: *messages: only the two people of an accepted link*; *a revoked link can still be read but not written to* |
 
+## Live Island (Android)
+
+A Dynamic Island style black pill at the top centre of every screen
+(`lib/UI_layer/view/Shared Widgets/live_island.dart`), drawn by the app so
+it works on any Android phone without extra permissions.
+
+| Behaviour | Automated | Emulator |
+|---|---|---|
+| Hidden when nothing is happening | `live_island_test`: *hidden when nothing is happening* | No pill on a fresh home screen |
+| Shows "Speaking…" while the app reads aloud; tap opens the spoken text with Stop, which stops speech | *shows speech, expands, and Stop stops it* | Speech fails on this emulator's voice data (see Module 5) |
+| Quiet "Protected" when fall detection or the Safe Zone is on; tap shows the details; closes by itself after 6 s | *fall detection on shows the quiet "Protected" island* | "Protected" after turning on fall detection; opened to "Keeping you safe · Fall detection is on" |
+| A reminder due within 15 minutes counts down; Open goes to the reminder | — | "Take my medicine · In 7 min"; Open opened Reminders |
+| Reminder due now, new message (6 s), outside the Safe Zone, a caregiver's open alerts | Same widget with the view models already covered above | — |
+| Hidden during an emergency (its own screen takes over) | Built into the widget | — |
+| Stays between the clock and the status icons; text kept to a fixed size like system UI | — | Checked at 1080 × 2400 |
+
+Found while building it, and fixed:
+
+- Android keeps touches in the status bar for itself, so taps on the upper
+  half of the pill were lost; the collapsed pill now also answers taps
+  just below the status bar.
+- The first version was wide enough to cover the clock and the signal
+  icons; it now stays in the middle half of the screen.
+- Outside the Navigator the text had no Material ancestor and showed
+  yellow underlines; the island now brings its own Material.
+- The open card's content started under the clock; it now starts below
+  the status bar.
+- Two existing tests found the reminder title and a contact name twice
+  (once in the island); they now look only inside the screen under test.
+
 ## Non-functional checks
 
 | Area | Evidence |
 |---|---|
 | Accessibility | `accessibility_test.dart`: 19 screen states (sign-in, register, elderly and caregiver home, contacts, reminders, reminder form, Safe Zone, fall detection, calibration, voice assistant, settings, messages, chat, scam check and result, possible fall, emergency status) at 100 %, 150 % and 200 % text, checked for layout overflow, tap targets of at least 48 dp, TalkBack labels and WCAG text contrast, plus a check that home cards are separate TalkBack items. The redesigns were checked the same way; they caught a low-contrast chip label, a 3-pixel overflow at 200 % text and low-contrast hint text (all fixed) |
-| UI design | Follows the team's Figma prototype ("Demo version"): navy headers, teal actions, Nunito and DM Sans fonts, bottom navigation for the elderly home. Colours darkened where needed for WCAG AA contrast, high-contrast mode with strong colours and outlines, large pill buttons, grouped cards. Checked on the emulator screen by screen after each redesign step |
+| UI design | Follows the team's Figma prototype ("Demo version"): navy headers, teal actions, Nunito and DM Sans fonts, bottom navigation for the elderly home, and the Live Island at the top of every screen. Colours darkened where needed for WCAG AA contrast, high-contrast mode with strong colours and outlines, large pill buttons, grouped cards. Checked on the emulator screen by screen after each redesign step |
 | Security and privacy | `firestore-tests/rules.test.js` (11 tests): owner-only records, directory lookups only, link state changes, accepted-only caregiver access, caregiver-only acknowledgement, revocation, messages between linked people only |
 | Offline operation | Cloud: *without Firebase the emergency still works on the device*; events recorded offline are republished without duplicates |
 | Background operation | `background_monitoring_test.dart`, plus the background fall and Safe-Zone checks on the emulator. The app stops when it is swiped away from the recent-apps list. |

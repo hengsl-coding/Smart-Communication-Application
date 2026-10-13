@@ -67,6 +67,8 @@ agreement, commits labelled `[Heng]`)
       caregivers: dictated messages reviewed before sending, Sent / Read,
       read aloud, real-time scam check of received messages
 - [x] Modern, elderly-friendly UI design (see [UI design](#ui-design))
+- [x] Live Island — a Dynamic Island style live status for Android phones
+      (see [UI design](#ui-design))
 - [x] Full emulator walkthrough of every module, with the bugs it found
       fixed (see [docs/TEST_TRACEABILITY.md](docs/TEST_TRACEABILITY.md#emulator-walkthrough))
 
@@ -117,7 +119,8 @@ for accessibility:
   colours with visible outlines.
 
 Shared building blocks live in `lib/UI_layer/view/Shared Widgets/`
-(`feature_widgets.dart`, `brand_header.dart`, `voice_tip_card.dart`). The
+(`feature_widgets.dart`, `brand_header.dart`, `voice_tip_card.dart`,
+`live_island.dart`). The
 accessibility test checks 19 screen states at 100 %, 150 % and 200 % text
 for overflow, 48 dp tap targets, TalkBack labels and WCAG contrast, and
 that home cards are separate TalkBack items.
