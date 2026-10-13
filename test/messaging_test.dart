@@ -12,6 +12,7 @@ import 'package:smart_communication_app/External_services/Firebase/firebase.dart
 import 'package:smart_communication_app/UI_layer/view/Home View/caregiver_alert_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Home View/elderly_home_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Messaging View/conversation_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Shared Widgets/live_island.dart';
 import 'package:smart_communication_app/UI_layer/view/Scam Check View/scam_check_view.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Messaging ViewModel/conversation_viewmodel.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
@@ -423,6 +424,63 @@ void main() {
       );
       await caregiver.app.authViewModel.logout();
       await elderly.app.authViewModel.logout();
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('Live Island', () {
+    testWidgets('a new message pops up; one waiting at sign-in does not', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      final (elderly, caregiver) = await tester.runAsync(
+        () => _linkedPair(firestore),
+      ) as (_Phone, _Phone);
+      final sender = ConversationViewModel(
+        conversation: caregiver.app.messagingViewModel.conversations.single,
+        messaging: caregiver.app.messagingViewModel,
+        voice: caregiver.app.voiceAssistanceViewModel,
+      );
+      Future<void> letFirestoreFinish() async {
+        for (var i = 0; i < 5; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 100)),
+          );
+          await tester.pump();
+        }
+      }
+
+      // Waiting before Ah Kow opens the app.
+      await tester.runAsync(() async {
+        await settle();
+        await sender.send('Good morning');
+        await settle();
+        await elderly.app.authViewModel.restoreSession();
+      });
+      await tester.pumpWidget(SmartCommunicationApp(dependencies: elderly.app));
+      await letFirestoreFinish();
+      await tester.pumpAndSettle();
+      Finder inIsland(Finder f) =>
+          find.descendant(of: find.byType(LiveIsland), matching: f);
+      expect(inIsland(find.text('New')), findsNothing);
+
+      // Arrives while the app is open: shown, then gone after a few seconds.
+      await tester.runAsync(() async {
+        await sender.send('Dinner at 7 tonight');
+        await settle();
+      });
+      await letFirestoreFinish();
+      expect(inIsland(find.text('Mei Ling')), findsOneWidget);
+      expect(inIsland(find.text('New')), findsOneWidget);
+      await tester.pump(LiveIsland.messagePeek);
+      await tester.pumpAndSettle();
+      expect(inIsland(find.text('New')), findsNothing);
+
+      sender.dispose();
+      await elderly.app.authViewModel.logout();
+      await caregiver.app.authViewModel.logout();
       await tester.pumpAndSettle();
     });
   });

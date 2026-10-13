@@ -78,12 +78,28 @@ class _LiveIslandState extends State<LiveIsland> {
   Timer? _collapseTimer;
   Timer? _peekTimer;
   int _lastUnread = 0;
+  String? _baselineUser;
   Conversation? _peek;
+
+  /// Refreshes a reminder countdown ("In 8 min") while it is shown.
+  Timer? _tick;
+
+  void _keepTicking(bool countdownShown) {
+    if (countdownShown && _tick == null) {
+      _tick = Timer.periodic(const Duration(seconds: 30), (_) {
+        if (mounted) setState(() {});
+      });
+    } else if (!countdownShown && _tick != null) {
+      _tick?.cancel();
+      _tick = null;
+    }
+  }
 
   @override
   void dispose() {
     _collapseTimer?.cancel();
     _peekTimer?.cancel();
+    _tick?.cancel();
     super.dispose();
   }
 
@@ -107,8 +123,15 @@ class _LiveIslandState extends State<LiveIsland> {
   }
 
   /// A new message briefly takes over the island, as on a phone call.
-  void _watchMessages(MessagingViewModel messaging) {
+  void _watchMessages(MessagingViewModel messaging, String userId) {
     final unread = messaging.unreadCount;
+    // Messages already waiting at sign-in are not "new".
+    if (_baselineUser != userId) {
+      _baselineUser = userId;
+      _lastUnread = unread;
+      _peek = null;
+      return;
+    }
     if (unread > _lastUnread) {
       final latest = messaging.conversations
           .where((c) => c.unread > 0 && c.lastIncoming != null)
@@ -138,7 +161,8 @@ class _LiveIslandState extends State<LiveIsland> {
     final voice = context.watch<VoiceAssistanceViewModel>();
     final speech = context.watch<SpeechInputViewModel>();
     final messaging = context.watch<MessagingViewModel>();
-    _watchMessages(messaging);
+    _watchMessages(messaging, user.userId);
+    var countdownShown = false;
 
     final activities = <LiveActivity>[
       if (speech.isListening)
@@ -194,15 +218,22 @@ class _LiveIslandState extends State<LiveIsland> {
             title: slot.reminder.title,
             detail: slot.reminder.category.label(l10n),
             actionLabel: l10n.islandOpen,
-            action: () {
-              final target = widget.navigatorKey.currentContext;
-              if (target != null) openReminderAlert(target, slot);
-            },
+            action: () => _navigator?.push(
+              MaterialPageRoute<void>(
+                builder: (_) => ReminderAlertView(
+                  reminderId: slot.reminder.reminderId,
+                  scheduledAt: slot.scheduledAt,
+                ),
+              ),
+            ),
           ),
         );
       } else if (next != null) {
-        final minutes = next.scheduledAt.difference(DateTime.now()).inMinutes;
-        if (minutes >= 0 && minutes <= 15) {
+        final left = next.scheduledAt.difference(DateTime.now());
+        // Rounded up, so the last minute reads "In 1 min", not "In 0 min".
+        final minutes = (left.inSeconds / 60).ceil();
+        if (!left.isNegative && minutes <= 15) {
+          countdownShown = true;
           activities.add(
             LiveActivity(
               icon: Icons.alarm_rounded,
@@ -283,6 +314,7 @@ class _LiveIslandState extends State<LiveIsland> {
         );
       }
     }
+    _keepTicking(countdownShown);
     return activities;
   }
 
@@ -393,42 +425,50 @@ class _Island extends StatelessWidget {
       label: [main.label, ?main.trailing].join(', '),
       hint: expanded ? null : l10n.islandExpandHint,
       onTap: onTap,
-      child: GestureDetector(
-        // Android keeps touches in the status bar for itself, so the
-        // collapsed island also answers taps just below it.
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: expanded ? 0 : 28),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 350),
-            curve: Curves.easeOutBack,
-            constraints: BoxConstraints(
-              minWidth: 128,
-              // Collapsed, it stays between the clock and the status icons.
-              maxWidth: expanded ? maxWidth : maxWidth * 0.5,
-              minHeight: 36,
-            ),
-            padding: expanded
-                ? EdgeInsets.fromLTRB(18, 8 + statusBarGap, 18, 16)
-                : const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.black,
-              borderRadius: BorderRadius.circular(expanded ? 32 : 22),
-              boxShadow: const [
-                BoxShadow(color: Color(0x33000000), blurRadius: 12),
-              ],
-            ),
-            child: AnimatedSize(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
-              child: expanded
-                  ? _Expanded(activities: activities, onAction: onAction)
-                  : _Collapsed(main: main, others: others),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GestureDetector(
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutBack,
+              constraints: BoxConstraints(
+                minWidth: 128,
+                // Collapsed, it stays between the clock and the status icons.
+                maxWidth: expanded ? maxWidth : maxWidth * 0.5,
+                minHeight: 36,
+              ),
+              padding: expanded
+                  ? EdgeInsets.fromLTRB(18, 8 + statusBarGap, 18, 16)
+                  : const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(expanded ? 32 : 22),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x33000000), blurRadius: 12),
+                ],
+              ),
+              child: AnimatedSize(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: expanded
+                    ? _Expanded(activities: activities, onAction: onAction)
+                    : _Collapsed(main: main, others: others),
+              ),
             ),
           ),
-        ),
+          // Android keeps touches in the status bar for itself, so the
+          // collapsed island also answers taps on a narrow strip just below
+          // it (narrow, so header buttons beside it still work).
+          if (!expanded)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: const SizedBox(width: 120, height: 28),
+            ),
+        ],
       ),
     );
   }
