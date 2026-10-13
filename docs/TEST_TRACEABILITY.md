@@ -246,9 +246,12 @@ it works on any Android phone without extra permissions.
 | Hidden when nothing is happening | `live_island_test`: *hidden when nothing is happening* | No pill on a fresh home screen |
 | Shows "Speaking…" while the app reads aloud; tap opens the spoken text with Stop, which stops speech | *shows speech, expands, and Stop stops it* | Speech fails on this emulator's voice data (see Module 5) |
 | Quiet "Protected" when fall detection or the Safe Zone is on; tap shows the details; closes by itself after 6 s | *fall detection on shows the quiet "Protected" island* | "Protected" after turning on fall detection; opened to "Keeping you safe · Fall detection is on" |
-| A reminder due within 15 minutes counts down; Open goes to the reminder | — | "Take my medicine · In 7 min"; Open opened Reminders |
-| Reminder due now, new message (6 s), outside the Safe Zone, a caregiver's open alerts | Same widget with the view models already covered above | — |
-| Hidden during an emergency (its own screen takes over) | Built into the widget | — |
+| A reminder due within 15 minutes counts down (refreshed every 30 s); when due it reads "Now" and Open goes to the reminder; Taken clears it | — | "In 7 min" → "Now"; Open showed the reminder; after Taken the island went back to "Protected" |
+| Listening while the microphone is on | — | "Listening…" in the voice assistant |
+| New message pops up for 10 s (kept while opened); messages waiting at sign-in do not; Open goes to the conversation | `messaging_test`: *a new message pops up; one waiting at sign-in does not* | "Ah Kow · New" → "New message from Ah Kow · See you at dinner"; Open showed the conversation |
+| Safe Zone: "Leaving Home?" on the first outside reading, "Outside Home" once confirmed | — | Shown after moving 800 m away; back to "Protected" on return |
+| Caregiver: count of open alerts; Open goes to the newest alert; acknowledging lowers the count | — | "2 open alerts" → SOS alert page → Acknowledge → "1 open alert" |
+| Hidden during an emergency (its own screen takes over) | Built into the widget | Hidden on the emergency screen after SOS |
 | Stays between the clock and the status icons; text kept to a fixed size like system UI | — | Checked at 1080 × 2400 |
 
 Found while building it, and fixed:
@@ -262,6 +265,11 @@ Found while building it, and fixed:
   yellow underlines; the island now brings its own Material.
 - The open card's content started under the clock; it now starts below
   the status bar.
+- A reminder countdown froze ("In 8 min" for eight minutes) and could read "In 0 min"; it now refreshes every 30 s and rounds up.
+- Messages already waiting at sign-in popped up as "new".
+- The message pop-up could vanish while it was open; it now stays while open and lasts 10 s.
+- The Safe Zone said "Outside" on the first reading, before the three-reading check confirmed it; it now says "Leaving Home?" until then.
+- The touch strip below the pill was as wide as the pill; it is now narrow so nearby header buttons stay usable.
 - Two existing tests found the reminder title and a contact name twice
   (once in the island); they now look only inside the screen under test.
 

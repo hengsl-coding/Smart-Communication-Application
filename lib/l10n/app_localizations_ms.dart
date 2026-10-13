@@ -2013,4 +2013,9 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get islandExpandHint => 'Ketik dua kali untuk butiran';
+
+  @override
+  String islandLeaving(String name) {
+    return 'Meninggalkan $name?';
+  }
 }

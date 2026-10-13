@@ -1151,5 +1151,13 @@
       }
     }
   },
-  "islandExpandHint": "Double tap for details"
+  "islandExpandHint": "Double tap for details",
+  "islandLeaving": "Leaving {name}?",
+  "@islandLeaving": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

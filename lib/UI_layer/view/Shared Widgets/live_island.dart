@@ -64,7 +64,7 @@ class LiveIsland extends StatefulWidget {
   final GlobalKey<NavigatorState> navigatorKey;
 
   /// How long a new message is shown before the island shrinks back.
-  static const messagePeek = Duration(seconds: 6);
+  static const messagePeek = Duration(seconds: 10);
 
   /// How long the expanded island stays open without a tap.
   static const autoCollapse = Duration(seconds: 6);
@@ -117,6 +117,16 @@ class _LiveIslandState extends State<LiveIsland> {
     }
   }
 
+  /// Ends a message peek, but not while the user is reading it.
+  void _endPeek() {
+    if (!mounted) return;
+    if (_expanded) {
+      _peekTimer = Timer(const Duration(seconds: 2), _endPeek);
+      return;
+    }
+    setState(() => _peek = null);
+  }
+
   void _run(VoidCallback? action) {
     _setExpanded(false);
     action?.call();
@@ -146,9 +156,7 @@ class _LiveIslandState extends State<LiveIsland> {
       if (latest != null) {
         _peek = latest;
         _peekTimer?.cancel();
-        _peekTimer = Timer(LiveIsland.messagePeek, () {
-          if (mounted) setState(() => _peek = null);
-        });
+        _peekTimer = Timer(LiveIsland.messagePeek, _endPeek);
       }
     }
     _lastUnread = unread;
@@ -262,7 +270,10 @@ class _LiveIslandState extends State<LiveIsland> {
             LiveActivity(
               icon: Icons.wrong_location_rounded,
               color: const Color(0xFFFF6B6B),
-              label: l10n.islandOutside(zone.name),
+              // Until three readings confirm it, the exit is only possible.
+              label: safeZone.status == SafeZoneStatus.leaving
+                  ? l10n.islandLeaving(zone.name)
+                  : l10n.islandOutside(zone.name),
               title: SafeZoneText.status(context, zone, safeZone.status),
               actionLabel: l10n.islandOpen,
               action: () => _openSafeZone(user.userId),

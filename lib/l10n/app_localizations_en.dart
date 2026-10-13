@@ -2003,4 +2003,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get islandExpandHint => 'Double tap for details';
+
+  @override
+  String islandLeaving(String name) {
+    return 'Leaving $name?';
+  }
 }

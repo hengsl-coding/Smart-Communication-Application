@@ -573,5 +573,6 @@
   "islandProtected": "Dilindungi",
   "islandProtectedTitle": "Menjaga keselamatan anda",
   "islandOpenAlerts": "{count, plural, =1{1 amaran terbuka} other{{count} amaran terbuka}}",
-  "islandExpandHint": "Ketik dua kali untuk butiran"
+  "islandExpandHint": "Ketik dua kali untuk butiran",
+  "islandLeaving": "Meninggalkan {name}?"
 }

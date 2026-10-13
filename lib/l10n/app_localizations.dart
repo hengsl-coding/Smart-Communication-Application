@@ -3541,6 +3541,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Double tap for details'**
   String get islandExpandHint;
+
+  /// No description provided for @islandLeaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving {name}?'**
+  String islandLeaving(String name);
 }
 
 class _AppLocalizationsDelegate
