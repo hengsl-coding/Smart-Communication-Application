@@ -36,6 +36,12 @@ class TextToSpeechExternal {
     await _tts.setSpeechRate(rate);
   }
 
+  /// Longest time [text] could take to say (slow speech, plus a margin).
+  /// Some engines never report that they finished (e.g. after the speech
+  /// engine was restarted); the phrase then counts as finished after this.
+  static Duration maxDurationFor(String text) =>
+      Duration(milliseconds: (4000 + text.length * 120).clamp(4000, 120000));
+
   /// Speaks [text] and completes when it finishes, is stopped or fails.
   Future<SpeakResult> speak(String text) async {
     await _ensureInitialised();
@@ -44,13 +50,25 @@ class TextToSpeechExternal {
     _current = completer;
     final started = await _tts.speak(text);
     if (started != 1) _finish(SpeakResult.failed);
-    return completer.future;
+    return completer.future.timeout(
+      maxDurationFor(text),
+      onTimeout: () {
+        if (identical(_current, completer)) _current = null;
+        return SpeakResult.completed;
+      },
+    );
   }
 
+  /// Stops speaking. The app treats speech as stopped straight away, even if
+  /// the engine is slow to confirm.
   Future<void> stop() async {
-    await _ensureInitialised();
-    await _tts.stop();
     _finish(SpeakResult.cancelled);
+    await _ensureInitialised();
+    try {
+      await _tts.stop().timeout(const Duration(seconds: 2));
+    } catch (_) {
+      // Nothing more to do: the app already shows speech as stopped.
+    }
   }
 
   void _finish(SpeakResult result) {

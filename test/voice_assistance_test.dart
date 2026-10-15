@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_communication_app/Data_layer/repository/Profile Repository/profile.dart';
 import 'package:smart_communication_app/Data_layer/repository/Profile Repository/user_profile.dart';
@@ -41,6 +43,19 @@ void main() {
       expect(tts.spoken, ['long message', 'Emergency!']);
       expect(service.current!.priority, SpeechPriority.emergency);
     });
+
+    test(
+      'stop hides speaking at once, even if the engine never confirms',
+      () async {
+        tts.silentEngine = true;
+        service.speak('Medication reminder');
+        await settle();
+        expect(service.isSpeaking, isTrue);
+        unawaited(service.stop());
+        expect(service.isSpeaking, isFalse);
+        expect(service.canReplay, isTrue);
+      },
+    );
 
     test('stop clears the queue; replay repeats the last item', () async {
       service.speak('first');

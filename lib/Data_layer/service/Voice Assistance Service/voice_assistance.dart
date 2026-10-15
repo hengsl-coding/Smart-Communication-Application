@@ -94,6 +94,12 @@ class VoiceAssistanceService {
   /// Stops the current speech and clears anything waiting.
   Future<void> stop() async {
     _queue.clear();
+    // Hide "Speaking…" at once, whatever the engine does.
+    if (_current != null) {
+      _lastSpoken = _current;
+      _current = null;
+      _changes.add(null);
+    }
     await textToSpeechExternal.stop();
   }
 

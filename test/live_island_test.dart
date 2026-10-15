@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
 import 'package:smart_communication_app/UI_layer/view/Shared Widgets/live_island.dart';
+import 'package:smart_communication_app/UI_layer/view/Voice Assistance View/speaking_banner.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
 import 'package:smart_communication_app/main.dart';
 
@@ -102,6 +103,26 @@ void main() {
     await app.authViewModel.logout();
     await tester.pumpAndSettle();
     expect(inIsland(find.byType(Text)), findsNothing);
+  });
+
+  testWidgets('the speaking panel closes with its X button', (tester) async {
+    await start(tester);
+    app.voiceAssistanceViewModel.speak('Appointment reminder: Call the clinic');
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 300));
+    final panel = find.byType(SpeakingBanner);
+    expect(
+      find.descendant(of: panel, matching: find.text('Speaking…')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(of: panel, matching: find.byIcon(Icons.close_rounded)),
+    );
+    await tester.pumpAndSettle();
+    expect(app.voiceAssistanceViewModel.isSpeaking, isFalse);
+    expect(find.text('Speaking…'), findsNothing);
+    await app.authViewModel.logout();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('fall detection on shows the quiet "Protected" island', (

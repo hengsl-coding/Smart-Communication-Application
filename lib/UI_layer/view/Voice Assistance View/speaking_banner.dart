@@ -42,13 +42,30 @@ class SpeakingBanner extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
-                l10n.speakingNow,
-                style: const TextStyle(
-                  color: AppTheme.headerMuted,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+              Expanded(
+                child: Text(
+                  l10n.speakingNow,
+                  style: const TextStyle(
+                    color: AppTheme.headerMuted,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
+              ),
+              // Close: stops speaking and hides the panel. No tooltip: this
+              // panel is outside the Navigator's Overlay.
+              IconButton(
+                color: Colors.white,
+                iconSize: 26,
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  backgroundColor: AppTheme.navyLight,
+                ),
+                icon: Icon(
+                  Icons.close_rounded,
+                  semanticLabel: l10n.closeButton,
+                ),
+                onPressed: voice.stop,
               ),
             ],
           ),

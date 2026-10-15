@@ -158,8 +158,14 @@ class FakeTextToSpeechExternal extends TextToSpeechExternal {
     return completer.future;
   }
 
+  /// Simulates an engine that never confirms it stopped or finished.
+  bool silentEngine = false;
+
   @override
-  Future<void> stop() async => _complete(SpeakResult.cancelled);
+  Future<void> stop() async {
+    if (silentEngine) return Completer<void>().future;
+    _complete(SpeakResult.cancelled);
+  }
 
   void _complete(SpeakResult result) {
     final completer = _current;
