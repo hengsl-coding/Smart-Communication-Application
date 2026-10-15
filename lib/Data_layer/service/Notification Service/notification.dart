@@ -102,8 +102,13 @@ class NotificationService {
     required int id,
     required String title,
     required String body,
-  }) =>
-      localNotificationsExternal.showMessage(id: id, title: title, body: body);
+    String? payload,
+  }) => localNotificationsExternal.showMessage(
+    id: id,
+    title: title,
+    body: body,
+    payload: payload,
+  );
 
   Future<void> showAlarm({required String title, required String body}) =>
       localNotificationsExternal.showAlarm(

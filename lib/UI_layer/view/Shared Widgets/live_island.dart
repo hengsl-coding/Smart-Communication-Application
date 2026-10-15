@@ -197,7 +197,8 @@ class _LiveIslandState extends State<LiveIsland> {
           actionLabel: l10n.stopButton,
           action: voice.stop,
         ),
-      if (_peek case final peek?)
+      // Not while that conversation is already on screen.
+      if (_peek case final peek? when peek.link.linkId != messaging.openLinkId)
         LiveActivity(
           icon: Icons.chat_bubble_rounded,
           color: const Color(0xFF6E8BFF),

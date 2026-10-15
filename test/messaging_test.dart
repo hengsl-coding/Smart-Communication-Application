@@ -11,6 +11,8 @@ import 'package:smart_communication_app/Data_layer/repository/Command Repository
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
 import 'package:smart_communication_app/Data_layer/repository/Scam Detection Repository/scam_detection_record.dart';
 import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
+import 'package:smart_communication_app/External_services/Local Notifications/ln.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/view/Home View/caregiver_alert_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Home View/elderly_home_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Messaging View/conversation_view.dart';
@@ -49,6 +51,8 @@ class _Phone {
       imagePickerExternal: picker,
       firebaseExternal: FirebaseExternal(auth: auth, firestore: firestore),
     );
+    // As AppDependencies.initialise() does on a real phone.
+    await app.notificationService.initialise();
   }
 
   Future<void> register(String name, String email, UserRole role) async {
@@ -486,6 +490,44 @@ void main() {
       await elderly.app.authViewModel.logout();
       await caregiver.app.authViewModel.logout();
       await tester.pumpAndSettle();
+    });
+  });
+
+  group('Message notifications', () {
+    test('in the background: a notification that opens the chat', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      for (final (from, to, text) in [
+        (caregiver, elderly, 'Dinner at 7'),
+        (elderly, caregiver, 'Can you buy bread?'),
+      ]) {
+        final sender = ConversationViewModel(
+          conversation: from.app.messagingViewModel.conversations.single,
+          messaging: from.app.messagingViewModel,
+          voice: from.app.voiceAssistanceViewModel,
+        );
+        await settle();
+        await sender.send(text);
+        await settle();
+        sender.dispose();
+
+        // Shown on the receiver's phone, for that conversation.
+        final shown = to.notifications.messages.last;
+        expect(shown.body, text);
+        final linkId =
+            to.app.messagingViewModel.conversations.single.link.linkId;
+        expect(shown.payload, MessagingViewModel.payloadFor(linkId));
+
+        // Tapping it asks the app to open that conversation (once).
+        to.notifications.tap(NotificationTap(payload: shown.payload));
+        await settle();
+        expect(
+          to.app.messagingViewModel.takeOpenRequest()?.link.linkId,
+          linkId,
+        );
+        expect(to.app.messagingViewModel.takeOpenRequest(), isNull);
+      }
+      await elderly.app.authViewModel.logout();
+      await caregiver.app.authViewModel.logout();
     });
   });
 

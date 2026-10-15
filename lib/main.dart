@@ -21,6 +21,8 @@ import 'UI_layer/view/Contact Management View/safety_setup_view.dart';
 import 'UI_layer/view/Home View/elderly_home_view.dart';
 import 'UI_layer/view/Voice Command View/voice_command_view.dart';
 import 'UI_layer/view/Shared Widgets/live_island.dart';
+import 'UI_layer/view/Messaging View/conversation_view.dart';
+import 'UI_layer/viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import 'UI_layer/view/Home View/caregiver_home_view.dart';
 import 'UI_layer/view/Safe Zone View/safe_zone_intro_view.dart';
 import 'UI_layer/view/Voice Assistance View/speaking_banner.dart';
@@ -190,6 +192,7 @@ class _AppFrame extends StatelessWidget {
             ],
           ),
           LiveIsland(navigatorKey: _navigatorKey),
+          _MessageTapOpener(navigatorKey: _navigatorKey),
         ],
       ),
     );
@@ -235,4 +238,41 @@ class _LoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       const Scaffold(body: Center(child: CircularProgressIndicator()));
+}
+
+/// Opens the conversation whose message notification was tapped.
+class _MessageTapOpener extends StatefulWidget {
+  const _MessageTapOpener({required this.navigatorKey});
+
+  final GlobalKey<NavigatorState> navigatorKey;
+
+  @override
+  State<_MessageTapOpener> createState() => _MessageTapOpenerState();
+}
+
+class _MessageTapOpenerState extends State<_MessageTapOpener> {
+  late final MessagingViewModel _messaging = context.read<MessagingViewModel>();
+
+  @override
+  void initState() {
+    super.initState();
+    _messaging.addListener(_open);
+  }
+
+  void _open() {
+    final conversation = _messaging.takeOpenRequest();
+    final navigator = widget.navigatorKey.currentState;
+    if (conversation != null && navigator != null) {
+      openConversationView(navigator, conversation);
+    }
+  }
+
+  @override
+  void dispose() {
+    _messaging.removeListener(_open);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

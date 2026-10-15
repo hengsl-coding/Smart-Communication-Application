@@ -84,7 +84,9 @@ class ProfilePhotoButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final saving = context.watch<ProfilePhotoViewModel>().isSaving;
+    // Its own TalkBack item, not merged into the profile card.
     return Semantics(
+      container: true,
       button: true,
       label: l10n.profilePhotoChange,
       excludeSemantics: true,

@@ -46,7 +46,36 @@ class MessagingViewModel extends ChangeNotifier {
     required this._notifications,
     required this._strings,
     required this._isAppInForeground,
-  });
+  }) {
+    _tapSubscription = _notifications.taps.listen(_onNotificationTap);
+  }
+
+  /// Payload of a message notification: which conversation it is for.
+  static String payloadFor(String linkId) => 'message:$linkId';
+
+  late final StreamSubscription<NotificationTap> _tapSubscription;
+
+  /// A conversation the user asked to open by tapping its notification.
+  Conversation? _openRequest;
+
+  /// Returns (once) the conversation to open after a notification tap.
+  Conversation? takeOpenRequest() {
+    final request = _openRequest;
+    _openRequest = null;
+    return request;
+  }
+
+  void _onNotificationTap(NotificationTap tap) {
+    final payload = tap.payload;
+    if (payload == null || !payload.startsWith('message:')) return;
+    final linkId = payload.substring('message:'.length);
+    final conversation = conversations
+        .where((c) => c.link.linkId == linkId)
+        .firstOrNull;
+    if (conversation == null) return;
+    _openRequest = conversation;
+    notifyListeners();
+  }
 
   final MessageRepository? _messages;
   final CaregiverLinkRepository? _links;
@@ -74,6 +103,9 @@ class MessagingViewModel extends ChangeNotifier {
 
   /// The conversation on screen, whose new messages are not announced.
   String? _openLinkId;
+
+  /// The conversation on screen, if any.
+  String? get openLinkId => _openLinkId;
 
   bool get isAvailable => _messages != null && _links != null;
   String? get userId => _userId;
@@ -176,7 +208,14 @@ class MessagingViewModel extends ChangeNotifier {
   }
 
   /// Tells the ViewModel which conversation is on screen (or none).
-  void setOpenConversation(String? linkId) => _openLinkId = linkId;
+  void setOpenConversation(String? linkId) {
+    if (_openLinkId == linkId) return;
+    _openLinkId = linkId;
+    // Called while a screen is being built; tell listeners afterwards.
+    scheduleMicrotask(() {
+      if (hasListeners) notifyListeners();
+    });
+  }
 
   void _onConversation(String linkId, List<ChatMessage> messages) {
     final received = [
@@ -208,6 +247,7 @@ class MessagingViewModel extends ChangeNotifier {
           id: NotificationService.messageAlertBaseId + (index < 0 ? 0 : index),
           title: l10n.newMessageTitle(message.senderName),
           body: message.messageText,
+          payload: payloadFor(message.linkId),
         ),
       );
     }
@@ -230,6 +270,7 @@ class MessagingViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _tapSubscription.cancel();
     _linkSubscription?.cancel();
     _stopConversations();
     super.dispose();

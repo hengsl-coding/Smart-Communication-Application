@@ -150,11 +150,13 @@ class LocalNotificationsExternal {
     required int id,
     required String title,
     required String body,
+    String? payload,
   }) {
     return _plugin.show(
       id: id,
       title: title,
       body: body,
+      payload: payload,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'messages',
