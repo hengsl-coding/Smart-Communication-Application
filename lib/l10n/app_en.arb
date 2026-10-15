@@ -1165,5 +1165,7 @@
   "profilePhotoCamera": "Take a photo",
   "profilePhotoRemove": "Remove photo",
   "profilePhotoChange": "Change profile photo",
-  "profilePhotoFailed": "The photo could not be saved. Please try again."
+  "profilePhotoFailed": "The photo could not be saved. Please try again.",
+  "voiceUnavailableTitle": "Voice is not available",
+  "voiceUnavailableBody": "Everything is still shown on screen."
 }

@@ -580,5 +580,7 @@
   "profilePhotoCamera": "Ambil foto",
   "profilePhotoRemove": "Buang foto",
   "profilePhotoChange": "Tukar foto profil",
-  "profilePhotoFailed": "Foto tidak dapat disimpan. Sila cuba lagi."
+  "profilePhotoFailed": "Foto tidak dapat disimpan. Sila cuba lagi.",
+  "voiceUnavailableTitle": "Suara tidak tersedia",
+  "voiceUnavailableBody": "Semua maklumat masih dipaparkan pada skrin."
 }

@@ -2027,4 +2027,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profilePhotoFailed =>
       'The photo could not be saved. Please try again.';
+
+  @override
+  String get voiceUnavailableTitle => 'Voice is not available';
+
+  @override
+  String get voiceUnavailableBody => 'Everything is still shown on screen.';
 }

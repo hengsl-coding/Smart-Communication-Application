@@ -169,10 +169,16 @@ void main() {
       dependencies.voiceAssistanceViewModel.speak('Hello');
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
-      const notice =
-          'Voice Assistance is currently unavailable. '
-          'The information remains available on screen.';
+      const notice = 'Voice is not available';
       expect(find.text(notice), findsOneWidget);
+      // TalkBack reads the full explanation.
+      expect(
+        find.bySemanticsLabel(
+          'Voice Assistance is currently unavailable. '
+          'The information remains available on screen.',
+        ),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byIcon(Icons.close_rounded));
       await tester.pumpAndSettle();

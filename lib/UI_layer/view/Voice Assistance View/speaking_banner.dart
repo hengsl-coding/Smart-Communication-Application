@@ -17,31 +17,7 @@ class SpeakingBanner extends StatelessWidget {
     final l10n = context.l10n;
 
     if (voice.showUnavailableNotice) {
-      return _Panel(
-        color: AppTheme.sosSurface,
-        child: Row(
-          children: [
-            const Icon(
-              Icons.volume_off_rounded,
-              color: AppTheme.sosRed,
-              size: 28,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                l10n.voiceUnavailable,
-                style: const TextStyle(color: Color(0xFF8E1B1B), fontSize: 17),
-              ),
-            ),
-            // No tooltip: this panel is outside the Navigator's Overlay.
-            IconButton(
-              color: const Color(0xFF8E1B1B),
-              icon: Icon(Icons.close_rounded, semanticLabel: l10n.closeButton),
-              onPressed: voice.dismissUnavailableNotice,
-            ),
-          ],
-        ),
-      );
+      return _UnavailableCard(onClose: voice.dismissUnavailableNotice);
     }
     if (!voice.isSpeaking) return const SizedBox.shrink();
 
@@ -146,6 +122,103 @@ class _Panel extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Voice is not available" (UC-05 E1): a small floating card in the app's
+/// card style. Amber, not red: nothing is wrong with the user's safety, the
+/// phone just cannot speak right now.
+class _UnavailableCard extends StatelessWidget {
+  const _UnavailableCard({required this.onClose});
+
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // The page colour around the card (it sits below the screen).
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+        child: Semantics(
+          container: true,
+          liveRegion: true,
+          label: l10n.voiceUnavailable,
+          child: Material(
+            color: Colors.white,
+            elevation: 6,
+            shadowColor: AppTheme.navy.withValues(alpha: 0.25),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+              side: const BorderSide(color: AppTheme.border),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+              child: Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: const BoxDecoration(
+                        color: AppTheme.orangeSurface,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.volume_off_rounded,
+                        color: AppTheme.orangeDark,
+                        size: 24,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.voiceUnavailableTitle,
+                            style: const TextStyle(
+                              fontFamily: AppTheme.displayFont,
+                              color: AppTheme.navy,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            l10n.voiceUnavailableBody,
+                            style: const TextStyle(
+                              color: AppTheme.mutedText,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  // No tooltip: this card is outside the Navigator's Overlay.
+                  IconButton(
+                    color: AppTheme.mutedText,
+                    iconSize: 26,
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      semanticLabel: l10n.closeButton,
+                    ),
+                    onPressed: onClose,
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

@@ -3583,6 +3583,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The photo could not be saved. Please try again.'**
   String get profilePhotoFailed;
+
+  /// No description provided for @voiceUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice is not available'**
+  String get voiceUnavailableTitle;
+
+  /// No description provided for @voiceUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is still shown on screen.'**
+  String get voiceUnavailableBody;
 }
 
 class _AppLocalizationsDelegate

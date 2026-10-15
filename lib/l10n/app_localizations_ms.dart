@@ -2036,4 +2036,11 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get profilePhotoFailed => 'Foto tidak dapat disimpan. Sila cuba lagi.';
+
+  @override
+  String get voiceUnavailableTitle => 'Suara tidak tersedia';
+
+  @override
+  String get voiceUnavailableBody =>
+      'Semua maklumat masih dipaparkan pada skrin.';
 }
