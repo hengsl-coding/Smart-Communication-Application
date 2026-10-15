@@ -21,8 +21,8 @@ agreement), plus the shared in-app messaging.
 - **VCVM:** `voice_command_viewmodel_test.dart`.
 - **Contract:** `ai_integration_contract_test.dart`.
 
-**Results at the time of writing (14 October 2026):** 223 automated tests
-and 11 security-rule tests pass; `flutter analyze` reports no issues.
+**Results at the time of writing (15 October 2026):** 227 automated tests
+and 12 security-rule tests pass; `flutter analyze` reports no issues.
 Prepared-sample accuracy: intent recognition 98.8 % (79/80; first
 measurement 91.3 %) and 97.5 % (39/40) on held-out commands, chatbot
 categories 100 % (30/30), scam risk 96.7 % (29/30). The release APK builds
@@ -272,6 +272,23 @@ Found while building it, and fixed:
 - The touch strip below the pill was as wide as the pill; it is now narrow so nearby header buttons stay usable.
 - Two existing tests found the reminder title and a contact name twice
   (once in the island); they now look only inside the screen under test.
+
+## Profile photos and message notifications
+
+| Behaviour | Automated | Emulator |
+|---|---|---|
+| Choose a photo from the phone's Photo Picker or take one with the camera; remove it. Reduced to a 256 px JPEG | `messaging_test`: *picked, shared with the linked caregiver, and removed* | Picked from the Photo Picker (no storage permission); shown at once and after a restart |
+| Shown on the elderly home, chat list and chat header, the caregiver's linked card and alert page, a linked contact's card | Same test (the caregiver receives it) | Each side saw the other's photo |
+| Only the owner can change it; only people linked by an accepted link (either way) can see it | `firestore-tests`: *profile photos: owner writes; only linked people (either way) read* | — |
+| A message arriving while the app is open in the background shows a phone notification, for the elderly user and for the caregiver | `messaging_test`: *in the background: a notification that opens the chat* | "Message from Ah Kow" and "Message from Mei Ling" in the notification shade |
+| Tapping the notification opens that conversation | Same test | Opened the chat directly |
+| App fully closed (swiped away or stopped) | — | **No notification.** This needs a server push (FCM from a Cloud Function), which needs the Blaze plan. The message is waiting when the app is opened |
+
+Found and fixed: a newly picked photo could be replaced a moment later by
+the cloud's older "no photo" answer; the photo button was merged into the
+profile card for TalkBack; a message notification opened the home screen
+instead of the chat; the Live Island still announced a message whose chat
+was already open.
 
 ## Non-functional checks
 
