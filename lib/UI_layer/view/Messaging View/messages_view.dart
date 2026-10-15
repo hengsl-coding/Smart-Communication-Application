@@ -75,6 +75,7 @@ class _ConversationTile extends StatelessWidget {
         minVerticalPadding: 16,
         leading: InitialAvatar(
           name: conversation.otherName,
+          userId: conversation.otherUserId,
           color: AppTheme.messages.accent,
           radius: 28,
         ),

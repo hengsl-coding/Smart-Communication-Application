@@ -17,12 +17,16 @@ class Conversation {
   const Conversation({
     required this.link,
     required this.otherName,
+    this.otherUserId = '',
     required this.unread,
     this.lastIncoming,
   });
 
   final CaregiverLink link;
   final String otherName;
+
+  /// The other person's user id (for their profile photo).
+  final String otherUserId;
   final int unread;
   final ChatMessage? lastIncoming;
 }
@@ -81,6 +85,7 @@ class MessagingViewModel extends ChangeNotifier {
       Conversation(
         link: link,
         otherName: _otherName(link),
+        otherUserId: _isElderly ? link.caregiverUserId : link.elderlyUserId,
         unread: (_incoming[link.linkId] ?? const [])
             .where((m) => !m.isRead)
             .length,

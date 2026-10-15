@@ -135,6 +135,7 @@ class CaregiverAlertView extends StatelessWidget {
                           children: [
                             InitialAvatar(
                               name: current.elderlyName,
+                              userId: current.elderlyUserId,
                               color: AppTheme.navy,
                               radius: 30,
                             ),

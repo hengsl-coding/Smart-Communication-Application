@@ -455,6 +455,7 @@ class _LinkedElderlyCard extends StatelessWidget {
               children: [
                 InitialAvatar(
                   name: link.elderlyName,
+                  userId: link.elderlyUserId,
                   color: AppTheme.navy,
                   radius: 28,
                 ),

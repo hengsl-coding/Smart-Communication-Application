@@ -71,6 +71,8 @@ import 'UI_layer/viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dar
 import 'UI_layer/viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
 import 'UI_layer/viewmodel/Cloud Sync ViewModel/cloud_sync_viewmodel.dart';
 import 'UI_layer/viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
+import 'UI_layer/viewmodel/User Profile ViewModel/profile_photo_viewmodel.dart';
+import 'Data_layer/repository/Profile Photo Repository/profile_photo.dart';
 import 'UI_layer/viewmodel/Speech Input ViewModel/speech_input_viewmodel.dart';
 import 'UI_layer/viewmodel/Chatbot ViewModel/chatbot_viewmodel.dart';
 import 'UI_layer/viewmodel/Scam Check ViewModel/scam_check_viewmodel.dart';
@@ -202,6 +204,11 @@ class AppDependencies {
       ),
       () => languageViewModel.language.code,
     );
+    final imagePicker = imagePickerExternal ?? ImagePickerExternal();
+    profilePhotoViewModel = ProfilePhotoViewModel(
+      ProfilePhotoRepository(localDatabaseService, cloudDatabaseService),
+      imagePicker,
+    );
     userProfileViewModel = UserProfileViewModel(
       profileRepository,
       PermissionService(permissionsExternal ?? PermissionsExternal()),
@@ -271,7 +278,7 @@ class AppDependencies {
         detector: ScamDetector(preprocessing: textPreprocessingService),
       ),
       screenshots: ScreenshotTextService(
-        imagePickerExternal ?? ImagePickerExternal(),
+        imagePicker,
         textRecognitionExternal ?? TextRecognitionExternal(),
       ),
       contacts: contactListViewModel,
@@ -357,6 +364,7 @@ class AppDependencies {
   late final CaregiverHomeViewModel caregiverHomeViewModel;
   late final CloudSyncViewModel cloudSyncViewModel;
   late final UserProfileViewModel userProfileViewModel;
+  late final ProfilePhotoViewModel profilePhotoViewModel;
   late final SpeechInputViewModel speechInputViewModel;
   late final ChatbotViewModel chatbotViewModel;
   late final ScamCheckViewModel scamCheckViewModel;
@@ -466,6 +474,7 @@ class AppDependencies {
     emergencyViewModel.attachUser(elderlyUserId);
     voiceAssistanceViewModel.attachUser(user?.userId);
     userProfileViewModel.attachUser(user?.userId);
+    profilePhotoViewModel.attachUser(user?.userId);
     messagingViewModel.attachUser(
       user?.userId,
       isElderly: user?.isElderly ?? false,

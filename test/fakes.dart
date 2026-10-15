@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:async';
 
 import 'package:smart_communication_app/External_services/Foreground Service/fs.dart';
@@ -266,6 +267,16 @@ class FakeImagePickerExternal implements ImagePickerExternal {
 
   @override
   Future<String?> pickImagePath() async => nextPath;
+
+  /// The next "chosen" profile photo (`null` = cancelled).
+  Uint8List? nextPhoto = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]);
+  bool? lastFromCamera;
+
+  @override
+  Future<Uint8List?> pickProfilePhoto({required bool fromCamera}) async {
+    lastFromCamera = fromCamera;
+    return nextPhoto;
+  }
 }
 
 /// Simulated on-device text recognition returning [text].

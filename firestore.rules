@@ -26,6 +26,14 @@ service cloud.firestore {
         && get(linkPath(id)).data.status == 'accepted';
     }
 
+    // [caregiverUserId] is an accepted caregiver of the signed-in user.
+    function isAcceptedElderlyOf(caregiverUserId) {
+      let id = request.auth.uid + '_' + caregiverUserId;
+      return signedIn()
+        && exists(linkPath(id))
+        && get(linkPath(id)).data.status == 'accepted';
+    }
+
     function unchanged(fields) {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
@@ -48,6 +56,19 @@ service cloud.firestore {
     // Shared UserProfile (User Profile Management, FR5.6): only its owner.
     match /user_profiles/{uid} {
       allow read, write: if isUser(uid);
+    }
+
+    // Profile photo (a small JPEG as text): only its owner changes it; the
+    // people linked to the owner by an accepted link (either way) see it.
+    match /profile_photos/{uid} {
+      allow read: if isUser(uid)
+        || isAcceptedCaregiverOf(uid)
+        || isAcceptedElderlyOf(uid);
+      allow create, update: if isUser(uid)
+        && request.resource.data.userId == uid
+        && request.resource.data.photo is string
+        && request.resource.data.photo.size() < 300000;
+      allow delete: if isUser(uid);
     }
 
     // Lets an elderly user find a caregiver account by email when inviting

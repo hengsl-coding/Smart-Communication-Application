@@ -241,6 +241,16 @@ class _ChatsTab extends StatelessWidget {
             children: [
               Row(
                 children: [
+                  // Own photo (set in Profile).
+                  if (user != null) ...[
+                    InitialAvatar(
+                      name: name,
+                      userId: user.userId,
+                      color: AppTheme.tealDark,
+                      radius: 28,
+                    ),
+                    const SizedBox(width: 14),
+                  ],
                   Expanded(
                     // "Good morning, Ah Kow" is read as one heading.
                     child: MergeSemantics(
@@ -608,6 +618,7 @@ class _ChatTile extends StatelessWidget {
             children: [
               InitialAvatar(
                 name: conversation.otherName,
+                userId: conversation.otherUserId,
                 color: AppTheme.tealDark,
                 radius: 28,
               ),

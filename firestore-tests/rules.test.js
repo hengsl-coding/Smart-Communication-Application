@@ -236,3 +236,27 @@ test("messages: a revoked link can still be read but not written to", async () =
   await assertFails(setDoc(doc(db(CARER), `caregiver_links/${LINK}/chat_messages/m2`),
     message({messageId: "m2", senderUserId: CARER, receiverUserId: ELDER})));
 });
+
+test("profile photos: owner writes; only linked people (either way) read", async () => {
+  const photo = {userId: ELDER, photo: "abc", updatedAt: "x"};
+  // Owner only, and only a reasonably small photo.
+  await assertSucceeds(setDoc(doc(db(ELDER), `profile_photos/${ELDER}`), photo));
+  await assertFails(setDoc(doc(db(CARER), `profile_photos/${ELDER}`), photo));
+  await assertFails(setDoc(doc(db(ELDER), `profile_photos/${ELDER}`),
+    {...photo, photo: "x".repeat(300000)}));
+  await assertFails(setDoc(doc(db(ELDER), `profile_photos/${CARER}`), {...photo, userId: CARER}));
+
+  // Not linked (or only pending): nobody else sees it.
+  await seed({[`caregiver_links/${LINK}`]: link("pending")});
+  await assertFails(getDoc(doc(db(CARER), `profile_photos/${ELDER}`)));
+  await assertFails(getDoc(doc(db(STRANGER), `profile_photos/${ELDER}`)));
+
+  // Accepted: the caregiver sees the elderly user's photo and vice versa.
+  await seed({
+    [`caregiver_links/${LINK}`]: link("accepted"),
+    [`profile_photos/${CARER}`]: {userId: CARER, photo: "def", updatedAt: "x"},
+  });
+  await assertSucceeds(getDoc(doc(db(CARER), `profile_photos/${ELDER}`)));
+  await assertSucceeds(getDoc(doc(db(ELDER), `profile_photos/${CARER}`)));
+  await assertFails(getDoc(doc(db(STRANGER), `profile_photos/${CARER}`)));
+});

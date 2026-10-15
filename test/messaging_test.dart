@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +31,7 @@ class _Phone {
   final tts = FakeTextToSpeechExternal(autoComplete: true);
   final notifications = FakeLocalNotificationsExternal();
   final mic = FakeSpeechRecognitionExternal();
+  final picker = FakeImagePickerExternal();
   late final AppDependencies app;
 
   String get uid => app.authViewModel.currentUser!.userId;
@@ -43,6 +46,7 @@ class _Phone {
       motionSensorsExternal: FakeMotionSensorsExternal(),
       foregroundServiceExternal: FakeForegroundServiceExternal(),
       speechRecognitionExternal: mic,
+      imagePickerExternal: picker,
       firebaseExternal: FirebaseExternal(auth: auth, firestore: firestore),
     );
   }
@@ -482,6 +486,39 @@ void main() {
       await elderly.app.authViewModel.logout();
       await caregiver.app.authViewModel.logout();
       await tester.pumpAndSettle();
+    });
+  });
+
+  group('Profile photos', () {
+    test('picked, shared with the linked caregiver, and removed', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final mine = elderly.app.profilePhotoViewModel;
+      final photo = Uint8List.fromList([0xFF, 0xD8, 1, 2, 3, 0xFF, 0xD9]);
+
+      // Cancelling changes nothing and is not an error.
+      elderly.picker.nextPhoto = null;
+      expect(await mine.pick(fromCamera: false), isTrue);
+      expect(mine.myPhoto, isNull);
+
+      elderly.picker.nextPhoto = photo;
+      expect(await mine.pick(fromCamera: true), isTrue);
+      expect(elderly.picker.lastFromCamera, isTrue);
+      expect(mine.myPhoto, photo);
+      final stored = await firestore.doc('profile_photos/${elderly.uid}').get();
+      expect(stored.data()!['userId'], elderly.uid);
+
+      // Mei Ling sees Ah Kow's photo.
+      final theirs = caregiver.app.profilePhotoViewModel;
+      theirs.photoOf(elderly.uid);
+      await settle();
+      expect(theirs.photoOf(elderly.uid), photo);
+
+      await mine.remove();
+      await settle();
+      expect(mine.myPhoto, isNull);
+      expect(theirs.photoOf(elderly.uid), isNull);
+      await elderly.app.authViewModel.logout();
+      await caregiver.app.authViewModel.logout();
     });
   });
 }

@@ -2008,4 +2008,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String islandLeaving(String name) {
     return 'Leaving $name?';
   }
+
+  @override
+  String get profilePhotoTitle => 'Profile photo';
+
+  @override
+  String get profilePhotoGallery => 'Choose from photos';
+
+  @override
+  String get profilePhotoCamera => 'Take a photo';
+
+  @override
+  String get profilePhotoRemove => 'Remove photo';
+
+  @override
+  String get profilePhotoChange => 'Change profile photo';
+
+  @override
+  String get profilePhotoFailed =>
+      'The photo could not be saved. Please try again.';
 }

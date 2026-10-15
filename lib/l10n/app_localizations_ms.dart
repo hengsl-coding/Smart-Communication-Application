@@ -2018,4 +2018,22 @@ class AppLocalizationsMs extends AppLocalizations {
   String islandLeaving(String name) {
     return 'Meninggalkan $name?';
   }
+
+  @override
+  String get profilePhotoTitle => 'Foto profil';
+
+  @override
+  String get profilePhotoGallery => 'Pilih daripada foto';
+
+  @override
+  String get profilePhotoCamera => 'Ambil foto';
+
+  @override
+  String get profilePhotoRemove => 'Buang foto';
+
+  @override
+  String get profilePhotoChange => 'Tukar foto profil';
+
+  @override
+  String get profilePhotoFailed => 'Foto tidak dapat disimpan. Sila cuba lagi.';
 }

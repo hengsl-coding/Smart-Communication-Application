@@ -1159,5 +1159,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "profilePhotoTitle": "Profile photo",
+  "profilePhotoGallery": "Choose from photos",
+  "profilePhotoCamera": "Take a photo",
+  "profilePhotoRemove": "Remove photo",
+  "profilePhotoChange": "Change profile photo",
+  "profilePhotoFailed": "The photo could not be saved. Please try again."
 }

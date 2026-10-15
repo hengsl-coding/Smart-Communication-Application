@@ -165,7 +165,11 @@ class _LiveIslandState extends State<LiveIsland> {
   List<LiveActivity> _activities(BuildContext context) {
     final l10n = context.l10n;
     final user = context.watch<AuthenticationViewModel>().currentUser;
-    if (user == null) return const [];
+    if (user == null) {
+      // Signed out: nothing to show, and no countdown left ticking.
+      _keepTicking(false);
+      return const [];
+    }
     final voice = context.watch<VoiceAssistanceViewModel>();
     final speech = context.watch<SpeechInputViewModel>();
     final messaging = context.watch<MessagingViewModel>();
@@ -513,12 +517,18 @@ class _Collapsed extends StatelessWidget {
           ),
           if (main.trailing case final trailing?) ...[
             const SizedBox(width: 10),
-            Text(
-              trailing,
-              style: TextStyle(
-                color: main.color,
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
+            // May shrink too, so a long title never overflows the pill.
+            Flexible(
+              child: Text(
+                trailing,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.fade,
+                style: TextStyle(
+                  color: main.color,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ],

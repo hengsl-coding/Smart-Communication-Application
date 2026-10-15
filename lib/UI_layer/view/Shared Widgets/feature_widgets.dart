@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app_theme.dart';
+import '../../viewmodel/User Profile ViewModel/profile_photo_viewmodel.dart';
 import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 
 /// Building blocks shared by the inner screens so they match the home
@@ -161,25 +163,44 @@ class GroupCard extends StatelessWidget {
   }
 }
 
-/// Circle with the first letter of [name] on [color].
+/// A person's profile photo, or the first letter of [name] on [color]
+/// when there is none (or [userId] is not known).
 class InitialAvatar extends StatelessWidget {
   const InitialAvatar({
     super.key,
     required this.name,
     required this.color,
     this.radius = 26,
+    this.userId,
   });
 
   final String name;
   final Color color;
   final double radius;
 
+  /// Whose photo to show, when known.
+  final String? userId;
+
+  Uint8List? _photo(BuildContext context) {
+    final id = userId;
+    if (id == null || id.isEmpty) return null;
+    try {
+      return context.select<ProfilePhotoViewModel, Uint8List?>(
+        (photos) => photos.photoOf(id),
+      );
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final photo = _photo(context);
     return ExcludeSemantics(
       child: CircleAvatar(
         radius: radius,
         backgroundColor: color,
+        foregroundImage: photo == null ? null : MemoryImage(photo),
         child: Text(
           name.trim().isEmpty
               ? '?'

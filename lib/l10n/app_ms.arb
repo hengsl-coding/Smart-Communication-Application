@@ -574,5 +574,11 @@
   "islandProtectedTitle": "Menjaga keselamatan anda",
   "islandOpenAlerts": "{count, plural, =1{1 amaran terbuka} other{{count} amaran terbuka}}",
   "islandExpandHint": "Ketik dua kali untuk butiran",
-  "islandLeaving": "Meninggalkan {name}?"
+  "islandLeaving": "Meninggalkan {name}?",
+  "profilePhotoTitle": "Foto profil",
+  "profilePhotoGallery": "Pilih daripada foto",
+  "profilePhotoCamera": "Ambil foto",
+  "profilePhotoRemove": "Buang foto",
+  "profilePhotoChange": "Tukar foto profil",
+  "profilePhotoFailed": "Foto tidak dapat disimpan. Sila cuba lagi."
 }

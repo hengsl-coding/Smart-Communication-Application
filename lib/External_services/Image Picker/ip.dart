@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:image_picker/image_picker.dart';
 
-/// Gateway to the phone's photo picker (image_picker). On Android 13+ the
-/// system Photo Picker is used, so no storage permission is needed.
+/// Gateway to the phone's photo picker and camera (image_picker). On
+/// Android 13+ the system Photo Picker is used, and the camera opens through
+/// the phone's camera app, so neither needs a storage or camera permission.
 class ImagePickerExternal {
   ImagePickerExternal([ImagePicker? picker])
     : _picker = picker ?? ImagePicker();
@@ -11,4 +14,18 @@ class ImagePickerExternal {
   /// Lets the user choose a screenshot; `null` when they cancel.
   Future<String?> pickImagePath() async =>
       (await _picker.pickImage(source: ImageSource.gallery))?.path;
+
+  /// A profile photo from the gallery or the camera, already reduced to a
+  /// small JPEG (at most 256 × 256) so it can be stored with the profile.
+  /// `null` when the user cancels.
+  Future<Uint8List?> pickProfilePhoto({required bool fromCamera}) async {
+    final file = await _picker.pickImage(
+      source: fromCamera ? ImageSource.camera : ImageSource.gallery,
+      preferredCameraDevice: CameraDevice.front,
+      maxWidth: 256,
+      maxHeight: 256,
+      imageQuality: 70,
+    );
+    return file?.readAsBytes();
+  }
 }

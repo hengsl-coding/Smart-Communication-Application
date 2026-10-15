@@ -81,6 +81,29 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('a reminder soon counts down without overflowing the pill', (
+    tester,
+  ) async {
+    await start(tester);
+    final soon = DateTime.now().add(const Duration(minutes: 10));
+    final form =
+        app.createReminderFormViewModel(
+            elderlyUserId: app.authViewModel.currentUser!.userId,
+          )
+          ..title = 'Blood pressure pill'
+          ..setDate(soon)
+          ..setTime(soon.hour, soon.minute);
+    await tester.runAsync(form.save);
+    await tester.pumpAndSettle();
+    expect(inIsland(find.text('Blood pressure pill')), findsOneWidget);
+    expect(inIsland(find.textContaining('min')), findsOneWidget);
+    // A long title plus "In 10 min" once overflowed the collapsed pill
+    // (the test fails on any layout overflow).
+    await app.authViewModel.logout();
+    await tester.pumpAndSettle();
+    expect(inIsland(find.byType(Text)), findsNothing);
+  });
+
   testWidgets('fall detection on shows the quiet "Protected" island', (
     tester,
   ) async {

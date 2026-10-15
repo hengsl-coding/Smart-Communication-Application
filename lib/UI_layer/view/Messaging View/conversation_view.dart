@@ -6,6 +6,7 @@ import '../../../app_dependencies.dart';
 import '../../../app_theme.dart';
 import '../../../Data_layer/repository/Scam Detection Repository/scam_detector.dart';
 import '../../../l10n/l10n_extensions.dart';
+import '../Shared Widgets/feature_widgets.dart';
 import '../../viewmodel/Messaging ViewModel/conversation_viewmodel.dart';
 import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import '../../viewmodel/Speech Input ViewModel/speech_input_viewmodel.dart';
@@ -91,7 +92,25 @@ class _ConversationViewState extends State<ConversationView> {
     final messages = conversation.messages.reversed.toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(conversation.conversation.otherName)),
+      appBar: AppBar(
+        title: Row(
+          children: [
+            InitialAvatar(
+              name: conversation.conversation.otherName,
+              userId: conversation.conversation.otherUserId,
+              color: AppTheme.tealDark,
+              radius: 20,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                conversation.conversation.otherName,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
       body: SafeArea(
         child: Column(
           children: [

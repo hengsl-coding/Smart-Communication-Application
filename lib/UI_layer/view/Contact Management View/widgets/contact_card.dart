@@ -101,6 +101,10 @@ class ContactCard extends StatelessWidget {
               children: [
                 InitialAvatar(
                   name: contact.name,
+                  // A linked caregiver's own photo.
+                  userId: link != null && link.isAccepted
+                      ? link.caregiverUserId
+                      : null,
                   color: AppTheme.navy,
                   radius: 30,
                 ),

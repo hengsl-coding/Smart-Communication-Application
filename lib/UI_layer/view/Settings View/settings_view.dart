@@ -14,6 +14,7 @@ import '../Shared Widgets/app_snack_bar.dart';
 import '../Voice Assistance View/voice_settings_section.dart';
 import '../../../app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
+import 'profile_photo_button.dart';
 
 /// Profile & Accessibility (Heng Siang Lun's User Profile Management,
 /// Figure 4.5.6, UC-05): personal details, language, voice, display,
@@ -61,11 +62,7 @@ class _SettingsViewState extends State<SettingsView> {
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
-                    InitialAvatar(
-                      name: user.name,
-                      color: AppTheme.navy,
-                      radius: 36,
-                    ),
+                    ProfilePhotoButton(userId: user.userId, name: user.name),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Column(
