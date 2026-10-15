@@ -2093,4 +2093,19 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get chatHint => 'Mesej';
+
+  @override
+  String get pickFromPhoneContacts => 'Pilih daripada kenalan telefon';
+
+  @override
+  String get pickFromPhoneContactsHint =>
+      'Pilih seorang daripada telefon anda. Hanya nama dan nombor orang itu digunakan.';
+
+  @override
+  String get pickedFromPhoneContacts =>
+      'Nama dan nombor telah diisi. Sila pilih hubungan.';
+
+  @override
+  String get pickFromPhoneContactsFailed =>
+      'Kenalan telefon tidak dapat dibuka. Sila taip butiran.';
 }

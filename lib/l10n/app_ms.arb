@@ -597,5 +597,9 @@
   "fileSpoken": "Sebuah fail: {name}",
   "openPhotoHint": "Ketik untuk melihat foto",
   "closePhoto": "Tutup foto",
-  "chatHint": "Mesej"
+  "chatHint": "Mesej",
+  "pickFromPhoneContacts": "Pilih daripada kenalan telefon",
+  "pickFromPhoneContactsHint": "Pilih seorang daripada telefon anda. Hanya nama dan nombor orang itu digunakan.",
+  "pickedFromPhoneContacts": "Nama dan nombor telah diisi. Sila pilih hubungan.",
+  "pickFromPhoneContactsFailed": "Kenalan telefon tidak dapat dibuka. Sila taip butiran."
 }

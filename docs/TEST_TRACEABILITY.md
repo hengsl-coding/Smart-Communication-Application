@@ -21,8 +21,8 @@ agreement), plus the shared in-app messaging.
 - **VCVM:** `voice_command_viewmodel_test.dart`.
 - **Contract:** `ai_integration_contract_test.dart`.
 
-**Results at the time of writing (15 October 2026):** 228 automated tests
-and 12 security-rule tests pass; `flutter analyze` reports no issues.
+**Results at the time of writing (16 October 2026):** 234 automated tests
+and 13 security-rule tests pass; `flutter analyze` reports no issues.
 Prepared-sample accuracy: intent recognition 98.8 % (79/80; first
 measurement 91.3 %) and 97.5 % (39/40) on held-out commands, chatbot
 categories 100 % (30/30), scam risk 96.7 % (29/30). The release APK builds
@@ -85,6 +85,7 @@ categories 100 % (30/30), scam risk 96.7 % (29/30). The release APK builds
 | FR | Requirement | Automated | Emulator |
 |---|---|---|---|
 | FR4.1–4.4 | Add, store, edit, remove | `contact_repository_test`; `phone_number_test` | Contacts |
+| FR4.2 (enhancement, Ch. 2 Table 2.2.5.1) | Add a contact by choosing one person from the phone's contacts, without a contacts permission | `contact_picker_test` (fills name and number, saves with the number normalised; cancel and failure leave the form unchanged) | Android's "Choose a contact" screen opened; picking a test contact filled the form; saved as a phone-only contact (+60129876543). The app holds no contacts permission |
 | FR4.5 | One primary contact | `contact_repository_test`: *at most one primary* | Primary badge |
 | FR4.6 | Elderly user sets a caregiver's Emergency and Safe-Zone alert preferences | Cloud: *the elderly user can turn off a caregiver's emergency alerts (FR4.6)*; Rules | Switches on the contact card |
 | FR4.7 | Show active contacts | `contact_repository_test` | — |
@@ -315,6 +316,16 @@ was already open.
 | A compact white card in the app's card style: amber speaker-off icon, short title, one line, close button (48 dp) | Flow: *voice failure shows the unavailable notice, which can be closed* | English: "Voice is not available · Everything is still shown on screen." Malay: "Suara tidak tersedia · Semua maklumat masih dipaparkan pada skrin." (wraps to two lines) |
 | TalkBack reads the full explanation | Same test (semantics label) | — |
 | Close hides it | Same test | Closed on the emulator |
+
+## Chat photos and files
+
+| Behaviour | Automated | Emulator |
+|---|---|---|
+| Message bar like familiar chat apps: attach, camera, and one button that is the microphone until text is typed, then Send | — | Checked |
+| Send a photo (gallery or camera, reduced to 1280 px) or a file (up to 500 KB) | `messaging_test`: *a photo and a file reach the other person and open* | Photo and `clinic-letter.pdf` sent; shown as a photo and a file card |
+| Larger than 500 KB is refused before sending | Same test | — |
+| Previews say "📷 Photo" / "📎 file name" in lists, notifications and the island | Same test | — |
+| Only text, a photo or a file (within the size limit) can be sent | `firestore-tests`: *messages: a photo or file alone is allowed, within the size limit* | — |
 
 ## Non-functional checks
 

@@ -1196,5 +1196,9 @@
   },
   "openPhotoHint": "Tap to see the photo",
   "closePhoto": "Close photo",
-  "chatHint": "Message"
+  "chatHint": "Message",
+  "pickFromPhoneContacts": "Choose from phone contacts",
+  "pickFromPhoneContactsHint": "Pick one person from your phone. Only that person's name and number are used.",
+  "pickedFromPhoneContacts": "Name and number filled in. Please choose the relationship.",
+  "pickFromPhoneContactsFailed": "Could not open your phone contacts. Please type the details."
 }

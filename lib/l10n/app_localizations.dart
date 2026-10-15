@@ -3685,6 +3685,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message'**
   String get chatHint;
+
+  /// No description provided for @pickFromPhoneContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from phone contacts'**
+  String get pickFromPhoneContacts;
+
+  /// No description provided for @pickFromPhoneContactsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one person from your phone. Only that person\'s name and number are used.'**
+  String get pickFromPhoneContactsHint;
+
+  /// No description provided for @pickedFromPhoneContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Name and number filled in. Please choose the relationship.'**
+  String get pickedFromPhoneContacts;
+
+  /// No description provided for @pickFromPhoneContactsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open your phone contacts. Please type the details.'**
+  String get pickFromPhoneContactsFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -2083,4 +2083,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatHint => 'Message';
+
+  @override
+  String get pickFromPhoneContacts => 'Choose from phone contacts';
+
+  @override
+  String get pickFromPhoneContactsHint =>
+      'Pick one person from your phone. Only that person\'s name and number are used.';
+
+  @override
+  String get pickedFromPhoneContacts =>
+      'Name and number filled in. Please choose the relationship.';
+
+  @override
+  String get pickFromPhoneContactsFailed =>
+      'Could not open your phone contacts. Please type the details.';
 }

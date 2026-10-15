@@ -73,6 +73,11 @@ agreement, commits labelled `[Heng]`)
       linked people only
 - [x] Message notifications for both the elderly user and the caregiver;
       tapping one opens that conversation
+- [x] Chat with photos (gallery or camera) and files such as a PDF, up to
+      500 KB each, stored inside the message (no Firebase Storage needed)
+- [x] "Choose from phone contacts" on the contact form: Android's own
+      contact picker fills one person's name and number, with no contacts
+      permission (the enhancement named in Chapter 2, Table 2.2.5.1)
 - [x] Full emulator walkthrough of every module, with the bugs it found
       fixed (see [docs/TEST_TRACEABILITY.md](docs/TEST_TRACEABILITY.md#emulator-walkthrough))
 

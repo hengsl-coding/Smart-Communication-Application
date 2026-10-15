@@ -4,7 +4,11 @@ import 'package:uuid/uuid.dart';
 import '../../../Data_layer/repository/Contact Repository/contact.dart';
 import '../../../Data_layer/repository/Contact Repository/phone_number.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
+import '../../../External_services/Contact Picker/cp.dart';
 import '../form_validators.dart';
+
+/// Result of choosing a person from the phone's contacts.
+enum ContactPickResult { filled, cancelled, failed }
 
 /// Add / edit form state for one trusted contact.
 class ContactFormViewModel extends ChangeNotifier {
@@ -14,6 +18,7 @@ class ContactFormViewModel extends ChangeNotifier {
     this.existing,
     this.isInitialSetup = false,
     this._uuid = const Uuid(),
+    this._contactPicker,
   }) : name = existing?.name ?? '',
        relationship = existing?.relationshipLabel ?? '',
        phone = existing?.phoneNumber ?? '',
@@ -25,6 +30,7 @@ class ContactFormViewModel extends ChangeNotifier {
 
   final ContactRepository _contactRepository;
   final Uuid _uuid;
+  final ContactPickerExternal? _contactPicker;
   final String elderlyUserId;
   final TrustedContact? existing;
   final bool isInitialSetup;
@@ -39,6 +45,30 @@ class ContactFormViewModel extends ChangeNotifier {
   bool _hasUnexpectedError = false;
 
   bool get isEditing => existing != null;
+
+  /// Whether "Choose from phone contacts" is available.
+  bool get canPickFromPhone => _contactPicker != null;
+
+  /// Fills the name and number from one person the user picks in the
+  /// phone's Contacts app (no contacts permission; Chapter 2 §2.2.5). The
+  /// relationship is left for the user to choose.
+  Future<ContactPickResult> pickFromPhone() async {
+    final picker = _contactPicker;
+    if (picker == null) return ContactPickResult.failed;
+    final PickedContact? picked;
+    try {
+      picked = await picker.pickContact();
+    } catch (e) {
+      debugPrint('Contact picker failed: $e');
+      return ContactPickResult.failed;
+    }
+    if (picked == null) return ContactPickResult.cancelled;
+    if (picked.name.isNotEmpty) name = picked.name;
+    phone = picked.phoneNumber;
+    notifyListeners();
+    return ContactPickResult.filled;
+  }
+
   bool get isEmergencyContact => _isEmergencyContact;
   bool get isPrimary => _isPrimary;
   bool get isSaving => _isSaving;

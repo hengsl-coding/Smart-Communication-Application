@@ -13,6 +13,7 @@ import 'External_services/Permissions/permissions.dart';
 import 'External_services/Speech Recognition/stt.dart';
 import 'External_services/Image Picker/ip.dart';
 import 'External_services/File Picker/fp.dart';
+import 'External_services/Contact Picker/cp.dart';
 import 'External_services/Text Recognition/tr.dart';
 import 'External_services/Local Storage/ls.dart';
 import 'External_services/Local Notifications/ln.dart';
@@ -106,6 +107,7 @@ class AppDependencies {
     SpeechRecognitionExternal? speechRecognitionExternal,
     ImagePickerExternal? imagePickerExternal,
     FilesExternal? filesExternal,
+    ContactPickerExternal? contactPickerExternal,
     TextRecognitionExternal? textRecognitionExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
     this.firebaseExternal,
@@ -209,6 +211,7 @@ class AppDependencies {
     final imagePicker = imagePickerExternal ?? ImagePickerExternal();
     _imagePicker = imagePicker;
     _files = filesExternal ?? const FilesExternal();
+    _contactPicker = contactPickerExternal ?? ContactPickerExternal();
     profilePhotoViewModel = ProfilePhotoViewModel(
       ProfilePhotoRepository(localDatabaseService, cloudDatabaseService),
       imagePicker,
@@ -328,6 +331,7 @@ class AppDependencies {
     SpeechRecognitionExternal? speechRecognitionExternal,
     ImagePickerExternal? imagePickerExternal,
     FilesExternal? filesExternal,
+    ContactPickerExternal? contactPickerExternal,
     TextRecognitionExternal? textRecognitionExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
     bool connectFirebase = true,
@@ -347,6 +351,7 @@ class AppDependencies {
       speechRecognitionExternal: speechRecognitionExternal,
       imagePickerExternal: imagePickerExternal,
       filesExternal: filesExternal,
+      contactPickerExternal: contactPickerExternal,
       textRecognitionExternal: textRecognitionExternal,
       firebaseExternal: firebase,
     );
@@ -377,6 +382,7 @@ class AppDependencies {
   late final ProfilePhotoViewModel profilePhotoViewModel;
   late final ImagePickerExternal _imagePicker;
   late final FilesExternal _files;
+  late final ContactPickerExternal _contactPicker;
   late final SpeechInputViewModel speechInputViewModel;
   late final ChatbotViewModel chatbotViewModel;
   late final ScamCheckViewModel scamCheckViewModel;
@@ -409,6 +415,7 @@ class AppDependencies {
       elderlyUserId: elderlyUserId,
       existing: existing,
       isInitialSetup: isInitialSetup,
+      contactPicker: _contactPicker,
     );
   }
 

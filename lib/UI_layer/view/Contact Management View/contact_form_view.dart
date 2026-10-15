@@ -78,6 +78,26 @@ class _ContactFormViewState extends State<ContactFormView> {
     }
   }
 
+  Future<void> _pickFromPhone(ContactFormViewModel viewModel) async {
+    final l10n = context.l10n;
+    final result = await viewModel.pickFromPhone();
+    if (!mounted) return;
+    switch (result) {
+      case ContactPickResult.filled:
+        _name.text = viewModel.name;
+        _phone.text = viewModel.phone;
+        showAppSnackBar(context, l10n.pickedFromPhoneContacts);
+      case ContactPickResult.failed:
+        showAppSnackBar(
+          context,
+          l10n.pickFromPhoneContactsFailed,
+          isError: true,
+        );
+      case ContactPickResult.cancelled:
+        break;
+    }
+  }
+
   List<String> _relationshipSuggestions(AppLocalizations l10n) => [
     l10n.relDaughter,
     l10n.relSon,
@@ -111,6 +131,25 @@ class _ContactFormViewState extends State<ContactFormView> {
                 title: l10n.contactDetailsSection,
                 icon: Icons.badge_rounded,
                 children: [
+                  if (viewModel.canPickFromPhone) ...[
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(56),
+                      ),
+                      onPressed: () => _pickFromPhone(viewModel),
+                      icon: const Icon(Icons.contact_phone_rounded),
+                      label: Text(l10n.pickFromPhoneContacts),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.pickFromPhoneContactsHint,
+                      style: const TextStyle(
+                        color: AppTheme.mutedText,
+                        fontSize: 15,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   TextFormField(
                     controller: _name,
                     decoration: InputDecoration(

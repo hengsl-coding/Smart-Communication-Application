@@ -9,6 +9,7 @@ import 'package:smart_communication_app/External_services/Phone Dialler/pd.dart'
 import 'package:smart_communication_app/External_services/Speech Recognition/stt.dart';
 import 'package:smart_communication_app/External_services/Image Picker/ip.dart';
 import 'package:smart_communication_app/External_services/File Picker/fp.dart';
+import 'package:smart_communication_app/External_services/Contact Picker/cp.dart';
 import 'package:smart_communication_app/External_services/Text Recognition/tr.dart';
 import 'package:smart_communication_app/External_services/Text To Speech/tts.dart';
 
@@ -395,5 +396,20 @@ class FakeFilesExternal implements FilesExternal {
   Future<bool> open(String name, Uint8List bytes) async {
     opened.add(name);
     return true;
+  }
+}
+
+/// Simulated phone contact picker: [next] is "picked" (`null` = cancelled).
+class FakeContactPickerExternal implements ContactPickerExternal {
+  PickedContact? next = const PickedContact(
+    name: 'Tan Siew Lan',
+    phoneNumber: '+60 12-987 6543',
+  );
+  bool fail = false;
+
+  @override
+  Future<PickedContact?> pickContact() async {
+    if (fail) throw Exception('picker unavailable');
+    return next;
   }
 }
