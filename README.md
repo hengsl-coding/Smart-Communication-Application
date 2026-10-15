@@ -69,6 +69,10 @@ agreement, commits labelled `[Heng]`)
 - [x] Modern, elderly-friendly UI design (see [UI design](#ui-design))
 - [x] Live Island — a Dynamic Island style live status for Android phones
       (see [UI design](#ui-design))
+- [x] Profile photos — choose from the phone's photos or take one; shown to
+      linked people only
+- [x] Message notifications for both the elderly user and the caregiver;
+      tapping one opens that conversation
 - [x] Full emulator walkthrough of every module, with the bugs it found
       fixed (see [docs/TEST_TRACEABILITY.md](docs/TEST_TRACEABILITY.md#emulator-walkthrough))
 
@@ -109,7 +113,21 @@ for accessibility:
   or a quiet "Protected" when fall detection or the Safe Zone is on). Tap
   it to open a card with details and an Open / Stop button. It is drawn by
   the app, so it works on any Android phone and needs no extra permission;
-  it hides during an emergency, whose own screen takes over.
+  it hides during an emergency, whose own screen takes over. Collapsed, it
+  fits inside the status bar (its height follows the phone's status bar),
+  so notification pop-ups from any app (WhatsApp, Telegram, a medical app)
+  slide in below it rather than covering it. While the app is open, its own
+  Safe-Zone and caregiver alerts go quietly to the notification shade
+  instead of popping up over the island.
+- **Profile photos** (`Settings View/profile_photo_button.dart`): tap the
+  photo on the Profile card to choose from photos, take a photo (front
+  camera) or remove it. Stored as a small JPEG (256 px, about 20 KB) on the
+  phone and in `profile_photos/{uid}`, readable only by people linked by
+  an accepted link; no Firebase Storage needed. Shown on the home greeting,
+  chat list and chat header, the caregiver's linked card and alert page.
+- **Voice-unavailable notice**: a small white card ("Voice is not
+  available · Everything is still shown on screen") instead of a full-width
+  panel; TalkBack reads the full explanation.
 - **Emergency screens** stay red: countdown ring on the possible-fall
   screen, "What has happened" card on the emergency status screen.
 - **Kept from the requirements instead of the prototype**: the 15-second
@@ -119,7 +137,8 @@ for accessibility:
   colours with visible outlines.
 
 Shared building blocks live in `lib/UI_layer/view/Shared Widgets/`
-(`feature_widgets.dart`, `brand_header.dart`, `voice_tip_card.dart`,
+(`feature_widgets.dart` with `InitialAvatar`, which shows a person's photo
+when there is one, `brand_header.dart`, `voice_tip_card.dart`,
 `live_island.dart`). The
 accessibility test checks 19 screen states at 100 %, 150 % and 200 % text
 for overflow, 48 dp tap targets, TalkBack labels and WCAG contrast, and
@@ -241,6 +260,12 @@ firebase deploy --only firestore
 `flutterfire configure` replaces the placeholder `lib/firebase_options.dart`;
 the next build runs in cloud mode. `firebase deploy --only firestore` installs
 the security rules and the collection-group index for caregiver alerts.
+
+**Message notifications** work while the app is open or in the background,
+for the elderly user and the caregiver, and tapping one opens that
+conversation. When the app has been closed (swiped away), nothing arrives
+until it is opened again; that, like caregiver alerts to a closed app, needs
+a push from a Cloud Function.
 
 **Push notifications to a closed caregiver app** need the `submitSafetyAlert`
 Cloud Function, which requires the Blaze (pay-as-you-go) plan:

@@ -102,7 +102,7 @@ categories 100 % (30/30), scam risk 96.7 % (29/30). The release APK builds
 |---|---|---|---|
 | FR5.1–5.2 | Read messages and notifications | VCVM: READ_MESSAGE (selected text) | — (chat messages are the AI subsystem's) |
 | FR5.3 | Read contact names | VCVM: READ_CONTACT_NAME | — |
-| FR5.4–5.5 | Spoken emergency and Safe-Zone feedback | EVM; `safe_zone_viewmodel_test`; `voice_assistance_test`: *one failed attempt is retried before voice is unavailable* | The emulator's voice data fails to load (logcat: *Failed initializing controller*), so "Voice unavailable" is shown |
+| FR5.4–5.5 | Spoken emergency and Safe-Zone feedback | EVM; `safe_zone_viewmodel_test`; `voice_assistance_test`: *one failed attempt is retried before voice is unavailable*; Flow: *voice failure shows the unavailable notice, which can be closed* | Malay speech works on the emulator (logcat: *TTS dispatch: ms-my…*); its English voice data fails to load (*Failed initializing controller*), so in English the "Voice is not available" card is shown. With the speech engine switched off, the card was also checked in Malay ("Suara tidak tersedia") |
 | FR5.6–5.7 | Stop and replay | `voice_assistance_test`: *stop clears the queue; replay repeats…* | Speaking bar |
 | FR5.8 | Speech rate | `voice_assistance_test`; VCVM: SET_SPEECH_RATE | Settings |
 | FR5.9 | Safety speech first | `voice_assistance_test`: *a safety warning interrupts…* | — |
@@ -246,13 +246,13 @@ it works on any Android phone without extra permissions.
 | Hidden when nothing is happening | `live_island_test`: *hidden when nothing is happening* | No pill on a fresh home screen |
 | Shows "Speaking…" while the app reads aloud; tap opens the spoken text with Stop, which stops speech | *shows speech, expands, and Stop stops it* | Speech fails on this emulator's voice data (see Module 5) |
 | Quiet "Protected" when fall detection or the Safe Zone is on; tap shows the details; closes by itself after 6 s | *fall detection on shows the quiet "Protected" island* | "Protected" after turning on fall detection; opened to "Keeping you safe · Fall detection is on" |
-| A reminder due within 15 minutes counts down (refreshed every 30 s); when due it reads "Now" and Open goes to the reminder; Taken clears it | — | "In 7 min" → "Now"; Open showed the reminder; after Taken the island went back to "Protected" |
+| A reminder due within 15 minutes counts down (refreshed every 10 s); when due it reads "Now" and Open goes to the reminder; Taken clears it | — | "In 7 min" → "Now"; Open showed the reminder; after Taken the island went back to "Protected" |
 | Listening while the microphone is on | — | "Listening…" in the voice assistant |
 | New message pops up for 10 s (kept while opened); messages waiting at sign-in do not; Open goes to the conversation | `messaging_test`: *a new message pops up; one waiting at sign-in does not* | "Ah Kow · New" → "New message from Ah Kow · See you at dinner"; Open showed the conversation |
 | Safe Zone: "Leaving Home?" on the first outside reading, "Outside Home" once confirmed | — | Shown after moving 800 m away; back to "Protected" on return |
 | Caregiver: count of open alerts; Open goes to the newest alert; acknowledging lowers the count | — | "2 open alerts" → SOS alert page → Acknowledge → "1 open alert" |
 | Hidden during an emergency (its own screen takes over) | Built into the widget | Hidden on the emergency screen after SOS |
-| Stays between the clock and the status icons; text kept to a fixed size like system UI | — | Checked at 1080 × 2400 |
+| Stays between the clock and the status icons (44 % of the width); a long title shortens with "…" while the time label stays whole ("Sekarang"); text kept to a fixed size like system UI | `live_island_test`: *a reminder soon counts down without overflowing the pill* | Checked at 1080 × 2400 in English and Malay |
 
 Found while building it, and fixed:
 
@@ -308,6 +308,14 @@ profile card for TalkBack; a message notification opened the home screen
 instead of the chat; the Live Island still announced a message whose chat
 was already open.
 
+## Voice-unavailable notice
+
+| Behaviour | Automated | Emulator |
+|---|---|---|
+| A compact white card in the app's card style: amber speaker-off icon, short title, one line, close button (48 dp) | Flow: *voice failure shows the unavailable notice, which can be closed* | English: "Voice is not available · Everything is still shown on screen." Malay: "Suara tidak tersedia · Semua maklumat masih dipaparkan pada skrin." (wraps to two lines) |
+| TalkBack reads the full explanation | Same test (semantics label) | — |
+| Close hides it | Same test | Closed on the emulator |
+
 ## Non-functional checks
 
 | Area | Evidence |
@@ -341,10 +349,10 @@ and two accounts (Ah Kow, elderly; Mei Ling, caregiver).
 | Messaging | Caregiver sends; elderly home shows "2 new messages"; reply shows Sent | Pass |
 | Bahasa Melayu | Whole app including dates ("3:01 PG") | Pass |
 
-Not confirmed on the emulator, covered by automated tests: spoken output
-(the emulator image has no text-to-speech voice, so the app correctly showed
-"Voice Assistance is currently unavailable") and "read my messages" by
-voice.
+Not confirmed on the emulator, covered by automated tests: spoken output in
+English (the emulator's English voice data does not load, so the app
+correctly showed that voice is unavailable; Malay speech does work there)
+and "read my messages" by voice.
 
 ### Design update (8 October 2026)
 
