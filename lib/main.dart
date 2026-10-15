@@ -52,8 +52,11 @@ class _RouteDepth extends NavigatorObserver {
   }
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _changed(1);
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    // A new navigator's first route: start counting again.
+    if (previousRoute == null) _count = 0;
+    _changed(1);
+  }
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
@@ -130,6 +133,7 @@ class _AppFrame extends StatelessWidget {
     listenable: Listenable.merge([
       ElderlyHomeView.isShown,
       VoiceCommandView.isOnTop,
+      ConversationView.isOnTop,
       _routeDepth.depth,
     ]),
     builder: (context, _) => _build(context),
@@ -148,7 +152,8 @@ class _AppFrame extends StatelessWidget {
         user.isElderly &&
         !keyboardOpen &&
         !homeOnTop &&
-        !VoiceCommandView.isOnTop.value;
+        !VoiceCommandView.isOnTop.value &&
+        !ConversationView.isOnTop.value;
     final barBelow =
         showVoiceBar || voice.isSpeaking || voice.showUnavailableNotice;
 

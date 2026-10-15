@@ -662,7 +662,7 @@ class _ChatTile extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              last.messageText,
+                              last.preview(l10n),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(

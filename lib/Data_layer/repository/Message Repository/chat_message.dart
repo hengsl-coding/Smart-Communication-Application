@@ -1,3 +1,9 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+/// What a message carries besides (or instead of) its text.
+enum AttachmentType { image, file }
+
 /// `ChatMessage` entity (shared; Heng Siang Lun Chapter 4, Table 4.2.2.1):
 /// one message between an elderly user and a linked caregiver or family
 /// member. Stored at `caregiver_links/{linkId}/chat_messages/{messageId}`,
@@ -15,6 +21,10 @@ class ChatMessage {
     this.isRead = false,
     this.readAt,
     this.viaVoice = false,
+    this.attachmentType,
+    this.attachmentName,
+    this.attachmentData,
+    this.attachmentSize,
   });
 
   factory ChatMessage.fromMap(Map<String, dynamic> map) => ChatMessage(
@@ -28,6 +38,14 @@ class ChatMessage {
     isRead: map['isRead'] as bool? ?? false,
     readAt: DateTime.tryParse(map['readAt'] as String? ?? ''),
     viaVoice: map['viaVoice'] as bool? ?? false,
+    attachmentType: switch (map['attachmentType']) {
+      'image' => AttachmentType.image,
+      'file' => AttachmentType.file,
+      _ => null,
+    },
+    attachmentName: map['attachmentName'] as String?,
+    attachmentData: map['attachmentData'] as String?,
+    attachmentSize: (map['attachmentSize'] as num?)?.toInt(),
   );
 
   final String messageId;
@@ -46,6 +64,31 @@ class ChatMessage {
   /// Dictated with Speech-to-Text (Figure 4.5.9).
   final bool viaVoice;
 
+  /// A photo or file sent with the message (stored as text in the message,
+  /// so no file storage service is needed).
+  final AttachmentType? attachmentType;
+  final String? attachmentName;
+
+  /// The attachment's bytes, Base64-encoded.
+  final String? attachmentData;
+
+  /// Size of the attachment in bytes.
+  final int? attachmentSize;
+
+  bool get isPhoto => attachmentType == AttachmentType.image;
+  bool get isFile => attachmentType == AttachmentType.file;
+
+  /// The attachment's bytes (`null` without one, or if it is damaged).
+  Uint8List? get attachmentBytes {
+    final data = attachmentData;
+    if (data == null) return null;
+    try {
+      return base64Decode(data);
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// `sent` until the receiver opens it, then `read`.
   String get deliveryStatus => isRead ? 'read' : 'sent';
 
@@ -61,5 +104,11 @@ class ChatMessage {
     'isRead': isRead,
     'readAt': readAt?.toIso8601String(),
     'viaVoice': viaVoice,
+    if (attachmentType != null) ...{
+      'attachmentType': attachmentType!.name,
+      'attachmentName': attachmentName,
+      'attachmentData': attachmentData,
+      'attachmentSize': attachmentSize,
+    },
   };
 }

@@ -30,77 +30,73 @@ class VoiceCommandBar extends StatelessWidget {
     final bannerShown = voice.isSpeaking || voice.showUnavailableNotice;
 
     final highContrast = context.watch<UserProfileViewModel>().highContrast;
-    final radius = BorderRadius.circular(AppTheme.radiusLarge);
+    final l10n = context.l10n;
 
-    // Its own semantics node: outside the Navigator there is no route to
-    // contain it, so it would otherwise merge into the app's root node.
+    // The same "Tap to speak" pill as on the home screen, in a slim strip
+    // below the screen, so the voice assistant looks alike everywhere.
     return Semantics(
+      // Its own semantics node: outside the Navigator there is no route to
+      // contain it, so it would otherwise merge into the app's root node.
       container: true,
       button: true,
-      child: ColoredBox(
-        color: Theme.of(context).scaffoldBackgroundColor,
+      label: l10n.tapToSpeak,
+      hint: l10n.voiceCommandButton,
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          border: const Border(top: BorderSide(color: AppTheme.border)),
+        ),
         child: SafeArea(
           top: false,
           bottom: !bannerShown,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-            child: Material(
-              color: Colors.transparent,
-              elevation: 3,
-              shadowColor: scheme.primary.withValues(alpha: 0.4),
-              borderRadius: radius,
-              child: Ink(
-                decoration: BoxDecoration(
-                  color: highContrast ? scheme.primary : null,
-                  gradient: highContrast
-                      ? null
-                      : const LinearGradient(colors: AppTheme.brandGradient),
-                  borderRadius: radius,
-                ),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Center(
+              child: Material(
+                color: highContrast ? scheme.primary : AppTheme.navy,
+                elevation: 3,
+                shadowColor: AppTheme.navy.withValues(alpha: 0.35),
+                shape: const StadiumBorder(),
                 child: InkWell(
-                  borderRadius: radius,
+                  customBorder: const StadiumBorder(),
                   onTap: () {
                     final navigator = navigatorKey.currentState;
                     if (navigator != null) openVoiceCommandView(navigator);
                   },
-                  // Grows with large system text instead of clipping.
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 64),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.mic_rounded,
-                              color: scheme.onPrimary,
-                              size: 30,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 8, 24, 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: const BoxDecoration(
+                            color: AppTheme.tealDark,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.mic_rounded,
+                            color: Colors.white,
+                            size: 26,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Text(
+                            l10n.tapToSpeak,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: AppTheme.displayFont,
+                              color: Colors.white,
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          Flexible(
-                            child: Text(
-                              context.l10n.voiceCommandButton,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontFamily: AppTheme.displayFont,
-                                color: scheme.onPrimary,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

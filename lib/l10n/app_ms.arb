@@ -582,5 +582,20 @@
   "profilePhotoChange": "Tukar foto profil",
   "profilePhotoFailed": "Foto tidak dapat disimpan. Sila cuba lagi.",
   "voiceUnavailableTitle": "Suara tidak tersedia",
-  "voiceUnavailableBody": "Semua maklumat masih dipaparkan pada skrin."
+  "voiceUnavailableBody": "Semua maklumat masih dipaparkan pada skrin.",
+  "attachTooltip": "Lampirkan foto atau fail",
+  "cameraTooltip": "Ambil foto",
+  "attachSheetTitle": "Hantar foto atau fail",
+  "attachPhoto": "Galeri",
+  "attachCamera": "Kamera",
+  "attachFile": "Dokumen",
+  "attachmentTooLarge": "Ini terlalu besar untuk dihantar. Foto dan fail boleh sehingga 500 KB.",
+  "fileOpenFailed": "Fail ini tidak dapat dibuka pada telefon ini.",
+  "photoPreview": "📷 Foto",
+  "filePreview": "📎 {name}",
+  "photoSpoken": "Sekeping foto",
+  "fileSpoken": "Sebuah fail: {name}",
+  "openPhotoHint": "Ketik untuk melihat foto",
+  "closePhoto": "Tutup foto",
+  "chatHint": "Mesej"
 }

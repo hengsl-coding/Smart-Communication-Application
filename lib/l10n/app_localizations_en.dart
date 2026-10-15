@@ -2033,4 +2033,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceUnavailableBody => 'Everything is still shown on screen.';
+
+  @override
+  String get attachTooltip => 'Attach a photo or file';
+
+  @override
+  String get cameraTooltip => 'Take a photo';
+
+  @override
+  String get attachSheetTitle => 'Send a photo or file';
+
+  @override
+  String get attachPhoto => 'Gallery';
+
+  @override
+  String get attachCamera => 'Camera';
+
+  @override
+  String get attachFile => 'Document';
+
+  @override
+  String get attachmentTooLarge =>
+      'This is too large to send. Photos and files can be up to 500 KB.';
+
+  @override
+  String get fileOpenFailed => 'This file cannot be opened on this phone.';
+
+  @override
+  String get photoPreview => '📷 Photo';
+
+  @override
+  String filePreview(String name) {
+    return '📎 $name';
+  }
+
+  @override
+  String get photoSpoken => 'A photo';
+
+  @override
+  String fileSpoken(String name) {
+    return 'A file: $name';
+  }
+
+  @override
+  String get openPhotoHint => 'Tap to see the photo';
+
+  @override
+  String get closePhoto => 'Close photo';
+
+  @override
+  String get chatHint => 'Message';
 }

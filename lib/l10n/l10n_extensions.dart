@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../Data_layer/repository/Contact Repository/contact.dart';
+import '../Data_layer/repository/Message Repository/chat_message.dart';
 import '../Data_layer/repository/Reminder Repository/reminder.dart';
 import '../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../Data_layer/repository/User Repository/user.dart';
@@ -65,4 +66,24 @@ extension SafeZoneProblemText on SafeZoneProblem {
     SafeZoneProblem.inaccurateLocation => l10n.locationInaccurate,
     SafeZoneProblem.locationUnavailable => l10n.locationUnavailable,
   };
+}
+
+extension ChatMessagePreview on ChatMessage {
+  /// The text to show in lists, notifications and the Live Island.
+  String preview(AppLocalizations l10n) {
+    final label = isPhoto
+        ? l10n.photoPreview
+        : isFile
+        ? l10n.filePreview(attachmentName ?? '')
+        : null;
+    if (label == null) return messageText;
+    return messageText.isEmpty ? label : '$label · $messageText';
+  }
+
+  /// What reading it aloud says first for a photo or file.
+  String? spokenAttachment(AppLocalizations l10n) => isPhoto
+      ? l10n.photoSpoken
+      : isFile
+      ? l10n.fileSpoken(attachmentName ?? '')
+      : null;
 }

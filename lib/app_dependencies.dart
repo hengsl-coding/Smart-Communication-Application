@@ -12,6 +12,7 @@ import 'External_services/Foreground Service/fs.dart';
 import 'External_services/Permissions/permissions.dart';
 import 'External_services/Speech Recognition/stt.dart';
 import 'External_services/Image Picker/ip.dart';
+import 'External_services/File Picker/fp.dart';
 import 'External_services/Text Recognition/tr.dart';
 import 'External_services/Local Storage/ls.dart';
 import 'External_services/Local Notifications/ln.dart';
@@ -104,6 +105,7 @@ class AppDependencies {
     PermissionsExternal? permissionsExternal,
     SpeechRecognitionExternal? speechRecognitionExternal,
     ImagePickerExternal? imagePickerExternal,
+    FilesExternal? filesExternal,
     TextRecognitionExternal? textRecognitionExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
     this.firebaseExternal,
@@ -205,6 +207,8 @@ class AppDependencies {
       () => languageViewModel.language.code,
     );
     final imagePicker = imagePickerExternal ?? ImagePickerExternal();
+    _imagePicker = imagePicker;
+    _files = filesExternal ?? const FilesExternal();
     profilePhotoViewModel = ProfilePhotoViewModel(
       ProfilePhotoRepository(localDatabaseService, cloudDatabaseService),
       imagePicker,
@@ -323,6 +327,7 @@ class AppDependencies {
     ForegroundServiceExternal? foregroundServiceExternal,
     SpeechRecognitionExternal? speechRecognitionExternal,
     ImagePickerExternal? imagePickerExternal,
+    FilesExternal? filesExternal,
     TextRecognitionExternal? textRecognitionExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
     bool connectFirebase = true,
@@ -341,6 +346,7 @@ class AppDependencies {
       foregroundServiceExternal: foregroundServiceExternal,
       speechRecognitionExternal: speechRecognitionExternal,
       imagePickerExternal: imagePickerExternal,
+      filesExternal: filesExternal,
       textRecognitionExternal: textRecognitionExternal,
       firebaseExternal: firebase,
     );
@@ -369,6 +375,8 @@ class AppDependencies {
   late final CloudSyncViewModel cloudSyncViewModel;
   late final UserProfileViewModel userProfileViewModel;
   late final ProfilePhotoViewModel profilePhotoViewModel;
+  late final ImagePickerExternal _imagePicker;
+  late final FilesExternal _files;
   late final SpeechInputViewModel speechInputViewModel;
   late final ChatbotViewModel chatbotViewModel;
   late final ScamCheckViewModel scamCheckViewModel;
@@ -429,6 +437,8 @@ class AppDependencies {
       message.messageText,
       sender: message.senderName,
     ),
+    imagePicker: _imagePicker,
+    files: _files,
   );
 
   CalibrationViewModel createCalibrationViewModel() => CalibrationViewModel(

@@ -2043,4 +2043,54 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get voiceUnavailableBody =>
       'Semua maklumat masih dipaparkan pada skrin.';
+
+  @override
+  String get attachTooltip => 'Lampirkan foto atau fail';
+
+  @override
+  String get cameraTooltip => 'Ambil foto';
+
+  @override
+  String get attachSheetTitle => 'Hantar foto atau fail';
+
+  @override
+  String get attachPhoto => 'Galeri';
+
+  @override
+  String get attachCamera => 'Kamera';
+
+  @override
+  String get attachFile => 'Dokumen';
+
+  @override
+  String get attachmentTooLarge =>
+      'Ini terlalu besar untuk dihantar. Foto dan fail boleh sehingga 500 KB.';
+
+  @override
+  String get fileOpenFailed => 'Fail ini tidak dapat dibuka pada telefon ini.';
+
+  @override
+  String get photoPreview => '📷 Foto';
+
+  @override
+  String filePreview(String name) {
+    return '📎 $name';
+  }
+
+  @override
+  String get photoSpoken => 'Sekeping foto';
+
+  @override
+  String fileSpoken(String name) {
+    return 'Sebuah fail: $name';
+  }
+
+  @override
+  String get openPhotoHint => 'Ketik untuk melihat foto';
+
+  @override
+  String get closePhoto => 'Tutup foto';
+
+  @override
+  String get chatHint => 'Mesej';
 }

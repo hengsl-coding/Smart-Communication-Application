@@ -2,9 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../External_services/File Picker/fp.dart';
+import '../../../External_services/Image Picker/ip.dart';
 import '../Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 import '../../../Data_layer/repository/Scam Detection Repository/scam_detector.dart';
 import 'messaging_viewmodel.dart';
+
+/// Result of sending a photo or file.
+enum AttachResult { sent, cancelled, tooLarge, failed }
 
 /// One open conversation (Heng Siang Lun, Figure 4.5.9): the messages,
 /// sending typed or dictated text, reading a message aloud, and marking
@@ -15,6 +20,8 @@ class ConversationViewModel extends ChangeNotifier {
     required this._messaging,
     required this._voice,
     this._riskOf = _noRisk,
+    this._imagePicker,
+    this._files = const FilesExternal(),
   }) {
     final repository = _messaging.repository!;
     _messaging.setOpenConversation(conversation.link.linkId);
@@ -33,6 +40,8 @@ class ConversationViewModel extends ChangeNotifier {
   final Conversation conversation;
   final MessagingViewModel _messaging;
   final VoiceAssistanceViewModel _voice;
+  final ImagePickerExternal? _imagePicker;
+  final FilesExternal _files;
 
   /// Scam risk of a received message (real-time protection).
   final ScamRiskLevel? Function(ChatMessage message) _riskOf;
@@ -106,8 +115,85 @@ class ConversationViewModel extends ChangeNotifier {
     }
   }
 
-  void readAloud(ChatMessage message) =>
-      _voice.speak(message.messageText, priority: SpeechPriority.message);
+  /// Sends a photo from the gallery or the camera.
+  Future<AttachResult> sendPhoto({required bool fromCamera}) async {
+    final picker = _imagePicker;
+    if (picker == null || !canSend) return AttachResult.failed;
+    try {
+      final bytes = await picker.pickChatPhoto(fromCamera: fromCamera);
+      if (bytes == null) return AttachResult.cancelled;
+      return await _sendAttachment(AttachmentType.image, 'photo.jpg', bytes);
+    } catch (e) {
+      debugPrint('Photo not picked: $e');
+      return AttachResult.failed;
+    }
+  }
+
+  /// Sends a file (for example a clinic letter as PDF), up to 500 KB.
+  Future<AttachResult> sendFile() async {
+    if (!canSend) return AttachResult.failed;
+    try {
+      final file = await _files.pickFile();
+      if (file == null) return AttachResult.cancelled;
+      return await _sendAttachment(AttachmentType.file, file.name, file.bytes);
+    } catch (e) {
+      debugPrint('File not picked: $e');
+      return AttachResult.failed;
+    }
+  }
+
+  Future<AttachResult> _sendAttachment(
+    AttachmentType type,
+    String name,
+    Uint8List bytes,
+  ) async {
+    if (bytes.length > MessageRepository.maxAttachmentBytes) {
+      return AttachResult.tooLarge;
+    }
+    _isSending = true;
+    _sendFailed = false;
+    notifyListeners();
+    try {
+      await _messaging.repository!.send(
+        conversation.link,
+        senderUserId: myUserId,
+        senderName: _messaging.userName,
+        text: '',
+        attachmentType: type,
+        attachmentName: name,
+        attachmentBytes: bytes,
+      );
+      return AttachResult.sent;
+    } on MessageException catch (e) {
+      debugPrint('Attachment not sent: $e');
+      _sendFailed = true;
+      return AttachResult.failed;
+    } finally {
+      _isSending = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  /// Opens a received or sent file with the phone's viewer.
+  Future<bool> openFile(ChatMessage message) async {
+    final bytes = message.attachmentBytes;
+    if (bytes == null) return false;
+    try {
+      return await _files.open(message.attachmentName ?? 'file', bytes);
+    } catch (e) {
+      debugPrint('File not opened: $e');
+      return false;
+    }
+  }
+
+  /// Reads a message aloud; for a photo or file, [describe] says what it is.
+  void readAloud(ChatMessage message, {String? describe}) {
+    final text = [
+      ?describe,
+      if (message.messageText.isNotEmpty) message.messageText,
+    ].join('. ');
+    _voice.speak(text, priority: SpeechPriority.message);
+  }
 
   @override
   void dispose() {

@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:uuid/uuid.dart';
 
 import '../../service/Cloud Database Service/cloud_database.dart';
@@ -38,6 +41,11 @@ class MessageRepository {
   /// Longest message accepted (also enforced by the security rules).
   static const int maxLength = 2000;
 
+  /// Largest photo or file that can be sent (also enforced by the security
+  /// rules). It is stored inside the message, which Firestore limits to
+  /// 1 MiB; larger files would need Firebase Storage (Blaze plan).
+  static const int maxAttachmentBytes = 500 * 1024;
+
   static String _path(String linkId) => 'caregiver_links/$linkId/$collection';
 
   /// Sends [text] from [senderUserId] to the other person of [link].
@@ -47,7 +55,14 @@ class MessageRepository {
     required String senderName,
     required String text,
     bool viaVoice = false,
+    AttachmentType? attachmentType,
+    String? attachmentName,
+    Uint8List? attachmentBytes,
   }) async {
+    if (attachmentBytes != null &&
+        attachmentBytes.length > maxAttachmentBytes) {
+      throw const MessageException('attachment too large');
+    }
     final trimmed = text.trim();
     final message = ChatMessage(
       messageId: _uuid.v4(),
@@ -62,6 +77,12 @@ class MessageRepository {
           : trimmed,
       sentAt: _clock(),
       viaVoice: viaVoice,
+      attachmentType: attachmentBytes == null ? null : attachmentType,
+      attachmentName: attachmentBytes == null ? null : attachmentName,
+      attachmentData: attachmentBytes == null
+          ? null
+          : base64Encode(attachmentBytes),
+      attachmentSize: attachmentBytes?.length,
     );
     try {
       // Offline, the write is queued and completes later; the message

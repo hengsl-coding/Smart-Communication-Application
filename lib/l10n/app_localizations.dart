@@ -3595,6 +3595,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything is still shown on screen.'**
   String get voiceUnavailableBody;
+
+  /// No description provided for @attachTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a photo or file'**
+  String get attachTooltip;
+
+  /// No description provided for @cameraTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get cameraTooltip;
+
+  /// No description provided for @attachSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a photo or file'**
+  String get attachSheetTitle;
+
+  /// No description provided for @attachPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get attachPhoto;
+
+  /// No description provided for @attachCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get attachCamera;
+
+  /// No description provided for @attachFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get attachFile;
+
+  /// No description provided for @attachmentTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This is too large to send. Photos and files can be up to 500 KB.'**
+  String get attachmentTooLarge;
+
+  /// No description provided for @fileOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This file cannot be opened on this phone.'**
+  String get fileOpenFailed;
+
+  /// No description provided for @photoPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'📷 Photo'**
+  String get photoPreview;
+
+  /// No description provided for @filePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'📎 {name}'**
+  String filePreview(String name);
+
+  /// No description provided for @photoSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo'**
+  String get photoSpoken;
+
+  /// No description provided for @fileSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'A file: {name}'**
+  String fileSpoken(String name);
+
+  /// No description provided for @openPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see the photo'**
+  String get openPhotoHint;
+
+  /// No description provided for @closePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Close photo'**
+  String get closePhoto;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get chatHint;
 }
 
 class _AppLocalizationsDelegate

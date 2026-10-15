@@ -7,6 +7,7 @@ import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_
 import '../../../Data_layer/repository/Message Repository/message.dart';
 import '../../../Data_layer/service/Notification Service/notification.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../l10n/l10n_extensions.dart';
 import '../Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 
 export '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
@@ -248,7 +249,7 @@ class MessagingViewModel extends ChangeNotifier {
     final l10n = _strings();
     final spoken = l10n.newMessageSpoken(
       message.senderName,
-      message.messageText,
+      message.preview(l10n),
     );
     if (!_isAppInForeground()) {
       final index = _accepted.indexWhere((l) => l.linkId == message.linkId);
@@ -256,7 +257,7 @@ class MessagingViewModel extends ChangeNotifier {
         _notifications.showMessage(
           id: NotificationService.messageAlertBaseId + (index < 0 ? 0 : index),
           title: l10n.newMessageTitle(message.senderName),
-          body: message.messageText,
+          body: message.preview(l10n),
           payload: payloadFor(message.linkId),
         ),
       );
@@ -275,7 +276,8 @@ class MessagingViewModel extends ChangeNotifier {
         ? mine.where((m) => m.messageId == messageId).firstOrNull
         : mine.where((m) => !m.isRead).firstOrNull ?? mine.lastOrNull;
     if (message == null) return null;
-    return _strings().newMessageSpoken(message.senderName, message.messageText);
+    final l10n = _strings();
+    return l10n.newMessageSpoken(message.senderName, message.preview(l10n));
   }
 
   @override

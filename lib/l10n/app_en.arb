@@ -1167,5 +1167,34 @@
   "profilePhotoChange": "Change profile photo",
   "profilePhotoFailed": "The photo could not be saved. Please try again.",
   "voiceUnavailableTitle": "Voice is not available",
-  "voiceUnavailableBody": "Everything is still shown on screen."
+  "voiceUnavailableBody": "Everything is still shown on screen.",
+  "attachTooltip": "Attach a photo or file",
+  "cameraTooltip": "Take a photo",
+  "attachSheetTitle": "Send a photo or file",
+  "attachPhoto": "Gallery",
+  "attachCamera": "Camera",
+  "attachFile": "Document",
+  "attachmentTooLarge": "This is too large to send. Photos and files can be up to 500 KB.",
+  "fileOpenFailed": "This file cannot be opened on this phone.",
+  "photoPreview": "📷 Photo",
+  "filePreview": "📎 {name}",
+  "@filePreview": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoSpoken": "A photo",
+  "fileSpoken": "A file: {name}",
+  "@fileSpoken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "openPhotoHint": "Tap to see the photo",
+  "closePhoto": "Close photo",
+  "chatHint": "Message"
 }

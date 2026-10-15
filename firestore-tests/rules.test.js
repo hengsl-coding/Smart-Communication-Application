@@ -260,3 +260,22 @@ test("profile photos: owner writes; only linked people (either way) read", async
   await assertSucceeds(getDoc(doc(db(ELDER), `profile_photos/${CARER}`)));
   await assertFails(getDoc(doc(db(STRANGER), `profile_photos/${CARER}`)));
 });
+
+test("messages: a photo or file alone is allowed, within the size limit", async () => {
+  await seed({[`caregiver_links/${LINK}`]: link("accepted")});
+  const base = {
+    linkId: LINK, senderUserId: CARER, senderName: "Mei Ling", receiverUserId: ELDER,
+    messageText: "", sentAt: "x", deliveryStatus: "sent", isRead: false, readAt: null, viaVoice: false,
+  };
+  const path = (id) => `caregiver_links/${LINK}/chat_messages/${id}`;
+  await assertSucceeds(setDoc(doc(db(CARER), path("p1")),
+    {...base, messageId: "p1", attachmentType: "image", attachmentName: "photo.jpg", attachmentData: "AAAA", attachmentSize: 3}));
+  // Neither text nor attachment: refused.
+  await assertFails(setDoc(doc(db(CARER), path("p2")), {...base, messageId: "p2"}));
+  // Larger than 500 KB of data: refused.
+  await assertFails(setDoc(doc(db(CARER), path("p3")),
+    {...base, messageId: "p3", attachmentType: "file", attachmentName: "big.pdf", attachmentData: "A".repeat(700001), attachmentSize: 525001}));
+  // Unknown attachment kind: refused.
+  await assertFails(setDoc(doc(db(CARER), path("p4")),
+    {...base, messageId: "p4", attachmentType: "video", attachmentData: "AAAA"}));
+});

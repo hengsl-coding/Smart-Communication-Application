@@ -8,6 +8,7 @@ import 'package:smart_communication_app/External_services/Motion Sensors/ms.dart
 import 'package:smart_communication_app/External_services/Phone Dialler/pd.dart';
 import 'package:smart_communication_app/External_services/Speech Recognition/stt.dart';
 import 'package:smart_communication_app/External_services/Image Picker/ip.dart';
+import 'package:smart_communication_app/External_services/File Picker/fp.dart';
 import 'package:smart_communication_app/External_services/Text Recognition/tr.dart';
 import 'package:smart_communication_app/External_services/Text To Speech/tts.dart';
 
@@ -284,6 +285,15 @@ class FakeImagePickerExternal implements ImagePickerExternal {
   @override
   Future<String?> pickImagePath() async => nextPath;
 
+  /// The next photo chosen for a chat (`null` = cancelled).
+  Uint8List? nextChatPhoto = Uint8List.fromList(List.filled(2000, 7));
+
+  @override
+  Future<Uint8List?> pickChatPhoto({required bool fromCamera}) async {
+    lastFromCamera = fromCamera;
+    return nextChatPhoto;
+  }
+
   /// The next "chosen" profile photo (`null` = cancelled).
   Uint8List? nextPhoto = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]);
   bool? lastFromCamera;
@@ -367,5 +377,23 @@ LocationReading readingNear({
 Future<void> settle() async {
   for (var i = 0; i < 10; i++) {
     await Future<void>.delayed(Duration.zero);
+  }
+}
+
+/// Simulated file chooser and viewer.
+class FakeFilesExternal implements FilesExternal {
+  PickedFile? nextFile = PickedFile(
+    name: 'clinic-letter.pdf',
+    bytes: Uint8List.fromList(List.filled(3000, 1)),
+  );
+  final List<String> opened = [];
+
+  @override
+  Future<PickedFile?> pickFile() async => nextFile;
+
+  @override
+  Future<bool> open(String name, Uint8List bytes) async {
+    opened.add(name);
+    return true;
   }
 }

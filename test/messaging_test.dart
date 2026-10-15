@@ -18,6 +18,9 @@ import 'package:smart_communication_app/UI_layer/view/Home View/elderly_home_vie
 import 'package:smart_communication_app/UI_layer/view/Messaging View/conversation_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Shared Widgets/live_island.dart';
 import 'package:smart_communication_app/UI_layer/view/Scam Check View/scam_check_view.dart';
+import 'package:smart_communication_app/External_services/File Picker/fp.dart';
+import 'package:smart_communication_app/l10n/app_localizations.dart';
+import 'package:smart_communication_app/l10n/l10n_extensions.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Messaging ViewModel/conversation_viewmodel.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
 import 'package:smart_communication_app/main.dart';
@@ -367,7 +370,7 @@ void main() {
       expect(find.text('I am fine thank you'), findsOneWidget);
 
       // A received message can be checked for scams.
-      await tester.tap(find.text('Check for scam'));
+      await tester.tap(find.byTooltip('Check for scam'));
       await tester.pumpAndSettle();
       expect(find.byType(ScamCheckView), findsOneWidget);
       expect(elderly.app.scamCheckViewModel.result?.riskLevel.name, 'high');
@@ -490,6 +493,61 @@ void main() {
       await elderly.app.authViewModel.logout();
       await caregiver.app.authViewModel.logout();
       await tester.pumpAndSettle();
+    });
+  });
+
+  group('Photos and files', () {
+    test('a photo and a file reach the other person and open', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final files = FakeFilesExternal();
+      final sender = ConversationViewModel(
+        conversation: caregiver.app.messagingViewModel.conversations.single,
+        messaging: caregiver.app.messagingViewModel,
+        voice: caregiver.app.voiceAssistanceViewModel,
+        imagePicker: caregiver.picker,
+        files: files,
+      );
+      await settle();
+
+      // Cancelling sends nothing.
+      caregiver.picker.nextChatPhoto = null;
+      expect(await sender.sendPhoto(fromCamera: true), AttachResult.cancelled);
+      caregiver.picker.nextChatPhoto = Uint8List.fromList(List.filled(2000, 7));
+      expect(await sender.sendPhoto(fromCamera: true), AttachResult.sent);
+      expect(caregiver.picker.lastFromCamera, isTrue);
+      expect(await sender.sendFile(), AttachResult.sent);
+      await settle();
+
+      final received = elderly.app.messagingViewModel;
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      final open = ConversationViewModel(
+        conversation: received.conversations.single,
+        messaging: received,
+        voice: elderly.app.voiceAssistanceViewModel,
+        files: files,
+      );
+      await settle();
+      final photo = open.messages.firstWhere((m) => m.isPhoto);
+      expect(photo.attachmentBytes, hasLength(2000));
+      expect(photo.preview(l10n), '📷 Photo');
+      final file = open.messages.firstWhere((m) => m.isFile);
+      expect(file.preview(l10n), '📎 clinic-letter.pdf');
+      expect(file.attachmentSize, 3000);
+      expect(await open.openFile(file), isTrue);
+      expect(files.opened, ['clinic-letter.pdf']);
+
+      // Too large: refused before anything is sent.
+      files.nextFile = PickedFile(
+        name: 'video.mp4',
+        bytes: Uint8List(MessageRepository.maxAttachmentBytes + 1),
+      );
+      expect(await sender.sendFile(), AttachResult.tooLarge);
+      expect(open.messages.where((m) => m.isFile), hasLength(1));
+
+      open.dispose();
+      sender.dispose();
+      await elderly.app.authViewModel.logout();
+      await caregiver.app.authViewModel.logout();
     });
   });
 

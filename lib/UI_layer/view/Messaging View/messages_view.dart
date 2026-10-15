@@ -69,7 +69,7 @@ class _ConversationTile extends StatelessWidget {
     final relationship = conversation.link.relationshipType;
     final subtitle = last == null
         ? relationship
-        : '${DateFormat.MMMd(Localizations.localeOf(context).languageCode).add_jm().format(last.sentAt)} · ${last.messageText}';
+        : '${DateFormat.MMMd(Localizations.localeOf(context).languageCode).add_jm().format(last.sentAt)} · ${last.preview(context.l10n)}';
     return Card(
       child: ListTile(
         minVerticalPadding: 16,

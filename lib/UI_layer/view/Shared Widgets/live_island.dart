@@ -201,7 +201,7 @@ class _LiveIslandState extends State<LiveIsland> {
           label: peek.otherName,
           trailing: l10n.islandNew,
           title: l10n.islandNewMessageFrom(peek.otherName),
-          detail: peek.lastIncoming?.messageText,
+          detail: peek.lastIncoming?.preview(l10n),
           actionLabel: l10n.islandOpen,
           action: () {
             final navigator = _navigator;
