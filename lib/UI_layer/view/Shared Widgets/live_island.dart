@@ -459,7 +459,9 @@ class _Island extends StatelessWidget {
               constraints: BoxConstraints(
                 minWidth: 128,
                 // Collapsed, it stays between the clock and the status icons.
-                maxWidth: expanded ? maxWidth : maxWidth * 0.5,
+                // About 40 % of the screen: clear of the clock and notification icons
+                // on the left and the status icons on the right.
+                maxWidth: expanded ? maxWidth : maxWidth * 0.44,
                 minHeight: expanded ? 36 : pillHeight,
                 maxHeight: expanded ? double.infinity : pillHeight,
               ),
@@ -538,13 +540,14 @@ class _Collapsed extends StatelessWidget {
           ),
           if (main.trailing case final trailing?) ...[
             const SizedBox(width: 10),
-            // May shrink too, so a long title never overflows the pill.
-            Flexible(
+            // Kept whole ("Now", "In 5 min"); only the title shrinks. Scaled
+            // down only if the pill is extremely narrow.
+            FittedBox(
+              fit: BoxFit.scaleDown,
               child: Text(
                 trailing,
                 maxLines: 1,
                 softWrap: false,
-                overflow: TextOverflow.fade,
                 style: TextStyle(
                   color: main.color,
                   fontSize: (height * 0.6).clamp(13.0, 16.0),
