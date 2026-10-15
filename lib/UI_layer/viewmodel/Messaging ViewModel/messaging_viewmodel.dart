@@ -234,7 +234,17 @@ class MessagingViewModel extends ChangeNotifier {
     }
   }
 
+  /// Counts genuinely new messages (never history), with the latest one,
+  /// so the Live Island announces exactly what is announced here.
+  int _announcedCount = 0;
+  ChatMessage? _lastAnnounced;
+  int get announcedCount => _announcedCount;
+  ChatMessage? get lastAnnounced => _lastAnnounced;
+
   void _announce(ChatMessage message) {
+    _announcedCount++;
+    _lastAnnounced = message;
+    notifyListeners();
     final l10n = _strings();
     final spoken = l10n.newMessageSpoken(
       message.senderName,

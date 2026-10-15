@@ -172,10 +172,15 @@ class LocalNotificationsExternal {
   }
 
   /// Shows a high-priority safety notification immediately.
+  ///
+  /// [quiet] (the app is open and already shows, speaks and puts the alert
+  /// in its Live Island): no pop-up over the screen, only an entry in the
+  /// notification shade, so it never covers the island or duplicates it.
   Future<void> showSafetyAlert({
     required int id,
     required String title,
     required String body,
+    bool quiet = false,
   }) {
     return _plugin.show(
       id: id,
@@ -183,11 +188,13 @@ class LocalNotificationsExternal {
       body: body,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          'safety_alerts',
-          'Safety alerts',
-          channelDescription: 'Safe-Zone and emergency warnings',
-          importance: Importance.max,
-          priority: Priority.high,
+          quiet ? 'safety_alerts_in_app' : 'safety_alerts',
+          quiet ? 'Safety alerts (app open)' : 'Safety alerts',
+          channelDescription: quiet
+              ? 'Kept in the notification list while the app shows the alert'
+              : 'Safe-Zone and emergency warnings',
+          importance: quiet ? Importance.low : Importance.max,
+          priority: quiet ? Priority.low : Priority.high,
           category: AndroidNotificationCategory.alarm,
           styleInformation: BigTextStyleInformation(body),
         ),

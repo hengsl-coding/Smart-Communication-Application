@@ -16,6 +16,7 @@ import '../../../l10n/app_localizations.dart';
 /// FR4.17). Needs Firebase; [isAvailable] is `false` in on-device mode.
 class CaregiverHomeViewModel extends ChangeNotifier {
   CaregiverHomeViewModel({
+    this._isAppInForeground,
     required this._linkRepository,
     required this._deliveryRepository,
     required this._deviceRepository,
@@ -23,6 +24,9 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     required this._strings,
   });
 
+  /// While the app is open its own screen, voice and Live Island show the
+  /// alert, so the phone notification is posted without a pop-up.
+  final bool Function()? _isAppInForeground;
   final CaregiverLinkRepository? _linkRepository;
   final AlertDeliveryRepository? _deliveryRepository;
   final DeviceRepository? _deviceRepository;
@@ -139,6 +143,7 @@ class CaregiverHomeViewModel extends ChangeNotifier {
         id: 100000 + key.hashCode.abs() % 800000,
         title: alertTitle(l10n, alert),
         body: l10n.caregiverAlertBody,
+        quiet: _isAppInForeground?.call() ?? false,
       );
     } on Exception catch (e) {
       debugPrint('Alert notification failed: $e');

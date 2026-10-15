@@ -214,6 +214,8 @@ class AppDependencies {
       PermissionService(permissionsExternal ?? PermissionsExternal()),
     );
     safeZoneViewModel = SafeZoneViewModel(
+      isAppInForeground: () =>
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
       safeZoneRepository: _safeZoneRepository,
       safetyEventRepository: safetyEventRepository,
       settingsRepository: settingsRepository,
@@ -292,6 +294,8 @@ class AppDependencies {
     );
     caregiverLinkViewModel = CaregiverLinkViewModel(caregiverLinkRepository);
     caregiverHomeViewModel = CaregiverHomeViewModel(
+      isAppInForeground: () =>
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
       linkRepository: caregiverLinkRepository,
       deliveryRepository: alertDeliveryRepository,
       deviceRepository: deviceRepository,

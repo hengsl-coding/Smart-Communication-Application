@@ -21,7 +21,7 @@ agreement), plus the shared in-app messaging.
 - **VCVM:** `voice_command_viewmodel_test.dart`.
 - **Contract:** `ai_integration_contract_test.dart`.
 
-**Results at the time of writing (15 October 2026):** 227 automated tests
+**Results at the time of writing (15 October 2026):** 228 automated tests
 and 12 security-rule tests pass; `flutter analyze` reports no issues.
 Prepared-sample accuracy: intent recognition 98.8 % (79/80; first
 measurement 91.3 %) and 97.5 % (39/40) on held-out commands, chatbot
@@ -272,6 +272,24 @@ Found while building it, and fixed:
 - The touch strip below the pill was as wide as the pill; it is now narrow so nearby header buttons stay usable.
 - Two existing tests found the reminder title and a contact name twice
   (once in the island); they now look only inside the screen under test.
+
+## Live Island and notification pop-ups
+
+Android draws every app's high-priority notification (WhatsApp, Telegram, a
+medical app, or this app) as a pop-up just below the status bar, above all
+apps. Checked on the emulator:
+
+| Situation | Before | After |
+|---|---|---|
+| Any app's pop-up while the island shows | The pop-up covered the lower half of the island; only its top edge showed | The collapsed island fits inside the status bar (its height follows the phone's status bar), so pop-ups slide in below it, as under the iPhone's Dynamic Island. Checked with a reminder pop-up |
+| This app's Safe-Zone exit or caregiver alert while the app is open | A pop-up repeating what the island, the screen and the voice already showed | Posted quietly to the notification shade (channel *safety_alerts_in_app*); still a full pop-up when the app is in the background. `safe_zone_viewmodel_test`: *with the app open, the exit notification does not pop up* |
+| New messages while the app is open | — | Never a system pop-up (only the island), as before |
+| Messages that arrived while the app was closed | The island announced them as new when the app opened (depending on timing) | Treated as history, as the messaging logic already did: shown as unread in the chat list, not announced |
+| Reminder countdown when it goes off | Could still read "In 1 min" for up to 30 s | Refreshed every 10 s |
+
+The app cannot see other apps' notifications (that would need notification
+access, which is not appropriate for this app), so the island does not hide
+for them; fitting it inside the status bar is what keeps them apart.
 
 ## Profile photos and message notifications
 

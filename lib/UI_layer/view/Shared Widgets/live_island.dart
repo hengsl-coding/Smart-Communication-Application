@@ -77,16 +77,17 @@ class _LiveIslandState extends State<LiveIsland> {
   bool _expanded = false;
   Timer? _collapseTimer;
   Timer? _peekTimer;
-  int _lastUnread = 0;
+  int _lastAnnounced = 0;
   String? _baselineUser;
   Conversation? _peek;
 
-  /// Refreshes a reminder countdown ("In 8 min") while it is shown.
+  /// Refreshes a reminder countdown ("In 8 min") every 10 s while it is
+  /// shown, so it reaches "Now" when the reminder goes off.
   Timer? _tick;
 
   void _keepTicking(bool countdownShown) {
     if (countdownShown && _tick == null) {
-      _tick = Timer.periodic(const Duration(seconds: 30), (_) {
+      _tick = Timer.periodic(const Duration(seconds: 10), (_) {
         if (mounted) setState(() {});
       });
     } else if (!countdownShown && _tick != null) {
@@ -134,32 +135,27 @@ class _LiveIslandState extends State<LiveIsland> {
 
   /// A new message briefly takes over the island, as on a phone call.
   void _watchMessages(MessagingViewModel messaging, String userId) {
-    final unread = messaging.unreadCount;
-    // Messages already waiting at sign-in are not "new".
+    // Only messages the messaging logic announces as new (never history,
+    // e.g. messages that arrived while the app was closed).
+    final count = messaging.announcedCount;
     if (_baselineUser != userId) {
       _baselineUser = userId;
-      _lastUnread = unread;
+      _lastAnnounced = count;
       _peek = null;
       return;
     }
-    if (unread > _lastUnread) {
-      final latest = messaging.conversations
-          .where((c) => c.unread > 0 && c.lastIncoming != null)
-          .fold<Conversation?>(
-            null,
-            (best, c) =>
-                best == null ||
-                    c.lastIncoming!.sentAt.isAfter(best.lastIncoming!.sentAt)
-                ? c
-                : best,
-          );
-      if (latest != null) {
-        _peek = latest;
+    if (count > _lastAnnounced) {
+      final linkId = messaging.lastAnnounced?.linkId;
+      final conversation = messaging.conversations
+          .where((c) => c.link.linkId == linkId)
+          .firstOrNull;
+      if (conversation != null) {
+        _peek = conversation;
         _peekTimer?.cancel();
         _peekTimer = Timer(LiveIsland.messagePeek, _endPeek);
       }
     }
-    _lastUnread = unread;
+    _lastAnnounced = count;
   }
 
   List<LiveActivity> _activities(BuildContext context) {
@@ -352,8 +348,13 @@ class _LiveIslandState extends State<LiveIsland> {
 
     final media = MediaQuery.of(context);
     final width = media.size.width;
-    // Sits in the status bar, around a centre camera, like the original.
-    final top = (media.padding.top - 30).clamp(4.0, 12.0);
+    // The collapsed pill fits inside the status bar, around a centre
+    // camera. Notification pop-ups from any app (WhatsApp, Telegram, a
+    // medical app, or this one) drop down below the status bar, so they
+    // slide in under the pill instead of cutting it in half.
+    final statusBar = media.padding.top;
+    final pillHeight = (statusBar - 2).clamp(22.0, 40.0);
+    final top = statusBar > pillHeight ? (statusBar - pillHeight) / 2 : 1.0;
     final main = hidden ? null : activities.first;
 
     // Outside the Navigator, so it brings its own Material for text styles.
@@ -382,15 +383,17 @@ class _LiveIslandState extends State<LiveIsland> {
                         // Fixed size like the system UI it imitates; the
                         // expanded card still grows with large text a little.
                         data: media.copyWith(
-                          textScaler: media.textScaler.clamp(
-                            maxScaleFactor: _expanded ? 1.4 : 1.15,
-                          ),
+                          textScaler: _expanded
+                              ? media.textScaler.clamp(maxScaleFactor: 1.4)
+                              // Must fit the status bar, as system icons do.
+                              : TextScaler.noScaling,
                         ),
                         child: _Island(
                           key: const ValueKey('island'),
                           activities: activities,
                           expanded: _expanded,
                           maxWidth: width - 24,
+                          pillHeight: pillHeight,
                           // Keeps the open card's content below the clock.
                           statusBarGap: (media.padding.top - top).clamp(
                             0.0,
@@ -416,6 +419,7 @@ class _Island extends StatelessWidget {
     required this.expanded,
     required this.maxWidth,
     required this.statusBarGap,
+    required this.pillHeight,
     required this.onTap,
     required this.onAction,
   });
@@ -424,6 +428,9 @@ class _Island extends StatelessWidget {
   final bool expanded;
   final double maxWidth;
   final double statusBarGap;
+
+  /// Height of the collapsed pill (fits the status bar).
+  final double pillHeight;
   final VoidCallback onTap;
   final void Function(VoidCallback? action) onAction;
 
@@ -453,14 +460,17 @@ class _Island extends StatelessWidget {
                 minWidth: 128,
                 // Collapsed, it stays between the clock and the status icons.
                 maxWidth: expanded ? maxWidth : maxWidth * 0.5,
-                minHeight: 36,
+                minHeight: expanded ? 36 : pillHeight,
+                maxHeight: expanded ? double.infinity : pillHeight,
               ),
               padding: expanded
                   ? EdgeInsets.fromLTRB(18, 8 + statusBarGap, 18, 16)
-                  : const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  : EdgeInsets.symmetric(horizontal: pillHeight * 0.3),
               decoration: BoxDecoration(
                 color: Colors.black,
-                borderRadius: BorderRadius.circular(expanded ? 32 : 22),
+                borderRadius: BorderRadius.circular(
+                  expanded ? 32 : pillHeight / 2,
+                ),
                 boxShadow: const [
                   BoxShadow(color: Color(0x33000000), blurRadius: 12),
                 ],
@@ -471,7 +481,11 @@ class _Island extends StatelessWidget {
                 alignment: Alignment.topCenter,
                 child: expanded
                     ? _Expanded(activities: activities, onAction: onAction)
-                    : _Collapsed(main: main, others: others),
+                    : _Collapsed(
+                        main: main,
+                        others: others,
+                        height: pillHeight,
+                      ),
               ),
             ),
           ),
@@ -491,7 +505,13 @@ class _Island extends StatelessWidget {
 }
 
 class _Collapsed extends StatelessWidget {
-  const _Collapsed({required this.main, required this.others});
+  const _Collapsed({
+    required this.main,
+    required this.others,
+    required this.height,
+  });
+
+  final double height;
 
   final LiveActivity main;
   final List<LiveActivity> others;
@@ -502,16 +522,16 @@ class _Collapsed extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _Dot(icon: main.icon, color: main.color),
+          _Dot(icon: main.icon, color: main.color, size: height - 4),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
               main.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white,
-                fontSize: 15,
+                fontSize: (height * 0.6).clamp(13.0, 16.0),
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -527,7 +547,7 @@ class _Collapsed extends StatelessWidget {
                 overflow: TextOverflow.fade,
                 style: TextStyle(
                   color: main.color,
-                  fontSize: 15,
+                  fontSize: (height * 0.6).clamp(13.0, 16.0),
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -536,7 +556,7 @@ class _Collapsed extends StatelessWidget {
           // Other ongoing activities as small icons, like the split island.
           for (final other in others) ...[
             const SizedBox(width: 8),
-            Icon(other.icon, color: other.color, size: 18),
+            Icon(other.icon, color: other.color, size: height * 0.7),
           ],
         ],
       ),

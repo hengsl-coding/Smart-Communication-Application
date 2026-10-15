@@ -86,7 +86,14 @@ class FakeLocalNotificationsExternal extends LocalNotificationsExternal {
     required int id,
     required String title,
     required String body,
-  }) async => safetyAlerts.add((id: id, title: title, body: body));
+    bool quiet = false,
+  }) async {
+    safetyAlerts.add((id: id, title: title, body: body));
+    if (quiet) quietSafetyAlerts.add(id);
+  }
+
+  /// Ids of safety alerts shown without a pop-up (app open).
+  final List<int> quietSafetyAlerts = [];
 
   @override
   Future<void> showAlarm({
