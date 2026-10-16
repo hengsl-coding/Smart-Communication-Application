@@ -26,6 +26,11 @@ class ChatbotView extends StatefulWidget {
 
   final String? opening;
 
+  /// Whether the chat is the top screen: the app-wide "Tap to speak" bar is
+  /// hidden there, so its command microphone is not shown next to the
+  /// chat's own one (Module 2 commands and Module 3 chat stay apart).
+  static final ValueNotifier<bool> isOnTop = ValueNotifier(false);
+
   @override
   State<ChatbotView> createState() => _ChatbotViewState();
 }
@@ -48,6 +53,9 @@ class _ChatbotViewState extends State<ChatbotView> {
   @override
   void dispose() {
     _controller.dispose();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => ChatbotView.isOnTop.value = false,
+    );
     super.dispose();
   }
 
@@ -106,6 +114,13 @@ class _ChatbotViewState extends State<ChatbotView> {
     final speechMessage = speech.failure == null
         ? null
         : SpeechInputPanel.messageFor(l10n, speech);
+
+    final onTop = ModalRoute.of(context)?.isCurrent ?? false;
+    if (ChatbotView.isOnTop.value != onTop) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ChatbotView.isOnTop.value = onTop;
+      });
+    }
 
     // Newest at the bottom: the list is reversed so it starts there.
     final items = <Widget>[
@@ -226,13 +241,15 @@ class _ChatbotViewState extends State<ChatbotView> {
                     iconSize: 32,
                     style: IconButton.styleFrom(
                       minimumSize: const Size(56, 56),
+                      // Orange like the chat, so it is not taken for the
+                      // navy "Tap to speak" command button.
                       backgroundColor: speech.isListening
                           ? Theme.of(context).colorScheme.error
-                          : null,
+                          : AppTheme.orangeDark,
                     ),
                     tooltip: speech.isListening
                         ? l10n.listeningTapToStop
-                        : l10n.tapToSpeak,
+                        : l10n.chatbotSpeakTooltip,
                     onPressed: speech.isListening
                         ? speech.stop
                         : () => speech.start(_send),

@@ -529,7 +529,7 @@
   "voiceCommandButton": "Voice command",
   "voiceAssistantTitle": "Voice assistant",
   "voiceSimulatorNote": "Tap the microphone and say what you want to do, or type it below. The app only listens after you tap.",
-  "voiceCommandHint": "What would you like to do?",
+  "voiceCommandHint": "What should I do for you?",
   "sendCommandButton": "Send",
   "tryExamplesTitle": "Try saying",
   "youSaid": "You said: \"{text}\"",
@@ -882,7 +882,7 @@
   "noSpeechDetected": "No speech was detected. Please try again.",
   "chatbotTitle": "Well-being chat",
   "chatbotFab": "Chat with me",
-  "chatbotDisclaimer": "A friendly chat to talk about how you feel. It is not a doctor. In an emergency, press SOS or call 999.",
+  "chatbotDisclaimer": "A friendly chat to talk about how you feel. It is not a doctor and it does not make calls or set reminders; for that, go back and use \"Tap to speak\". In an emergency, press SOS or call 999.",
   "chatbotGreeting": "Hello! I'm here to chat. How are you feeling today?",
   "chatbotGreetingNamed": "Hello {name}! I'm here to chat. How are you feeling today?",
   "chatbotHint": "Type how you feel…",
@@ -1094,7 +1094,7 @@
   "lastCheckedLabel": "Last checked",
   "detailPlaceLabel": "Place",
   "detailSizeLabel": "Area size",
-  "chatbotSubtitle": "AI companion, not a voice command",
+  "chatbotSubtitle": "Just to talk. It does not do tasks.",
   "youSaidLabel": "You said",
   "profileSettingsTitle": "Profile & settings",
   "alertDetailTitle": "Safety alert",
@@ -1200,5 +1200,8 @@
   "pickFromPhoneContacts": "Choose from phone contacts",
   "pickFromPhoneContactsHint": "Pick one person from your phone. Only that person's name and number are used.",
   "pickedFromPhoneContacts": "Name and number filled in. Please choose the relationship.",
-  "pickFromPhoneContactsFailed": "Could not open your phone contacts. Please type the details."
+  "pickFromPhoneContactsFailed": "Could not open your phone contacts. Please type the details.",
+  "tapToSpeakSubtitle": "Ask me to do a task",
+  "wellbeingChatSubtitle": "Just to talk",
+  "chatbotSpeakTooltip": "Say your message"
 }

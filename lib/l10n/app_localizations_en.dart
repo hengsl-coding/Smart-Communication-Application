@@ -901,7 +901,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap the microphone and say what you want to do, or type it below. The app only listens after you tap.';
 
   @override
-  String get voiceCommandHint => 'What would you like to do?';
+  String get voiceCommandHint => 'What should I do for you?';
 
   @override
   String get sendCommandButton => 'Send';
@@ -1473,7 +1473,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatbotDisclaimer =>
-      'A friendly chat to talk about how you feel. It is not a doctor. In an emergency, press SOS or call 999.';
+      'A friendly chat to talk about how you feel. It is not a doctor and it does not make calls or set reminders; for that, go back and use \"Tap to speak\". In an emergency, press SOS or call 999.';
 
   @override
   String get chatbotGreeting =>
@@ -1920,7 +1920,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailSizeLabel => 'Area size';
 
   @override
-  String get chatbotSubtitle => 'AI companion, not a voice command';
+  String get chatbotSubtitle => 'Just to talk. It does not do tasks.';
 
   @override
   String get youSaidLabel => 'You said';
@@ -2098,4 +2098,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pickFromPhoneContactsFailed =>
       'Could not open your phone contacts. Please type the details.';
+
+  @override
+  String get tapToSpeakSubtitle => 'Ask me to do a task';
+
+  @override
+  String get wellbeingChatSubtitle => 'Just to talk';
+
+  @override
+  String get chatbotSpeakTooltip => 'Say your message';
 }

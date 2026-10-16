@@ -902,7 +902,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Tekan mikrofon dan sebut apa yang anda mahu lakukan, atau taip di bawah. Aplikasi hanya mendengar selepas anda menekan.';
 
   @override
-  String get voiceCommandHint => 'Apa yang anda mahu lakukan?';
+  String get voiceCommandHint => 'Apa yang perlu saya lakukan untuk anda?';
 
   @override
   String get sendCommandButton => 'Hantar';
@@ -1475,7 +1475,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get chatbotDisclaimer =>
-      'Sembang mesra tentang perasaan anda. Ia bukan doktor. Dalam kecemasan, tekan SOS atau telefon 999.';
+      'Sembang mesra tentang perasaan anda. Ia bukan doktor dan tidak membuat panggilan atau peringatan; untuk itu, kembali dan gunakan \"Tekan untuk bercakap\". Dalam kecemasan, tekan SOS atau telefon 999.';
 
   @override
   String get chatbotGreeting =>
@@ -1930,7 +1930,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get detailSizeLabel => 'Saiz kawasan';
 
   @override
-  String get chatbotSubtitle => 'Teman AI, bukan arahan suara';
+  String get chatbotSubtitle => 'Untuk berbual. Ia tidak membuat tugas.';
 
   @override
   String get youSaidLabel => 'Anda berkata';
@@ -2108,4 +2108,13 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get pickFromPhoneContactsFailed =>
       'Kenalan telefon tidak dapat dibuka. Sila taip butiran.';
+
+  @override
+  String get tapToSpeakSubtitle => 'Minta saya buat tugas';
+
+  @override
+  String get wellbeingChatSubtitle => 'Untuk berbual';
+
+  @override
+  String get chatbotSpeakTooltip => 'Sebut mesej anda';
 }

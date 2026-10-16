@@ -1661,7 +1661,7 @@ abstract class AppLocalizations {
   /// No description provided for @voiceCommandHint.
   ///
   /// In en, this message translates to:
-  /// **'What would you like to do?'**
+  /// **'What should I do for you?'**
   String get voiceCommandHint;
 
   /// No description provided for @sendCommandButton.
@@ -2651,7 +2651,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatbotDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'A friendly chat to talk about how you feel. It is not a doctor. In an emergency, press SOS or call 999.'**
+  /// **'A friendly chat to talk about how you feel. It is not a doctor and it does not make calls or set reminders; for that, go back and use \"Tap to speak\". In an emergency, press SOS or call 999.'**
   String get chatbotDisclaimer;
 
   /// No description provided for @chatbotGreeting.
@@ -3407,7 +3407,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatbotSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'AI companion, not a voice command'**
+  /// **'Just to talk. It does not do tasks.'**
   String get chatbotSubtitle;
 
   /// No description provided for @youSaidLabel.
@@ -3709,6 +3709,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open your phone contacts. Please type the details.'**
   String get pickFromPhoneContactsFailed;
+
+  /// No description provided for @tapToSpeakSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me to do a task'**
+  String get tapToSpeakSubtitle;
+
+  /// No description provided for @wellbeingChatSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Just to talk'**
+  String get wellbeingChatSubtitle;
+
+  /// No description provided for @chatbotSpeakTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Say your message'**
+  String get chatbotSpeakTooltip;
 }
 
 class _AppLocalizationsDelegate

@@ -709,8 +709,11 @@ class _TapToSpeakPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Semantics(
       button: true,
+      label: l10n.tapToSpeak,
+      hint: l10n.tapToSpeakSubtitle,
       child: Material(
         color: AppTheme.navy,
         elevation: 4,
@@ -738,15 +741,37 @@ class _TapToSpeakPill extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
+                // Command mode (Module 2): the second line says it does tasks,
+                // unlike the well-being chat beside it.
+                // The texts are already the button label and hint; leaving
+                // them out keeps the InkWell tap action on the button.
                 Flexible(
-                  child: Text(
-                    context.l10n.tapToSpeak,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
+                  child: ExcludeSemantics(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.tapToSpeak,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          l10n.tapToSpeakSubtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFCFE3EA),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -770,7 +795,7 @@ class _WellbeingChatButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: context.l10n.wellbeingChatLabel,
-      excludeSemantics: true,
+      hint: context.l10n.wellbeingChatSubtitle,
       child: Material(
         color: AppTheme.orangeDark,
         elevation: 4,
@@ -781,24 +806,37 @@ class _WellbeingChatButton extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.favorite_rounded,
-                  color: Colors.white,
-                  size: 28,
-                ),
-                Text(
-                  context.l10n.wellbeingChatLabel,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
+            // Already the label and hint; the InkWell keeps its tap action.
+            child: ExcludeSemantics(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.favorite_rounded,
                     color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
+                    size: 28,
                   ),
-                ),
-              ],
+                  Text(
+                    context.l10n.wellbeingChatLabel,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  // Conversation mode (Module 3): talks, never does tasks.
+                  Text(
+                    context.l10n.wellbeingChatSubtitle,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xFFFFE6CC),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

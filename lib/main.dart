@@ -19,6 +19,7 @@ import 'UI_layer/view/Language Selection View/language_selection_view.dart';
 import 'UI_layer/view/Authentication Login View/login_view.dart';
 import 'UI_layer/view/Contact Management View/safety_setup_view.dart';
 import 'UI_layer/view/Home View/elderly_home_view.dart';
+import 'UI_layer/view/Chatbot View/chatbot_view.dart';
 import 'UI_layer/view/Voice Command View/voice_command_view.dart';
 import 'UI_layer/view/Shared Widgets/live_island.dart';
 import 'UI_layer/view/Messaging View/conversation_view.dart';
@@ -36,35 +37,43 @@ Future<void> main() async {
 
 final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
-/// Number of routes on the navigator, so the app frame knows whether the
-/// elderly home (which has its own "Tap to speak" pill) is on top.
-final _RouteDepth _routeDepth = _RouteDepth();
+/// The route on top of the navigator, so the app frame knows whether the
+/// elderly home (which has its own "Tap to speak" pill) is showing. It
+/// follows the actual top route instead of counting pushes and pops, which
+/// could drift and leave two "Tap to speak" buttons on the home screen.
+final _TopRoute _topRoute = _TopRoute();
 
-class _RouteDepth extends NavigatorObserver {
-  final ValueNotifier<int> depth = ValueNotifier(0);
-  int _count = 0;
+class _TopRoute extends NavigatorObserver {
+  /// Whether the navigator's first route is on top (nothing pushed over it).
+  final ValueNotifier<bool> firstOnTop = ValueNotifier(true);
+  Route<dynamic>? _top;
 
   // Routes change while the navigator builds, so listeners are told after
-  // the frame.
-  void _changed(int delta) {
-    _count += delta;
-    WidgetsBinding.instance.addPostFrameCallback((_) => depth.value = _count);
+  // the frame, when Route.isFirst is settled too.
+  void _set(Route<dynamic>? top) {
+    _top = top;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => firstOnTop.value = _top?.isFirst ?? true,
+    );
   }
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    // A new navigator's first route: start counting again.
-    if (previousRoute == null) _count = 0;
-    _changed(1);
-  }
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _set(route);
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _changed(-1);
+      _set(previousRoute);
 
   @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _changed(-1);
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route == _top) _set(previousRoute);
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    if (oldRoute == _top) _set(newRoute);
+  }
 }
 
 class SmartCommunicationApp extends StatelessWidget {
@@ -112,7 +121,7 @@ class SmartCommunicationApp extends StatelessWidget {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           navigatorKey: _navigatorKey,
-          navigatorObservers: [_routeDepth],
+          navigatorObservers: [_topRoute],
           home: const AppGate(),
           builder: (context, child) => _AppFrame(child: child!),
         ),
@@ -134,7 +143,8 @@ class _AppFrame extends StatelessWidget {
       ElderlyHomeView.isShown,
       VoiceCommandView.isOnTop,
       ConversationView.isOnTop,
-      _routeDepth.depth,
+      ChatbotView.isOnTop,
+      _topRoute.firstOnTop,
     ]),
     builder: (context, _) => _build(context),
   );
@@ -146,14 +156,15 @@ class _AppFrame extends StatelessWidget {
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     // On the elderly home itself, its own pill replaces the bar.
     final homeOnTop =
-        ElderlyHomeView.isShown.value && _routeDepth.depth.value <= 1;
+        ElderlyHomeView.isShown.value && _topRoute.firstOnTop.value;
     final showVoiceBar =
         user != null &&
         user.isElderly &&
         !keyboardOpen &&
         !homeOnTop &&
         !VoiceCommandView.isOnTop.value &&
-        !ConversationView.isOnTop.value;
+        !ConversationView.isOnTop.value &&
+        !ChatbotView.isOnTop.value;
     final barBelow =
         showVoiceBar || voice.isSpeaking || voice.showUnavailableNotice;
 

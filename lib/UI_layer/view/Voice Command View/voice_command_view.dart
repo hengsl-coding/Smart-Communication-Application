@@ -150,6 +150,9 @@ class _VoiceCommandViewState extends State<VoiceCommandView> {
       l10n.exampleSpeakSlower,
       l10n.exampleRepeat,
       l10n.exampleHelp,
+      // Not a task: shows that feelings go on to the well-being chat
+      // (CHATBOT_INTENT → OPEN_CHATBOT, Heng Ch. 3 Table 3.2).
+      l10n.chatbotQuickLonely,
     ];
 
     return Scaffold(

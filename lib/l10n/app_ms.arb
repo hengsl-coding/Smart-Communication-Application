@@ -260,7 +260,7 @@
   "voiceCommandButton": "Arahan suara",
   "voiceAssistantTitle": "Pembantu suara",
   "voiceSimulatorNote": "Tekan mikrofon dan sebut apa yang anda mahu lakukan, atau taip di bawah. Aplikasi hanya mendengar selepas anda menekan.",
-  "voiceCommandHint": "Apa yang anda mahu lakukan?",
+  "voiceCommandHint": "Apa yang perlu saya lakukan untuk anda?",
   "sendCommandButton": "Hantar",
   "tryExamplesTitle": "Cuba sebut",
   "youSaid": "Anda berkata: \"{text}\"",
@@ -425,7 +425,7 @@
   "noSpeechDetected": "Tiada pertuturan dikesan. Sila cuba lagi.",
   "chatbotTitle": "Sembang kesejahteraan",
   "chatbotFab": "Sembang dengan saya",
-  "chatbotDisclaimer": "Sembang mesra tentang perasaan anda. Ia bukan doktor. Dalam kecemasan, tekan SOS atau telefon 999.",
+  "chatbotDisclaimer": "Sembang mesra tentang perasaan anda. Ia bukan doktor dan tidak membuat panggilan atau peringatan; untuk itu, kembali dan gunakan \"Tekan untuk bercakap\". Dalam kecemasan, tekan SOS atau telefon 999.",
   "chatbotGreeting": "Hai! Saya di sini untuk berbual. Bagaimana perasaan anda hari ini?",
   "chatbotGreetingNamed": "Hai {name}! Saya di sini untuk berbual. Bagaimana perasaan anda hari ini?",
   "chatbotHint": "Taip perasaan anda…",
@@ -551,7 +551,7 @@
   "lastCheckedLabel": "Terakhir disemak",
   "detailPlaceLabel": "Tempat",
   "detailSizeLabel": "Saiz kawasan",
-  "chatbotSubtitle": "Teman AI, bukan arahan suara",
+  "chatbotSubtitle": "Untuk berbual. Ia tidak membuat tugas.",
   "youSaidLabel": "Anda berkata",
   "profileSettingsTitle": "Profil & tetapan",
   "alertDetailTitle": "Amaran keselamatan",
@@ -601,5 +601,8 @@
   "pickFromPhoneContacts": "Pilih daripada kenalan telefon",
   "pickFromPhoneContactsHint": "Pilih seorang daripada telefon anda. Hanya nama dan nombor orang itu digunakan.",
   "pickedFromPhoneContacts": "Nama dan nombor telah diisi. Sila pilih hubungan.",
-  "pickFromPhoneContactsFailed": "Kenalan telefon tidak dapat dibuka. Sila taip butiran."
+  "pickFromPhoneContactsFailed": "Kenalan telefon tidak dapat dibuka. Sila taip butiran.",
+  "tapToSpeakSubtitle": "Minta saya buat tugas",
+  "wellbeingChatSubtitle": "Untuk berbual",
+  "chatbotSpeakTooltip": "Sebut mesej anda"
 }

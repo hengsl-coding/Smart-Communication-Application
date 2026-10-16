@@ -294,6 +294,30 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('commands and the chat are told apart (Module 2 vs 3)', (
+      tester,
+    ) async {
+      final app = await pumpApp(tester);
+      // Home: one "Tap to speak" (does tasks) beside the chat (just talks).
+      expect(find.text('Tap to speak'), findsOneWidget);
+      expect(find.text('Ask me to do a task'), findsOneWidget);
+      expect(find.text('Just to talk'), findsOneWidget);
+
+      await tester.tap(find.text('Well-being Chat'));
+      await tester.pumpAndSettle();
+      // The chat's own microphone only types a message; the command
+      // microphone is not shown next to it.
+      expect(find.byTooltip('Say your message'), findsOneWidget);
+      expect(find.text('Tap to speak'), findsNothing);
+      expect(find.text('Just to talk. It does not do tasks.'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Tap to speak'), findsOneWidget);
+      await app.authViewModel.logout();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('sending nothing shows M2 (FR03_11)', (tester) async {
       final app = await pumpApp(tester);
       await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
