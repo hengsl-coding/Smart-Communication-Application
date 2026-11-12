@@ -348,13 +348,15 @@ class _LiveIslandState extends State<LiveIsland> {
 
     final media = MediaQuery.of(context);
     final width = media.size.width;
-    // The collapsed pill fits inside the status bar, around a centre
-    // camera. Notification pop-ups from any app (WhatsApp, Telegram, a
-    // medical app, or this one) drop down below the status bar, so they
-    // slide in under the pill instead of cutting it in half.
+    // The pill sits right under the status bar, so the front camera
+    // (inside the status bar) never covers it, and Android's status bar,
+    // which keeps touches for itself, does not block taps on it.
     final statusBar = media.padding.top;
-    final pillHeight = (statusBar - 2).clamp(22.0, 40.0);
-    final top = statusBar > pillHeight ? (statusBar - pillHeight) / 2 : 1.0;
+    // Smaller than the status bar, so it covers little of the screen below.
+    final pillHeight = (statusBar * 0.75).clamp(22.0, 30.0);
+    // Phones leave a little empty room under the status bar icons; the
+    // pill moves up into it.
+    final top = statusBar - 6;
     final main = hidden ? null : activities.first;
 
     // Outside the Navigator, so it brings its own Material for text styles.
@@ -457,7 +459,7 @@ class _Island extends StatelessWidget {
               duration: const Duration(milliseconds: 350),
               curve: Curves.easeOutBack,
               constraints: BoxConstraints(
-                minWidth: 128,
+                minWidth: expanded ? 128 : 96,
                 // Collapsed, it stays between the clock and the status icons.
                 // About 40 % of the screen: clear of the clock and notification icons
                 // on the left and the status icons on the right.
