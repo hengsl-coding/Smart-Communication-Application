@@ -11,7 +11,11 @@ android {
     namespace = "my.edu.tarumt.smart_communication_app"
     // permission_handler_android 14 needs API 37 to compile against;
     // targetSdk and minSdk are unchanged.
-    compileSdk = 37
+    // The SDK ships API 37 as "android-37.0", which a plain `compileSdk = 37`
+    // does not find.
+    compileSdk {
+        version = release(37) { minorApiLevel = 0 }
+    }
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
