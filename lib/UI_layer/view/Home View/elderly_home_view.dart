@@ -12,6 +12,7 @@ import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import '../../viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import '../../viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
 import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
+import '../Caregiver Link View/link_request_card.dart';
 import '../Chatbot View/chatbot_view.dart';
 import '../Contact Management View/contact_list_view.dart';
 import '../Emergency View/emergency_view.dart';
@@ -324,6 +325,8 @@ class _ChatsTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final slot in due) DueReminderCard(slot: slot),
+              // Caregivers waiting for approval to link (UC-04 A10).
+              const LinkRequestsSection(),
               // Safe-Zone status (design: "Safe-zone monitoring active").
               _StatusCard(
                 colors:

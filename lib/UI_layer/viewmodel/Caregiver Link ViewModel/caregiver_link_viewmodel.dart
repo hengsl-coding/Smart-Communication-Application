@@ -1,22 +1,34 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
 import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
+import '../../../Data_layer/repository/Contact Repository/contact.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 
-/// The elderly user's caregiver relationships (UC-04 A10, A11). Without a
-/// Firebase project [isAvailable] is `false` and contacts stay phone-only.
+/// The elderly user's caregiver relationships (UC-04 A10, A11): link
+/// requests from caregiver accounts to approve or decline, and the links
+/// they have. Without a Firebase project [isAvailable] is `false` and
+/// contacts stay phone-only.
 class CaregiverLinkViewModel extends ChangeNotifier {
-  CaregiverLinkViewModel(this._repository);
+  CaregiverLinkViewModel(
+    this._repository, {
+    ContactRepository? contactRepository,
+    Uuid uuid = const Uuid(),
+  }) : _contacts = contactRepository,
+       _uuid = uuid;
 
   /// `null` in on-device mode.
   final CaregiverLinkRepository? _repository;
 
+  /// Where an approved caregiver is added as a trusted contact.
+  final ContactRepository? _contacts;
+  final Uuid _uuid;
+
   StreamSubscription<List<CaregiverLink>>? _subscription;
   String? _elderlyUserId;
-  String _elderlyName = '';
   List<CaregiverLink> _links = const [];
   bool _isBusy = false;
 
@@ -24,8 +36,10 @@ class CaregiverLinkViewModel extends ChangeNotifier {
   bool get isBusy => _isBusy;
   List<CaregiverLink> get links => _links;
 
+  /// Requests from caregivers waiting for the elderly user's answer.
+  List<CaregiverLink> get requests => _links.where((l) => l.isPending).toList();
+
   void attachUser(String? elderlyUserId, {String name = ''}) {
-    _elderlyName = name;
     if (elderlyUserId == _elderlyUserId) return;
     _subscription?.cancel();
     _elderlyUserId = elderlyUserId;
@@ -39,28 +53,53 @@ class CaregiverLinkViewModel extends ChangeNotifier {
     }, onError: (Object e) => debugPrint('Caregiver links unavailable: $e'));
   }
 
-  /// The most relevant link for [contact]: pending or accepted first, then
-  /// the latest rejected or revoked one.
+  /// The most relevant link for [contact]: accepted first, then the latest
+  /// declined or removed one. Pending requests are not tied to a contact.
   CaregiverLink? linkFor(TrustedContact contact) {
     final forContact = _links.where(
-      (l) => l.trustedContactId == contact.contactId,
+      (l) => l.trustedContactId == contact.contactId && !l.isPending,
     );
-    return forContact.where((l) => l.isPending || l.isAccepted).firstOrNull ??
+    return forContact.where((l) => l.isAccepted).firstOrNull ??
         forContact.firstOrNull;
   }
 
-  /// Sends an invitation; returns the error, or `null` on success.
-  Future<CaregiverLinkError?> invite(
-    TrustedContact contact,
-    String caregiverEmail,
-  ) => _run(
-    () => _repository!.invite(
-      elderlyUserId: _elderlyUserId!,
-      elderlyName: _elderlyName,
-      contact: contact,
-      caregiverEmail: caregiverEmail,
-    ),
-  );
+  /// Approves a caregiver's request (FR4.14). The caregiver becomes a
+  /// trusted emergency contact: an existing contact with the same phone
+  /// number is reused, otherwise one is added from the request.
+  Future<CaregiverLinkError?> approve(CaregiverLink request) => _run(() async {
+    final contacts = _contacts;
+    final elderlyUserId = _elderlyUserId!;
+    if (contacts == null) {
+      throw const CaregiverLinkException(CaregiverLinkError.unavailable);
+    }
+    final active = await contacts.getActiveContacts(elderlyUserId);
+    final phone = request.caregiverPhone;
+    var contact = phone.isEmpty
+        ? null
+        : active.where((c) => c.phoneNumber == phone).firstOrNull;
+    if (contact == null) {
+      final now = DateTime.now();
+      contact = await contacts.saveContact(
+        TrustedContact(
+          contactId: _uuid.v4(),
+          elderlyUserId: elderlyUserId,
+          name: request.caregiverName,
+          relationshipLabel: request.relationshipType,
+          phoneNumber: phone,
+          isEmergencyContact: true,
+          // The first contact is the primary one, as in the setup screen.
+          isPrimary: !active.any((c) => c.isPrimary),
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    }
+    await _repository!.approve(request, trustedContactId: contact.contactId);
+  });
+
+  /// Declines a caregiver's request; they can send a new one later.
+  Future<CaregiverLinkError?> decline(CaregiverLink request) =>
+      _run(() => _repository!.decline(request));
 
   Future<CaregiverLinkError?> revoke(CaregiverLink link) =>
       _run(() => _repository!.revoke(link));

@@ -10,7 +10,7 @@ import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
 import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
-import '../Caregiver Link View/link_caregiver_view.dart';
+import '../Caregiver Link View/link_request_card.dart';
 import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 import '../Shared Widgets/voice_tip_card.dart';
 import 'contact_form_view.dart';
@@ -45,6 +45,7 @@ class ContactListView extends StatelessWidget {
           ? ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                const LinkRequestsSection(),
                 FeatureBanner(
                   colors: AppTheme.contacts,
                   icon: Icons.contacts_rounded,
@@ -58,10 +59,15 @@ class ContactListView extends StatelessWidget {
             )
           : ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 104),
-              // The last item teaches the voice command for calling.
-              itemCount: viewModel.contacts.length + 2,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
+              // Link requests from caregivers come first; the last item
+              // teaches the voice command for calling.
+              itemCount: viewModel.contacts.length + 3,
+              separatorBuilder: (_, index) => SizedBox(
+                height: index == 0 && links.requests.isEmpty ? 0 : 12,
+              ),
+              itemBuilder: (context, item) {
+                if (item == 0) return const LinkRequestsSection();
+                final index = item - 1;
                 if (index == viewModel.contacts.length) return addButton;
                 if (index > viewModel.contacts.length) {
                   return VoiceTipCard(phrase: l10n.exampleCallDaughter);
@@ -71,9 +77,6 @@ class ContactListView extends StatelessWidget {
                 return ContactCard(
                   contact: contact,
                   link: link,
-                  onLinkCaregiver: links.isAvailable
-                      ? () => openLinkCaregiverView(context, contact)
-                      : null,
                   onRevokeLink: link == null
                       ? null
                       : () => _revokeLink(context, links, link),

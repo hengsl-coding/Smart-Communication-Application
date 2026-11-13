@@ -1889,7 +1889,7 @@ abstract class AppLocalizations {
   /// No description provided for @noLinkedElderly.
   ///
   /// In en, this message translates to:
-  /// **'No one has linked you yet. Ask them to send an invitation to your email from their Contacts screen.'**
+  /// **'No one is linked yet. Tap “Link an elderly user” and enter the email they registered with.'**
   String get noLinkedElderly;
 
   /// No description provided for @acknowledgeButton.
@@ -2027,7 +2027,7 @@ abstract class AppLocalizations {
   /// No description provided for @linkErrorAlreadyLinked.
   ///
   /// In en, this message translates to:
-  /// **'This caregiver is already linked or invited.'**
+  /// **'You are already linked, or a request is waiting for approval.'**
   String get linkErrorAlreadyLinked;
 
   /// No description provided for @linkErrorUnavailable.
@@ -2035,6 +2035,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not do that. Please check the internet connection and try again.'**
   String get linkErrorUnavailable;
+
+  /// No description provided for @linkErrorNotElderly.
+  ///
+  /// In en, this message translates to:
+  /// **'That account is not an elderly user\'s account.'**
+  String get linkErrorNotElderly;
+
+  /// No description provided for @linkElderlyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Link an elderly user'**
+  String get linkElderlyButton;
+
+  /// No description provided for @linkElderlyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email address the elderly person registered with in this app, your phone number and how you are related to them. They will be asked to approve.'**
+  String get linkElderlyIntro;
+
+  /// No description provided for @elderlyEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Their email'**
+  String get elderlyEmailLabel;
+
+  /// No description provided for @yourPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number'**
+  String get yourPhoneLabel;
+
+  /// No description provided for @yourRelationshipLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You are their'**
+  String get yourRelationshipLabel;
+
+  /// No description provided for @sendRequestButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get sendRequestButton;
+
+  /// No description provided for @requestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. Waiting for them to approve.'**
+  String get requestSent;
+
+  /// No description provided for @linkElderlyPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Once they approve, you receive their emergency and Safe-Zone alerts, including their location at that moment, and you can message each other. They can remove the link at any time.'**
+  String get linkElderlyPrivacy;
+
+  /// No description provided for @pendingRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get pendingRequestsTitle;
+
+  /// No description provided for @pendingRequestText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has not approved your request yet. Ask them to open Contacts in their app.'**
+  String pendingRequestText(String name);
+
+  /// No description provided for @linkRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link requests'**
+  String get linkRequestsTitle;
+
+  /// No description provided for @linkRequestText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to be linked as your {relationship}. They will receive your safety alerts and can message you.'**
+  String linkRequestText(String name, String relationship);
+
+  /// No description provided for @approveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get approveButton;
+
+  /// No description provided for @requestApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now linked and added to your contacts.'**
+  String requestApproved(String name);
+
+  /// No description provided for @requestDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Request declined.'**
+  String get requestDeclined;
 
   /// No description provided for @cloudSyncOn.
   ///
@@ -3011,13 +3107,13 @@ abstract class AppLocalizations {
   /// No description provided for @messagesNoneElderly.
   ///
   /// In en, this message translates to:
-  /// **'No one to message yet. Link a family member or caregiver from Contacts, then you can send them messages here.'**
+  /// **'No one to message yet. When a family member or caregiver sends a link request from their app, approve it here, then you can message them.'**
   String get messagesNoneElderly;
 
   /// No description provided for @messagesNoneCaregiver.
   ///
   /// In en, this message translates to:
-  /// **'When an elderly user links you and you accept, you can message them here.'**
+  /// **'Once an elderly user approves your link request, you can message them here.'**
   String get messagesNoneCaregiver;
 
   /// No description provided for @messagesUnavailable.

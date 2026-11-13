@@ -85,24 +85,42 @@ service cloud.firestore {
     }
 
     // Caregiver relationships: Pending → Accepted / Rejected → Revoked.
+    // The caregiver sends the request; the elderly user approves it.
     match /caregiver_links/{linkId} {
       allow read: if signedIn() && (
         resource == null
         || resource.data.elderlyUserId == request.auth.uid
         || resource.data.caregiverUserId == request.auth.uid);
 
-      // The elderly user invites; a link always starts as pending.
-      allow create: if isUser(request.resource.data.elderlyUserId)
+      // The caregiver requests; a link always starts as pending.
+      allow create: if isUser(request.resource.data.caregiverUserId)
         && linkId == request.resource.data.elderlyUserId + '_' + request.resource.data.caregiverUserId
         && request.resource.data.status == 'pending';
 
-      // The elderly user re-invites after a rejection / revocation, or
-      // revokes. They can never accept on the caregiver's behalf.
+      // The caregiver asks again after a decline or a removed link. They
+      // can never approve on the elderly user's behalf.
+      allow update: if isUser(resource.data.caregiverUserId)
+        && unchanged(['elderlyUserId', 'caregiverUserId', 'linkId'])
+        && resource.data.status in ['rejected', 'revoked']
+        && request.resource.data.status == 'pending';
+
+      // The caregiver changes their alert preferences while accepted.
+      allow update: if isUser(resource.data.caregiverUserId)
+        && resource.data.status == 'accepted'
+        && request.resource.data.status == 'accepted'
+        && changesOnly(['emergencyAlertEnabled', 'safeZoneAlertEnabled']);
+
+      // The elderly user approves or declines a pending request, naming the
+      // trusted contact the caregiver becomes.
+      allow update: if isUser(resource.data.elderlyUserId)
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['accepted', 'rejected']
+        && changesOnly(['status', 'acceptedAt', 'trustedContactId']);
+
+      // The elderly user removes the link at any time.
       allow update: if isUser(resource.data.elderlyUserId)
         && unchanged(['elderlyUserId', 'caregiverUserId', 'linkId'])
-        && (request.resource.data.status == 'revoked'
-          || (request.resource.data.status == 'pending'
-            && resource.data.status in ['rejected', 'revoked']));
+        && request.resource.data.status == 'revoked';
 
       // The elderly user chooses which alerts an accepted caregiver gets
       // (FR4.6).
@@ -110,15 +128,6 @@ service cloud.firestore {
         && resource.data.status == 'accepted'
         && request.resource.data.status == 'accepted'
         && changesOnly(['emergencyAlertEnabled', 'safeZoneAlertEnabled']);
-
-      // The caregiver accepts or rejects a pending invitation, or changes
-      // their alert preferences while accepted.
-      allow update: if isUser(resource.data.caregiverUserId)
-        && changesOnly(['status', 'acceptedAt', 'emergencyAlertEnabled', 'safeZoneAlertEnabled'])
-        && ((resource.data.status == 'pending'
-            && request.resource.data.status in ['accepted', 'rejected'])
-          || (resource.data.status == 'accepted'
-            && request.resource.data.status == 'accepted'));
     }
 
     // In-app messages (shared ChatMessage entity) between the two people of

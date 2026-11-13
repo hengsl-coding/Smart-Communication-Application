@@ -1,0 +1,225 @@
+rules_version = '2';
+
+// Security rules for the Smart Communication Application (Chapter 4,
+// Table 4.2.6.1). The Cloud Function uses the Admin SDK, which bypasses
+// these rules; it alone selects devices and records Submitted / Failed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function linkPath(linkId) {
+      return /databases/$(database)/documents/caregiver_links/$(linkId);
+    }
+
+    // The signed-in user is an accepted caregiver of [elderlyUserId].
+    function isAcceptedCaregiverOf(elderlyUserId) {
+      let id = elderlyUserId + '_' + request.auth.uid;
+      return signedIn()
+        && exists(linkPath(id))
+        && get(linkPath(id)).data.status == 'accepted';
+    }
+
+    // [caregiverUserId] is an accepted caregiver of the signed-in user.
+    function isAcceptedElderlyOf(caregiverUserId) {
+      let id = request.auth.uid + '_' + caregiverUserId;
+      return signedIn()
+        && exists(linkPath(id))
+        && get(linkPath(id)).data.status == 'accepted';
+    }
+
+    function unchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function changesOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // Account, and everything owned by it: trusted contacts, reminders,
+    // reminder occurrences, Safe Zones, voice preferences and the devices
+    // registered for push notifications.
+    match /users/{uid} {
+      allow read, write: if isUser(uid);
+
+      match /{document=**} {
+        allow read, write: if isUser(uid);
+      }
+    }
+
+    // Shared UserProfile (User Profile Management, FR5.6): only its owner.
+    match /user_profiles/{uid} {
+      allow read, write: if isUser(uid);
+    }
+
+    // Profile photo (a small JPEG as text): only its owner changes it; the
+    // people linked to the owner by an accepted link (either way) see it.
+    match /profile_photos/{uid} {
+      allow read: if isUser(uid)
+        || isAcceptedCaregiverOf(uid)
+        || isAcceptedElderlyOf(uid);
+      allow create, update: if isUser(uid)
+        && request.resource.data.userId == uid
+        && request.resource.data.photo is string
+        && request.resource.data.photo.size() < 300000;
+      allow delete: if isUser(uid);
+    }
+
+    // Lets an elderly user find a caregiver account by email when inviting
+    // it. Single lookups only (no listing), and each user may only publish
+    // the entry for their own sign-in email.
+    match /user_directory/{email} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, update: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.auth.token.email != null
+        && email == request.auth.token.email.lower();
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Caregiver relationships: Pending → Accepted / Rejected → Revoked.
+    // The caregiver sends the request; the elderly user approves it.
+    match /caregiver_links/{linkId} {
+      allow read: if signedIn() && (
+        resource == null
+        || resource.data.elderlyUserId == request.auth.uid
+        || resource.data.caregiverUserId == request.auth.uid);
+
+      // The caregiver requests; a link always starts as pending.
+      allow create: if isUser(request.resource.data.caregiverUserId)
+        && linkId == request.resource.data.elderlyUserId + '_' + request.resource.data.caregiverUserId
+        && request.resource.data.status == 'pending';
+
+      // The caregiver asks again after a decline or a removed link. They
+      // can never approve on the elderly user's behalf.
+      allow update: if isUser(resource.data.caregiverUserId)
+        && unchanged(['elderlyUserId', 'caregiverUserId', 'linkId'])
+        && resource.data.status in ['rejected', 'revoked']
+        && request.resource.data.status == 'pending';
+
+      // The caregiver changes their alert preferences while accepted.
+      allow update: if isUser(resource.data.caregiverUserId)
+        && resource.data.status == 'accepted'
+        && request.resource.data.status == 'accepted'
+        && changesOnly(['emergencyAlertEnabled', 'safeZoneAlertEnabled']);
+
+      // The elderly user approves or declines a pending request, naming the
+      // trusted contact the caregiver becomes.
+      allow update: if isUser(resource.data.elderlyUserId)
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['accepted', 'rejected']
+        && changesOnly(['status', 'acceptedAt', 'trustedContactId']);
+
+      // The elderly user removes the link at any time.
+      allow update: if isUser(resource.data.elderlyUserId)
+        && unchanged(['elderlyUserId', 'caregiverUserId', 'linkId'])
+        && request.resource.data.status == 'revoked';
+
+      // The elderly user chooses which alerts an accepted caregiver gets
+      // (FR4.6).
+      allow update: if isUser(resource.data.elderlyUserId)
+        && resource.data.status == 'accepted'
+        && request.resource.data.status == 'accepted'
+        && changesOnly(['emergencyAlertEnabled', 'safeZoneAlertEnabled']);
+    }
+
+    // In-app messages (shared ChatMessage entity) between the two people of
+    // a caregiver link. Both can read the conversation; only an accepted
+    // link can send; only the receiver can mark a message read; nobody can
+    // change or delete what was sent.
+    match /caregiver_links/{linkId}/chat_messages/{messageId} {
+      function link() {
+        return get(linkPath(linkId)).data;
+      }
+
+      function isMember() {
+        return signedIn()
+          && request.auth.uid in [link().elderlyUserId, link().caregiverUserId];
+      }
+
+      allow read: if isMember();
+
+      allow create: if isMember()
+        && link().status == 'accepted'
+        && request.resource.data.messageId == messageId
+        && request.resource.data.linkId == linkId
+        && request.resource.data.senderUserId == request.auth.uid
+        && request.resource.data.receiverUserId != request.auth.uid
+        && request.resource.data.receiverUserId in [link().elderlyUserId, link().caregiverUserId]
+        && request.resource.data.isRead == false
+        && request.resource.data.messageText is string
+        && request.resource.data.messageText.size() <= 2000
+        // Text, a photo or a file (Base64, at most 500 KB of data).
+        && (request.resource.data.messageText.size() > 0
+          || request.resource.data.get('attachmentType', '') in ['image', 'file'])
+        && (request.resource.data.get('attachmentType', '') == ''
+          || (request.resource.data.attachmentType in ['image', 'file']
+            && request.resource.data.attachmentData is string
+            && request.resource.data.attachmentData.size() <= 700000));
+
+      allow update: if signedIn()
+        && resource.data.receiverUserId == request.auth.uid
+        && changesOnly(['isRead', 'readAt', 'deliveryStatus'])
+        && request.resource.data.isRead == true;
+    }
+
+    // Safety events (emergencies and Safe-Zone exits) with an optional
+    // location snapshot. Visible to the elderly user and their currently
+    // accepted caregivers only.
+    match /safety_events/{eventId} {
+      allow read: if signedIn() && (
+        resource == null
+        || resource.data.elderlyUserId == request.auth.uid
+        || isAcceptedCaregiverOf(resource.data.elderlyUserId));
+
+      allow create: if isUser(request.resource.data.elderlyUserId);
+      allow update: if isUser(resource.data.elderlyUserId)
+        && unchanged(['elderlyUserId', 'eventType', 'triggeredAt']);
+
+      // One delivery per accepted caregiver link (id = link id).
+      match /deliveries/{caregiverLinkId} {
+        function event() {
+          return get(/databases/$(database)/documents/safety_events/$(eventId)).data;
+        }
+
+        allow read: if signedIn() && event().elderlyUserId == request.auth.uid;
+
+        // The elderly user's app creates a pending delivery, and only for
+        // an accepted link of their own.
+        allow create: if signedIn()
+          && event().elderlyUserId == request.auth.uid
+          && request.resource.data.elderlyUserId == request.auth.uid
+          && request.resource.data.deliveryStatus == 'pending'
+          && request.resource.data.caregiverLinkId == caregiverLinkId
+          && get(linkPath(caregiverLinkId)).data.status == 'accepted'
+          && get(linkPath(caregiverLinkId)).data.elderlyUserId == request.auth.uid
+          && request.resource.data.caregiverUserId == get(linkPath(caregiverLinkId)).data.caregiverUserId;
+
+        // The elderly user marks the event resolved for their caregivers.
+        allow update: if signedIn()
+          && resource.data.elderlyUserId == request.auth.uid
+          && changesOnly(['eventResolvedAt']);
+
+        // Only the caregiver of an accepted link can acknowledge, and only
+        // by setting Acknowledged (never Submitted or Failed).
+        allow update: if isUser(resource.data.caregiverUserId)
+          && isAcceptedCaregiverOf(resource.data.elderlyUserId)
+          && changesOnly(['deliveryStatus', 'acknowledgedAt', 'updatedAt'])
+          && request.resource.data.deliveryStatus == 'acknowledged';
+      }
+    }
+
+    // A caregiver's alerts across all events (collection-group query
+    // filtered by caregiverUserId).
+    match /{path=**}/deliveries/{deliveryId} {
+      allow read: if signedIn() && resource.data.caregiverUserId == request.auth.uid;
+    }
+  }
+}

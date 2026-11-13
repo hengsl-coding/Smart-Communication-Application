@@ -5,6 +5,10 @@ enum CaregiverLinkStatus { pending, accepted, rejected, revoked }
 /// elderly user's trusted contacts. Only an accepted link with the matching
 /// alert preference receives safety alerts.
 ///
+/// The caregiver sends the request with their phone number and how they
+/// are related; the elderly user approves it, which adds (or reuses) the
+/// trusted contact, so [trustedContactId] is empty while pending.
+///
 /// The id is `{elderlyUserId}_{caregiverUserId}`, so a pair has one link
 /// whose status changes over time, and security rules can find it directly.
 class CaregiverLink {
@@ -14,6 +18,7 @@ class CaregiverLink {
     required this.caregiverUserId,
     required this.caregiverName,
     required this.caregiverEmail,
+    this.caregiverPhone = '',
     required this.trustedContactId,
     required this.relationshipType,
     required this.status,
@@ -32,6 +37,9 @@ class CaregiverLink {
   final String caregiverUserId;
   final String caregiverName;
   final String caregiverEmail;
+
+  /// Normalised E.164 number the caregiver gave with their request.
+  final String caregiverPhone;
   final String trustedContactId;
   final String relationshipType;
   final CaregiverLinkStatus status;
@@ -60,6 +68,7 @@ class CaregiverLink {
     caregiverUserId: caregiverUserId,
     caregiverName: caregiverName,
     caregiverEmail: caregiverEmail,
+    caregiverPhone: caregiverPhone,
     trustedContactId: trustedContactId ?? this.trustedContactId,
     relationshipType: relationshipType ?? this.relationshipType,
     status: status ?? this.status,
@@ -77,6 +86,7 @@ class CaregiverLink {
     'caregiverUserId': caregiverUserId,
     'caregiverName': caregiverName,
     'caregiverEmail': caregiverEmail,
+    'caregiverPhone': caregiverPhone,
     'trustedContactId': trustedContactId,
     'relationshipType': relationshipType,
     'status': status.name,
@@ -93,6 +103,7 @@ class CaregiverLink {
     caregiverUserId: map['caregiverUserId'] as String,
     caregiverName: map['caregiverName'] as String? ?? '',
     caregiverEmail: map['caregiverEmail'] as String? ?? '',
+    caregiverPhone: map['caregiverPhone'] as String? ?? '',
     trustedContactId: map['trustedContactId'] as String? ?? '',
     relationshipType: map['relationshipType'] as String? ?? '',
     status: CaregiverLinkStatus.values.byName(map['status'] as String),

@@ -100,13 +100,15 @@ Future<(_Phone, _Phone)> _linkedPair(FakeFirebaseFirestore firestore) async {
     UserRole.caregiver,
   );
 
-  await elderly.app.caregiverLinkViewModel.invite(
-    elderly.app.contactListViewModel.contacts.single,
-    'meiling@example.com',
+  // Mei Ling asks to link as Ah Kow's daughter; Ah Kow approves.
+  await caregiver.app.caregiverHomeViewModel.requestLink(
+    elderlyEmail: 'ahkow@example.com',
+    phone: '0123456789',
+    relationship: 'Daughter',
   );
   await settle();
-  final home = caregiver.app.caregiverHomeViewModel;
-  await home.respond(home.invitations.single, accept: true);
+  final links = elderly.app.caregiverLinkViewModel;
+  await links.approve(links.requests.single);
   await settle();
   return (elderly, caregiver);
 }

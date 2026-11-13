@@ -16,7 +16,6 @@ class ContactCard extends StatelessWidget {
     required this.onSetPrimary,
     required this.onReadName,
     this.link,
-    this.onLinkCaregiver,
     this.onRevokeLink,
     this.onAlertPreferencesChanged,
   });
@@ -28,11 +27,9 @@ class ContactCard extends StatelessWidget {
   final VoidCallback onSetPrimary;
   final VoidCallback onReadName;
 
-  /// The caregiver-account link for this contact, if any.
+  /// The caregiver-account link for this contact, if any. Caregivers send
+  /// link requests from their own app; approving one sets this.
   final CaregiverLink? link;
-
-  /// `null` when caregiver linking is unavailable (on-device mode).
-  final VoidCallback? onLinkCaregiver;
   final VoidCallback? onRevokeLink;
 
   /// Changes which alerts an accepted caregiver receives (FR4.6).
@@ -43,7 +40,7 @@ class ContactCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final link = this.link;
-    final isLinked = link != null && (link.isAccepted || link.isPending);
+    final isLinked = link != null && link.isAccepted;
     final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
     return Card(
@@ -81,12 +78,6 @@ class ContactCard extends StatelessWidget {
                     l10n.caregiverLinkedBadge,
                     Icons.notifications_active_rounded,
                     AppTheme.safeGreen,
-                  )
-                else if (link != null && link.isPending)
-                  _Badge(
-                    l10n.invitationPendingBadge,
-                    Icons.hourglass_top_rounded,
-                    AppTheme.mutedText,
                   )
                 else
                   _Badge(
@@ -214,12 +205,6 @@ class ContactCard extends StatelessWidget {
                     icon: Icons.star_outline_rounded,
                     label: l10n.setPrimaryButton,
                     onPressed: onSetPrimary,
-                  ),
-                if (onLinkCaregiver != null && !isLinked)
-                  _SmallAction(
-                    icon: Icons.link_rounded,
-                    label: l10n.linkCaregiverButton,
-                    onPressed: onLinkCaregiver!,
                   ),
                 if (onRevokeLink != null && isLinked)
                   _SmallAction(

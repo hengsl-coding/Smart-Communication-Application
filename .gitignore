@@ -53,3 +53,6 @@ functions/node_modules/
 firebase-debug.log
 firestore-debug.log
 firestore-tests/node_modules/
+
+# API keys (copy secrets.example.json to secrets.json and fill it in)
+secrets.json

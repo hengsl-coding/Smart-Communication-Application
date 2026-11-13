@@ -95,18 +95,33 @@ test("directory: look up one email, never list, only publish your own", async ()
     {userId: STRANGER, name: "X", role: "caregiver"}));
 });
 
-test("links start pending and only the caregiver can accept", async () => {
+test("the caregiver requests, and only the elderly user can approve", async () => {
+  const carer = db(CARER);
   const elder = db(ELDER);
-  await assertFails(setDoc(doc(elder, `caregiver_links/${LINK}`), link("accepted")));
-  await assertSucceeds(setDoc(doc(elder, `caregiver_links/${LINK}`), link("pending")));
-  await assertFails(updateDoc(doc(elder, `caregiver_links/${LINK}`), {status: "accepted"}));
+  // Only the caregiver creates the request, and only as pending.
+  await assertFails(setDoc(doc(elder, `caregiver_links/${LINK}`), link("pending")));
+  await assertFails(setDoc(doc(carer, `caregiver_links/${LINK}`), link("accepted")));
+  await assertSucceeds(setDoc(doc(carer, `caregiver_links/${LINK}`), link("pending")));
+  // The caregiver cannot approve their own request; strangers cannot either.
+  await assertFails(updateDoc(doc(carer, `caregiver_links/${LINK}`), {status: "accepted"}));
   await assertFails(updateDoc(doc(db(STRANGER), `caregiver_links/${LINK}`), {status: "accepted"}));
-  await assertSucceeds(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {status: "accepted"}));
-  // The caregiver cannot rewrite who the link connects.
-  await assertFails(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {elderlyName: "Someone"}));
-  await assertSucceeds(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {safeZoneAlertEnabled: false}));
+  // The elderly user cannot rewrite who the link connects while approving.
+  await assertFails(updateDoc(doc(elder, `caregiver_links/${LINK}`),
+    {status: "accepted", caregiverName: "Someone"}));
+  await assertSucceeds(updateDoc(doc(elder, `caregiver_links/${LINK}`),
+    {status: "accepted", acceptedAt: "2030-01-01T09:00:00.000", trustedContactId: "c1"}));
+  await assertSucceeds(updateDoc(doc(carer, `caregiver_links/${LINK}`), {safeZoneAlertEnabled: false}));
+  await assertFails(updateDoc(doc(carer, `caregiver_links/${LINK}`), {elderlyName: "Someone"}));
+  // The elderly user removes the link; the caregiver may ask again later.
   await assertSucceeds(updateDoc(doc(elder, `caregiver_links/${LINK}`), {status: "revoked"}));
-  await assertFails(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {status: "accepted"}));
+  await assertFails(updateDoc(doc(carer, `caregiver_links/${LINK}`), {status: "accepted"}));
+  await assertSucceeds(updateDoc(doc(carer, `caregiver_links/${LINK}`), {status: "pending"}));
+});
+
+test("the elderly user can decline a request", async () => {
+  await seed({[`caregiver_links/${LINK}`]: link("pending")});
+  await assertSucceeds(updateDoc(doc(db(ELDER), `caregiver_links/${LINK}`), {status: "rejected"}));
+  await assertFails(updateDoc(doc(db(ELDER), `caregiver_links/${LINK}`), {status: "accepted"}));
 });
 
 test("the elderly user sets alert preferences only on an accepted link", async () => {

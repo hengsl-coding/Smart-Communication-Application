@@ -191,43 +191,79 @@ void main() {
       await caregiver.app.authViewModel.logout();
     });
 
-    test('invitation errors are reported, not guessed', () async {
-      final links = elderly.app.caregiverLinkViewModel;
-      final contact = elderly.app.contactListViewModel.contacts.single;
+    /// Mei Ling asks to link as Ah Kow's daughter; Ah Kow approves.
+    Future<void> link() async {
       expect(
-        await links.invite(contact, 'nobody@example.com'),
+        await caregiver.app.caregiverHomeViewModel.requestLink(
+          elderlyEmail: 'ahkow@example.com',
+          phone: '+60123456789',
+          relationship: 'Daughter',
+        ),
+        isNull,
+      );
+      await settle();
+      final links = elderly.app.caregiverLinkViewModel;
+      expect(await links.approve(links.requests.single), isNull);
+      await settle();
+    }
+
+    test('link request errors are reported, not guessed', () async {
+      final home = caregiver.app.caregiverHomeViewModel;
+      Future<CaregiverLinkError?> request(String email) => home.requestLink(
+        elderlyEmail: email,
+        phone: '+60123456789',
+        relationship: 'Daughter',
+      );
+      expect(
+        await request('nobody@example.com'),
         CaregiverLinkError.accountNotFound,
       );
       expect(
-        await links.invite(contact, 'ahkow@example.com'),
+        await request('meiling@example.com'),
         CaregiverLinkError.ownAccount,
       );
       final other = _Phone(firestore);
       await other.start();
-      await other.register('Ali', 'ali@example.com', UserRole.elderly);
+      await other.register('Ali', 'ali@example.com', UserRole.caregiver);
       expect(
-        await links.invite(contact, 'ali@example.com'),
-        CaregiverLinkError.notCaregiverAccount,
+        await request('ali@example.com'),
+        CaregiverLinkError.notElderlyAccount,
       );
       await other.app.authViewModel.logout();
     });
 
-    test('pending → accepted → revoked', () async {
+    test('requested → approved → revoked', () async {
+      final home = caregiver.app.caregiverHomeViewModel;
       final links = elderly.app.caregiverLinkViewModel;
       final contact = elderly.app.contactListViewModel.contacts.single;
-      expect(await links.invite(contact, 'MeiLing@example.com'), isNull);
-      await settle();
-      expect(links.linkFor(contact)!.status, CaregiverLinkStatus.pending);
       expect(
-        await links.invite(contact, 'meiling@example.com'),
+        await home.requestLink(
+          elderlyEmail: 'AhKow@example.com',
+          phone: '+60123456789',
+          relationship: 'Daughter',
+        ),
+        isNull,
+      );
+      await settle();
+      expect(home.pendingRequests.single.elderlyName, 'Ah Kow');
+      expect(
+        await home.requestLink(
+          elderlyEmail: 'ahkow@example.com',
+          phone: '+60123456789',
+          relationship: 'Daughter',
+        ),
         CaregiverLinkError.alreadyLinked,
       );
 
-      final home = caregiver.app.caregiverHomeViewModel;
-      expect(home.invitations.single.elderlyName, 'Ah Kow');
-      await home.respond(home.invitations.single, accept: true);
+      final request = links.requests.single;
+      expect(request.caregiverName, 'Mei Ling');
+      expect(request.relationshipType, 'Daughter');
+      expect(links.linkFor(contact), isNull, reason: 'pending: no contact');
+      expect(await links.approve(request), isNull);
       await settle();
       expect(home.linkedElderly.single.elderlyName, 'Ah Kow');
+      // Same phone number: the existing contact is reused, not duplicated.
+      expect(elderly.app.contactListViewModel.contacts, hasLength(1));
       expect(links.linkFor(contact)!.status, CaregiverLinkStatus.accepted);
 
       await links.revoke(links.linkFor(contact)!);
@@ -236,16 +272,48 @@ void main() {
       expect(links.linkFor(contact)!.status, CaregiverLinkStatus.revoked);
     });
 
-    test('an SOS reaches the caregiver, who acknowledges it (M1)', () async {
-      final contact = elderly.app.contactListViewModel.contacts.single;
-      await elderly.app.caregiverLinkViewModel.invite(
-        contact,
-        'meiling@example.com',
+    test('approving a new caregiver adds them as a contact', () async {
+      final home = caregiver.app.caregiverHomeViewModel;
+      await home.requestLink(
+        elderlyEmail: 'ahkow@example.com',
+        phone: '+60198765432',
+        relationship: 'Son',
       );
       await settle();
-      final home = caregiver.app.caregiverHomeViewModel;
-      await home.respond(home.invitations.single, accept: true);
+      final links = elderly.app.caregiverLinkViewModel;
+      expect(await links.approve(links.requests.single), isNull);
       await settle();
+      final contacts = elderly.app.contactListViewModel.contacts;
+      expect(contacts, hasLength(2));
+      final added = contacts.singleWhere((c) => c.phoneNumber == '+60198765432');
+      expect(added.name, 'Mei Ling');
+      expect(added.relationshipLabel, 'Son');
+      expect(added.isEmergencyContact, isTrue);
+      expect(links.linkFor(added)!.isAccepted, isTrue);
+    });
+
+    test('a declined request can be sent again', () async {
+      final home = caregiver.app.caregiverHomeViewModel;
+      Future<CaregiverLinkError?> request() => home.requestLink(
+        elderlyEmail: 'ahkow@example.com',
+        phone: '+60123456789',
+        relationship: 'Daughter',
+      );
+      await request();
+      await settle();
+      final links = elderly.app.caregiverLinkViewModel;
+      expect(await links.decline(links.requests.single), isNull);
+      await settle();
+      expect(links.requests, isEmpty);
+      expect(home.pendingRequests, isEmpty);
+      expect(await request(), isNull);
+      await settle();
+      expect(links.requests, hasLength(1));
+    });
+
+    test('an SOS reaches the caregiver, who acknowledges it (M1)', () async {
+      await link();
+      final home = caregiver.app.caregiverHomeViewModel;
 
       final emergency = elderly.app.emergencyViewModel;
       await emergency.triggerManualSos();
@@ -303,11 +371,7 @@ void main() {
       () async {
         final links = elderly.app.caregiverLinkViewModel;
         final contact = elderly.app.contactListViewModel.contacts.single;
-        await links.invite(contact, 'meiling@example.com');
-        await settle();
-        final home = caregiver.app.caregiverHomeViewModel;
-        await home.respond(home.invitations.single, accept: true);
-        await settle();
+        await link();
 
         expect(
           await links.setAlertPreferences(
@@ -328,15 +392,8 @@ void main() {
     );
 
     test('a failed delivery is announced (M4) once', () async {
-      final contact = elderly.app.contactListViewModel.contacts.single;
-      await elderly.app.caregiverLinkViewModel.invite(
-        contact,
-        'meiling@example.com',
-      );
-      await settle();
+      await link();
       final home = caregiver.app.caregiverHomeViewModel;
-      await home.respond(home.invitations.single, accept: true);
-      await settle();
 
       final emergency = elderly.app.emergencyViewModel;
       await emergency.triggerManualSos();
@@ -363,15 +420,8 @@ void main() {
     test(
       'alerts respect the caregiver\'s preferences and are never duplicated',
       () async {
-        final contact = elderly.app.contactListViewModel.contacts.single;
-        await elderly.app.caregiverLinkViewModel.invite(
-          contact,
-          'meiling@example.com',
-        );
-        await settle();
+        await link();
         final home = caregiver.app.caregiverHomeViewModel;
-        await home.respond(home.invitations.single, accept: true);
-        await settle();
         await home.setAlertPreferences(
           home.linkedElderly.single,
           safeZoneAlerts: false,

@@ -647,7 +647,7 @@
   "safetyAlertsTitle": "Safety alerts",
   "noSafetyAlerts": "No safety alerts.",
   "linkedElderlyTitle": "People you look after",
-  "noLinkedElderly": "No one has linked you yet. Ask them to send an invitation to your email from their Contacts screen.",
+  "noLinkedElderly": "No one is linked yet. Tap “Link an elderly user” and enter the email they registered with.",
   "acknowledgeButton": "Acknowledge",
   "alertAcknowledgedSnack": "Alert acknowledged. Their app will show that you responded.",
   "acknowledgedAtLabel": "Acknowledged at {time}",
@@ -691,8 +691,48 @@
   "linkErrorNotFound": "No account uses that email address.",
   "linkErrorNotCaregiver": "That account is not a caregiver account.",
   "linkErrorOwnAccount": "You cannot link your own account.",
-  "linkErrorAlreadyLinked": "This caregiver is already linked or invited.",
+  "linkErrorAlreadyLinked": "You are already linked, or a request is waiting for approval.",
   "linkErrorUnavailable": "Could not do that. Please check the internet connection and try again.",
+  "linkErrorNotElderly": "That account is not an elderly user's account.",
+  "linkElderlyButton": "Link an elderly user",
+  "linkElderlyIntro": "Enter the email address the elderly person registered with in this app, your phone number and how you are related to them. They will be asked to approve.",
+  "elderlyEmailLabel": "Their email",
+  "yourPhoneLabel": "Your phone number",
+  "yourRelationshipLabel": "You are their",
+  "sendRequestButton": "Send request",
+  "requestSent": "Request sent. Waiting for them to approve.",
+  "linkElderlyPrivacy": "Once they approve, you receive their emergency and Safe-Zone alerts, including their location at that moment, and you can message each other. They can remove the link at any time.",
+  "pendingRequestsTitle": "Waiting for approval",
+  "pendingRequestText": "{name} has not approved your request yet. Ask them to open Contacts in their app.",
+  "@pendingRequestText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkRequestsTitle": "Link requests",
+  "linkRequestText": "{name} wants to be linked as your {relationship}. They will receive your safety alerts and can message you.",
+  "@linkRequestText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "approveButton": "Approve",
+  "requestApproved": "{name} is now linked and added to your contacts.",
+  "@requestApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "requestDeclined": "Request declined.",
   "cloudSyncOn": "Cloud sync is on. Your records are backed up to your account.",
   "cloudSyncOff": "On-device mode. Records stay on this phone only.",
   "linkedAsRelationship": "You are their {relationship}",
@@ -970,8 +1010,8 @@
   "messagesTitle": "Messages",
   "unreadMessages": "{count, plural, =1{1 new message} other{{count} new messages}}",
   "messagesNeedCloud": "Messages need an online account. They are not available in on-device mode.",
-  "messagesNoneElderly": "No one to message yet. Link a family member or caregiver from Contacts, then you can send them messages here.",
-  "messagesNoneCaregiver": "When an elderly user links you and you accept, you can message them here.",
+  "messagesNoneElderly": "No one to message yet. When a family member or caregiver sends a link request from their app, approve it here, then you can message them.",
+  "messagesNoneCaregiver": "Once an elderly user approves your link request, you can message them here.",
   "messagesUnavailable": "Messages are currently unavailable. Please check your internet connection.",
   "conversationEmpty": "No messages yet. Say hello to {name}!",
   "messageHint": "Type or tap the microphone",

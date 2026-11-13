@@ -1042,7 +1042,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noLinkedElderly =>
-      'No one has linked you yet. Ask them to send an invitation to your email from their Contacts screen.';
+      'No one is linked yet. Tap “Link an elderly user” and enter the email they registered with.';
 
   @override
   String get acknowledgeButton => 'Acknowledge';
@@ -1121,11 +1121,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkErrorAlreadyLinked =>
-      'This caregiver is already linked or invited.';
+      'You are already linked, or a request is waiting for approval.';
 
   @override
   String get linkErrorUnavailable =>
       'Could not do that. Please check the internet connection and try again.';
+
+  @override
+  String get linkErrorNotElderly =>
+      'That account is not an elderly user\'s account.';
+
+  @override
+  String get linkElderlyButton => 'Link an elderly user';
+
+  @override
+  String get linkElderlyIntro =>
+      'Enter the email address the elderly person registered with in this app, your phone number and how you are related to them. They will be asked to approve.';
+
+  @override
+  String get elderlyEmailLabel => 'Their email';
+
+  @override
+  String get yourPhoneLabel => 'Your phone number';
+
+  @override
+  String get yourRelationshipLabel => 'You are their';
+
+  @override
+  String get sendRequestButton => 'Send request';
+
+  @override
+  String get requestSent => 'Request sent. Waiting for them to approve.';
+
+  @override
+  String get linkElderlyPrivacy =>
+      'Once they approve, you receive their emergency and Safe-Zone alerts, including their location at that moment, and you can message each other. They can remove the link at any time.';
+
+  @override
+  String get pendingRequestsTitle => 'Waiting for approval';
+
+  @override
+  String pendingRequestText(String name) {
+    return '$name has not approved your request yet. Ask them to open Contacts in their app.';
+  }
+
+  @override
+  String get linkRequestsTitle => 'Link requests';
+
+  @override
+  String linkRequestText(String name, String relationship) {
+    return '$name wants to be linked as your $relationship. They will receive your safety alerts and can message you.';
+  }
+
+  @override
+  String get approveButton => 'Approve';
+
+  @override
+  String requestApproved(String name) {
+    return '$name is now linked and added to your contacts.';
+  }
+
+  @override
+  String get requestDeclined => 'Request declined.';
 
   @override
   String get cloudSyncOn =>
@@ -1689,11 +1746,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messagesNoneElderly =>
-      'No one to message yet. Link a family member or caregiver from Contacts, then you can send them messages here.';
+      'No one to message yet. When a family member or caregiver sends a link request from their app, approve it here, then you can message them.';
 
   @override
   String get messagesNoneCaregiver =>
-      'When an elderly user links you and you accept, you can message them here.';
+      'Once an elderly user approves your link request, you can message them here.';
 
   @override
   String get messagesUnavailable =>

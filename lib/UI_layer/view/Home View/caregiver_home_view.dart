@@ -9,6 +9,7 @@ import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
 import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
+import '../Caregiver Link View/link_caregiver_view.dart';
 import '../Messaging View/conversation_view.dart';
 import 'caregiver_alert_view.dart';
 import '../Messaging View/messages_view.dart';
@@ -18,9 +19,9 @@ import '../Shared Widgets/feature_widgets.dart';
 import '../Smart Reminder View/reminder_text.dart';
 
 /// Caregiver / family-member home (design frame "Caregiver Home"): a navy
-/// greeting header, invitations to accept or decline, the people they look
-/// after and the safety alerts to acknowledge (FR1.14, FR4.14). Needs cloud
-/// sync (Firebase).
+/// greeting header, link requests to elderly users (sent from here, waiting
+/// for their approval), the people they look after and the safety alerts
+/// to acknowledge (FR1.14, FR4.13). Needs cloud sync (Firebase).
 class CaregiverHomeView extends StatelessWidget {
   const CaregiverHomeView({super.key});
 
@@ -172,10 +173,10 @@ class CaregiverHomeView extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (home.invitations.isNotEmpty) ...[
-                    sectionTitle(l10n.invitationsTitle),
-                    for (final invitation in home.invitations)
-                      _InvitationCard(invitation),
+                  if (home.pendingRequests.isNotEmpty) ...[
+                    sectionTitle(l10n.pendingRequestsTitle),
+                    for (final request in home.pendingRequests)
+                      _PendingRequestCard(request),
                   ],
                   sectionTitle(l10n.linkedElderlyTitle),
                   if (home.linkedElderly.isEmpty)
@@ -187,6 +188,15 @@ class CaregiverHomeView extends StatelessWidget {
                           .where((a) => a.caregiverLinkId == link.linkId)
                           .length,
                     ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(56),
+                    ),
+                    onPressed: () => openLinkElderlyView(context),
+                    icon: const Icon(Icons.person_add_alt_1_rounded),
+                    label: Text(l10n.linkElderlyButton),
+                  ),
                   sectionTitle(l10n.safetyAlertsTitle),
                   if (home.alerts.isEmpty) _EmptyCard(l10n.noSafetyAlerts),
                   for (final alert in home.alerts) _AlertCard(alert),
@@ -220,16 +230,16 @@ class _EmptyCard extends StatelessWidget {
   }
 }
 
-/// Orange card (design "Pending Invitations") with Decline and Accept.
-class _InvitationCard extends StatelessWidget {
-  const _InvitationCard(this.invitation);
+/// Orange card (design "Pending Invitations"): a request the elderly user
+/// has not approved yet.
+class _PendingRequestCard extends StatelessWidget {
+  const _PendingRequestCard(this.request);
 
-  final CaregiverLink invitation;
+  final CaregiverLink request;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final home = context.read<CaregiverHomeViewModel>();
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(16),
@@ -238,49 +248,23 @@ class _InvitationCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTheme.radius),
         border: Border.all(color: AppTheme.orange, width: 1.5),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: [
-          Row(
-            children: [
-              const IconBadge(
-                icon: Icons.mail_rounded,
-                color: Color(0xFFD86A00),
-                size: 48,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  l10n.invitationText(
-                    invitation.elderlyName,
-                    invitation.relationshipType,
-                  ),
-                  style: const TextStyle(
-                    color: AppTheme.navy,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
+          const IconBadge(
+            icon: Icons.hourglass_top_rounded,
+            color: Color(0xFFD86A00),
+            size: 48,
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => home.respond(invitation, accept: false),
-                  child: Text(l10n.declineButton),
-                ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              l10n.pendingRequestText(request.elderlyName),
+              style: const TextStyle(
+                color: AppTheme.navy,
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton(
-                  onPressed: () => home.respond(invitation, accept: true),
-                  child: Text(l10n.acceptButton),
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),

@@ -1043,7 +1043,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get noLinkedElderly =>
-      'Belum ada sesiapa memautkan anda. Minta mereka menghantar jemputan ke e-mel anda dari skrin Kenalan mereka.';
+      'Belum ada sesiapa dipautkan. Tekan “Pautkan warga emas” dan masukkan e-mel yang mereka daftarkan.';
 
   @override
   String get acknowledgeButton => 'Akui';
@@ -1122,11 +1122,67 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get linkErrorAlreadyLinked =>
-      'Penjaga ini sudah dipautkan atau dijemput.';
+      'Anda sudah dipautkan, atau permintaan sedang menunggu kelulusan.';
 
   @override
   String get linkErrorUnavailable =>
       'Tidak dapat melakukannya. Sila semak sambungan internet dan cuba lagi.';
+
+  @override
+  String get linkErrorNotElderly => 'Akaun itu bukan akaun warga emas.';
+
+  @override
+  String get linkElderlyButton => 'Pautkan warga emas';
+
+  @override
+  String get linkElderlyIntro =>
+      'Masukkan alamat e-mel yang didaftarkan oleh warga emas itu dalam aplikasi ini, nombor telefon anda dan hubungan anda dengan mereka. Mereka akan diminta untuk meluluskan.';
+
+  @override
+  String get elderlyEmailLabel => 'E-mel mereka';
+
+  @override
+  String get yourPhoneLabel => 'Nombor telefon anda';
+
+  @override
+  String get yourRelationshipLabel => 'Anda ialah';
+
+  @override
+  String get sendRequestButton => 'Hantar permintaan';
+
+  @override
+  String get requestSent => 'Permintaan dihantar. Menunggu mereka meluluskan.';
+
+  @override
+  String get linkElderlyPrivacy =>
+      'Selepas mereka meluluskan, anda akan menerima amaran kecemasan dan Zon Selamat mereka, termasuk lokasi mereka pada masa itu, dan anda boleh berbalas mesej. Mereka boleh membuang pautan pada bila-bila masa.';
+
+  @override
+  String get pendingRequestsTitle => 'Menunggu kelulusan';
+
+  @override
+  String pendingRequestText(String name) {
+    return '$name belum meluluskan permintaan anda. Minta mereka membuka Kenalan dalam aplikasi mereka.';
+  }
+
+  @override
+  String get linkRequestsTitle => 'Permintaan pautan';
+
+  @override
+  String linkRequestText(String name, String relationship) {
+    return '$name mahu dipautkan sebagai $relationship anda. Mereka akan menerima amaran keselamatan anda dan boleh menghantar mesej kepada anda.';
+  }
+
+  @override
+  String get approveButton => 'Luluskan';
+
+  @override
+  String requestApproved(String name) {
+    return '$name kini dipautkan dan ditambah ke kenalan anda.';
+  }
+
+  @override
+  String get requestDeclined => 'Permintaan ditolak.';
 
   @override
   String get cloudSyncOn =>
@@ -1695,11 +1751,11 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get messagesNoneElderly =>
-      'Belum ada sesiapa untuk dihantar mesej. Pautkan ahli keluarga atau penjaga dari Kenalan, kemudian anda boleh menghantar mesej di sini.';
+      'Belum ada sesiapa untuk dihantar mesej. Apabila ahli keluarga atau penjaga menghantar permintaan pautan dari aplikasi mereka, luluskannya di sini, kemudian anda boleh menghantar mesej kepada mereka.';
 
   @override
   String get messagesNoneCaregiver =>
-      'Apabila pengguna warga emas memautkan anda dan anda menerimanya, anda boleh menghantar mesej kepada mereka di sini.';
+      'Selepas pengguna warga emas meluluskan permintaan pautan anda, anda boleh menghantar mesej kepada mereka di sini.';
 
   @override
   String get messagesUnavailable =>

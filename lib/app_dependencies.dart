@@ -299,7 +299,10 @@ class AppDependencies {
       messaging: messagingViewModel,
       dial: diallerService.openDialler,
     );
-    caregiverLinkViewModel = CaregiverLinkViewModel(caregiverLinkRepository);
+    caregiverLinkViewModel = CaregiverLinkViewModel(
+      caregiverLinkRepository,
+      contactRepository: _contactRepository,
+    );
     caregiverHomeViewModel = CaregiverHomeViewModel(
       isAppInForeground: () =>
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
@@ -488,7 +491,11 @@ class AppDependencies {
         ? user.userId
         : null;
     caregiverLinkViewModel.attachUser(elderlyUserId, name: user?.name ?? '');
-    caregiverHomeViewModel.attachUser(caregiverUserId);
+    caregiverHomeViewModel.attachUser(
+      caregiverUserId,
+      name: user?.name ?? '',
+      email: user?.email ?? '',
+    );
     contactListViewModel.attachUser(elderlyUserId);
     reminderViewModel.attachUser(elderlyUserId);
     safeZoneViewModel.attachUser(elderlyUserId);

@@ -6,14 +6,16 @@ import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery.
 import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
 import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
+import '../../../Data_layer/repository/Contact Repository/phone_number.dart';
 import '../../../Data_layer/repository/Device Repository/registered_device.dart';
 import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
 import '../../../Data_layer/service/Notification Service/notification.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// The caregiver / family-member account: invitations, linked elderly users
-/// and their safety alerts, with explicit acknowledgement (FR1.14, FR4.14,
-/// FR4.17). Needs Firebase; [isAvailable] is `false` in on-device mode.
+/// The caregiver / family-member account: link requests to elderly users,
+/// the elderly users who approved them and their safety alerts, with
+/// explicit acknowledgement (FR1.14, FR4.13, FR4.17). Needs Firebase;
+/// [isAvailable] is `false` in on-device mode.
 class CaregiverHomeViewModel extends ChangeNotifier {
   CaregiverHomeViewModel({
     this._isAppInForeground,
@@ -36,18 +38,25 @@ class CaregiverHomeViewModel extends ChangeNotifier {
   StreamSubscription<List<CaregiverLink>>? _linksSubscription;
   StreamSubscription<List<AlertDelivery>>? _alertsSubscription;
   String? _caregiverUserId;
+  String _caregiverName = '';
+  String _caregiverEmail = '';
   List<CaregiverLink> _links = const [];
   List<AlertDelivery> _alerts = const [];
   Set<String>? _seenAlertIds;
   bool _pushRegistered = false;
+  bool _isBusy = false;
 
   bool get isAvailable => _linkRepository != null;
+
+  /// `true` while a link request is being sent.
+  bool get isBusy => _isBusy;
 
   /// `false` when this phone has no FCM token (e.g. notification
   /// permission denied), so alerts only arrive while the app is open.
   bool get pushRegistered => _pushRegistered;
 
-  List<CaregiverLink> get invitations =>
+  /// Requests sent and waiting for the elderly user's approval.
+  List<CaregiverLink> get pendingRequests =>
       _links.where((l) => l.isPending).toList();
   List<CaregiverLink> get linkedElderly =>
       _links.where((l) => l.isAccepted).toList();
@@ -63,7 +72,13 @@ class CaregiverHomeViewModel extends ChangeNotifier {
       .where((a) => !a.isAcknowledged && a.eventResolvedAt == null)
       .toList();
 
-  void attachUser(String? caregiverUserId) {
+  void attachUser(
+    String? caregiverUserId, {
+    String name = '',
+    String email = '',
+  }) {
+    _caregiverName = name;
+    _caregiverEmail = email;
     if (caregiverUserId == _caregiverUserId) return;
     final previous = _caregiverUserId;
     _linksSubscription?.cancel();
@@ -92,8 +107,42 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     unawaited(_registerDevice(caregiverUserId));
   }
 
-  Future<void> respond(CaregiverLink invitation, {required bool accept}) =>
-      _linkRepository!.respond(invitation, accept: accept);
+  /// Asks the elderly user registered with [elderlyEmail] to link (FR4.13),
+  /// with the caregiver's [phone] (normalised here, so the elderly user's
+  /// existing contact with that number is found). Returns the error, or
+  /// `null` once the request is waiting for their approval.
+  Future<CaregiverLinkError?> requestLink({
+    required String elderlyEmail,
+    required String phone,
+    required String relationship,
+  }) async {
+    final repository = _linkRepository;
+    final caregiverUserId = _caregiverUserId;
+    if (repository == null || caregiverUserId == null) {
+      return CaregiverLinkError.unavailable;
+    }
+    _isBusy = true;
+    notifyListeners();
+    try {
+      await repository.request(
+        caregiverUserId: caregiverUserId,
+        caregiverName: _caregiverName,
+        caregiverEmail: _caregiverEmail,
+        caregiverPhone: PhoneNumber.normalise(phone) ?? phone.trim(),
+        relationshipType: relationship.trim(),
+        elderlyEmail: elderlyEmail,
+      );
+      return null;
+    } on CaregiverLinkException catch (e) {
+      return e.error;
+    } catch (e) {
+      debugPrint('Link request failed: $e');
+      return CaregiverLinkError.unavailable;
+    } finally {
+      _isBusy = false;
+      notifyListeners();
+    }
+  }
 
   Future<void> setAlertPreferences(
     CaregiverLink link, {

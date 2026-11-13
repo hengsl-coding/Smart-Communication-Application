@@ -109,8 +109,9 @@ for accessibility:
   reasons and coloured safety actions.
 - **Well-being chat**: orange header ("AI companion, not a voice command")
   so it is not mistaken for voice commands.
-- **Caregiver**: navy greeting header, invitation, linked-person and alert
-  cards; an alert opens a full Safety alert page with Acknowledge.
+- **Caregiver**: navy greeting header, "Link an elderly user" request form,
+  waiting-for-approval, linked-person and alert cards; an alert opens a full
+  Safety alert page with Acknowledge.
 - **Live Island** (Android, `Shared Widgets/live_island.dart`): a Dynamic
   Island style black pill at the top centre of every screen that shows what
   is happening now (listening, speaking, a reminder due within 15 minutes,
@@ -236,9 +237,11 @@ runs fully on the device (accounts included). With Firebase connected:
 - accounts use Firebase Authentication;
 - the signed-in user's contacts, reminders, Safe Zone and voice settings are
   mirrored to Cloud Firestore and restored on a new phone;
-- an elderly user can link a trusted contact to a caregiver account; the
-  caregiver accepts in their app and then receives emergency and Safe-Zone
-  alerts, and their acknowledgement is announced to the elderly user.
+- a caregiver sends a link request with the elderly user's email, their own
+  phone number and relationship; the elderly user approves it on their home
+  or Contacts screen, which adds (or reuses) the caregiver as a trusted
+  contact. The caregiver then receives emergency and Safe-Zone alerts, can
+  message the elderly user, and their acknowledgement is announced.
 
 Speech comes from the phone's own Text-to-Speech engine. If an emulator has no offline voice installed, the app shows
 "Voice Assistance is currently unavailable" and keeps the text on screen
