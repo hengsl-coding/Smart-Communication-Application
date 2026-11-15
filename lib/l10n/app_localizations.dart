@@ -3847,6 +3847,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Centre (home)'**
   String get alertMapLegendCentre;
+
+  /// No description provided for @shareMyPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your phone number?'**
+  String get shareMyPhoneTitle;
+
+  /// No description provided for @shareMyPhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can then call you from their app. You can leave it empty.'**
+  String shareMyPhoneBody(String name);
+
+  /// No description provided for @myPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number'**
+  String get myPhoneLabel;
+
+  /// No description provided for @callFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the phone dialler.'**
+  String get callFailed;
 }
 
 class _AppLocalizationsDelegate

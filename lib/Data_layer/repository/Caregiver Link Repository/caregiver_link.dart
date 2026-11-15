@@ -112,15 +112,18 @@ class CaregiverLinkRepository {
   }
 
   /// The elderly user approves a pending request (FR4.14); the caregiver is
-  /// their trusted contact [trustedContactId] from now on.
+  /// their trusted contact [trustedContactId] from now on. [elderlyPhone]
+  /// (normalised, or empty) lets the caregiver call them.
   Future<void> approve(
     CaregiverLink link, {
     required String trustedContactId,
+    String elderlyPhone = '',
   }) => _save(
     link.copyWith(
       status: CaregiverLinkStatus.accepted,
       acceptedAt: _clock(),
       trustedContactId: trustedContactId,
+      elderlyPhone: elderlyPhone,
     ),
   );
 

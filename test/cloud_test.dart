@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery.dart';
+import 'package:smart_communication_app/Data_layer/service/Dialler Service/dialler.dart';
 import 'package:smart_communication_app/Data_layer/service/Map Service/map.dart';
 import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
@@ -36,6 +37,7 @@ class _Phone {
   final MockFirebaseAuth auth;
   final tts = FakeTextToSpeechExternal(autoComplete: true);
   final notifications = FakeLocalNotificationsExternal();
+  final dialler = FakePhoneDiallerExternal();
   late final AppDependencies app;
 
   String get uid => app.authViewModel.currentUser!.userId;
@@ -49,6 +51,7 @@ class _Phone {
       textToSpeechExternal: tts,
       locationExternal: FakeLocationExternal()..current = readingNear(),
       motionSensorsExternal: FakeMotionSensorsExternal(),
+      phoneDiallerExternal: dialler,
       firebaseExternal: FirebaseExternal(auth: auth, firestore: firestore),
     );
   }
@@ -207,6 +210,36 @@ void main() {
       expect(await links.approve(links.requests.single), isNull);
       await settle();
     }
+
+    test('the caregiver can call the elderly user who shared a number', () async {
+      expect(
+        await caregiver.app.caregiverHomeViewModel.requestLink(
+          elderlyEmail: 'ahkow@example.com',
+          phone: '+60123456789',
+          relationship: 'Daughter',
+        ),
+        isNull,
+      );
+      await settle();
+      final links = elderly.app.caregiverLinkViewModel;
+      expect(links.isValidSharedPhone(''), isTrue, reason: 'optional');
+      expect(links.isValidSharedPhone('12'), isFalse);
+      expect(
+        await links.approve(links.requests.single, myPhone: '012-777 8888'),
+        isNull,
+      );
+      await settle();
+      expect(links.sharedPhone, '+60127778888');
+
+      final home = caregiver.app.caregiverHomeViewModel;
+      final link = home.linkedElderly.single;
+      expect(link.elderlyPhone, '+60127778888');
+      expect(home.linkById(link.linkId), isNotNull);
+      expect(await home.callElderly(link), isTrue);
+      expect(caregiver.dialler.dialled, ['+60127778888']);
+      // Without a shared number there is nothing to call.
+      expect(await home.callElderly(link.copyWith(elderlyPhone: '')), isFalse);
+    });
 
     test('link request errors are reported, not guessed', () async {
       final home = caregiver.app.caregiverHomeViewModel;
@@ -531,6 +564,7 @@ void caregiverNotificationTests() {
       deviceRepository: null,
       notificationService: NotificationService(notifications),
       mapService: const MapService(FakeMapLauncherExternal()),
+      diallerService: DiallerService(FakePhoneDiallerExternal()),
       strings: () => lookupAppLocalizations(const Locale('en')),
     )..attachUser('carer-1');
     await settle();

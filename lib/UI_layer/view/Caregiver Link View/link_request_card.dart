@@ -42,6 +42,68 @@ class LinkRequestsSection extends StatelessWidget {
   }
 }
 
+/// Before approving: the elderly user's own number, so the caregiver can
+/// call them. Optional; returns `null` when cancelled.
+Future<String?> _askMyPhone(
+  BuildContext context,
+  CaregiverLinkViewModel links,
+  String caregiverName,
+) {
+  final controller = TextEditingController(text: links.sharedPhone);
+  String? error;
+  return showDialog<String>(
+    context: context,
+    builder: (context) {
+      final l10n = context.l10n;
+      return StatefulBuilder(
+        builder: (context, setState) {
+          void submit() {
+            if (!links.isValidSharedPhone(controller.text)) {
+              setState(() => error = l10n.errorInvalidPhone);
+              return;
+            }
+            Navigator.pop(context, controller.text.trim());
+          }
+
+          return AlertDialog(
+            title: Text(l10n.shareMyPhoneTitle),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.shareMyPhoneBody(caregiverName),
+                  style: const TextStyle(fontSize: 17),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: controller,
+                  keyboardType: TextInputType.phone,
+                  autofocus: true,
+                  onSubmitted: (_) => submit(),
+                  decoration: InputDecoration(
+                    labelText: l10n.myPhoneLabel,
+                    prefixIcon: const Icon(Icons.phone_rounded),
+                    errorText: error,
+                    errorMaxLines: 3,
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.cancelButton),
+              ),
+              FilledButton(onPressed: submit, child: Text(l10n.approveButton)),
+            ],
+          );
+        },
+      );
+    },
+  ).whenComplete(controller.dispose);
+}
+
 /// Orange card: who asks, as what, and their phone number.
 class LinkRequestCard extends StatelessWidget {
   const LinkRequestCard(this.request, {super.key});
@@ -58,8 +120,13 @@ class LinkRequestCard extends StatelessWidget {
       // is shown through the screen's messenger, captured now.
       final messenger = ScaffoldMessenger.of(context);
       final errorColor = Theme.of(context).colorScheme.error;
+      String? myPhone;
+      if (approve) {
+        myPhone = await _askMyPhone(context, links, request.caregiverName);
+        if (myPhone == null) return; // cancelled
+      }
       final error = approve
-          ? await links.approve(request)
+          ? await links.approve(request, myPhone: myPhone!)
           : await links.decline(request);
       messenger
         ..hideCurrentSnackBar()

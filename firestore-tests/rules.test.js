@@ -108,8 +108,13 @@ test("the caregiver requests, and only the elderly user can approve", async () =
   // The elderly user cannot rewrite who the link connects while approving.
   await assertFails(updateDoc(doc(elder, `caregiver_links/${LINK}`),
     {status: "accepted", caregiverName: "Someone"}));
+  await assertFails(updateDoc(doc(elder, `caregiver_links/${LINK}`),
+    {status: "accepted", elderlyPhone: "x".repeat(21)}));
   await assertSucceeds(updateDoc(doc(elder, `caregiver_links/${LINK}`),
-    {status: "accepted", acceptedAt: "2030-01-01T09:00:00.000", trustedContactId: "c1"}));
+    {status: "accepted", acceptedAt: "2030-01-01T09:00:00.000", trustedContactId: "c1",
+      elderlyPhone: "+60123456789"}));
+  // Only the elderly user shares their number; the caregiver cannot change it.
+  await assertFails(updateDoc(doc(carer, `caregiver_links/${LINK}`), {elderlyPhone: "+60111111111"}));
   await assertSucceeds(updateDoc(doc(carer, `caregiver_links/${LINK}`), {safeZoneAlertEnabled: false}));
   await assertFails(updateDoc(doc(carer, `caregiver_links/${LINK}`), {elderlyName: "Someone"}));
   // The elderly user removes the link; the caregiver may ask again later.

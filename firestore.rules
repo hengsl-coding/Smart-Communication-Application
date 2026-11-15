@@ -111,11 +111,15 @@ service cloud.firestore {
         && changesOnly(['emergencyAlertEnabled', 'safeZoneAlertEnabled']);
 
       // The elderly user approves or declines a pending request, naming the
-      // trusted contact the caregiver becomes.
+      // trusted contact the caregiver becomes and optionally sharing their
+      // own phone number so the caregiver can call them.
       allow update: if isUser(resource.data.elderlyUserId)
         && resource.data.status == 'pending'
         && request.resource.data.status in ['accepted', 'rejected']
-        && changesOnly(['status', 'acceptedAt', 'trustedContactId']);
+        && changesOnly(['status', 'acceptedAt', 'trustedContactId', 'elderlyPhone'])
+        && (!('elderlyPhone' in request.resource.data)
+            || (request.resource.data.elderlyPhone is string
+                && request.resource.data.elderlyPhone.size() <= 20));
 
       // The elderly user removes the link at any time.
       allow update: if isUser(resource.data.elderlyUserId)

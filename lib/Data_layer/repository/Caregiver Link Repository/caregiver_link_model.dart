@@ -7,7 +7,9 @@ enum CaregiverLinkStatus { pending, accepted, rejected, revoked }
 ///
 /// The caregiver sends the request with their phone number and how they
 /// are related; the elderly user approves it, which adds (or reuses) the
-/// trusted contact, so [trustedContactId] is empty while pending.
+/// trusted contact, so [trustedContactId] is empty while pending. On
+/// approval the elderly user may share their own number, so the caregiver
+/// can call them.
 ///
 /// The id is `{elderlyUserId}_{caregiverUserId}`, so a pair has one link
 /// whose status changes over time, and security rules can find it directly.
@@ -19,6 +21,7 @@ class CaregiverLink {
     required this.caregiverName,
     required this.caregiverEmail,
     this.caregiverPhone = '',
+    this.elderlyPhone = '',
     required this.trustedContactId,
     required this.relationshipType,
     required this.status,
@@ -40,6 +43,10 @@ class CaregiverLink {
 
   /// Normalised E.164 number the caregiver gave with their request.
   final String caregiverPhone;
+
+  /// Normalised E.164 number the elderly user shared when approving; empty
+  /// if they did not share one.
+  final String elderlyPhone;
   final String trustedContactId;
   final String relationshipType;
   final CaregiverLinkStatus status;
@@ -59,6 +66,7 @@ class CaregiverLink {
     bool? safeZoneAlertEnabled,
     String? trustedContactId,
     String? relationshipType,
+    String? elderlyPhone,
     DateTime? createdAt,
     DateTime? acceptedAt,
     DateTime? revokedAt,
@@ -69,6 +77,7 @@ class CaregiverLink {
     caregiverName: caregiverName,
     caregiverEmail: caregiverEmail,
     caregiverPhone: caregiverPhone,
+    elderlyPhone: elderlyPhone ?? this.elderlyPhone,
     trustedContactId: trustedContactId ?? this.trustedContactId,
     relationshipType: relationshipType ?? this.relationshipType,
     status: status ?? this.status,
@@ -87,6 +96,7 @@ class CaregiverLink {
     'caregiverName': caregiverName,
     'caregiverEmail': caregiverEmail,
     'caregiverPhone': caregiverPhone,
+    'elderlyPhone': elderlyPhone,
     'trustedContactId': trustedContactId,
     'relationshipType': relationshipType,
     'status': status.name,
@@ -104,6 +114,7 @@ class CaregiverLink {
     caregiverName: map['caregiverName'] as String? ?? '',
     caregiverEmail: map['caregiverEmail'] as String? ?? '',
     caregiverPhone: map['caregiverPhone'] as String? ?? '',
+    elderlyPhone: map['elderlyPhone'] as String? ?? '',
     trustedContactId: map['trustedContactId'] as String? ?? '',
     relationshipType: map['relationshipType'] as String? ?? '',
     status: CaregiverLinkStatus.values.byName(map['status'] as String),

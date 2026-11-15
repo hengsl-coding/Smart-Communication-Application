@@ -11,6 +11,7 @@ import '../Messaging View/conversation_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../Smart Reminder View/reminder_text.dart';
+import 'caregiver_home_view.dart' show CallElderlyButton;
 import 'widgets/alert_location_map.dart';
 
 /// Opens the full alert page for one safety alert.
@@ -62,6 +63,7 @@ class CaregiverAlertView extends StatelessWidget {
         .where((c) => c.link.linkId == current.caregiverLinkId)
         .firstOrNull;
     final acknowledgedAt = current.acknowledgedAt;
+    final link = home.linkById(current.caregiverLinkId);
 
     return Scaffold(
       appBar: AppBar(
@@ -174,6 +176,11 @@ class CaregiverAlertView extends StatelessWidget {
                     ),
                   ),
                 ),
+                // Calling first: the quickest way to check on them.
+                if (link != null && link.elderlyPhone.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  CallElderlyButton(link: link, height: 72),
+                ],
                 // Where they were and, after a Safe-Zone exit, the zone.
                 if (current.hasLocation) ...[
                   const SizedBox(height: 16),

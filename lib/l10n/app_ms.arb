@@ -624,5 +624,9 @@
   "alertMapTitle": "Lokasi {name}",
   "alertMapOutsideBy": "Kira-kira {distance} di luar Zon Selamat",
   "alertMapLegendZone": "Zon Selamat",
-  "alertMapLegendCentre": "Pusat (rumah)"
+  "alertMapLegendCentre": "Pusat (rumah)",
+  "shareMyPhoneTitle": "Kongsi nombor telefon anda?",
+  "shareMyPhoneBody": "{name} boleh menelefon anda daripada aplikasinya. Anda boleh membiarkannya kosong.",
+  "myPhoneLabel": "Nombor telefon anda",
+  "callFailed": "Pendail telefon tidak dapat dibuka."
 }

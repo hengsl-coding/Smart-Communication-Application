@@ -491,6 +491,10 @@ class _LinkedElderlyCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (link.elderlyPhone.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              CallElderlyButton(link: link),
+            ],
             if (conversation != null) ...[
               const SizedBox(height: 12),
               FilledButton.icon(
@@ -518,6 +522,36 @@ class _LinkedElderlyCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Green "Call Ah Kow": opens the phone's dialler with the number the
+/// elderly user shared when approving.
+class CallElderlyButton extends StatelessWidget {
+  const CallElderlyButton({super.key, required this.link, this.height = 56});
+
+  final CaregiverLink link;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return FilledButton.icon(
+      style: FilledButton.styleFrom(
+        backgroundColor: AppTheme.safeGreen,
+        minimumSize: Size.fromHeight(height),
+      ),
+      onPressed: () async {
+        final opened = await context.read<CaregiverHomeViewModel>().callElderly(
+          link,
+        );
+        if (!opened && context.mounted) {
+          showAppSnackBar(context, l10n.callFailed, isError: true);
+        }
+      },
+      icon: const Icon(Icons.call_rounded),
+      label: Text(l10n.callPrimaryButton(link.elderlyName)),
     );
   }
 }

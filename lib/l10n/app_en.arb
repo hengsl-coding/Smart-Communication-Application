@@ -1261,5 +1261,16 @@
     }
   },
   "alertMapLegendZone": "Safe Zone",
-  "alertMapLegendCentre": "Centre (home)"
+  "alertMapLegendCentre": "Centre (home)",
+  "shareMyPhoneTitle": "Share your phone number?",
+  "shareMyPhoneBody": "{name} can then call you from their app. You can leave it empty.",
+  "@shareMyPhoneBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myPhoneLabel": "Your phone number",
+  "callFailed": "Could not open the phone dialler."
 }

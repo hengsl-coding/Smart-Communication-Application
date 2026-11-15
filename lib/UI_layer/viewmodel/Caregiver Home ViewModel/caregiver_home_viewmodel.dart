@@ -9,6 +9,7 @@ import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_
 import '../../../Data_layer/repository/Contact Repository/phone_number.dart';
 import '../../../Data_layer/repository/Device Repository/registered_device.dart';
 import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
+import '../../../Data_layer/service/Dialler Service/dialler.dart';
 import '../../../Data_layer/service/Map Service/map.dart';
 import '../../../Data_layer/service/Notification Service/notification.dart';
 import '../../../l10n/app_localizations.dart';
@@ -25,6 +26,7 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     required this._deviceRepository,
     required this._notificationService,
     required this._mapService,
+    required this._diallerService,
     required this._strings,
   });
 
@@ -36,6 +38,7 @@ class CaregiverHomeViewModel extends ChangeNotifier {
   final DeviceRepository? _deviceRepository;
   final NotificationService _notificationService;
   final MapService _mapService;
+  final DiallerService _diallerService;
   final AppLocalizations Function() _strings;
 
   StreamSubscription<List<CaregiverLink>>? _linksSubscription;
@@ -68,6 +71,18 @@ class CaregiverHomeViewModel extends ChangeNotifier {
   List<AlertDelivery> get alerts {
     final accepted = {for (final l in linkedElderly) l.linkId};
     return _alerts.where((a) => accepted.contains(a.caregiverLinkId)).toList();
+  }
+
+  /// The accepted link with id [caregiverLinkId], if any.
+  CaregiverLink? linkById(String caregiverLinkId) =>
+      linkedElderly.where((l) => l.linkId == caregiverLinkId).firstOrNull;
+
+  /// Opens the phone's dialler with the elderly user's number (the
+  /// caregiver presses call). `false` if they shared no number or the
+  /// phone cannot dial.
+  Future<bool> callElderly(CaregiverLink link) async {
+    if (link.elderlyPhone.isEmpty) return false;
+    return _diallerService.openDialler(link.elderlyPhone);
   }
 
   /// Opens where [alert] happened in the phone's maps app; `false` if it

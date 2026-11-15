@@ -317,6 +317,7 @@ class AppDependencies {
       deviceRepository: deviceRepository,
       notificationService: notificationService,
       mapService: MapService(mapLauncherExternal),
+      diallerService: diallerService,
       strings: () => lookupAppLocalizations(languageViewModel.locale),
     );
     cloudSyncViewModel = CloudSyncViewModel(isEnabled: firebase != null);

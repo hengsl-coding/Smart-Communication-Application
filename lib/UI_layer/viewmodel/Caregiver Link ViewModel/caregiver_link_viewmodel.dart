@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
 import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
 import '../../../Data_layer/repository/Contact Repository/contact.dart';
+import '../../../Data_layer/repository/Contact Repository/phone_number.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 
 /// The elderly user's caregiver relationships (UC-04 A10, A11): link
@@ -63,10 +64,28 @@ class CaregiverLinkViewModel extends ChangeNotifier {
         forContact.firstOrNull;
   }
 
+  /// The number this user shared before, to suggest it on the next
+  /// approval; empty if none.
+  String get sharedPhone =>
+      _links
+          .map((l) => l.elderlyPhone)
+          .where((p) => p.isNotEmpty)
+          .firstOrNull ??
+      '';
+
+  /// An empty answer is fine (the number is optional); anything else must
+  /// be a valid phone number.
+  bool isValidSharedPhone(String input) =>
+      input.trim().isEmpty || PhoneNumber.isValid(input);
+
   /// Approves a caregiver's request (FR4.14). The caregiver becomes a
   /// trusted emergency contact: an existing contact with the same phone
-  /// number is reused, otherwise one is added from the request.
-  Future<CaregiverLinkError?> approve(CaregiverLink request) => _run(() async {
+  /// number is reused, otherwise one is added from the request. With
+  /// [myPhone] the caregiver can call this user.
+  Future<CaregiverLinkError?> approve(
+    CaregiverLink request, {
+    String myPhone = '',
+  }) => _run(() async {
     final contacts = _contacts;
     final elderlyUserId = _elderlyUserId!;
     if (contacts == null) {
@@ -94,7 +113,11 @@ class CaregiverLinkViewModel extends ChangeNotifier {
         ),
       );
     }
-    await _repository!.approve(request, trustedContactId: contact.contactId);
+    await _repository!.approve(
+      request,
+      trustedContactId: contact.contactId,
+      elderlyPhone: PhoneNumber.normalise(myPhone) ?? '',
+    );
   });
 
   /// Declines a caregiver's request; they can send a new one later.
