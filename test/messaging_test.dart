@@ -8,6 +8,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/Data_layer/repository/Command Repository/action_request.dart';
+import 'package:smart_communication_app/Data_layer/service/Picker Service/picker.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
 import 'package:smart_communication_app/Data_layer/repository/Scam Detection Repository/scam_detection_record.dart';
 import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
@@ -506,8 +507,7 @@ void main() {
         conversation: caregiver.app.messagingViewModel.conversations.single,
         messaging: caregiver.app.messagingViewModel,
         voice: caregiver.app.voiceAssistanceViewModel,
-        imagePicker: caregiver.picker,
-        files: files,
+        pickers: PickerService(images: caregiver.picker, files: files),
       );
       await settle();
 
@@ -526,7 +526,7 @@ void main() {
         conversation: received.conversations.single,
         messaging: received,
         voice: elderly.app.voiceAssistanceViewModel,
-        files: files,
+        pickers: PickerService(files: files),
       );
       await settle();
       final photo = open.messages.firstWhere((m) => m.isPhoto);

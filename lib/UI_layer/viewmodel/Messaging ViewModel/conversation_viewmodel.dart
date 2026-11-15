@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../External_services/File Picker/fp.dart';
-import '../../../External_services/Image Picker/ip.dart';
+import '../../../Data_layer/service/Picker Service/picker.dart';
 import '../Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 import '../../../Data_layer/repository/Scam Detection Repository/scam_detector.dart';
 import 'messaging_viewmodel.dart';
@@ -20,8 +19,7 @@ class ConversationViewModel extends ChangeNotifier {
     required this._messaging,
     required this._voice,
     this._riskOf = _noRisk,
-    this._imagePicker,
-    this._files = const FilesExternal(),
+    this._pickers,
   }) {
     final repository = _messaging.repository!;
     _messaging.setOpenConversation(conversation.link.linkId);
@@ -40,8 +38,9 @@ class ConversationViewModel extends ChangeNotifier {
   final Conversation conversation;
   final MessagingViewModel _messaging;
   final VoiceAssistanceViewModel _voice;
-  final ImagePickerExternal? _imagePicker;
-  final FilesExternal _files;
+
+  /// Photo and file choosers; `null` where attachments are unavailable.
+  final PickerService? _pickers;
 
   /// Scam risk of a received message (real-time protection).
   final ScamRiskLevel? Function(ChatMessage message) _riskOf;
@@ -117,10 +116,12 @@ class ConversationViewModel extends ChangeNotifier {
 
   /// Sends a photo from the gallery or the camera.
   Future<AttachResult> sendPhoto({required bool fromCamera}) async {
-    final picker = _imagePicker;
-    if (picker == null || !canSend) return AttachResult.failed;
+    final pickers = _pickers;
+    if (pickers == null || !pickers.canPickPhotos || !canSend) {
+      return AttachResult.failed;
+    }
     try {
-      final bytes = await picker.pickChatPhoto(fromCamera: fromCamera);
+      final bytes = await pickers.pickChatPhoto(fromCamera: fromCamera);
       if (bytes == null) return AttachResult.cancelled;
       return await _sendAttachment(AttachmentType.image, 'photo.jpg', bytes);
     } catch (e) {
@@ -131,9 +132,12 @@ class ConversationViewModel extends ChangeNotifier {
 
   /// Sends a file (for example a clinic letter as PDF), up to 500 KB.
   Future<AttachResult> sendFile() async {
-    if (!canSend) return AttachResult.failed;
+    final pickers = _pickers;
+    if (pickers == null || !pickers.canPickFiles || !canSend) {
+      return AttachResult.failed;
+    }
     try {
-      final file = await _files.pickFile();
+      final file = await pickers.pickFile();
       if (file == null) return AttachResult.cancelled;
       return await _sendAttachment(AttachmentType.file, file.name, file.bytes);
     } catch (e) {
@@ -177,9 +181,10 @@ class ConversationViewModel extends ChangeNotifier {
   /// Opens a received or sent file with the phone's viewer.
   Future<bool> openFile(ChatMessage message) async {
     final bytes = message.attachmentBytes;
-    if (bytes == null) return false;
+    final pickers = _pickers;
+    if (bytes == null || pickers == null) return false;
     try {
-      return await _files.open(message.attachmentName ?? 'file', bytes);
+      return await pickers.openFile(message.attachmentName ?? 'file', bytes);
     } catch (e) {
       debugPrint('File not opened: $e');
       return false;

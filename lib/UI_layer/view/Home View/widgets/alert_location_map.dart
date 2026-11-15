@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app_theme.dart';
 import '../../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
@@ -15,10 +14,17 @@ import '../../../../l10n/l10n_extensions.dart';
 /// billing account is needed. The location itself comes from the alert,
 /// which the elderly user's app shares only with accepted caregivers.
 class AlertLocationMap extends StatelessWidget {
-  const AlertLocationMap({super.key, required this.alert});
+  const AlertLocationMap({
+    super.key,
+    required this.alert,
+    required this.onAttributionTap,
+  });
 
   /// Must have a location ([AlertDelivery.hasLocation]).
   final AlertDelivery alert;
+
+  /// Opens the map data's copyright page (through the ViewModel).
+  final VoidCallback onAttributionTap;
 
   /// Off in widget tests (see `test/flutter_test_config.dart`), which have
   /// no network; the circle, pins and text are still drawn.
@@ -30,14 +36,6 @@ class AlertLocationMap extends StatelessWidget {
   LatLng get _position => LatLng(alert.latitude!, alert.longitude!);
   LatLng? get _centre =>
       alert.hasZone ? LatLng(alert.zoneLatitude!, alert.zoneLongitude!) : null;
-
-  /// Metres outside the zone's edge, or `null` without a zone.
-  double? get outsideByMetres {
-    final centre = _centre;
-    if (centre == null) return null;
-    final fromCentre = const Distance().as(LengthUnit.Meter, centre, _position);
-    return (fromCentre - alert.zoneRadiusMetres!).clamp(0, double.infinity);
-  }
 
   /// "650 m" or "1.2 km", rounded so it reads easily.
   static String formatDistance(double metres) => metres < 1000
@@ -61,7 +59,7 @@ class AlertLocationMap extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final centre = _centre;
-    final outside = outsideByMetres;
+    final outside = alert.metresOutsideZone;
     final outsideText = outside == null
         ? null
         : l10n.alertMapOutsideBy(formatDistance(outside));
@@ -191,10 +189,7 @@ class AlertLocationMap extends StatelessWidget {
                   // Required by the OpenStreetMap tile usage policy.
                   SimpleAttributionWidget(
                     source: const Text('OpenStreetMap contributors'),
-                    onTap: () => launchUrl(
-                      Uri.parse('https://www.openstreetmap.org/copyright'),
-                      mode: LaunchMode.externalApplication,
-                    ),
+                    onTap: onAttributionTap,
                   ),
                 ],
               ),

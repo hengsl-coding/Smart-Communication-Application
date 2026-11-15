@@ -20,6 +20,7 @@ import 'External_services/Local Notifications/ln.dart';
 import 'External_services/Location Services/gl.dart';
 import 'External_services/Motion Sensors/ms.dart';
 import 'External_services/Phone Dialler/pd.dart';
+import 'External_services/Map Launcher/ml.dart';
 import 'External_services/Text To Speech/tts.dart';
 
 import 'Data_layer/service/Local Database Service/local_database.dart';
@@ -29,6 +30,8 @@ import 'Data_layer/service/Firebase Auth Service/firebase_auth_service.dart';
 import 'Data_layer/service/Cloud Database Service/cloud_database.dart';
 import 'Data_layer/service/Cloud Sync Service/cloud_sync.dart';
 import 'Data_layer/service/Dialler Service/dialler.dart';
+import 'Data_layer/service/Map Service/map.dart';
+import 'Data_layer/service/Picker Service/picker.dart';
 import 'Data_layer/service/Notification Service/notification.dart';
 import 'Data_layer/service/Location Service/location.dart';
 import 'Data_layer/service/Motion Sensor Service/motion_sensor.dart';
@@ -110,6 +113,7 @@ class AppDependencies {
     ContactPickerExternal? contactPickerExternal,
     TextRecognitionExternal? textRecognitionExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
+    MapLauncherExternal mapLauncherExternal = const MapLauncherExternal(),
     this.firebaseExternal,
   }) {
     _backgroundMonitoringService = BackgroundMonitoringService(
@@ -209,12 +213,14 @@ class AppDependencies {
       () => languageViewModel.language.code,
     );
     final imagePicker = imagePickerExternal ?? ImagePickerExternal();
-    _imagePicker = imagePicker;
-    _files = filesExternal ?? const FilesExternal();
-    _contactPicker = contactPickerExternal ?? ContactPickerExternal();
+    _pickers = PickerService(
+      images: imagePicker,
+      files: filesExternal ?? const FilesExternal(),
+      contacts: contactPickerExternal ?? ContactPickerExternal(),
+    );
     profilePhotoViewModel = ProfilePhotoViewModel(
       ProfilePhotoRepository(localDatabaseService, cloudDatabaseService),
-      imagePicker,
+      _pickers,
     );
     userProfileViewModel = UserProfileViewModel(
       profileRepository,
@@ -310,6 +316,7 @@ class AppDependencies {
       deliveryRepository: alertDeliveryRepository,
       deviceRepository: deviceRepository,
       notificationService: notificationService,
+      mapService: MapService(mapLauncherExternal),
       strings: () => lookupAppLocalizations(languageViewModel.locale),
     );
     cloudSyncViewModel = CloudSyncViewModel(isEnabled: firebase != null);
@@ -337,6 +344,7 @@ class AppDependencies {
     ContactPickerExternal? contactPickerExternal,
     TextRecognitionExternal? textRecognitionExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
+    MapLauncherExternal mapLauncherExternal = const MapLauncherExternal(),
     bool connectFirebase = true,
   }) async {
     await initializeDateFormatting();
@@ -350,6 +358,7 @@ class AppDependencies {
       locationExternal: locationExternal,
       motionSensorsExternal: motionSensorsExternal,
       phoneDiallerExternal: phoneDiallerExternal,
+      mapLauncherExternal: mapLauncherExternal,
       foregroundServiceExternal: foregroundServiceExternal,
       speechRecognitionExternal: speechRecognitionExternal,
       imagePickerExternal: imagePickerExternal,
@@ -383,9 +392,7 @@ class AppDependencies {
   late final CloudSyncViewModel cloudSyncViewModel;
   late final UserProfileViewModel userProfileViewModel;
   late final ProfilePhotoViewModel profilePhotoViewModel;
-  late final ImagePickerExternal _imagePicker;
-  late final FilesExternal _files;
-  late final ContactPickerExternal _contactPicker;
+  late final PickerService _pickers;
   late final SpeechInputViewModel speechInputViewModel;
   late final ChatbotViewModel chatbotViewModel;
   late final ScamCheckViewModel scamCheckViewModel;
@@ -418,7 +425,7 @@ class AppDependencies {
       elderlyUserId: elderlyUserId,
       existing: existing,
       isInitialSetup: isInitialSetup,
-      contactPicker: _contactPicker,
+      pickers: _pickers,
     );
   }
 
@@ -447,8 +454,7 @@ class AppDependencies {
       message.messageText,
       sender: message.senderName,
     ),
-    imagePicker: _imagePicker,
-    files: _files,
+    pickers: _pickers,
   );
 
   CalibrationViewModel createCalibrationViewModel() => CalibrationViewModel(

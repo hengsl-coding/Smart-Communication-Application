@@ -1,4 +1,6 @@
-import 'package:flutter/widgets.dart';
+import 'dart:ui' show Locale;
+
+import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Settings Repository/settings.dart';
 

@@ -1,3 +1,7 @@
+import 'dart:math' as math;
+
+import 'package:latlong2/latlong.dart';
+
 import '../Safety Event Repository/safety_event_model.dart';
 
 /// Pending → Submitted (FCM accepted it) or Failed; Acknowledged only when
@@ -68,6 +72,18 @@ class AlertDelivery {
   bool get hasLocation => latitude != null && longitude != null;
   bool get hasZone =>
       zoneLatitude != null && zoneLongitude != null && zoneRadiusMetres != null;
+
+  /// For a Safe-Zone exit: how far the last position was beyond the zone's
+  /// edge, in metres (0 if inside). `null` without a zone or location.
+  double? get metresOutsideZone {
+    if (!hasZone || !hasLocation) return null;
+    final fromCentre = const Distance().as(
+      LengthUnit.Meter,
+      LatLng(zoneLatitude!, zoneLongitude!),
+      LatLng(latitude!, longitude!),
+    );
+    return math.max(0, fromCentre - zoneRadiusMetres!);
+  }
 
   Map<String, dynamic> toMap() => {
     'deliveryId': deliveryId,

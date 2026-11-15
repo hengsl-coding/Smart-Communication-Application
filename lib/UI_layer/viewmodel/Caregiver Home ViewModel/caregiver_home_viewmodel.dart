@@ -9,6 +9,7 @@ import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_
 import '../../../Data_layer/repository/Contact Repository/phone_number.dart';
 import '../../../Data_layer/repository/Device Repository/registered_device.dart';
 import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
+import '../../../Data_layer/service/Map Service/map.dart';
 import '../../../Data_layer/service/Notification Service/notification.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -23,6 +24,7 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     required this._deliveryRepository,
     required this._deviceRepository,
     required this._notificationService,
+    required this._mapService,
     required this._strings,
   });
 
@@ -33,6 +35,7 @@ class CaregiverHomeViewModel extends ChangeNotifier {
   final AlertDeliveryRepository? _deliveryRepository;
   final DeviceRepository? _deviceRepository;
   final NotificationService _notificationService;
+  final MapService _mapService;
   final AppLocalizations Function() _strings;
 
   StreamSubscription<List<CaregiverLink>>? _linksSubscription;
@@ -66,6 +69,16 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     final accepted = {for (final l in linkedElderly) l.linkId};
     return _alerts.where((a) => accepted.contains(a.caregiverLinkId)).toList();
   }
+
+  /// Opens where [alert] happened in the phone's maps app; `false` if it
+  /// has no location or no maps app could open it.
+  Future<bool> openLocation(AlertDelivery alert) async {
+    if (!alert.hasLocation) return false;
+    return _mapService.openLocation(alert.latitude!, alert.longitude!);
+  }
+
+  /// Opens the copyright page of the map shown in an alert.
+  Future<bool> openMapCopyright() => _mapService.openMapCopyright();
 
   /// Alerts still needing attention.
   List<AlertDelivery> get openAlerts => alerts

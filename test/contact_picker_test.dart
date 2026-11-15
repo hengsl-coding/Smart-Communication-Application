@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_communication_app/Data_layer/repository/Contact Repository/contact.dart';
+import 'package:smart_communication_app/Data_layer/service/Picker Service/picker.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Contact Management ViewModel/contact_form_viewmodel.dart';
 
 import 'fakes.dart';
@@ -20,7 +21,7 @@ void main() {
   ContactFormViewModel form() => ContactFormViewModel(
     contactRepository: repository,
     elderlyUserId: 'elder-1',
-    contactPicker: picker,
+    pickers: PickerService(contacts: picker),
   );
 
   test('fills the name and number; the contact can then be saved', () async {

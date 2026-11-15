@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Profile Photo Repository/profile_photo.dart';
-import '../../../External_services/Image Picker/ip.dart';
+import '../../../Data_layer/service/Picker Service/picker.dart';
 
 /// Profile photos: the signed-in user's own (pick from the gallery, take
 /// with the camera, or remove) and those of the people they are linked to,
 /// shown wherever a person's initial was shown before.
 class ProfilePhotoViewModel extends ChangeNotifier {
-  ProfilePhotoViewModel(this._repository, this._picker);
+  ProfilePhotoViewModel(this._repository, this._pickers);
 
   final ProfilePhotoRepository _repository;
-  final ImagePickerExternal _picker;
+  final PickerService _pickers;
 
   String? _userId;
   final Map<String, Uint8List?> _photos = {};
@@ -63,7 +63,7 @@ class ProfilePhotoViewModel extends ChangeNotifier {
     if (userId == null) return false;
     final Uint8List? bytes;
     try {
-      bytes = await _picker.pickProfilePhoto(fromCamera: fromCamera);
+      bytes = await _pickers.pickProfilePhoto(fromCamera: fromCamera);
     } catch (e) {
       debugPrint('Photo picker failed: $e');
       return false;

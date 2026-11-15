@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery.dart';
+import 'package:smart_communication_app/Data_layer/service/Map Service/map.dart';
 import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
 import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
@@ -529,6 +530,7 @@ void caregiverNotificationTests() {
       deliveryRepository: deliveries,
       deviceRepository: null,
       notificationService: NotificationService(notifications),
+      mapService: const MapService(FakeMapLauncherExternal()),
       strings: () => lookupAppLocalizations(const Locale('en')),
     )..attachUser('carer-1');
     await settle();

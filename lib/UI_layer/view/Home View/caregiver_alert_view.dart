@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app_theme.dart';
 import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
@@ -178,7 +177,10 @@ class CaregiverAlertView extends StatelessWidget {
                 // Where they were and, after a Safe-Zone exit, the zone.
                 if (current.hasLocation) ...[
                   const SizedBox(height: 16),
-                  AlertLocationMap(alert: current),
+                  AlertLocationMap(
+                    alert: current,
+                    onAttributionTap: home.openMapCopyright,
+                  ),
                 ],
                 const SizedBox(height: 16),
                 if (current.hasLocation)
@@ -232,11 +234,9 @@ class CaregiverAlertView extends StatelessWidget {
 
   /// Opens the location in the phone's maps app (no map API key needed).
   Future<void> _openMap(BuildContext context, AlertDelivery alert) async {
-    final uri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1'
-      '&query=${alert.latitude},${alert.longitude}',
+    final opened = await context.read<CaregiverHomeViewModel>().openLocation(
+      alert,
     );
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!opened && context.mounted) {
       showAppSnackBar(context, context.l10n.errorGeneric, isError: true);
     }

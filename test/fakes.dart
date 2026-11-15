@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:async';
 
 import 'package:smart_communication_app/External_services/Foreground Service/fs.dart';
+import 'package:smart_communication_app/External_services/Map Launcher/ml.dart';
 import 'package:smart_communication_app/External_services/Local Notifications/ln.dart';
 import 'package:smart_communication_app/External_services/Location Services/gl.dart';
 import 'package:smart_communication_app/External_services/Motion Sensors/ms.dart';
@@ -411,5 +412,18 @@ class FakeContactPickerExternal implements ContactPickerExternal {
   Future<PickedContact?> pickContact() async {
     if (fail) throw Exception('picker unavailable');
     return next;
+  }
+}
+
+/// Simulated maps app / browser: records each link it is asked to open.
+class FakeMapLauncherExternal implements MapLauncherExternal {
+  const FakeMapLauncherExternal([this.opened]);
+
+  final List<Uri>? opened;
+
+  @override
+  Future<bool> openUrl(Uri uri) async {
+    opened?.add(uri);
+    return true;
   }
 }

@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event_model.dart';
+import 'package:smart_communication_app/Data_layer/service/Map Service/map.dart';
 import 'package:smart_communication_app/UI_layer/view/Home View/widgets/alert_location_map.dart';
 import 'package:smart_communication_app/l10n/app_localizations.dart';
+
+import 'fakes.dart';
 
 /// Kuala Lumpur city centre and a point [metresNorth] of it.
 const _lat = 3.1390;
@@ -36,21 +39,62 @@ AlertDelivery _alert({
   );
 }
 
-Future<void> _pump(WidgetTester tester, AlertDelivery alert) =>
-    tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: ListView(children: [AlertLocationMap(alert: alert)]),
-        ),
+Future<void> _pump(
+  WidgetTester tester,
+  AlertDelivery alert, {
+  VoidCallback? onAttributionTap,
+}) => tester.pumpWidget(
+  MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(
+      body: ListView(
+        children: [
+          AlertLocationMap(
+            alert: alert,
+            onAttributionTap: onAttributionTap ?? () {},
+          ),
+        ],
       ),
-    );
+    ),
+  ),
+);
 
 void main() {
   test('distances read easily', () {
     expect(AlertLocationMap.formatDistance(647), '650 m');
     expect(AlertLocationMap.formatDistance(1234), '1.2 km');
+  });
+
+  test('the model works out how far outside the zone they were', () {
+    // About 800 m from the centre (the test places it with a rough
+    // metres-per-degree figure), 150 m radius: about 650 m outside.
+    final exit = _alert(type: SafetyEventType.safeZoneExit);
+    expect(exit.metresOutsideZone, closeTo(650, 10));
+    // Inside the zone counts as 0; without a zone there is no distance.
+    expect(
+      _alert(
+        type: SafetyEventType.safeZoneExit,
+        metresNorth: 50,
+      ).metresOutsideZone,
+      0,
+    );
+    expect(
+      _alert(
+        type: SafetyEventType.manualEmergency,
+        withZone: false,
+      ).metresOutsideZone,
+      isNull,
+    );
+  });
+
+  test('the map service opens the position and the copyright page', () async {
+    final opened = <Uri>[];
+    final maps = MapService(FakeMapLauncherExternal(opened));
+    expect(await maps.openLocation(3.139, 101.6869), isTrue);
+    expect(await maps.openMapCopyright(), isTrue);
+    expect(opened.first.queryParameters['query'], '3.139,101.6869');
+    expect(opened.last.host, 'www.openstreetmap.org');
   });
 
   test('the zone is saved with the alert and read back', () {
@@ -101,5 +145,19 @@ void main() {
     expect(find.text('Where Ah Kow was'), findsOneWidget);
     expect(find.textContaining('outside the Safe Zone'), findsNothing);
     expect(find.text('Centre (home)'), findsNothing);
+  });
+
+  testWidgets('the copyright link is handed to the ViewModel', (tester) async {
+    var tapped = 0;
+    await _pump(
+      tester,
+      _alert(type: SafetyEventType.safeZoneExit),
+      onAttributionTap: () => tapped++,
+    );
+    await tester.pump();
+    await tester.tap(
+      find.text('OpenStreetMap contributors', findRichText: true),
+    );
+    expect(tapped, 1);
   });
 }
