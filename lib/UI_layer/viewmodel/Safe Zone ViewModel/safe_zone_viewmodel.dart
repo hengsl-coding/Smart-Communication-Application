@@ -291,6 +291,9 @@ class SafeZoneViewModel extends ChangeNotifier {
         latitude: reading.latitude,
         longitude: reading.longitude,
         locationAccuracy: reading.accuracyMetres,
+        zoneLatitude: zone.centreLatitude,
+        zoneLongitude: zone.centreLongitude,
+        zoneRadiusMetres: zone.radiusMetres,
         idempotencyKey:
             '${zone.safeZoneId}-exit-'
             '${check.exitStartedAt!.millisecondsSinceEpoch}',

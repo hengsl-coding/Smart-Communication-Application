@@ -620,5 +620,9 @@
   "pickFromPhoneContactsFailed": "Kenalan telefon tidak dapat dibuka. Sila taip butiran.",
   "tapToSpeakSubtitle": "Minta saya buat tugas",
   "wellbeingChatSubtitle": "Untuk berbual",
-  "chatbotSpeakTooltip": "Sebut mesej anda"
+  "chatbotSpeakTooltip": "Sebut mesej anda",
+  "alertMapTitle": "Lokasi {name}",
+  "alertMapOutsideBy": "Kira-kira {distance} di luar Zon Selamat",
+  "alertMapLegendZone": "Zon Selamat",
+  "alertMapLegendCentre": "Pusat (rumah)"
 }

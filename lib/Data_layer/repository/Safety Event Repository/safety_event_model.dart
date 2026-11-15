@@ -17,6 +17,9 @@ class SafetyEvent {
     this.latitude,
     this.longitude,
     this.locationAccuracy,
+    this.zoneLatitude,
+    this.zoneLongitude,
+    this.zoneRadiusMetres,
     this.eventStatus = SafetyEventStatus.recorded,
     this.resolvedAt,
   });
@@ -32,6 +35,13 @@ class SafetyEvent {
   final double? latitude;
   final double? longitude;
   final double? locationAccuracy;
+
+  /// For a Safe-Zone exit, the zone as it was at the time (centre and
+  /// radius), so a caregiver's map can draw it next to [latitude],
+  /// [longitude] even if the zone is later changed.
+  final double? zoneLatitude;
+  final double? zoneLongitude;
+  final int? zoneRadiusMetres;
   final SafetyEventStatus eventStatus;
 
   /// Unique per real-world event, so retries never create duplicates.
@@ -53,6 +63,9 @@ class SafetyEvent {
     latitude: latitude,
     longitude: longitude,
     locationAccuracy: locationAccuracy,
+    zoneLatitude: zoneLatitude,
+    zoneLongitude: zoneLongitude,
+    zoneRadiusMetres: zoneRadiusMetres,
     eventStatus: eventStatus ?? this.eventStatus,
     idempotencyKey: idempotencyKey,
     resolvedAt: resolvedAt ?? this.resolvedAt,
@@ -68,6 +81,11 @@ class SafetyEvent {
     'latitude': latitude,
     'longitude': longitude,
     'locationAccuracy': locationAccuracy,
+    if (zoneRadiusMetres != null) ...{
+      'zoneLatitude': zoneLatitude,
+      'zoneLongitude': zoneLongitude,
+      'zoneRadiusMetres': zoneRadiusMetres,
+    },
     'eventStatus': eventStatus.name,
     'idempotencyKey': idempotencyKey,
     'resolvedAt': resolvedAt?.toIso8601String(),
@@ -83,6 +101,9 @@ class SafetyEvent {
     latitude: (map['latitude'] as num?)?.toDouble(),
     longitude: (map['longitude'] as num?)?.toDouble(),
     locationAccuracy: (map['locationAccuracy'] as num?)?.toDouble(),
+    zoneLatitude: (map['zoneLatitude'] as num?)?.toDouble(),
+    zoneLongitude: (map['zoneLongitude'] as num?)?.toDouble(),
+    zoneRadiusMetres: (map['zoneRadiusMetres'] as num?)?.toInt(),
     eventStatus: SafetyEventStatus.values.byName(map['eventStatus'] as String),
     idempotencyKey: map['idempotencyKey'] as String,
     resolvedAt: map['resolvedAt'] == null

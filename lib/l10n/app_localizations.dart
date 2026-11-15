@@ -3823,6 +3823,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Say your message'**
   String get chatbotSpeakTooltip;
+
+  /// No description provided for @alertMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where {name} was'**
+  String alertMapTitle(String name);
+
+  /// No description provided for @alertMapOutsideBy.
+  ///
+  /// In en, this message translates to:
+  /// **'About {distance} outside the Safe Zone'**
+  String alertMapOutsideBy(String distance);
+
+  /// No description provided for @alertMapLegendZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe Zone'**
+  String get alertMapLegendZone;
+
+  /// No description provided for @alertMapLegendCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Centre (home)'**
+  String get alertMapLegendCentre;
 }
 
 class _AppLocalizationsDelegate

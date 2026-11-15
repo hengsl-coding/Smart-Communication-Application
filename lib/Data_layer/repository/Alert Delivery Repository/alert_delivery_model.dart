@@ -26,6 +26,9 @@ class AlertDelivery {
     required this.updatedAt,
     this.latitude,
     this.longitude,
+    this.zoneLatitude,
+    this.zoneLongitude,
+    this.zoneRadiusMetres,
     this.attemptCount = 0,
     this.lastAttemptAt,
     this.failureReason,
@@ -43,6 +46,12 @@ class AlertDelivery {
   final DateTime triggeredAt;
   final double? latitude;
   final double? longitude;
+
+  /// The Safe Zone at the time of an exit, copied from the event so the
+  /// caregiver's map can draw it (no read of the elderly user's zone).
+  final double? zoneLatitude;
+  final double? zoneLongitude;
+  final int? zoneRadiusMetres;
   final DeliveryStatus deliveryStatus;
   final int attemptCount;
   final DateTime createdAt;
@@ -57,6 +66,8 @@ class AlertDelivery {
   String get deliveryId => caregiverLinkId;
   bool get isAcknowledged => deliveryStatus == DeliveryStatus.acknowledged;
   bool get hasLocation => latitude != null && longitude != null;
+  bool get hasZone =>
+      zoneLatitude != null && zoneLongitude != null && zoneRadiusMetres != null;
 
   Map<String, dynamic> toMap() => {
     'deliveryId': deliveryId,
@@ -70,6 +81,11 @@ class AlertDelivery {
     'triggeredAt': triggeredAt.toIso8601String(),
     'latitude': latitude,
     'longitude': longitude,
+    if (zoneRadiusMetres != null) ...{
+      'zoneLatitude': zoneLatitude,
+      'zoneLongitude': zoneLongitude,
+      'zoneRadiusMetres': zoneRadiusMetres,
+    },
     'deliveryStatus': deliveryStatus.name,
     'attemptCount': attemptCount,
     'createdAt': createdAt.toIso8601String(),
@@ -91,6 +107,9 @@ class AlertDelivery {
     triggeredAt: DateTime.parse(map['triggeredAt'] as String),
     latitude: (map['latitude'] as num?)?.toDouble(),
     longitude: (map['longitude'] as num?)?.toDouble(),
+    zoneLatitude: (map['zoneLatitude'] as num?)?.toDouble(),
+    zoneLongitude: (map['zoneLongitude'] as num?)?.toDouble(),
+    zoneRadiusMetres: (map['zoneRadiusMetres'] as num?)?.toInt(),
     deliveryStatus: DeliveryStatus.values.byName(
       map['deliveryStatus'] as String,
     ),

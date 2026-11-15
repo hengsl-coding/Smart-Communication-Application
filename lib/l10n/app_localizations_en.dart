@@ -2164,4 +2164,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatbotSpeakTooltip => 'Say your message';
+
+  @override
+  String alertMapTitle(String name) {
+    return 'Where $name was';
+  }
+
+  @override
+  String alertMapOutsideBy(String distance) {
+    return 'About $distance outside the Safe Zone';
+  }
+
+  @override
+  String get alertMapLegendZone => 'Safe Zone';
+
+  @override
+  String get alertMapLegendCentre => 'Centre (home)';
 }

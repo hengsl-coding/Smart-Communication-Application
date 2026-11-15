@@ -2173,4 +2173,20 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get chatbotSpeakTooltip => 'Sebut mesej anda';
+
+  @override
+  String alertMapTitle(String name) {
+    return 'Lokasi $name';
+  }
+
+  @override
+  String alertMapOutsideBy(String distance) {
+    return 'Kira-kira $distance di luar Zon Selamat';
+  }
+
+  @override
+  String get alertMapLegendZone => 'Zon Selamat';
+
+  @override
+  String get alertMapLegendCentre => 'Pusat (rumah)';
 }

@@ -116,6 +116,11 @@ void main() {
     expect(recorded, hasLength(1));
     expect(recorded.single.eventType, SafetyEventType.safeZoneExit);
     expect(recorded.single.hasLocation, isTrue);
+    // The zone is copied in, so a caregiver's map can draw it.
+    final zone = viewModel.zone!;
+    expect(recorded.single.zoneLatitude, zone.centreLatitude);
+    expect(recorded.single.zoneLongitude, zone.centreLongitude);
+    expect(recorded.single.zoneRadiusMetres, zone.radiusMetres);
     expect(tts.spoken, [
       'Warning. You have moved outside your configured Safe Zone.',
     ]);

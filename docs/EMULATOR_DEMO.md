@@ -21,6 +21,20 @@ Emulator UI (users and Firestore data): http://localhost:4000
 The first start after a cold emulator boot can be slow ("isn't responding"):
 tap **Wait**.
 
+## A real phone on the same emulators (USB)
+
+A phone can join the demo, for example as the caregiver while the elderly
+user runs on the Android emulator. Forward the emulator ports over USB and
+build with host `127.0.0.2`: FlutterFire rewrites `127.0.0.1` and
+`localhost` to `10.0.2.2` on Android, which only exists inside the
+emulator.
+
+```bash
+adb -s <phone-serial> reverse tcp:8080 tcp:8080
+adb -s <phone-serial> reverse tcp:9099 tcp:9099
+flutter run -d <phone-serial> --dart-define=USE_FIREBASE_EMULATOR=true --dart-define=FIREBASE_EMULATOR_HOST=127.0.0.2
+```
+
 ## Demo accounts (emulator only)
 
 These exist only in the local Auth emulator and disappear when it stops.

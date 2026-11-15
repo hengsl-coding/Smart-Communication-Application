@@ -1243,5 +1243,23 @@
   "pickFromPhoneContactsFailed": "Could not open your phone contacts. Please type the details.",
   "tapToSpeakSubtitle": "Ask me to do a task",
   "wellbeingChatSubtitle": "Just to talk",
-  "chatbotSpeakTooltip": "Say your message"
+  "chatbotSpeakTooltip": "Say your message",
+  "alertMapTitle": "Where {name} was",
+  "@alertMapTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alertMapOutsideBy": "About {distance} outside the Safe Zone",
+  "@alertMapOutsideBy": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "alertMapLegendZone": "Safe Zone",
+  "alertMapLegendCentre": "Centre (home)"
 }

@@ -12,6 +12,7 @@ import '../Messaging View/conversation_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../Smart Reminder View/reminder_text.dart';
+import 'widgets/alert_location_map.dart';
 
 /// Opens the full alert page for one safety alert.
 Future<void> openCaregiverAlertView(
@@ -174,6 +175,11 @@ class CaregiverAlertView extends StatelessWidget {
                     ),
                   ),
                 ),
+                // Where they were and, after a Safe-Zone exit, the zone.
+                if (current.hasLocation) ...[
+                  const SizedBox(height: 16),
+                  AlertLocationMap(alert: current),
+                ],
                 const SizedBox(height: 16),
                 if (current.hasLocation)
                   FilledButton.icon(
