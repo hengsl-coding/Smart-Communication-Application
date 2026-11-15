@@ -26,9 +26,13 @@ class ChatMessage {
     this.attachmentData,
     this.attachmentSize,
     this.audioDurationMs,
+    this.isPending = false,
   });
 
-  factory ChatMessage.fromMap(Map<String, dynamic> map) => ChatMessage(
+  factory ChatMessage.fromMap(
+    Map<String, dynamic> map, {
+    bool isPending = false,
+  }) => ChatMessage(
     messageId: map['messageId'] as String,
     linkId: map['linkId'] as String,
     senderUserId: map['senderUserId'] as String,
@@ -49,6 +53,7 @@ class ChatMessage {
     attachmentData: map['attachmentData'] as String?,
     attachmentSize: (map['attachmentSize'] as num?)?.toInt(),
     audioDurationMs: (map['audioDurationMs'] as num?)?.toInt(),
+    isPending: isPending,
   );
 
   final String messageId;
@@ -63,6 +68,10 @@ class ChatMessage {
   final DateTime sentAt;
   final bool isRead;
   final DateTime? readAt;
+
+  /// Sent on this phone but not on the server yet (no internet); shown
+  /// with a clock until it uploads. Not stored.
+  final bool isPending;
 
   /// Dictated with Speech-to-Text (Figure 4.5.9).
   final bool viaVoice;

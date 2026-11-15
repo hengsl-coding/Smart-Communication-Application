@@ -640,5 +640,6 @@
   "voiceSpoken": "Mesej suara selama {seconds} saat",
   "playVoiceMessage": "Main mesej suara",
   "pauseVoiceMessage": "Jeda mesej suara",
-  "voicePlayFailed": "Mesej suara ini tidak dapat dimainkan."
+  "voicePlayFailed": "Mesej suara ini tidak dapat dimainkan.",
+  "messagePending": "Menunggu untuk dihantar"
 }

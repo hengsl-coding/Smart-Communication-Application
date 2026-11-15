@@ -1298,5 +1298,6 @@
   },
   "playVoiceMessage": "Play voice message",
   "pauseVoiceMessage": "Pause voice message",
-  "voicePlayFailed": "Could not play this voice message."
+  "voicePlayFailed": "Could not play this voice message.",
+  "messagePending": "Waiting to send"
 }

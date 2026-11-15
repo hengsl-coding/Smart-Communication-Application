@@ -2235,4 +2235,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voicePlayFailed => 'Could not play this voice message.';
+
+  @override
+  String get messagePending => 'Waiting to send';
 }

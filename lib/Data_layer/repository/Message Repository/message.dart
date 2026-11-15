@@ -105,9 +105,17 @@ class MessageRepository {
     return message;
   }
 
-  /// The conversation of [linkId], oldest first.
+  /// The conversation of [linkId], oldest first. Messages still waiting
+  /// to upload are marked [ChatMessage.isPending].
   Stream<List<ChatMessage>> watchConversation(String linkId) =>
-      cloudDatabaseService.watchCollection(_path(linkId)).map(_sorted);
+      cloudDatabaseService
+          .watchCollectionWithStatus(_path(linkId))
+          .map(
+            (records) => [
+              for (final r in records)
+                ChatMessage.fromMap(r.data, isPending: r.pending),
+            ]..sort((a, b) => a.sentAt.compareTo(b.sentAt)),
+          );
 
   /// Marks [messages] received by the signed-in user as read.
   Future<void> markRead(Iterable<ChatMessage> messages) async {
@@ -123,8 +131,4 @@ class MessageRepository {
       }
     }
   }
-
-  static List<ChatMessage> _sorted(List<Map<String, dynamic>> maps) =>
-      [for (final m in maps) ChatMessage.fromMap(m)]
-        ..sort((a, b) => a.sentAt.compareTo(b.sentAt));
 }

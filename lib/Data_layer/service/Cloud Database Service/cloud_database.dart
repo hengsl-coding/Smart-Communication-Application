@@ -57,6 +57,21 @@ class CloudDatabaseService {
       .snapshots()
       .map((s) => [for (final doc in s.docs) doc.data()]);
 
+  /// Like [watchCollection], with each record's upload state: `pending`
+  /// is true while a write made on this phone has not reached the server
+  /// yet (for example with no internet), and the stream updates again once
+  /// it has.
+  Stream<List<({Map<String, dynamic> data, bool pending})>>
+  watchCollectionWithStatus(String path) => _db
+      .collection(path)
+      .snapshots(includeMetadataChanges: true)
+      .map(
+        (s) => [
+          for (final doc in s.docs)
+            (data: doc.data(), pending: doc.metadata.hasPendingWrites),
+        ],
+      );
+
   Stream<List<Map<String, dynamic>>> watchWhere(
     String path,
     String field,

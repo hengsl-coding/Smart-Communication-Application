@@ -2245,4 +2245,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get voicePlayFailed => 'Mesej suara ini tidak dapat dimainkan.';
+
+  @override
+  String get messagePending => 'Menunggu untuk dihantar';
 }

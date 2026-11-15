@@ -3943,6 +3943,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not play this voice message.'**
   String get voicePlayFailed;
+
+  /// No description provided for @messagePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get messagePending;
 }
 
 class _AppLocalizationsDelegate

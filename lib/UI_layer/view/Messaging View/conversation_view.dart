@@ -791,13 +791,21 @@ class _MessageBubble extends StatelessWidget {
                 if (mine)
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
+                    // Clock while still on this phone (no internet), then
+                    // sent, then read, as in familiar chat apps.
                     child: Icon(
-                      message.isRead
+                      message.isPending
+                          ? Icons.schedule_rounded
+                          : message.isRead
                           ? Icons.done_all_rounded
                           : Icons.done_rounded,
                       size: 20,
-                      color: message.isRead ? const Color(0xFF9EE6FF) : faint,
-                      semanticLabel: message.isRead
+                      color: message.isRead && !message.isPending
+                          ? const Color(0xFF9EE6FF)
+                          : faint,
+                      semanticLabel: message.isPending
+                          ? l10n.messagePending
+                          : message.isRead
                           ? l10n.messageRead
                           : l10n.messageSent,
                     ),
