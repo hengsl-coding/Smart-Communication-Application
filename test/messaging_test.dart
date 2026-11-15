@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/Data_layer/repository/Command Repository/action_request.dart';
 import 'package:smart_communication_app/Data_layer/service/Picker Service/picker.dart';
+import 'package:smart_communication_app/Data_layer/service/Voice Message Service/voice_message.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
 import 'package:smart_communication_app/Data_layer/repository/Scam Detection Repository/scam_detection_record.dart';
 import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
@@ -38,6 +39,8 @@ class _Phone {
   final notifications = FakeLocalNotificationsExternal();
   final mic = FakeSpeechRecognitionExternal();
   final picker = FakeImagePickerExternal();
+  final recorder = FakeAudioRecorderExternal();
+  final player = FakeAudioPlayerExternal();
   late final AppDependencies app;
 
   String get uid => app.authViewModel.currentUser!.userId;
@@ -53,6 +56,8 @@ class _Phone {
       foregroundServiceExternal: FakeForegroundServiceExternal(),
       speechRecognitionExternal: mic,
       imagePickerExternal: picker,
+      audioRecorderExternal: recorder,
+      audioPlayerExternal: player,
       firebaseExternal: FirebaseExternal(auth: auth, firestore: firestore),
     );
     // As AppDependencies.initialise() does on a real phone.
@@ -355,8 +360,10 @@ void main() {
       expect(find.byType(ConversationView), findsOneWidget);
       expect(find.textContaining('Your account is blocked'), findsOneWidget);
 
-      // Speech goes into the field for review; Send sends it.
-      await tester.tap(find.byTooltip('Tap to speak'));
+      // The round button records voice messages; the small microphone
+      // in the bar turns speech into text for review, and Send sends it.
+      expect(find.byTooltip('Record a voice message'), findsOneWidget);
+      await tester.tap(find.byTooltip('Speak to type'));
       await tester.pumpAndSettle();
       elderly.mic.say('I am fine thank you');
       await tester.pumpAndSettle();
@@ -545,6 +552,86 @@ void main() {
       );
       expect(await sender.sendFile(), AttachResult.tooLarge);
       expect(open.messages.where((m) => m.isFile), hasLength(1));
+
+      open.dispose();
+      sender.dispose();
+      await elderly.app.authViewModel.logout();
+      await caregiver.app.authViewModel.logout();
+    });
+  });
+
+  group('Voice messages', () {
+    test('recorded, sent, received and played', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final recorder = FakeAudioRecorderExternal();
+      final player = FakeAudioPlayerExternal();
+      var now = DateTime(2030, 1, 1, 9);
+      final sender = ConversationViewModel(
+        conversation: caregiver.app.messagingViewModel.conversations.single,
+        messaging: caregiver.app.messagingViewModel,
+        voice: caregiver.app.voiceAssistanceViewModel,
+        voiceMessages: VoiceMessageService(recorder: recorder, player: player),
+        now: () => now,
+      );
+      await settle();
+      expect(sender.canRecordVoice, isTrue);
+
+      // Microphone refused: nothing starts.
+      recorder.permission = false;
+      expect(await sender.startRecording(), RecordStartResult.permissionDenied);
+      expect(sender.isRecording, isFalse);
+      recorder.permission = true;
+
+      // A tap by mistake (under a second) is not sent.
+      expect(await sender.startRecording(), RecordStartResult.started);
+      now = now.add(const Duration(milliseconds: 400));
+      expect(await sender.sendRecording(), AttachResult.cancelled);
+
+      // The bin throws a recording away.
+      await sender.startRecording();
+      now = now.add(const Duration(seconds: 5));
+      await sender.cancelRecording();
+      expect(recorder.cancelled, 1);
+      expect(sender.isRecording, isFalse);
+
+      // Seven seconds, then send.
+      await sender.startRecording();
+      expect(sender.isRecording, isTrue);
+      now = now.add(const Duration(seconds: 7));
+      expect(await sender.sendRecording(), AttachResult.sent);
+      expect(sender.isRecording, isFalse);
+      await settle();
+
+      final received = elderly.app.messagingViewModel;
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      final open = ConversationViewModel(
+        conversation: received.conversations.single,
+        messaging: received,
+        voice: elderly.app.voiceAssistanceViewModel,
+        voiceMessages: VoiceMessageService(player: player),
+      );
+      await settle();
+      expect(open.canRecordVoice, isFalse, reason: 'no recorder given');
+      final voice = open.messages.singleWhere((m) => m.isVoice);
+      expect(voice.audioDuration, const Duration(seconds: 7));
+      expect(voice.attachmentBytes, recorder.recording);
+      expect(voice.preview(l10n), '🎤 Voice message (0:07)');
+      expect(voice.spokenAttachment(l10n), 'A voice message of 7 seconds');
+
+      // Play, pause, carry on, play to the end.
+      expect(await open.togglePlay(voice), isTrue);
+      expect(open.isPlaying(voice), isTrue);
+      expect(player.played, [recorder.recording]);
+      player.report(const Duration(seconds: 3));
+      expect(open.playPosition(voice), const Duration(seconds: 3));
+      await open.togglePlay(voice);
+      expect(open.isPlaying(voice), isFalse);
+      expect(player.paused, 1);
+      await open.togglePlay(voice);
+      expect(player.resumed, 1);
+      player.finish();
+      expect(open.isPlaying(voice), isFalse);
+      expect(open.playPosition(voice), Duration.zero);
 
       open.dispose();
       sender.dispose();

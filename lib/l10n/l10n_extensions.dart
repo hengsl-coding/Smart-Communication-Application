@@ -75,15 +75,25 @@ extension ChatMessagePreview on ChatMessage {
         ? l10n.photoPreview
         : isFile
         ? l10n.filePreview(attachmentName ?? '')
+        : isVoice
+        ? l10n.voicePreview(formatVoiceLength(audioDuration))
         : null;
     if (label == null) return messageText;
     return messageText.isEmpty ? label : '$label · $messageText';
   }
 
-  /// What reading it aloud says first for a photo or file.
+  /// What reading it aloud says first for a photo, file or voice message.
   String? spokenAttachment(AppLocalizations l10n) => isPhoto
       ? l10n.photoSpoken
       : isFile
       ? l10n.fileSpoken(attachmentName ?? '')
+      : isVoice
+      ? l10n.voiceSpoken('${audioDuration.inSeconds}')
       : null;
+}
+
+/// A voice message length as minutes and seconds, e.g. "0:07" or "1:45".
+String formatVoiceLength(Duration length) {
+  final seconds = length.inSeconds;
+  return '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 }

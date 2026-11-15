@@ -628,5 +628,17 @@
   "shareMyPhoneTitle": "Kongsi nombor telefon anda?",
   "shareMyPhoneBody": "{name} boleh menelefon anda daripada aplikasinya. Anda boleh membiarkannya kosong.",
   "myPhoneLabel": "Nombor telefon anda",
-  "callFailed": "Pendail telefon tidak dapat dibuka."
+  "callFailed": "Pendail telefon tidak dapat dibuka.",
+  "voiceMessageButton": "Rakam mesej suara",
+  "dictateButton": "Cakap untuk menaip",
+  "recordingVoiceHint": "Sedang merakam. Tekan hantar apabila selesai.",
+  "deleteRecordingButton": "Padam rakaman",
+  "sendVoiceMessageButton": "Hantar mesej suara",
+  "micPermissionNeeded": "Benarkan akses mikrofon untuk merakam mesej suara.",
+  "recordingFailed": "Tidak dapat merakam. Sila cuba lagi.",
+  "voicePreview": "🎤 Mesej suara ({duration})",
+  "voiceSpoken": "Mesej suara selama {seconds} saat",
+  "playVoiceMessage": "Main mesej suara",
+  "pauseVoiceMessage": "Jeda mesej suara",
+  "voicePlayFailed": "Mesej suara ini tidak dapat dimainkan."
 }

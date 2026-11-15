@@ -58,6 +58,7 @@ class MessageRepository {
     AttachmentType? attachmentType,
     String? attachmentName,
     Uint8List? attachmentBytes,
+    Duration? audioDuration,
   }) async {
     if (attachmentBytes != null &&
         attachmentBytes.length > maxAttachmentBytes) {
@@ -83,6 +84,9 @@ class MessageRepository {
           ? null
           : base64Encode(attachmentBytes),
       attachmentSize: attachmentBytes?.length,
+      audioDurationMs: attachmentBytes == null || audioDuration == null
+          ? null
+          : audioDuration.inMilliseconds,
     );
     try {
       // Offline, the write is queued and completes later; the message

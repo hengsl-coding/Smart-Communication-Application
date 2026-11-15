@@ -160,11 +160,12 @@ service cloud.firestore {
         && request.resource.data.isRead == false
         && request.resource.data.messageText is string
         && request.resource.data.messageText.size() <= 2000
-        // Text, a photo or a file (Base64, at most 500 KB of data).
+        // Text, a photo, a file or a voice message (Base64, at most 500 KB
+        // of data).
         && (request.resource.data.messageText.size() > 0
-          || request.resource.data.get('attachmentType', '') in ['image', 'file'])
+          || request.resource.data.get('attachmentType', '') in ['image', 'file', 'audio'])
         && (request.resource.data.get('attachmentType', '') == ''
-          || (request.resource.data.attachmentType in ['image', 'file']
+          || (request.resource.data.attachmentType in ['image', 'file', 'audio']
             && request.resource.data.attachmentData is string
             && request.resource.data.attachmentData.size() <= 700000));
 

@@ -56,3 +56,7 @@ firestore-tests/node_modules/
 
 # API keys (copy secrets.example.json to secrets.json and fill it in)
 secrets.json
+
+# Service account keys (used only as a GitHub secret)
+*firebase-adminsdk*.json
+service-account*.json

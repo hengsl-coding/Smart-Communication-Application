@@ -31,10 +31,11 @@ Future<void> openConversationView(
 );
 
 /// A chat-style conversation (Heng Siang Lun, Figure 4.5.9), laid out like
-/// familiar chat apps: a message bar with attach (photo or file) and camera
-/// buttons and one round button that is the microphone (speech is turned
-/// into text for review) until something is typed, then Send. Received
-/// messages can be read aloud and checked for scams.
+/// familiar chat apps: a message bar with attach (photo or file), camera
+/// and a small microphone that turns speech into text for review, and one
+/// round button that records a voice message until something is typed,
+/// then Send. Voice messages play in the conversation; received messages
+/// can be read aloud and checked for scams.
 class ConversationView extends StatefulWidget {
   const ConversationView({super.key});
 
@@ -179,6 +180,28 @@ class _ConversationViewState extends State<ConversationView> {
     await context.read<ConversationViewModel>().sendPhoto(fromCamera: true),
   );
 
+  /// The green button: starts a voice message (tap, not hold, so it is
+  /// easy for older hands).
+  Future<void> _startRecording() async {
+    final l10n = context.l10n;
+    final speech = context.read<SpeechInputViewModel>();
+    final conversation = context.read<ConversationViewModel>();
+    if (speech.isListening) await speech.stop();
+    final result = await conversation.startRecording();
+    if (!mounted) return;
+    switch (result) {
+      case RecordStartResult.permissionDenied:
+        showAppSnackBar(context, l10n.micPermissionNeeded, isError: true);
+      case RecordStartResult.failed:
+        showAppSnackBar(context, l10n.recordingFailed, isError: true);
+      case RecordStartResult.started:
+        break;
+    }
+  }
+
+  Future<void> _sendRecording() async =>
+      _report(await context.read<ConversationViewModel>().sendRecording());
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -272,6 +295,12 @@ class _ConversationViewState extends State<ConversationView> {
                 padding: const EdgeInsets.all(16),
                 child: Text(l10n.messagesLinkEnded),
               )
+            else if (conversation.isRecording)
+              _RecordingBar(
+                length: conversation.recordedDuration,
+                onDelete: conversation.cancelRecording,
+                onSend: _sendRecording,
+              )
             else
               _Composer(
                 controller: _controller,
@@ -280,9 +309,16 @@ class _ConversationViewState extends State<ConversationView> {
                 onChanged: () => _dictated = false,
                 onAttach: _attach,
                 onCamera: _camera,
-                onMic: speech.isListening
+                onDictate: speech.isListening
                     ? speech.stop
                     : () => speech.start(_dictate),
+                // Without a recorder the round button dictates, as before.
+                onVoice: conversation.canRecordVoice
+                    ? _startRecording
+                    : speech.isListening
+                    ? speech.stop
+                    : () => speech.start(_dictate),
+                voiceRecords: conversation.canRecordVoice,
                 onSend: _send,
               ),
           ],
@@ -292,9 +328,9 @@ class _ConversationViewState extends State<ConversationView> {
   }
 }
 
-/// The message bar: a rounded field with attach and camera buttons inside,
-/// and one round button that is the microphone until something is typed,
-/// then Send.
+/// The message bar: a rounded field with attach, camera and a small
+/// speech-to-text microphone inside, and one round button that records a
+/// voice message until something is typed, then Send.
 class _Composer extends StatelessWidget {
   const _Composer({
     required this.controller,
@@ -303,7 +339,9 @@ class _Composer extends StatelessWidget {
     required this.onChanged,
     required this.onAttach,
     required this.onCamera,
-    required this.onMic,
+    required this.onDictate,
+    required this.onVoice,
+    required this.voiceRecords,
     required this.onSend,
   });
 
@@ -313,7 +351,16 @@ class _Composer extends StatelessWidget {
   final VoidCallback onChanged;
   final VoidCallback onAttach;
   final VoidCallback onCamera;
-  final VoidCallback onMic;
+
+  /// The small microphone: speech becomes text in the field for review.
+  final VoidCallback onDictate;
+
+  /// The round button when nothing is typed.
+  final VoidCallback onVoice;
+
+  /// `true` when the round button records a voice message; `false` when
+  /// it dictates (no recorder on this phone).
+  final bool voiceRecords;
   final VoidCallback onSend;
 
   @override
@@ -380,6 +427,22 @@ class _Composer extends StatelessWidget {
                           )
                         : const SizedBox.shrink(),
                   ),
+                  // Speech to text: the words go into the field to check
+                  // before sending. Red with a stop sign while listening.
+                  if (voiceRecords)
+                    IconButton(
+                      tooltip: listening
+                          ? l10n.listeningTapToStop
+                          : l10n.dictateButton,
+                      iconSize: 28,
+                      color: listening ? AppTheme.sosRed : AppTheme.tealDark,
+                      onPressed: onDictate,
+                      icon: Icon(
+                        listening
+                            ? Icons.stop_circle_rounded
+                            : Icons.keyboard_voice_outlined,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -396,17 +459,24 @@ class _Composer extends StatelessWidget {
                       busy ? null : onSend,
                       AppTheme.tealDark,
                     )
+                  : voiceRecords
+                  ? (
+                      Icons.mic_rounded,
+                      l10n.voiceMessageButton,
+                      busy ? null : onVoice,
+                      AppTheme.tealDark,
+                    )
                   : listening
                   ? (
                       Icons.stop_rounded,
                       l10n.listeningTapToStop,
-                      onMic,
+                      onVoice,
                       AppTheme.sosRed,
                     )
                   : (
                       Icons.mic_rounded,
                       l10n.tapToSpeak,
-                      onMic,
+                      onVoice,
                       AppTheme.tealDark,
                     );
               return IconButton.filled(
@@ -421,6 +491,105 @@ class _Composer extends StatelessWidget {
                 icon: Icon(icon),
               );
             },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// While a voice message is recording: a bin to throw it away, a red dot
+/// with the length so far, and the round button that sends it.
+class _RecordingBar extends StatelessWidget {
+  const _RecordingBar({
+    required this.length,
+    required this.onDelete,
+    required this.onSend,
+  });
+
+  final Duration length;
+  final VoidCallback onDelete;
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // The dot blinks once a second while recording.
+    final dotOn = length.inMilliseconds % 1000 < 600;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: 60,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(30),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x14000000), blurRadius: 4),
+                ],
+              ),
+              padding: const EdgeInsets.only(left: 4, right: 16),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: l10n.deleteRecordingButton,
+                    iconSize: 30,
+                    color: AppTheme.sosRed,
+                    onPressed: onDelete,
+                    icon: const Icon(Icons.delete_outline_rounded),
+                  ),
+                  const SizedBox(width: 4),
+                  AnimatedOpacity(
+                    opacity: dotOn ? 1 : 0.2,
+                    duration: const Duration(milliseconds: 150),
+                    child: const Icon(
+                      Icons.fiber_manual_record,
+                      color: AppTheme.sosRed,
+                      size: 18,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    formatVoiceLength(length),
+                    style: const TextStyle(
+                      color: AppTheme.navy,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        l10n.recordingVoiceHint,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppTheme.mutedText,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          IconButton.filled(
+            tooltip: l10n.sendVoiceMessageButton,
+            iconSize: 30,
+            style: IconButton.styleFrom(
+              backgroundColor: AppTheme.tealDark,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(60, 60),
+            ),
+            onPressed: onSend,
+            icon: const Icon(Icons.send_rounded),
           ),
         ],
       ),
@@ -525,7 +694,9 @@ class _MessageBubble extends StatelessWidget {
             if (message.isPhoto && bytes != null)
               _PhotoThumb(bytes: bytes)
             else if (message.isFile)
-              _FileCard(message: message, mine: mine),
+              _FileCard(message: message, mine: mine)
+            else if (message.isVoice)
+              _VoiceMessageCard(message: message, mine: mine),
             if (message.messageText.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
@@ -702,6 +873,89 @@ class _PhotoViewer extends StatelessWidget {
           maxScale: 5,
           child: Image.memory(bytes, fit: BoxFit.contain),
         ),
+      ),
+    );
+  }
+}
+
+/// A voice message: play / pause, how far it has played and its length.
+class _VoiceMessageCard extends StatelessWidget {
+  const _VoiceMessageCard({required this.message, required this.mine});
+
+  final ChatMessage message;
+  final bool mine;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final conversation = context.watch<ConversationViewModel>();
+    final playing = conversation.isPlaying(message);
+    final position = conversation.playPosition(message);
+    final length = message.audioDuration;
+    final progress = length.inMilliseconds == 0
+        ? 0.0
+        : (position.inMilliseconds / length.inMilliseconds).clamp(0.0, 1.0);
+    final foreground = mine ? Colors.white : AppTheme.navy;
+    final track = mine ? const Color(0x55FFFFFF) : const Color(0xFFD9E2E0);
+
+    return SizedBox(
+      width: 240,
+      child: Row(
+        children: [
+          IconButton.filled(
+            tooltip: playing ? l10n.pauseVoiceMessage : l10n.playVoiceMessage,
+            iconSize: 30,
+            style: IconButton.styleFrom(
+              backgroundColor: mine ? Colors.white : AppTheme.tealDark,
+              foregroundColor: mine ? AppTheme.tealDark : Colors.white,
+              minimumSize: const Size(52, 52),
+            ),
+            onPressed: () async {
+              final played = await conversation.togglePlay(message);
+              if (!played && context.mounted) {
+                showAppSnackBar(context, l10n.voicePlayFailed, isError: true);
+              }
+            },
+            icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 6,
+                    color: foreground,
+                    backgroundColor: track,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Icon(Icons.mic_rounded, size: 16, color: foreground),
+                    const SizedBox(width: 4),
+                    Text(
+                      formatVoiceLength(
+                        position > Duration.zero ? position : length,
+                      ),
+                      style: TextStyle(
+                        color: foreground,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
       ),
     );
   }

@@ -290,6 +290,9 @@ test("messages: a photo or file alone is allowed, within the size limit", async 
   const path = (id) => `caregiver_links/${LINK}/chat_messages/${id}`;
   await assertSucceeds(setDoc(doc(db(CARER), path("p1")),
     {...base, messageId: "p1", attachmentType: "image", attachmentName: "photo.jpg", attachmentData: "AAAA", attachmentSize: 3}));
+  // A voice message.
+  await assertSucceeds(setDoc(doc(db(CARER), path("v1")),
+    {...base, messageId: "v1", attachmentType: "audio", attachmentName: "voice.m4a", attachmentData: "AAAA", attachmentSize: 3, audioDurationMs: 7000}));
   // Neither text nor attachment: refused.
   await assertFails(setDoc(doc(db(CARER), path("p2")), {...base, messageId: "p2"}));
   // Larger than 500 KB of data: refused.

@@ -1,0 +1,30 @@
+#!/bin/sh
+# Publishes firestore.rules to Firebase when a push to main changes it.
+# Installed by tool/firebase_setup.bat (copied to .git/hooks/pre-push).
+
+zero=0000000000000000000000000000000000000000
+changed=0
+while read local_ref local_sha remote_ref remote_sha; do
+  [ "$remote_ref" = "refs/heads/main" ] || continue
+  [ "$local_sha" = "$zero" ] && continue
+  if [ "$remote_sha" = "$zero" ]; then
+    changed=1
+  elif files=$(git diff --name-only "$remote_sha" "$local_sha" 2>/dev/null); then
+    echo "$files" | grep -qx 'firestore.rules' && changed=1
+  else
+    changed=1
+  fi
+done
+
+[ "$changed" = 1 ] || exit 0
+
+FB=firebase
+command -v firebase >/dev/null 2>&1 || FB="$APPDATA/npm/firebase"
+
+echo "firestore.rules changed - publishing to Firebase..."
+if ! "$FB" deploy --only firestore:rules --project smart-communication-fyp --non-interactive; then
+  echo ""
+  echo "Publishing the Firestore rules failed, so the push was stopped."
+  echo "Run tool/firebase_setup.bat again (it signs you in), then push again."
+  exit 1
+fi

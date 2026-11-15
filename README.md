@@ -269,6 +269,24 @@ firebase deploy --only firestore
 the next build runs in cloud mode. `firebase deploy --only firestore` installs
 the security rules and the collection-group index for caregiver alerts.
 
+**Rules publish themselves.** Building the app never sends `firestore.rules`
+to Firebase, so the GitHub workflow
+`.github/workflows/deploy-firestore-rules.yml` does it: on every push to
+`main` that changes the rules it runs the security-rule tests on the
+emulator and, only if they pass, publishes the rules to
+`smart-communication-fyp`. It can also be run by hand from the repository's
+**Actions** tab. One-time setup by a project owner:
+
+1. Firebase console → **Project settings → Service accounts → Generate new
+   private key**. A JSON file downloads; keep it out of this folder and
+   never commit it.
+2. GitHub repository → **Settings → Secrets and variables → Actions → New
+   repository secret**: name `FIREBASE_SERVICE_ACCOUNT`, value the whole
+   content of that JSON file.
+3. Delete the downloaded file. If a deploy reports a permission error, give
+   that service account the **Firebase Rules Admin** role in Google Cloud
+   **IAM**.
+
 **Message notifications** work while the app is open or in the background,
 for the elderly user and the caregiver, and tapping one opens that
 conversation. When the app has been closed (swiped away), nothing arrives

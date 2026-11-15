@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 /// What a message carries besides (or instead of) its text.
-enum AttachmentType { image, file }
+enum AttachmentType { image, file, audio }
 
 /// `ChatMessage` entity (shared; Heng Siang Lun Chapter 4, Table 4.2.2.1):
 /// one message between an elderly user and a linked caregiver or family
@@ -25,6 +25,7 @@ class ChatMessage {
     this.attachmentName,
     this.attachmentData,
     this.attachmentSize,
+    this.audioDurationMs,
   });
 
   factory ChatMessage.fromMap(Map<String, dynamic> map) => ChatMessage(
@@ -41,11 +42,13 @@ class ChatMessage {
     attachmentType: switch (map['attachmentType']) {
       'image' => AttachmentType.image,
       'file' => AttachmentType.file,
+      'audio' => AttachmentType.audio,
       _ => null,
     },
     attachmentName: map['attachmentName'] as String?,
     attachmentData: map['attachmentData'] as String?,
     attachmentSize: (map['attachmentSize'] as num?)?.toInt(),
+    audioDurationMs: (map['audioDurationMs'] as num?)?.toInt(),
   );
 
   final String messageId;
@@ -64,8 +67,8 @@ class ChatMessage {
   /// Dictated with Speech-to-Text (Figure 4.5.9).
   final bool viaVoice;
 
-  /// A photo or file sent with the message (stored as text in the message,
-  /// so no file storage service is needed).
+  /// A photo, file or voice recording sent with the message (stored as text
+  /// in the message, so no file storage service is needed).
   final AttachmentType? attachmentType;
   final String? attachmentName;
 
@@ -75,8 +78,15 @@ class ChatMessage {
   /// Size of the attachment in bytes.
   final int? attachmentSize;
 
+  /// Length of a voice message, in milliseconds.
+  final int? audioDurationMs;
+
   bool get isPhoto => attachmentType == AttachmentType.image;
   bool get isFile => attachmentType == AttachmentType.file;
+  bool get isVoice => attachmentType == AttachmentType.audio;
+
+  /// Length of a voice message (zero when unknown).
+  Duration get audioDuration => Duration(milliseconds: audioDurationMs ?? 0);
 
   /// The attachment's bytes (`null` without one, or if it is damaged).
   Uint8List? get attachmentBytes {
@@ -109,6 +119,7 @@ class ChatMessage {
       'attachmentName': attachmentName,
       'attachmentData': attachmentData,
       'attachmentSize': attachmentSize,
+      if (audioDurationMs != null) 'audioDurationMs': audioDurationMs,
     },
   };
 }

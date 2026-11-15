@@ -2194,4 +2194,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get callFailed => 'Could not open the phone dialler.';
+
+  @override
+  String get voiceMessageButton => 'Record a voice message';
+
+  @override
+  String get dictateButton => 'Speak to type';
+
+  @override
+  String get recordingVoiceHint => 'Recording. Tap send when you finish.';
+
+  @override
+  String get deleteRecordingButton => 'Delete recording';
+
+  @override
+  String get sendVoiceMessageButton => 'Send voice message';
+
+  @override
+  String get micPermissionNeeded =>
+      'Allow microphone access to record voice messages.';
+
+  @override
+  String get recordingFailed => 'Could not record. Please try again.';
+
+  @override
+  String voicePreview(String duration) {
+    return '🎤 Voice message ($duration)';
+  }
+
+  @override
+  String voiceSpoken(String seconds) {
+    return 'A voice message of $seconds seconds';
+  }
+
+  @override
+  String get playVoiceMessage => 'Play voice message';
+
+  @override
+  String get pauseVoiceMessage => 'Pause voice message';
+
+  @override
+  String get voicePlayFailed => 'Could not play this voice message.';
 }

@@ -3871,6 +3871,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the phone dialler.'**
   String get callFailed;
+
+  /// No description provided for @voiceMessageButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice message'**
+  String get voiceMessageButton;
+
+  /// No description provided for @dictateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak to type'**
+  String get dictateButton;
+
+  /// No description provided for @recordingVoiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording. Tap send when you finish.'**
+  String get recordingVoiceHint;
+
+  /// No description provided for @deleteRecordingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete recording'**
+  String get deleteRecordingButton;
+
+  /// No description provided for @sendVoiceMessageButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send voice message'**
+  String get sendVoiceMessageButton;
+
+  /// No description provided for @micPermissionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access to record voice messages.'**
+  String get micPermissionNeeded;
+
+  /// No description provided for @recordingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not record. Please try again.'**
+  String get recordingFailed;
+
+  /// No description provided for @voicePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'🎤 Voice message ({duration})'**
+  String voicePreview(String duration);
+
+  /// No description provided for @voiceSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'A voice message of {seconds} seconds'**
+  String voiceSpoken(String seconds);
+
+  /// No description provided for @playVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Play voice message'**
+  String get playVoiceMessage;
+
+  /// No description provided for @pauseVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause voice message'**
+  String get pauseVoiceMessage;
+
+  /// No description provided for @voicePlayFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play this voice message.'**
+  String get voicePlayFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -3,16 +3,21 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/service/Picker Service/picker.dart';
+import '../../../Data_layer/service/Voice Message Service/voice_message.dart';
 import '../Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 import '../../../Data_layer/repository/Scam Detection Repository/scam_detector.dart';
 import 'messaging_viewmodel.dart';
 
-/// Result of sending a photo or file.
+/// Result of sending a photo, file or voice message.
 enum AttachResult { sent, cancelled, tooLarge, failed }
 
+/// Result of starting a voice message.
+enum RecordStartResult { started, permissionDenied, failed }
+
 /// One open conversation (Heng Siang Lun, Figure 4.5.9): the messages,
-/// sending typed or dictated text, reading a message aloud, and marking
-/// received messages as read while the screen is open.
+/// sending typed or dictated text, photos, files and voice messages,
+/// playing voice messages, reading a message aloud, and marking received
+/// messages as read while the screen is open.
 class ConversationViewModel extends ChangeNotifier {
   ConversationViewModel({
     required this.conversation,
@@ -20,6 +25,8 @@ class ConversationViewModel extends ChangeNotifier {
     required this._voice,
     this._riskOf = _noRisk,
     this._pickers,
+    this._voiceMessages,
+    this._now = DateTime.now,
   }) {
     final repository = _messaging.repository!;
     _messaging.setOpenConversation(conversation.link.linkId);
@@ -41,6 +48,21 @@ class ConversationViewModel extends ChangeNotifier {
 
   /// Photo and file choosers; `null` where attachments are unavailable.
   final PickerService? _pickers;
+
+  /// Recording and playing voice messages; `null` where unavailable.
+  final VoiceMessageService? _voiceMessages;
+  final DateTime Function() _now;
+
+  // Recording a voice message.
+  bool _isRecording = false;
+  DateTime? _recordingStartedAt;
+  Duration _recorded = Duration.zero;
+  Timer? _recordingTimer;
+
+  // Playing a voice message (one at a time).
+  String? _playingId;
+  bool _isPlaying = false;
+  Duration _playPosition = Duration.zero;
 
   /// Scam risk of a received message (real-time protection).
   final ScamRiskLevel? Function(ChatMessage message) _riskOf;
@@ -74,6 +96,21 @@ class ConversationViewModel extends ChangeNotifier {
 
   /// Messages can only be sent while the link is accepted.
   bool get canSend => conversation.link.isAccepted;
+
+  /// Whether the voice message button is available.
+  bool get canRecordVoice => canSend && (_voiceMessages?.canRecord ?? false);
+  bool get isRecording => _isRecording;
+
+  /// How long the current recording is.
+  Duration get recordedDuration => _recorded;
+
+  /// Whether [message] is the voice message now playing (not paused).
+  bool isPlaying(ChatMessage message) =>
+      _isPlaying && _playingId == message.messageId;
+
+  /// How far [message] has played; zero unless it is the current one.
+  Duration playPosition(ChatMessage message) =>
+      _playingId == message.messageId ? _playPosition : Duration.zero;
 
   void _onMessages(List<ChatMessage> messages) {
     _messagesList = messages;
@@ -146,11 +183,149 @@ class ConversationViewModel extends ChangeNotifier {
     }
   }
 
+  /// Starts recording a voice message (the green button). Speech output
+  /// and any playing message stop first, so they are not recorded.
+  Future<RecordStartResult> startRecording() async {
+    final service = _voiceMessages;
+    if (service == null || !canRecordVoice || _isRecording || _isSending) {
+      return RecordStartResult.failed;
+    }
+    await _stopPlayback();
+    await _voice.stop();
+    try {
+      if (!await service.startRecording()) {
+        return RecordStartResult.permissionDenied;
+      }
+    } catch (e) {
+      debugPrint('Recording not started: $e');
+      return RecordStartResult.failed;
+    }
+    if (_disposed) {
+      await service.cancelRecording();
+      return RecordStartResult.failed;
+    }
+    _isRecording = true;
+    _recordingStartedAt = _now();
+    _recorded = Duration.zero;
+    _recordingTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {
+      _recorded = _now().difference(_recordingStartedAt!);
+      notifyListeners();
+      // At the limit the message is sent, as other chat apps do.
+      if (_recorded >= VoiceMessageService.maxLength) {
+        unawaited(sendRecording());
+      }
+    });
+    notifyListeners();
+    return RecordStartResult.started;
+  }
+
+  /// Throws the recording away (the bin button).
+  Future<void> cancelRecording() async {
+    if (!_isRecording) return;
+    _endRecording();
+    try {
+      await _voiceMessages?.cancelRecording();
+    } catch (e) {
+      debugPrint('Recording not cancelled: $e');
+    }
+  }
+
+  /// Stops recording and sends it. A recording shorter than a second (a
+  /// tap by mistake) is thrown away and reported as cancelled.
+  Future<AttachResult> sendRecording() async {
+    if (!_isRecording) return AttachResult.cancelled;
+    final length = _now().difference(_recordingStartedAt!);
+    _endRecording();
+    final Uint8List? bytes;
+    try {
+      bytes = await _voiceMessages?.stopRecording();
+    } catch (e) {
+      debugPrint('Recording not stopped: $e');
+      return AttachResult.failed;
+    }
+    if (bytes == null || bytes.isEmpty) return AttachResult.failed;
+    if (length < VoiceMessageService.minLength) return AttachResult.cancelled;
+    return _sendAttachment(
+      AttachmentType.audio,
+      'voice.m4a',
+      bytes,
+      audioDuration: length > VoiceMessageService.maxLength
+          ? VoiceMessageService.maxLength
+          : length,
+    );
+  }
+
+  void _endRecording() {
+    _recordingTimer?.cancel();
+    _recordingTimer = null;
+    _isRecording = false;
+    if (!_disposed) notifyListeners();
+  }
+
+  /// Plays [message] (a voice message), or pauses it if it is playing.
+  Future<bool> togglePlay(ChatMessage message) async {
+    final service = _voiceMessages;
+    final bytes = message.attachmentBytes;
+    if (service == null || !service.canPlay || bytes == null) return false;
+    try {
+      if (_playingId == message.messageId) {
+        if (_isPlaying) {
+          await service.pause();
+        } else {
+          await service.resume();
+        }
+        _isPlaying = !_isPlaying;
+      } else {
+        await _stopPlayback();
+        await _voice.stop();
+        _playingId = message.messageId;
+        _playPosition = Duration.zero;
+        _isPlaying = true;
+        await service.play(
+          bytes,
+          onPosition: (position) {
+            if (_disposed || _playingId != message.messageId) return;
+            _playPosition = position;
+            notifyListeners();
+          },
+          onComplete: () {
+            if (_disposed || _playingId != message.messageId) return;
+            _playingId = null;
+            _isPlaying = false;
+            _playPosition = Duration.zero;
+            notifyListeners();
+          },
+        );
+      }
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('Voice message not played: $e');
+      _playingId = null;
+      _isPlaying = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<void> _stopPlayback() async {
+    if (_playingId == null) return;
+    _playingId = null;
+    _isPlaying = false;
+    _playPosition = Duration.zero;
+    try {
+      await _voiceMessages?.stopPlayback();
+    } catch (e) {
+      debugPrint('Playback not stopped: $e');
+    }
+  }
+
   Future<AttachResult> _sendAttachment(
     AttachmentType type,
     String name,
-    Uint8List bytes,
-  ) async {
+    Uint8List bytes, {
+    Duration? audioDuration,
+  }) async {
     if (bytes.length > MessageRepository.maxAttachmentBytes) {
       return AttachResult.tooLarge;
     }
@@ -166,6 +341,7 @@ class ConversationViewModel extends ChangeNotifier {
         attachmentType: type,
         attachmentName: name,
         attachmentBytes: bytes,
+        audioDuration: audioDuration,
       );
       return AttachResult.sent;
     } on MessageException catch (e) {
@@ -203,6 +379,15 @@ class ConversationViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    // Leaving the conversation throws away an unsent recording and stops
+    // a playing message.
+    if (_isRecording) {
+      _recordingTimer?.cancel();
+      _isRecording = false;
+      final service = _voiceMessages;
+      if (service != null) unawaited(service.cancelRecording());
+    }
+    unawaited(_stopPlayback());
     _messaging.setOpenConversation(null);
     _subscription.cancel();
     super.dispose();

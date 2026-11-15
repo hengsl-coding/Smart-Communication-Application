@@ -1272,5 +1272,31 @@
     }
   },
   "myPhoneLabel": "Your phone number",
-  "callFailed": "Could not open the phone dialler."
+  "callFailed": "Could not open the phone dialler.",
+  "voiceMessageButton": "Record a voice message",
+  "dictateButton": "Speak to type",
+  "recordingVoiceHint": "Recording. Tap send when you finish.",
+  "deleteRecordingButton": "Delete recording",
+  "sendVoiceMessageButton": "Send voice message",
+  "micPermissionNeeded": "Allow microphone access to record voice messages.",
+  "recordingFailed": "Could not record. Please try again.",
+  "voicePreview": "🎤 Voice message ({duration})",
+  "@voicePreview": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceSpoken": "A voice message of {seconds} seconds",
+  "@voiceSpoken": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "playVoiceMessage": "Play voice message",
+  "pauseVoiceMessage": "Pause voice message",
+  "voicePlayFailed": "Could not play this voice message."
 }

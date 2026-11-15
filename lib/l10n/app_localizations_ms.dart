@@ -2203,4 +2203,46 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get callFailed => 'Pendail telefon tidak dapat dibuka.';
+
+  @override
+  String get voiceMessageButton => 'Rakam mesej suara';
+
+  @override
+  String get dictateButton => 'Cakap untuk menaip';
+
+  @override
+  String get recordingVoiceHint =>
+      'Sedang merakam. Tekan hantar apabila selesai.';
+
+  @override
+  String get deleteRecordingButton => 'Padam rakaman';
+
+  @override
+  String get sendVoiceMessageButton => 'Hantar mesej suara';
+
+  @override
+  String get micPermissionNeeded =>
+      'Benarkan akses mikrofon untuk merakam mesej suara.';
+
+  @override
+  String get recordingFailed => 'Tidak dapat merakam. Sila cuba lagi.';
+
+  @override
+  String voicePreview(String duration) {
+    return '🎤 Mesej suara ($duration)';
+  }
+
+  @override
+  String voiceSpoken(String seconds) {
+    return 'Mesej suara selama $seconds saat';
+  }
+
+  @override
+  String get playVoiceMessage => 'Main mesej suara';
+
+  @override
+  String get pauseVoiceMessage => 'Jeda mesej suara';
+
+  @override
+  String get voicePlayFailed => 'Mesej suara ini tidak dapat dimainkan.';
 }

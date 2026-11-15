@@ -3,6 +3,8 @@ import 'dart:async';
 
 import 'package:smart_communication_app/External_services/Foreground Service/fs.dart';
 import 'package:smart_communication_app/External_services/Map Launcher/ml.dart';
+import 'package:smart_communication_app/External_services/Audio Player/ap.dart';
+import 'package:smart_communication_app/External_services/Audio Recorder/ar.dart';
 import 'package:smart_communication_app/External_services/Local Notifications/ln.dart';
 import 'package:smart_communication_app/External_services/Location Services/gl.dart';
 import 'package:smart_communication_app/External_services/Motion Sensors/ms.dart';
@@ -426,4 +428,75 @@ class FakeMapLauncherExternal implements MapLauncherExternal {
     opened?.add(uri);
     return true;
   }
+}
+
+/// Simulated microphone for voice messages.
+class FakeAudioRecorderExternal implements AudioRecorderExternal {
+  bool permission = true;
+  bool isRecording = false;
+  int cancelled = 0;
+
+  /// What [stop] returns.
+  Uint8List recording = Uint8List.fromList(List.filled(4000, 3));
+
+  @override
+  Future<bool> hasPermission() async => permission;
+
+  @override
+  Future<void> start() async {
+    isRecording = true;
+  }
+
+  @override
+  Future<Uint8List?> stop() async {
+    isRecording = false;
+    return recording;
+  }
+
+  @override
+  Future<void> cancel() async {
+    isRecording = false;
+    cancelled++;
+  }
+}
+
+/// Simulated audio player: records what it plays; [report] and [finish]
+/// act as the playback moving on and reaching the end.
+class FakeAudioPlayerExternal implements AudioPlayerExternal {
+  final played = <Uint8List>[];
+  int paused = 0;
+  int resumed = 0;
+  int stopped = 0;
+  void Function(Duration position)? _onPosition;
+  void Function()? _onComplete;
+
+  @override
+  Future<void> play(
+    Uint8List bytes, {
+    required void Function(Duration position) onPosition,
+    required void Function() onComplete,
+  }) async {
+    played.add(bytes);
+    _onPosition = onPosition;
+    _onComplete = onComplete;
+  }
+
+  @override
+  Future<void> pause() async {
+    paused++;
+  }
+
+  @override
+  Future<void> resume() async {
+    resumed++;
+  }
+
+  @override
+  Future<void> stop() async {
+    stopped++;
+  }
+
+  void report(Duration position) => _onPosition?.call(position);
+
+  void finish() => _onComplete?.call();
 }

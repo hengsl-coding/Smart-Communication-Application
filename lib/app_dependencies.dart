@@ -21,6 +21,8 @@ import 'External_services/Location Services/gl.dart';
 import 'External_services/Motion Sensors/ms.dart';
 import 'External_services/Phone Dialler/pd.dart';
 import 'External_services/Map Launcher/ml.dart';
+import 'External_services/Audio Player/ap.dart';
+import 'External_services/Audio Recorder/ar.dart';
 import 'External_services/Text To Speech/tts.dart';
 
 import 'Data_layer/service/Local Database Service/local_database.dart';
@@ -32,6 +34,7 @@ import 'Data_layer/service/Cloud Sync Service/cloud_sync.dart';
 import 'Data_layer/service/Dialler Service/dialler.dart';
 import 'Data_layer/service/Map Service/map.dart';
 import 'Data_layer/service/Picker Service/picker.dart';
+import 'Data_layer/service/Voice Message Service/voice_message.dart';
 import 'Data_layer/service/Notification Service/notification.dart';
 import 'Data_layer/service/Location Service/location.dart';
 import 'Data_layer/service/Motion Sensor Service/motion_sensor.dart';
@@ -114,8 +117,14 @@ class AppDependencies {
     TextRecognitionExternal? textRecognitionExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
     MapLauncherExternal mapLauncherExternal = const MapLauncherExternal(),
+    AudioRecorderExternal? audioRecorderExternal,
+    AudioPlayerExternal? audioPlayerExternal,
     this.firebaseExternal,
   }) {
+    _voiceMessages = VoiceMessageService(
+      recorder: audioRecorderExternal ?? AudioRecorderExternal(),
+      player: audioPlayerExternal ?? AudioPlayerExternal(),
+    );
     _backgroundMonitoringService = BackgroundMonitoringService(
       foregroundServiceExternal ?? ForegroundServiceExternal(),
     );
@@ -346,6 +355,8 @@ class AppDependencies {
     TextRecognitionExternal? textRecognitionExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
     MapLauncherExternal mapLauncherExternal = const MapLauncherExternal(),
+    AudioRecorderExternal? audioRecorderExternal,
+    AudioPlayerExternal? audioPlayerExternal,
     bool connectFirebase = true,
   }) async {
     await initializeDateFormatting();
@@ -360,6 +371,8 @@ class AppDependencies {
       motionSensorsExternal: motionSensorsExternal,
       phoneDiallerExternal: phoneDiallerExternal,
       mapLauncherExternal: mapLauncherExternal,
+      audioRecorderExternal: audioRecorderExternal,
+      audioPlayerExternal: audioPlayerExternal,
       foregroundServiceExternal: foregroundServiceExternal,
       speechRecognitionExternal: speechRecognitionExternal,
       imagePickerExternal: imagePickerExternal,
@@ -394,6 +407,7 @@ class AppDependencies {
   late final UserProfileViewModel userProfileViewModel;
   late final ProfilePhotoViewModel profilePhotoViewModel;
   late final PickerService _pickers;
+  late final VoiceMessageService _voiceMessages;
   late final SpeechInputViewModel speechInputViewModel;
   late final ChatbotViewModel chatbotViewModel;
   late final ScamCheckViewModel scamCheckViewModel;
@@ -456,6 +470,7 @@ class AppDependencies {
       sender: message.senderName,
     ),
     pickers: _pickers,
+    voiceMessages: _voiceMessages,
   );
 
   CalibrationViewModel createCalibrationViewModel() => CalibrationViewModel(
