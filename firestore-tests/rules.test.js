@@ -115,6 +115,8 @@ test("the caregiver requests, and only the elderly user can approve", async () =
       elderlyPhone: "+60123456789"}));
   // Only the elderly user shares their number; the caregiver cannot change it.
   await assertFails(updateDoc(doc(carer, `caregiver_links/${LINK}`), {elderlyPhone: "+60111111111"}));
+  // The elderly user can update it later (a new number).
+  await assertSucceeds(updateDoc(doc(elder, `caregiver_links/${LINK}`), {elderlyPhone: "+60122222222"}));
   await assertSucceeds(updateDoc(doc(carer, `caregiver_links/${LINK}`), {safeZoneAlertEnabled: false}));
   await assertFails(updateDoc(doc(carer, `caregiver_links/${LINK}`), {elderlyName: "Someone"}));
   // The elderly user removes the link; the caregiver may ask again later.

@@ -58,7 +58,12 @@ class _Phone {
     );
   }
 
-  Future<void> register(String name, String email, UserRole role) async {
+  Future<void> register(
+    String name,
+    String email,
+    UserRole role, {
+    String phone = '',
+  }) async {
     expect(
       await app.authViewModel.register(
         name: name,
@@ -66,6 +71,7 @@ class _Phone {
         role: role,
         email: email,
         password: 'secret1',
+        phoneNumber: phone,
       ),
       isTrue,
     );
@@ -181,7 +187,12 @@ void main() {
     setUp(() async {
       elderly = _Phone(firestore);
       await elderly.start();
-      await elderly.register('Ah Kow', 'ahkow@example.com', UserRole.elderly);
+      await elderly.register(
+        'Ah Kow',
+        'ahkow@example.com',
+        UserRole.elderly,
+        phone: '012-777 8888',
+      );
       await elderly.addContact('Mei Ling', 'Daughter', '0123456789');
       caregiver = _Phone(firestore);
       await caregiver.start();
@@ -272,14 +283,10 @@ void main() {
       );
       await settle();
       final links = elderly.app.caregiverLinkViewModel;
-      expect(links.isValidSharedPhone(''), isTrue, reason: 'optional');
-      expect(links.isValidSharedPhone('12'), isFalse);
-      expect(
-        await links.approve(links.requests.single, myPhone: '012-777 8888'),
-        isNull,
-      );
+      // The number comes from Ah Kow's account; approving shares it.
+      expect(links.myPhone, '+60127778888');
+      expect(await links.approve(links.requests.single), isNull);
       await settle();
-      expect(links.sharedPhone, '+60127778888');
 
       final home = caregiver.app.caregiverHomeViewModel;
       final link = home.linkedElderly.single;
@@ -289,6 +296,11 @@ void main() {
       expect(caregiver.dialler.dialled, ['+60127778888']);
       // Without a shared number there is nothing to call.
       expect(await home.callElderly(link.copyWith(elderlyPhone: '')), isFalse);
+
+      // A new number in Ah Kow's profile reaches Mei Ling too.
+      await links.updateMyPhone('013-555 0000');
+      await settle();
+      expect(home.linkedElderly.single.elderlyPhone, '+60135550000');
     });
 
     test('link request errors are reported, not guessed', () async {

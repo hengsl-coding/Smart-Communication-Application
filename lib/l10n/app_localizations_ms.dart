@@ -2191,17 +2191,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get alertMapLegendCentre => 'Pusat (rumah)';
 
   @override
-  String get shareMyPhoneTitle => 'Kongsi nombor telefon anda?';
-
-  @override
-  String shareMyPhoneBody(String name) {
-    return '$name boleh menelefon anda daripada aplikasinya. Anda boleh membiarkannya kosong.';
-  }
-
-  @override
-  String get myPhoneLabel => 'Nombor telefon anda';
-
-  @override
   String get callFailed => 'Pendail telefon tidak dapat dibuka.';
 
   @override
@@ -2388,5 +2377,10 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String wellbeingUpdated(String when) {
     return 'Dikemas kini $when';
+  }
+
+  @override
+  String linkRequestCallHint(String name, String phone) {
+    return '$name boleh menelefon anda di $phone.';
   }
 }

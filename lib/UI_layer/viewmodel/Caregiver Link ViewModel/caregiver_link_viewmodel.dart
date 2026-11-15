@@ -30,6 +30,9 @@ class CaregiverLinkViewModel extends ChangeNotifier {
 
   StreamSubscription<List<CaregiverLink>>? _subscription;
   String? _elderlyUserId;
+
+  /// The signed-in elderly user's own number, shared on approval.
+  String _myPhone = '';
   List<CaregiverLink> _links = const [];
   bool _isBusy = false;
 
@@ -45,7 +48,12 @@ class CaregiverLinkViewModel extends ChangeNotifier {
   /// Requests from caregivers waiting for the elderly user's answer.
   List<CaregiverLink> get requests => _links.where((l) => l.isPending).toList();
 
-  void attachUser(String? elderlyUserId, {String name = ''}) {
+  void attachUser(
+    String? elderlyUserId, {
+    String name = '',
+    String phoneNumber = '',
+  }) {
+    _myPhone = phoneNumber;
     if (elderlyUserId == _elderlyUserId) return;
     _subscription?.cancel();
     _elderlyUserId = elderlyUserId;
@@ -69,27 +77,32 @@ class CaregiverLinkViewModel extends ChangeNotifier {
         forContact.firstOrNull;
   }
 
-  /// The number this user shared before, to suggest it on the next
-  /// approval; empty if none.
-  String get sharedPhone =>
-      _links
-          .map((l) => l.elderlyPhone)
-          .where((p) => p.isNotEmpty)
-          .firstOrNull ??
-      '';
+  /// The number approved caregivers can call (from the account); empty if
+  /// the account has none.
+  String get myPhone => _myPhone;
 
-  /// An empty answer is fine (the number is optional); anything else must
-  /// be a valid phone number.
-  bool isValidSharedPhone(String input) =>
-      input.trim().isEmpty || PhoneNumber.isValid(input);
+  /// The user changed their number: linked caregivers get the new one.
+  Future<void> updateMyPhone(String phone) async {
+    _myPhone = PhoneNumber.normalise(phone) ?? '';
+    notifyListeners();
+    final repository = _repository;
+    if (repository == null) return;
+    for (final link in _links.where((l) => l.isAccepted)) {
+      if (link.elderlyPhone == _myPhone) continue;
+      try {
+        await repository.setElderlyPhone(link, _myPhone);
+      } catch (e) {
+        debugPrint('Phone number not updated for a caregiver: $e');
+      }
+    }
+  }
 
   /// Approves a caregiver's request (FR4.14). The caregiver becomes a
   /// trusted emergency contact: an existing contact with the same phone
-  /// number is reused, otherwise one is added from the request. With
-  /// [myPhone] the caregiver can call this user.
+  /// number is reused, otherwise one is added from the request. The
+  /// account's phone number is shared so the caregiver can call this user.
   Future<CaregiverLinkError?> approve(
     CaregiverLink request, {
-    String myPhone = '',
     bool shareWellbeing = false,
   }) => _run(() async {
     final contacts = _contacts;
@@ -122,7 +135,7 @@ class CaregiverLinkViewModel extends ChangeNotifier {
     await _repository!.approve(
       request,
       trustedContactId: contact.contactId,
-      elderlyPhone: PhoneNumber.normalise(myPhone) ?? '',
+      elderlyPhone: _myPhone,
       shareWellbeing: shareWellbeing,
     );
   });

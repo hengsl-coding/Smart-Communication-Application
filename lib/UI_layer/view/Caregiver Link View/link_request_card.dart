@@ -42,90 +42,23 @@ class LinkRequestsSection extends StatelessWidget {
   }
 }
 
-/// Before approving: the elderly user's own number, so the caregiver can
-/// call them, and whether to share their well-being summary. Both are
-/// optional; returns `null` when cancelled.
-Future<({String phone, bool shareWellbeing})?> _askMyPhone(
-  BuildContext context,
-  CaregiverLinkViewModel links,
-  String caregiverName,
-) {
-  final controller = TextEditingController(text: links.sharedPhone);
-  String? error;
-  var share = false;
-  return showDialog<({String phone, bool shareWellbeing})>(
-    context: context,
-    builder: (context) {
-      final l10n = context.l10n;
-      return StatefulBuilder(
-        builder: (context, setState) {
-          void submit() {
-            if (!links.isValidSharedPhone(controller.text)) {
-              setState(() => error = l10n.errorInvalidPhone);
-              return;
-            }
-            Navigator.pop(context, (
-              phone: controller.text.trim(),
-              shareWellbeing: share,
-            ));
-          }
-
-          return AlertDialog(
-            title: Text(l10n.shareMyPhoneTitle),
-            scrollable: true,
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.shareMyPhoneBody(caregiverName),
-                  style: const TextStyle(fontSize: 17),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: controller,
-                  keyboardType: TextInputType.phone,
-                  autofocus: true,
-                  onSubmitted: (_) => submit(),
-                  decoration: InputDecoration(
-                    labelText: l10n.myPhoneLabel,
-                    prefixIcon: const Icon(Icons.phone_rounded),
-                    errorText: error,
-                    errorMaxLines: 3,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: share,
-                  onChanged: (value) => setState(() => share = value),
-                  title: Text(l10n.shareWellbeingSwitch(caregiverName)),
-                  subtitle: Text(l10n.shareWellbeingDetail),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.cancelButton),
-              ),
-              FilledButton(onPressed: submit, child: Text(l10n.approveButton)),
-            ],
-          );
-        },
-      );
-    },
-  ).whenComplete(controller.dispose);
-}
-
-/// Orange card: who asks, as what, and their phone number.
-class LinkRequestCard extends StatelessWidget {
+/// Orange card: who asks, as what, and their phone number, with whether
+/// to share the well-being summary (off until switched on).
+class LinkRequestCard extends StatefulWidget {
   const LinkRequestCard(this.request, {super.key});
 
   final CaregiverLink request;
 
   @override
+  State<LinkRequestCard> createState() => _LinkRequestCardState();
+}
+
+class _LinkRequestCardState extends State<LinkRequestCard> {
+  bool _shareWellbeing = false;
+
+  @override
   Widget build(BuildContext context) {
+    final request = widget.request;
     final l10n = context.l10n;
     final links = context.watch<CaregiverLinkViewModel>();
 
@@ -134,17 +67,8 @@ class LinkRequestCard extends StatelessWidget {
       // is shown through the screen's messenger, captured now.
       final messenger = ScaffoldMessenger.of(context);
       final errorColor = Theme.of(context).colorScheme.error;
-      ({String phone, bool shareWellbeing})? answers;
-      if (approve) {
-        answers = await _askMyPhone(context, links, request.caregiverName);
-        if (answers == null) return; // cancelled
-      }
       final error = approve
-          ? await links.approve(
-              request,
-              myPhone: answers!.phone,
-              shareWellbeing: answers.shareWellbeing,
-            )
+          ? await links.approve(request, shareWellbeing: _shareWellbeing)
           : await links.decline(request);
       messenger
         ..hideCurrentSnackBar()
@@ -211,14 +135,29 @@ class LinkRequestCard extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 4),
+          // Its own Material, so the tap ripple shows on the orange card.
+          Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _shareWellbeing,
+              onChanged: (value) => setState(() => _shareWellbeing = value),
+              title: Text(l10n.shareWellbeingSwitch(request.caregiverName)),
+              subtitle: Text(l10n.shareWellbeingDetail),
+            ),
+          ),
+          if (links.myPhone.isNotEmpty)
+            Text(
+              l10n.linkRequestCallHint(request.caregiverName, links.myPhone),
+              style: const TextStyle(color: AppTheme.mutedText, fontSize: 15),
+            ),
           const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: links.isBusy
-                      ? null
-                      : () => answer(approve: false),
+                  onPressed: links.isBusy ? null : () => answer(approve: false),
                   child: Text(l10n.declineButton),
                 ),
               ),

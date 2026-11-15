@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
+import '../../viewmodel/form_validators.dart';
+import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import '../../../Data_layer/repository/Settings Repository/settings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
@@ -105,6 +107,7 @@ class _SettingsViewState extends State<SettingsView> {
               key: ValueKey(user.userId),
               name: user.name,
               age: user.age,
+              phoneNumber: user.phoneNumber,
               preferredName: profile.preferredName ?? '',
               showPreferredName: isElderly,
             ),
@@ -287,11 +290,13 @@ class _AccountCard extends StatefulWidget {
     super.key,
     required this.name,
     required this.age,
+    required this.phoneNumber,
     required this.preferredName,
     required this.showPreferredName,
   });
 
   final String name;
+  final String phoneNumber;
   final int age;
   final String preferredName;
   final bool showPreferredName;
@@ -306,12 +311,14 @@ class _AccountCardState extends State<_AccountCard> {
   late final _age = TextEditingController(
     text: widget.age > 0 ? '${widget.age}' : '',
   );
+  late final _phone = TextEditingController(text: widget.phoneNumber);
   late final _preferredName = TextEditingController(text: widget.preferredName);
 
   @override
   void dispose() {
     _name.dispose();
     _age.dispose();
+    _phone.dispose();
     _preferredName.dispose();
     super.dispose();
   }
@@ -327,7 +334,12 @@ class _AccountCardState extends State<_AccountCard> {
     final ok = await auth.updateDetails(
       name: _name.text,
       age: int.parse(_age.text.trim()),
+      phoneNumber: _phone.text,
     );
+    // Caregivers already linked get the new number too.
+    if (ok && widget.showPreferredName && mounted) {
+      await context.read<CaregiverLinkViewModel>().updateMyPhone(_phone.text);
+    }
     if (widget.showPreferredName) {
       await profile.setPreferredName(_preferredName.text);
     }
@@ -364,6 +376,16 @@ class _AccountCardState extends State<_AccountCard> {
                   ? l10n.errorInvalidAge
                   : null;
             },
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _phone,
+            keyboardType: TextInputType.phone,
+            decoration: InputDecoration(labelText: l10n.phoneLabel),
+            // Older accounts may have none yet; an entered one must be valid.
+            validator: (v) => (v ?? '').trim().isEmpty
+                ? null
+                : FormValidators.phone(v)?.message(l10n),
           ),
           if (widget.showPreferredName) ...[
             const SizedBox(height: 12),

@@ -21,6 +21,7 @@ class _RegisterViewState extends State<RegisterView> {
   final _name = TextEditingController();
   final _age = TextEditingController();
   final _email = TextEditingController();
+  final _phone = TextEditingController();
   final _password = TextEditingController();
   UserRole _role = UserRole.elderly;
 
@@ -29,6 +30,7 @@ class _RegisterViewState extends State<RegisterView> {
     _name.dispose();
     _age.dispose();
     _email.dispose();
+    _phone.dispose();
     _password.dispose();
     super.dispose();
   }
@@ -41,6 +43,7 @@ class _RegisterViewState extends State<RegisterView> {
       role: _role,
       email: _email.text,
       password: _password.text,
+      phoneNumber: _phone.text,
     );
     // AppGate now shows the signed-in user's next screen underneath.
     if (ok && mounted) Navigator.of(context).popUntil((r) => r.isFirst);
@@ -130,6 +133,18 @@ class _RegisterViewState extends State<RegisterView> {
                     ),
                     keyboardType: TextInputType.emailAddress,
                     validator: (v) => FormValidators.email(v)?.message(l10n),
+                  ),
+                  const SizedBox(height: 16),
+                  // Shared with family members the user approves, so they
+                  // can call them.
+                  TextFormField(
+                    controller: _phone,
+                    decoration: InputDecoration(
+                      labelText: l10n.phoneLabel,
+                      prefixIcon: const Icon(Icons.phone_outlined),
+                    ),
+                    keyboardType: TextInputType.phone,
+                    validator: (v) => FormValidators.phone(v)?.message(l10n),
                   ),
                   const SizedBox(height: 16),
                   PasswordField(

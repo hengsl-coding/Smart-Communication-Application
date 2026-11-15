@@ -65,23 +65,34 @@ class _TopRoute extends NavigatorObserver {
     );
   }
 
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _set(route);
+  // Dialogs and bottom sheets (popup routes) are not screens: the screen
+  // below them stays on top, so the voice bar does not appear over them.
+  static bool _isScreen(Route<dynamic>? route) => route is! PopupRoute;
 
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _set(previousRoute);
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (_isScreen(route)) _set(route);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route == _top) _set(_screenAtOrBelow(previousRoute));
+  }
 
   @override
   void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route == _top) _set(previousRoute);
+    if (route == _top) _set(_screenAtOrBelow(previousRoute));
   }
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    if (oldRoute == _top) _set(newRoute);
+    if (oldRoute == _top && _isScreen(newRoute)) _set(newRoute);
   }
+
+  /// [route] if it is a screen; a popup is never the top screen, so the
+  /// first route is assumed below it (popups close before their screen).
+  Route<dynamic>? _screenAtOrBelow(Route<dynamic>? route) =>
+      _isScreen(route) ? route : null;
 }
 
 class SmartCommunicationApp extends StatelessWidget {
@@ -195,21 +206,24 @@ class _AppFrame extends StatelessWidget {
                 // The bars below keep clear of the system navigation area, so the
                 // screens above them do not need to. Without a bar, the screens
                 // are kept clear of it here (e.g. the last button of a list).
-                // Built from [scaled] so the text size is kept.
-                child: barBelow
-                    ? MediaQuery(
-                        data: scaled.removePadding(removeBottom: true),
-                        child: child,
-                      )
-                    : ColoredBox(
-                        color: Theme.of(context).scaffoldBackgroundColor,
-                        child: SafeArea(
-                          top: false,
-                          left: false,
-                          right: false,
-                          child: child,
-                        ),
-                      ),
+                // Built from [scaled] so the text size is kept. The same
+                // widgets are used either way: changing them would move the
+                // Navigator and rebuild every open screen.
+                child: MediaQuery(
+                  data: barBelow
+                      ? scaled.removePadding(removeBottom: true)
+                      : scaled,
+                  child: ColoredBox(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    child: SafeArea(
+                      top: false,
+                      left: false,
+                      right: false,
+                      bottom: !barBelow,
+                      child: child,
+                    ),
+                  ),
+                ),
               ),
               if (showVoiceBar) VoiceCommandBar(navigatorKey: _navigatorKey),
               const SpeakingBanner(),

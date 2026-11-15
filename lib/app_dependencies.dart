@@ -534,7 +534,11 @@ class AppDependencies {
     final caregiverUserId = user != null && !user.isElderly
         ? user.userId
         : null;
-    caregiverLinkViewModel.attachUser(elderlyUserId, name: user?.name ?? '');
+    caregiverLinkViewModel.attachUser(
+      elderlyUserId,
+      name: user?.name ?? '',
+      phoneNumber: user?.phoneNumber ?? '',
+    );
     caregiverHomeViewModel.attachUser(
       caregiverUserId,
       name: user?.name ?? '',

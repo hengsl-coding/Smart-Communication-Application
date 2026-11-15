@@ -1,4 +1,5 @@
 import '../../service/Auth Service/auth_service.dart';
+import '../Contact Repository/phone_number.dart';
 import 'user_account.dart';
 
 enum AuthError {
@@ -36,6 +37,7 @@ class UserRepository {
     required UserRole role,
     required String email,
     required String password,
+    String phoneNumber = '',
   }) => _guard(() async {
     final account = await authService.signUp(
       email: email,
@@ -43,6 +45,7 @@ class UserRepository {
       profile: {
         'name': name.trim(),
         'age': age,
+        'phoneNumber': PhoneNumber.normalise(phoneNumber) ?? '',
         'role': role.name,
         'createdAt': DateTime.now().toIso8601String(),
         'isActive': true,
@@ -74,15 +77,21 @@ class UserRepository {
     ),
   );
 
-  /// Updates the name and age of the signed-in account (FR5.3).
-  Future<UserAccount> updateDetails({required String name, required int age}) =>
-      _guard(() async {
-        final account = await authService.updateAccount({
-          'name': name.trim(),
-          'age': age,
-        });
-        return UserAccount.fromMap(account);
-      });
+  /// Updates the name, age and (when given) phone number of the signed-in
+  /// account (FR5.3).
+  Future<UserAccount> updateDetails({
+    required String name,
+    required int age,
+    String? phoneNumber,
+  }) => _guard(() async {
+    final account = await authService.updateAccount({
+      'name': name.trim(),
+      'age': age,
+      if (phoneNumber != null)
+        'phoneNumber': PhoneNumber.normalise(phoneNumber) ?? '',
+    });
+    return UserAccount.fromMap(account);
+  });
 
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {

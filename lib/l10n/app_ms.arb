@@ -625,9 +625,6 @@
   "alertMapOutsideBy": "Kira-kira {distance} di luar Zon Selamat",
   "alertMapLegendZone": "Zon Selamat",
   "alertMapLegendCentre": "Pusat (rumah)",
-  "shareMyPhoneTitle": "Kongsi nombor telefon anda?",
-  "shareMyPhoneBody": "{name} boleh menelefon anda daripada aplikasinya. Anda boleh membiarkannya kosong.",
-  "myPhoneLabel": "Nombor telefon anda",
   "callFailed": "Pendail telefon tidak dapat dibuka.",
   "voiceMessageButton": "Rakam mesej suara",
   "dictateButton": "Cakap untuk menaip",
@@ -679,5 +676,6 @@
   "safetySos": "SOS",
   "safetyFalls": "Kemungkinan jatuh",
   "safetyZoneExits": "Keluar Zon Selamat",
-  "wellbeingUpdated": "Dikemas kini {when}"
+  "wellbeingUpdated": "Dikemas kini {when}",
+  "linkRequestCallHint": "{name} boleh menelefon anda di {phone}."
 }

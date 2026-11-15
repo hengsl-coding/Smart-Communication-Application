@@ -1262,16 +1262,6 @@
   },
   "alertMapLegendZone": "Safe Zone",
   "alertMapLegendCentre": "Centre (home)",
-  "shareMyPhoneTitle": "Share your phone number?",
-  "shareMyPhoneBody": "{name} can then call you from their app. You can leave it empty.",
-  "@shareMyPhoneBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "myPhoneLabel": "Your phone number",
   "callFailed": "Could not open the phone dialler.",
   "voiceMessageButton": "Record a voice message",
   "dictateButton": "Speak to type",
@@ -1431,6 +1421,17 @@
   "@wellbeingUpdated": {
     "placeholders": {
       "when": {
+        "type": "String"
+      }
+    }
+  },
+  "linkRequestCallHint": "{name} will be able to call you on {phone}.",
+  "@linkRequestCallHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "phone": {
         "type": "String"
       }
     }

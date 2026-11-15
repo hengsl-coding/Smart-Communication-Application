@@ -2182,17 +2182,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertMapLegendCentre => 'Centre (home)';
 
   @override
-  String get shareMyPhoneTitle => 'Share your phone number?';
-
-  @override
-  String shareMyPhoneBody(String name) {
-    return '$name can then call you from their app. You can leave it empty.';
-  }
-
-  @override
-  String get myPhoneLabel => 'Your phone number';
-
-  @override
   String get callFailed => 'Could not open the phone dialler.';
 
   @override
@@ -2384,5 +2373,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String wellbeingUpdated(String when) {
     return 'Updated $when';
+  }
+
+  @override
+  String linkRequestCallHint(String name, String phone) {
+    return '$name will be able to call you on $phone.';
   }
 }

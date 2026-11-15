@@ -45,6 +45,7 @@ class AuthenticationViewModel extends ChangeNotifier {
     required UserRole role,
     required String email,
     required String password,
+    String phoneNumber = '',
   }) => _run(
     () => _userRepository.register(
       name: name,
@@ -52,6 +53,7 @@ class AuthenticationViewModel extends ChangeNotifier {
       role: role,
       email: email,
       password: password,
+      phoneNumber: phoneNumber,
     ),
   );
 
@@ -60,8 +62,17 @@ class AuthenticationViewModel extends ChangeNotifier {
   // =========================
 
   /// Updates the signed-in user's name and age (FR5.3).
-  Future<bool> updateDetails({required String name, required int age}) =>
-      _run(() => _userRepository.updateDetails(name: name, age: age));
+  Future<bool> updateDetails({
+    required String name,
+    required int age,
+    String? phoneNumber,
+  }) => _run(
+    () => _userRepository.updateDetails(
+      name: name,
+      age: age,
+      phoneNumber: phoneNumber,
+    ),
+  );
 
   /// Sends a password reset link (Forgot Password).
   Future<bool> sendPasswordReset(String email) =>

@@ -10,6 +10,7 @@ class UserAccount {
     required this.role,
     required this.email,
     required this.createdAt,
+    this.phoneNumber = '',
     this.isActive = true,
   });
 
@@ -18,6 +19,11 @@ class UserAccount {
   final int age;
   final UserRole role;
   final String email;
+
+  /// Normalised E.164 number given when registering (empty for older
+  /// accounts). An elderly user's is shared with caregivers they approve,
+  /// so they can call them.
+  final String phoneNumber;
   final DateTime createdAt;
   final bool isActive;
 
@@ -29,6 +35,7 @@ class UserAccount {
     'age': age,
     'role': role.name,
     'email': email,
+    'phoneNumber': phoneNumber,
     'createdAt': createdAt.toIso8601String(),
     'isActive': isActive,
   };
@@ -39,6 +46,7 @@ class UserAccount {
     age: map['age'] as int,
     role: UserRole.values.byName(map['role'] as String),
     email: map['email'] as String,
+    phoneNumber: map['phoneNumber'] as String? ?? '',
     createdAt: DateTime.parse(map['createdAt'] as String),
     isActive: map['isActive'] as bool? ?? true,
   );

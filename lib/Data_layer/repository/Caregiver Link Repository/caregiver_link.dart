@@ -111,6 +111,10 @@ class CaregiverLinkRepository {
     return link;
   }
 
+  /// The elderly user's new phone number, for a link they approved.
+  Future<void> setElderlyPhone(CaregiverLink link, String elderlyPhone) =>
+      _save(link.copyWith(elderlyPhone: elderlyPhone));
+
   /// The elderly user approves a pending request (FR4.14); the caregiver is
   /// their trusted contact [trustedContactId] from now on. [elderlyPhone]
   /// (normalised, or empty) lets the caregiver call them.

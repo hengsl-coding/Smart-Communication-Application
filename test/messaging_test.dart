@@ -59,12 +59,18 @@ class _Phone {
       audioRecorderExternal: recorder,
       audioPlayerExternal: player,
       firebaseExternal: FirebaseExternal(auth: auth, firestore: firestore),
+      wellbeingPublishDelay: Duration.zero,
     );
     // As AppDependencies.initialise() does on a real phone.
     await app.notificationService.initialise();
   }
 
-  Future<void> register(String name, String email, UserRole role) async {
+  Future<void> register(
+    String name,
+    String email,
+    UserRole role, {
+    String phone = '',
+  }) async {
     expect(
       await app.authViewModel.register(
         name: name,
@@ -72,6 +78,7 @@ class _Phone {
         role: role,
         email: email,
         password: 'secret1',
+        phoneNumber: phone,
       ),
       isTrue,
     );
@@ -384,6 +391,76 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ScamCheckView), findsOneWidget);
       expect(elderly.app.scamCheckViewModel.result?.riskLevel.name, 'high');
+      await elderly.app.authViewModel.logout();
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('Approving a caregiver request', () {
+    testWidgets('approve on the card: saved number and sharing, no crash', (
+      tester,
+    ) async {
+      late _Phone elderly;
+      await tester.runAsync(() async {
+        SharedPreferences.setMockInitialValues({'preferred_language': 'en'});
+        elderly = _Phone(firestore);
+        await elderly.start();
+        await elderly.register(
+          'Ah Kow',
+          'ahkow@example.com',
+          UserRole.elderly,
+          phone: '012-777 8888',
+        );
+        await (elderly.app.createContactFormViewModel(
+                elderlyUserId: elderly.uid,
+                isInitialSetup: true,
+              )
+              ..name = 'Mei Ling'
+              ..phone = '0123456789'
+              ..setRelationship('Daughter')
+              ..setPrimary(true))
+            .save();
+        await elderly.app.safeZoneViewModel.markSetupOffered();
+        final caregiver = _Phone(firestore);
+        await caregiver.start();
+        await caregiver.register(
+          'Mei Ling',
+          'meiling@example.com',
+          UserRole.caregiver,
+        );
+        await caregiver.app.caregiverHomeViewModel.requestLink(
+          elderlyEmail: 'ahkow@example.com',
+          phone: '0123456789',
+          relationship: 'Daughter',
+        );
+        await settle();
+        await elderly.app.authViewModel.restoreSession();
+      });
+      await tester.pumpWidget(SmartCommunicationApp(dependencies: elderly.app));
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+
+      // The request card: no typing, the number comes from the account.
+      expect(find.textContaining('+60127778888'), findsOneWidget);
+      await tester.ensureVisible(find.byType(Switch).first);
+      await tester.tap(find.byType(Switch).first);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Approve'));
+      await tester.tap(find.text('Approve'));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('Mei Ling'), findsWidgets);
+      final link = elderly.app.caregiverLinkViewModel.links.single;
+      expect(link.isAccepted, isTrue);
+      expect(link.elderlyPhone, '+60127778888');
+      expect(link.wellbeingSharingEnabled, isTrue);
       await elderly.app.authViewModel.logout();
       await tester.pumpAndSettle();
     });
