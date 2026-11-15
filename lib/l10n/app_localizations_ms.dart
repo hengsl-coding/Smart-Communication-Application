@@ -1368,7 +1368,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get highContrastHint => 'Warna lebih kuat dan teks lebih gelap';
 
   @override
-  String get chatbotSettingsTitle => 'Sembang kesejahteraan';
+  String get chatbotSettingsTitle => 'Pembantu AI';
 
   @override
   String get chatbotAloudSwitch => 'Bacakan balasan sembang';
@@ -1524,26 +1524,26 @@ class AppLocalizationsMs extends AppLocalizations {
   String get noSpeechDetected => 'Tiada pertuturan dikesan. Sila cuba lagi.';
 
   @override
-  String get chatbotTitle => 'Sembang kesejahteraan';
+  String get chatbotTitle => 'Pembantu AI';
 
   @override
   String get chatbotFab => 'Sembang dengan saya';
 
   @override
   String get chatbotDisclaimer =>
-      'Sembang mesra tentang perasaan anda. Ia bukan doktor dan tidak membuat panggilan atau peringatan; untuk itu, kembali dan gunakan \"Tekan untuk bercakap\". Dalam kecemasan, tekan SOS atau telefon 999.';
+      'Ceritakan perasaan anda, atau minta saya buat sesuatu, seperti menelefon keluarga atau menetapkan peringatan. Saya sentiasa bertanya dahulu. Saya bukan doktor. Dalam kecemasan, tekan SOS atau telefon 999.';
 
   @override
   String get chatbotGreeting =>
-      'Hai! Saya di sini untuk berbual. Bagaimana perasaan anda hari ini?';
+      'Hai! Saya di sini untuk berbual atau membantu. Bagaimana perasaan anda hari ini?';
 
   @override
   String chatbotGreetingNamed(String name) {
-    return 'Hai $name! Saya di sini untuk berbual. Bagaimana perasaan anda hari ini?';
+    return 'Hai $name! Saya di sini untuk berbual atau membantu. Bagaimana perasaan anda hari ini?';
   }
 
   @override
-  String get chatbotHint => 'Taip perasaan anda…';
+  String get chatbotHint => 'Taip mesej…';
 
   @override
   String get chatbotQuickLonely => 'Saya rasa sunyi';
@@ -1968,7 +1968,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get homeSafeZoneNotSet => 'Tetapkan Zon Selamat anda';
 
   @override
-  String get wellbeingChatLabel => 'Sembang Kesejahteraan';
+  String get wellbeingChatLabel => 'Pembantu AI';
 
   @override
   String get appTagline => 'Sokongan komunikasi dan keselamatan';
@@ -1986,7 +1986,8 @@ class AppLocalizationsMs extends AppLocalizations {
   String get detailSizeLabel => 'Saiz kawasan';
 
   @override
-  String get chatbotSubtitle => 'Untuk berbual. Ia tidak membuat tugas.';
+  String get chatbotSubtitle =>
+      'Berbual, atau minta saya telefon, ingatkan atau semak';
 
   @override
   String get youSaidLabel => 'Anda berkata';
@@ -2169,7 +2170,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get tapToSpeakSubtitle => 'Minta saya buat tugas';
 
   @override
-  String get wellbeingChatSubtitle => 'Untuk berbual';
+  String get wellbeingChatSubtitle => 'Berbual, atau minta saya buat sesuatu';
 
   @override
   String get chatbotSpeakTooltip => 'Sebut mesej anda';
@@ -2383,4 +2384,73 @@ class AppLocalizationsMs extends AppLocalizations {
   String linkRequestCallHint(String name, String phone) {
     return '$name boleh menelefon anda di $phone.';
   }
+
+  @override
+  String confirmCall(String name) {
+    return 'Telefon $name?';
+  }
+
+  @override
+  String get confirmCallSomeone => 'Telefon salah seorang kenalan anda?';
+
+  @override
+  String get confirmCreateReminder => 'Cipta peringatan?';
+
+  @override
+  String confirmCreateReminderTitled(String title) {
+    return 'Cipta peringatan: $title?';
+  }
+
+  @override
+  String get confirmReadReminder => 'Baca peringatan seterusnya?';
+
+  @override
+  String get confirmOpenReminders => 'Buka peringatan anda?';
+
+  @override
+  String get confirmOpenContacts => 'Buka kenalan anda?';
+
+  @override
+  String get confirmReadContactName => 'Baca nama kenalan dengan kuat?';
+
+  @override
+  String get confirmEmergency =>
+      'Mulakan SOS kecemasan? Kenalan kecemasan anda akan dimaklumkan.';
+
+  @override
+  String get confirmCheckSafeZone =>
+      'Semak sama ada anda berada dalam Zon Selamat?';
+
+  @override
+  String get confirmOpenSafeZone => 'Buka Zon Selamat anda?';
+
+  @override
+  String get confirmSpeechRate => 'Tukar kelajuan saya bercakap?';
+
+  @override
+  String get confirmReadMessage => 'Baca mesej dengan kuat?';
+
+  @override
+  String get confirmReadNotification => 'Baca pemberitahuan dengan kuat?';
+
+  @override
+  String get confirmStopSpeaking => 'Berhenti bercakap?';
+
+  @override
+  String get confirmReplay => 'Ulang sekali lagi?';
+
+  @override
+  String get confirmScamCheck => 'Buka semakan penipuan?';
+
+  @override
+  String get confirmProfile => 'Buka tetapan profil anda?';
+
+  @override
+  String get confirmDoIt => 'Lakukan sekarang?';
+
+  @override
+  String get confirmYesButton => 'Ya';
+
+  @override
+  String get commandCancelledInChat => 'Baik, saya tidak melakukannya.';
 }

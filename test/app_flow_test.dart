@@ -297,53 +297,64 @@ void main() {
     await signOut(tester);
   });
 
-  testWidgets('voice commands: call, prefilled reminder, confirmed emergency', (
+  testWidgets('AI Assistant: tasks ask first, then call, remind and SOS', (
     tester,
   ) async {
     await pumpApp(tester);
     await registerElderlyWithContact(tester);
 
-    // On the home screen the persistent "Tap to speak" pill is its own
-    // accessible button and opens the voice assistant.
+    // One assistant button on the home screen, its own accessible button.
+    expect(find.text('Tap to speak'), findsNothing);
     final semantics = tester.ensureSemantics();
     expect(
-      tester.getSemantics(find.text('Tap to speak')),
-      isSemantics(label: 'Tap to speak', isButton: true, hasTapAction: true),
+      tester.getSemantics(find.text('AI Assistant')),
+      isSemantics(label: 'AI Assistant', isButton: true, hasTapAction: true),
     );
     semantics.dispose();
-    await tester.tap(find.text('Tap to speak'));
+    await tester.tap(find.text('AI Assistant'));
     await tester.pumpAndSettle();
-    expect(find.text('Voice assistant'), findsOneWidget);
 
-    await tapInForm(tester, 'Call my daughter');
+    Future<void> say(String text) async {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pumpAndSettle();
+    }
+
+    // A task waits for Yes; Cancel does nothing.
+    await say('Call my daughter');
+    expect(find.text('Call Mei Ling?'), findsOneWidget);
+    expect(dialler.dialled, isEmpty);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Okay, I did not do it.'), findsOneWidget);
+    expect(dialler.dialled, isEmpty);
+
+    await say('Call my daughter');
+    await tester.tap(find.text('Yes'));
+    await tester.pumpAndSettle();
     expect(find.text('Calling Mei Ling.'), findsOneWidget);
     expect(dialler.dialled, ['+60123456789']);
 
     // CREATE_REMINDER opens the reminder form prefilled, unsaved.
-    await tapInForm(tester, 'Remind me to take my medicine at 8 pm');
+    await say('Remind me to take my medicine at 8 pm');
+    await tester.tap(find.text('Yes'));
+    await tester.pumpAndSettle();
     expect(find.text('Take my medicine'), findsOneWidget);
-    expect(find.text('Voice assistant'), findsNothing);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    // TRIGGER_EMERGENCY asks before doing anything.
-    await tester.tap(find.text('Tap to speak'));
-    await tester.pumpAndSettle();
-    await tapInForm(tester, 'Help me');
-    expect(
-      find.text('Do you want to start the emergency response? Tap Yes or No.'),
-      findsOneWidget,
-    );
+    // TRIGGER_EMERGENCY: the chat's Yes is the confirmation.
+    await say('Help me');
+    expect(find.textContaining('Start an emergency SOS?'), findsOneWidget);
     expect(dependencies.emergencyViewModel.event, isNull);
-    await tapInForm(tester, 'Yes, get help');
-    expect(find.text('Emergency response activated.'), findsOneWidget);
+    await tester.tap(find.text('Yes'));
+    await tester.pumpAndSettle();
     expect(
       dependencies.emergencyViewModel.event!.triggerSource,
       'voice_command',
     );
 
     await tapInForm(tester, 'I am safe now');
-    expect(find.byType(ElderlyHomeView), findsOneWidget);
     await signOut(tester);
   });
 

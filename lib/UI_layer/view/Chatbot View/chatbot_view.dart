@@ -3,33 +3,31 @@ import 'package:provider/provider.dart';
 
 import '../../../app_theme.dart';
 import '../../../l10n/l10n_extensions.dart';
+import '../../../Data_layer/repository/Command Repository/action_result.dart';
+import '../../viewmodel/Assistant ViewModel/assistant_viewmodel.dart';
 import '../../viewmodel/Chatbot ViewModel/chatbot_viewmodel.dart';
 import '../../viewmodel/Speech Input ViewModel/speech_input_viewmodel.dart';
 import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Speech Input View/speech_input_panel.dart';
+import 'command_destination.dart';
 
-/// Opens the well-being chat; [opening] is what the user told the voice
-/// assistant (answered straight away when it expresses a feeling).
+/// Opens the AI Assistant; [opening] is sent straight away, as if the user
+/// had typed it (e.g. a "Try saying" tip).
 Future<void> openChatbotView(NavigatorState navigator, {String? opening}) =>
     navigator.push(
       MaterialPageRoute<void>(builder: (_) => ChatbotView(opening: opening)),
     );
 
-/// Well-being chat (Heng Siang Lun, UC-03, Figure 4.5.7): large message
-/// bubbles, typed or spoken messages, quick replies, and the safeguards
-/// (call a trusted contact, support lines, SOS) under replies that need
-/// them.
+/// The AI Assistant: the well-being chat (Heng Siang Lun, UC-03, Figure
+/// 4.5.7) that also takes tasks. Large bubbles, typed or spoken messages,
+/// quick replies, the chatbot's safeguards (call a trusted contact, support
+/// lines, SOS), and for a task a card asking to confirm it before it runs.
 class ChatbotView extends StatefulWidget {
   const ChatbotView({super.key, this.opening});
 
   final String? opening;
-
-  /// Whether the chat is the top screen: the app-wide "Tap to speak" bar is
-  /// hidden there, so its command microphone is not shown next to the
-  /// chat's own one (Module 2 commands and Module 3 chat stay apart).
-  static final ValueNotifier<bool> isOnTop = ValueNotifier(false);
 
   @override
   State<ChatbotView> createState() => _ChatbotViewState();
@@ -45,7 +43,7 @@ class _ChatbotViewState extends State<ChatbotView> {
     final opening = widget.opening;
     if (opening != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.read<ChatbotViewModel>().open(opening: opening);
+        if (mounted) _send(opening);
       });
     }
   }
@@ -53,9 +51,6 @@ class _ChatbotViewState extends State<ChatbotView> {
   @override
   void dispose() {
     _controller.dispose();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => ChatbotView.isOnTop.value = false,
-    );
     super.dispose();
   }
 
@@ -66,12 +61,31 @@ class _ChatbotViewState extends State<ChatbotView> {
       return;
     }
     _controller.clear();
-    context.read<ChatbotViewModel>().send(text);
+    context.read<AssistantViewModel>().send(text);
+  }
+
+  Future<void> _confirm(AssistantViewModel assistant, CommandTurn turn) async {
+    final destination = await assistant.confirm(turn);
+    if (destination != null && mounted) {
+      openCommandDestination(context, destination);
+    }
+  }
+
+  Future<void> _choose(
+    AssistantViewModel assistant,
+    CommandTurn turn,
+    int index,
+  ) async {
+    final destination = await assistant.choose(turn, index);
+    if (destination != null && mounted) {
+      openCommandDestination(context, destination);
+    }
   }
 
   Future<void> _confirmClear() async {
     final l10n = context.l10n;
     final chatbot = context.read<ChatbotViewModel>();
+    final assistant = context.read<AssistantViewModel>();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -89,13 +103,17 @@ class _ChatbotViewState extends State<ChatbotView> {
         ],
       ),
     );
-    if (confirmed == true) await chatbot.clearHistory();
+    if (confirmed == true) {
+      assistant.clearTurns();
+      await chatbot.clearHistory();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final chatbot = context.watch<ChatbotViewModel>();
+    final assistant = context.watch<AssistantViewModel>();
     final speech = context.watch<SpeechInputViewModel>();
     final messages = chatbot.messages;
     final name =
@@ -109,18 +127,43 @@ class _ChatbotViewState extends State<ChatbotView> {
       l10n.chatbotQuickWorried,
       l10n.chatbotQuickHappy,
       l10n.chatbotQuickDay,
+      // Tasks work here too.
+      l10n.exampleCallDaughter,
+      l10n.exampleNextReminder,
     ];
     // Only retry messages: "recognised" is clear from the new bubble.
     final speechMessage = speech.failure == null
         ? null
         : SpeechInputPanel.messageFor(l10n, speech);
 
-    final onTop = ModalRoute.of(context)?.isCurrent ?? false;
-    if (ChatbotView.isOnTop.value != onTop) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) ChatbotView.isOnTop.value = onTop;
-      });
-    }
+    // Chat replies and tasks, oldest first.
+    final latest = messages.isEmpty ? null : messages.last;
+    final timeline = <(DateTime, Widget)>[
+      for (final record in messages)
+        (
+          record.createdAt,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Bubble(text: record.userMessage, fromUser: true),
+              _Bubble(text: record.reply.text, fromUser: false),
+              // Safeguards stay under the latest reply only.
+              if (record == latest) _Safeguards(record.reply),
+            ],
+          ),
+        ),
+      for (final turn in assistant.turns)
+        (
+          turn.at,
+          _CommandCard(
+            turn: turn,
+            busy: assistant.isBusy,
+            onConfirm: () => _confirm(assistant, turn),
+            onCancel: () => assistant.cancel(turn),
+            onChoice: (index) => _choose(assistant, turn, index),
+          ),
+        ),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
 
     // Newest at the bottom: the list is reversed so it starts there.
     final items = <Widget>[
@@ -147,7 +190,7 @@ class _ChatbotViewState extends State<ChatbotView> {
       ),
       const SizedBox(height: 8),
       _Bubble(text: greeting, fromUser: false),
-      if (messages.isEmpty) ...[
+      if (messages.isEmpty && assistant.turns.isEmpty) ...[
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -161,19 +204,14 @@ class _ChatbotViewState extends State<ChatbotView> {
                   foregroundColor: const Color(0xFF7A3E00),
                   side: const BorderSide(color: AppTheme.orange, width: 2),
                 ),
-                onPressed: chatbot.isBusy ? null : () => _send(reply),
+                onPressed: assistant.isBusy ? null : () => _send(reply),
                 child: Text(reply),
               ),
           ],
         ),
       ],
-      for (final (index, record) in messages.indexed) ...[
-        _Bubble(text: record.userMessage, fromUser: true),
-        _Bubble(text: record.reply.text, fromUser: false),
-        // Safeguards stay under the latest reply only.
-        if (index == messages.length - 1) _Safeguards(record.reply),
-      ],
-      if (chatbot.isBusy)
+      for (final (_, item) in timeline) item,
+      if (assistant.isBusy)
         const Padding(
           padding: EdgeInsets.all(8),
           child: LinearProgressIndicator(),
@@ -181,7 +219,6 @@ class _ChatbotViewState extends State<ChatbotView> {
     ].reversed.toList();
 
     return Scaffold(
-      // Design: orange header, so it is not mistaken for voice commands.
       appBar: AppBar(
         backgroundColor: AppTheme.orangeDark,
         title: Column(
@@ -425,6 +462,138 @@ class _Safeguards extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// A task in the chat: what was asked, "Call Mei Ling?" with Yes / Cancel,
+/// then what happened (or the choices when several matched).
+class _CommandCard extends StatelessWidget {
+  const _CommandCard({
+    required this.turn,
+    required this.busy,
+    required this.onConfirm,
+    required this.onCancel,
+    required this.onChoice,
+  });
+
+  final CommandTurn turn;
+  final bool busy;
+  final VoidCallback onConfirm;
+  final VoidCallback onCancel;
+  final void Function(int index) onChoice;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final result = turn.result;
+    final (icon, colour, text) = switch (turn.state) {
+      CommandTurnState.waiting || CommandTurnState.running => (
+        Icons.task_alt_rounded,
+        AppTheme.navy,
+        context.read<AssistantViewModel>().questionFor(turn),
+      ),
+      CommandTurnState.cancelled => (
+        Icons.cancel_rounded,
+        AppTheme.mutedText,
+        l10n.commandCancelledInChat,
+      ),
+      CommandTurnState.done => switch (result?.status) {
+        ActionStatus.success => (
+          Icons.check_circle_rounded,
+          AppTheme.safeGreen,
+          result!.message,
+        ),
+        ActionStatus.clarification => (
+          Icons.help_rounded,
+          AppTheme.navy,
+          result!.message,
+        ),
+        ActionStatus.cancelled => (
+          Icons.cancel_rounded,
+          AppTheme.mutedText,
+          result!.message,
+        ),
+        _ => (Icons.error_rounded, AppTheme.sosRed, result?.message ?? ''),
+      },
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Bubble(text: turn.command.utterance, fromUser: true),
+        Container(
+          margin: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: AppTheme.border, width: 1.5),
+            borderRadius: BorderRadius.circular(AppTheme.radius),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(icon, color: colour, size: 30),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        text,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(color: AppTheme.navy),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (turn.state == CommandTurnState.waiting) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(56),
+                        ),
+                        onPressed: onCancel,
+                        child: Text(l10n.cancelButton),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(56),
+                        ),
+                        onPressed: busy ? null : onConfirm,
+                        child: Text(l10n.confirmYesButton),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              if (turn.state == CommandTurnState.running)
+                const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: LinearProgressIndicator(),
+                ),
+              for (final (index, option) in turn.options.indexed) ...[
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
+                  onPressed: busy ? null : () => onChoice(index),
+                  child: Text(option),
+                ),
+              ],
+            ],
+          ),
+        ),
       ],
     );
   }

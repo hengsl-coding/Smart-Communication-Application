@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app_theme.dart';
 import '../../../l10n/l10n_extensions.dart';
-import '../Voice Command View/voice_command_view.dart';
+import '../Chatbot View/chatbot_view.dart';
 
 /// "Try saying" card (design: indigo card with a navy microphone) that
 /// teaches the voice command for the screen it is on. Tapping it runs the
@@ -25,7 +25,7 @@ class VoiceTipCard extends StatelessWidget {
         borderRadius: radius,
         child: InkWell(
           borderRadius: radius,
-          onTap: () => openVoiceCommandView(Navigator.of(context), say: phrase),
+          onTap: () => openChatbotView(Navigator.of(context), opening: phrase),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(

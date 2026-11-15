@@ -1367,7 +1367,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get highContrastHint => 'Stronger colours and darker text';
 
   @override
-  String get chatbotSettingsTitle => 'Well-being chat';
+  String get chatbotSettingsTitle => 'AI Assistant';
 
   @override
   String get chatbotAloudSwitch => 'Read chat replies aloud';
@@ -1523,26 +1523,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSpeechDetected => 'No speech was detected. Please try again.';
 
   @override
-  String get chatbotTitle => 'Well-being chat';
+  String get chatbotTitle => 'AI Assistant';
 
   @override
   String get chatbotFab => 'Chat with me';
 
   @override
   String get chatbotDisclaimer =>
-      'A friendly chat to talk about how you feel. It is not a doctor and it does not make calls or set reminders; for that, go back and use \"Tap to speak\". In an emergency, press SOS or call 999.';
+      'Talk about how you feel, or ask me to do something, such as calling your family or setting a reminder. I always ask before doing it. I am not a doctor. In an emergency, press SOS or call 999.';
 
   @override
   String get chatbotGreeting =>
-      'Hello! I\'m here to chat. How are you feeling today?';
+      'Hello! I\'m here to chat or help. How are you feeling today?';
 
   @override
   String chatbotGreetingNamed(String name) {
-    return 'Hello $name! I\'m here to chat. How are you feeling today?';
+    return 'Hello $name! I\'m here to chat or help. How are you feeling today?';
   }
 
   @override
-  String get chatbotHint => 'Type how you feel…';
+  String get chatbotHint => 'Type a message…';
 
   @override
   String get chatbotQuickLonely => 'I feel lonely';
@@ -1959,7 +1959,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSafeZoneNotSet => 'Set up your Safe Zone';
 
   @override
-  String get wellbeingChatLabel => 'Well-being Chat';
+  String get wellbeingChatLabel => 'AI Assistant';
 
   @override
   String get appTagline => 'Communication and safety support';
@@ -1977,7 +1977,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailSizeLabel => 'Area size';
 
   @override
-  String get chatbotSubtitle => 'Just to talk. It does not do tasks.';
+  String get chatbotSubtitle => 'Talk, or ask me to call, remind or check';
 
   @override
   String get youSaidLabel => 'You said';
@@ -2160,7 +2160,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tapToSpeakSubtitle => 'Ask me to do a task';
 
   @override
-  String get wellbeingChatSubtitle => 'Just to talk';
+  String get wellbeingChatSubtitle => 'Talk, or ask me to do something';
 
   @override
   String get chatbotSpeakTooltip => 'Say your message';
@@ -2379,4 +2379,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String linkRequestCallHint(String name, String phone) {
     return '$name will be able to call you on $phone.';
   }
+
+  @override
+  String confirmCall(String name) {
+    return 'Call $name?';
+  }
+
+  @override
+  String get confirmCallSomeone => 'Call one of your contacts?';
+
+  @override
+  String get confirmCreateReminder => 'Create a reminder?';
+
+  @override
+  String confirmCreateReminderTitled(String title) {
+    return 'Create a reminder: $title?';
+  }
+
+  @override
+  String get confirmReadReminder => 'Read your next reminder?';
+
+  @override
+  String get confirmOpenReminders => 'Open your reminders?';
+
+  @override
+  String get confirmOpenContacts => 'Open your contacts?';
+
+  @override
+  String get confirmReadContactName => 'Read the contact\'s name aloud?';
+
+  @override
+  String get confirmEmergency =>
+      'Start an emergency SOS? Your emergency contacts will be alerted.';
+
+  @override
+  String get confirmCheckSafeZone => 'Check whether you are in your Safe Zone?';
+
+  @override
+  String get confirmOpenSafeZone => 'Open your Safe Zone?';
+
+  @override
+  String get confirmSpeechRate => 'Change how fast I speak?';
+
+  @override
+  String get confirmReadMessage => 'Read the message aloud?';
+
+  @override
+  String get confirmReadNotification => 'Read your notification aloud?';
+
+  @override
+  String get confirmStopSpeaking => 'Stop speaking?';
+
+  @override
+  String get confirmReplay => 'Say it again?';
+
+  @override
+  String get confirmScamCheck => 'Open the scam check?';
+
+  @override
+  String get confirmProfile => 'Open your profile settings?';
+
+  @override
+  String get confirmDoIt => 'Do this now?';
+
+  @override
+  String get confirmYesButton => 'Yes';
+
+  @override
+  String get commandCancelledInChat => 'Okay, I did not do it.';
 }

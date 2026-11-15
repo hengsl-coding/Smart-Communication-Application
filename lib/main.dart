@@ -19,15 +19,12 @@ import 'UI_layer/view/Language Selection View/language_selection_view.dart';
 import 'UI_layer/view/Authentication Login View/login_view.dart';
 import 'UI_layer/view/Contact Management View/safety_setup_view.dart';
 import 'UI_layer/view/Home View/elderly_home_view.dart';
-import 'UI_layer/view/Chatbot View/chatbot_view.dart';
-import 'UI_layer/view/Voice Command View/voice_command_view.dart';
 import 'UI_layer/view/Shared Widgets/live_island.dart';
 import 'UI_layer/view/Messaging View/conversation_view.dart';
 import 'UI_layer/viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import 'UI_layer/view/Home View/caregiver_home_view.dart';
 import 'UI_layer/view/Safe Zone View/safe_zone_intro_view.dart';
 import 'UI_layer/view/Voice Assistance View/speaking_banner.dart';
-import 'UI_layer/view/Voice Command View/voice_command_bar.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,56 +41,6 @@ Future<void> main() async {
 AppLifecycleListener? _lifecycle;
 
 final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
-
-/// The route on top of the navigator, so the app frame knows whether the
-/// elderly home (which has its own "Tap to speak" pill) is showing. It
-/// follows the actual top route instead of counting pushes and pops, which
-/// could drift and leave two "Tap to speak" buttons on the home screen.
-final _TopRoute _topRoute = _TopRoute();
-
-class _TopRoute extends NavigatorObserver {
-  /// Whether the navigator's first route is on top (nothing pushed over it).
-  final ValueNotifier<bool> firstOnTop = ValueNotifier(true);
-  Route<dynamic>? _top;
-
-  // Routes change while the navigator builds, so listeners are told after
-  // the frame, when Route.isFirst is settled too.
-  void _set(Route<dynamic>? top) {
-    _top = top;
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => firstOnTop.value = _top?.isFirst ?? true,
-    );
-  }
-
-  // Dialogs and bottom sheets (popup routes) are not screens: the screen
-  // below them stays on top, so the voice bar does not appear over them.
-  static bool _isScreen(Route<dynamic>? route) => route is! PopupRoute;
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (_isScreen(route)) _set(route);
-  }
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route == _top) _set(_screenAtOrBelow(previousRoute));
-  }
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route == _top) _set(_screenAtOrBelow(previousRoute));
-  }
-
-  @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    if (oldRoute == _top && _isScreen(newRoute)) _set(newRoute);
-  }
-
-  /// [route] if it is a screen; a popup is never the top screen, so the
-  /// first route is assumed below it (popups close before their screen).
-  Route<dynamic>? _screenAtOrBelow(Route<dynamic>? route) =>
-      _isScreen(route) ? route : null;
-}
 
 class SmartCommunicationApp extends StatelessWidget {
   final AppDependencies dependencies;
@@ -123,6 +70,7 @@ class SmartCommunicationApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.profilePhotoViewModel),
         ChangeNotifierProvider.value(value: dependencies.speechInputViewModel),
         ChangeNotifierProvider.value(value: dependencies.chatbotViewModel),
+        ChangeNotifierProvider.value(value: dependencies.assistantViewModel),
         ChangeNotifierProvider.value(value: dependencies.scamCheckViewModel),
         ChangeNotifierProvider.value(value: dependencies.messagingViewModel),
         ChangeNotifierProvider.value(
@@ -140,7 +88,6 @@ class SmartCommunicationApp extends StatelessWidget {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           navigatorKey: _navigatorKey,
-          navigatorObservers: [_topRoute],
           home: const AppGate(),
           builder: (context, child) => _AppFrame(child: child!),
         ),
@@ -149,43 +96,17 @@ class SmartCommunicationApp extends StatelessWidget {
   }
 }
 
-/// Places the voice command button and the speaking / voice-unavailable
-/// bar below every screen.
+/// Places the speaking / voice-unavailable bar below every screen and the
+/// live island over them.
 class _AppFrame extends StatelessWidget {
   const _AppFrame({required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([
-      ElderlyHomeView.isShown,
-      VoiceCommandView.isOnTop,
-      ConversationView.isOnTop,
-      ChatbotView.isOnTop,
-      _topRoute.firstOnTop,
-    ]),
-    builder: (context, _) => _build(context),
-  );
-
-  Widget _build(BuildContext context) {
-    final user = context.watch<AuthenticationViewModel>().currentUser;
+  Widget build(BuildContext context) {
     final voice = context.watch<VoiceAssistanceViewModel>();
-    // Hidden while typing so the keyboard and the bar do not compete.
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    // On the elderly home itself, its own pill replaces the bar.
-    final homeOnTop =
-        ElderlyHomeView.isShown.value && _topRoute.firstOnTop.value;
-    final showVoiceBar =
-        user != null &&
-        user.isElderly &&
-        !keyboardOpen &&
-        !homeOnTop &&
-        !VoiceCommandView.isOnTop.value &&
-        !ConversationView.isOnTop.value &&
-        !ChatbotView.isOnTop.value;
-    final barBelow =
-        showVoiceBar || voice.isSpeaking || voice.showUnavailableNotice;
+    final barBelow = voice.isSpeaking || voice.showUnavailableNotice;
 
     // The profile's text size applies on top of the phone's font size.
     final media = MediaQuery.of(context);
@@ -225,7 +146,6 @@ class _AppFrame extends StatelessWidget {
                   ),
                 ),
               ),
-              if (showVoiceBar) VoiceCommandBar(navigatorKey: _navigatorKey),
               const SpeakingBanner(),
             ],
           ),

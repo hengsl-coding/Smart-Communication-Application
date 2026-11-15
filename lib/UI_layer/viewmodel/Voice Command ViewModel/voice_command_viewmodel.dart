@@ -35,6 +35,24 @@ enum CommandDestination {
   profile,
 }
 
+/// A task recognised in the AI Assistant chat, waiting for the user to
+/// confirm it before anything happens.
+class PendingCommand {
+  const PendingCommand({
+    required this.utterance,
+    required this.intent,
+    required this.request,
+  });
+
+  final String utterance;
+  final IntentResult intent;
+  final ActionRequest request;
+
+  /// The action to run, or `null` for one of the assistant's own routes
+  /// (scam check, profile).
+  ActionCode? get action => request.action;
+}
+
 /// The global voice assistant.
 ///
 /// - Intent recognition and command routing (Heng Siang Lun, UC-02): what
@@ -106,6 +124,10 @@ class VoiceCommandViewModel extends ChangeNotifier {
   CommandDestination? _destination;
   ReminderDraft? _reminderDraft;
 
+  /// The user already confirmed in the AI Assistant chat, so an emergency
+  /// does not ask again.
+  bool _confirmedInChat = false;
+
   bool get isBusy => _isBusy;
   String? get lastUtterance => _lastUtterance;
 
@@ -143,6 +165,60 @@ class VoiceCommandViewModel extends ChangeNotifier {
     _lastResult = null;
     _destination = null;
     _clearChoices();
+  }
+
+  /// Recognises what the user wrote or said in the AI Assistant chat.
+  /// Returns the task to confirm, or `null` when it is conversation (no
+  /// command recognised, or a feeling that belongs to the chatbot).
+  Future<PendingCommand?> recognise(String utterance) async {
+    final text = utterance.trim();
+    if (text.isEmpty || _isBusy) return null;
+    final intent = await _intents.recognise(
+      text,
+      userId: _userId(),
+      languageCode: _languageCode(),
+      contactNames: [for (final c in _contacts.contacts) c.name],
+    );
+    if (intent.isUnknown || intent.actionCode == AssistantAction.openChatbot) {
+      return null;
+    }
+    return PendingCommand(
+      utterance: text,
+      intent: intent,
+      request: ActionRequest(
+        requestId: 'cmd-${_nextRequestId++}',
+        actionName: intent.actionCode,
+        parameters: intent.parameters,
+        languageCode: _languageCode(),
+      ),
+    );
+  }
+
+  /// The contact a call or name request means, when exactly one matches
+  /// ("my daughter" → Mei Ling), so the confirmation can name them.
+  String? contactNameFor(PendingCommand command) {
+    final spoken = command.request.parameter(ActionParameter.contactName);
+    if (spoken == null || spoken.trim().isEmpty) return null;
+    final match = _contacts.matchForCall(spoken);
+    return match.outcome == MatchOutcome.single
+        ? match.candidates.single.name
+        : spoken;
+  }
+
+  /// Runs a task the user confirmed in the AI Assistant chat. An emergency
+  /// starts without asking again: the chat's confirmation was the question.
+  Future<ActionResult> runConfirmed(PendingCommand command) async {
+    _lastUtterance = command.utterance;
+    _lastIntent = command.intent;
+    if (AssistantAction.all.contains(command.request.actionName)) {
+      return _routeInAssistant(command.request, command.intent);
+    }
+    _confirmedInChat = true;
+    try {
+      return await execute(command.request);
+    } finally {
+      _confirmedInChat = false;
+    }
   }
 
   /// Sends what the user said to the AI subsystem and executes the
@@ -599,6 +675,14 @@ class VoiceCommandViewModel extends ChangeNotifier {
         request,
         ActionStatus.success,
         l10n.emergencyAlreadyActive,
+      );
+    }
+    if (_confirmedInChat) {
+      await _emergency.triggerVoiceEmergency();
+      return _result(
+        request,
+        ActionStatus.success,
+        l10n.emergencyActivatedMessage,
       );
     }
     final answer = _emergencyAnswer = Completer<bool>();

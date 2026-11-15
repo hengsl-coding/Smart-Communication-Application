@@ -13,7 +13,6 @@ import 'package:smart_communication_app/UI_layer/view/Safe Zone View/safe_zone_v
 import 'package:smart_communication_app/UI_layer/view/Settings View/settings_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Smart Reminder View/reminder_form_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Smart Reminder View/reminder_list_view.dart';
-import 'package:smart_communication_app/UI_layer/view/Voice Command View/voice_command_view.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
 import 'package:smart_communication_app/UI_layer/view/Chatbot View/chatbot_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Scam Check View/scam_check_view.dart';
@@ -108,7 +107,7 @@ void main() {
         ('reminders', const ReminderListView()),
         ('safe zone', SafeZoneView(elderlyUserId: uid)),
         ('fall detection', const FallDetectionView()),
-        ('voice assistant', const VoiceCommandView()),
+        ('AI assistant', const ChatbotView()),
         ('settings', const SettingsView()),
         ('messages', const MessagesView()),
       ]) {

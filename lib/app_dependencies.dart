@@ -35,6 +35,7 @@ import 'Data_layer/service/Dialler Service/dialler.dart';
 import 'Data_layer/service/Map Service/map.dart';
 import 'Data_layer/repository/Wellbeing Repository/wellbeing.dart';
 import 'UI_layer/viewmodel/Wellbeing ViewModel/wellbeing_sharing_viewmodel.dart';
+import 'UI_layer/viewmodel/Assistant ViewModel/assistant_viewmodel.dart';
 import 'Data_layer/service/Picker Service/picker.dart';
 import 'Data_layer/service/Voice Message Service/voice_message.dart';
 import 'Data_layer/service/Notification Service/notification.dart';
@@ -300,6 +301,12 @@ class AppDependencies {
       repliesAloud: () =>
           userProfileViewModel.profile?.chatbotRepliesAloud ?? true,
     );
+    assistantViewModel = AssistantViewModel(
+      chatbot: chatbotViewModel,
+      commands: voiceCommandViewModel,
+      voice: voiceAssistanceViewModel,
+      strings: () => lookupAppLocalizations(languageViewModel.locale),
+    );
     scamCheckViewModel = ScamCheckViewModel(
       repository: ScamDetectionRepository(
         localDatabaseService,
@@ -432,6 +439,9 @@ class AppDependencies {
   late final VoiceMessageService _voiceMessages;
   late final SpeechInputViewModel speechInputViewModel;
   late final ChatbotViewModel chatbotViewModel;
+
+  /// The one assistant: the well-being chat that also takes tasks.
+  late final AssistantViewModel assistantViewModel;
   late final ScamCheckViewModel scamCheckViewModel;
   late final MessagingViewModel messagingViewModel;
   late final TextPreprocessingService textPreprocessingService;

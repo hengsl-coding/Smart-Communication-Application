@@ -2447,7 +2447,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatbotSettingsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Well-being chat'**
+  /// **'AI Assistant'**
   String get chatbotSettingsTitle;
 
   /// No description provided for @chatbotAloudSwitch.
@@ -2735,7 +2735,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatbotTitle.
   ///
   /// In en, this message translates to:
-  /// **'Well-being chat'**
+  /// **'AI Assistant'**
   String get chatbotTitle;
 
   /// No description provided for @chatbotFab.
@@ -2747,25 +2747,25 @@ abstract class AppLocalizations {
   /// No description provided for @chatbotDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'A friendly chat to talk about how you feel. It is not a doctor and it does not make calls or set reminders; for that, go back and use \"Tap to speak\". In an emergency, press SOS or call 999.'**
+  /// **'Talk about how you feel, or ask me to do something, such as calling your family or setting a reminder. I always ask before doing it. I am not a doctor. In an emergency, press SOS or call 999.'**
   String get chatbotDisclaimer;
 
   /// No description provided for @chatbotGreeting.
   ///
   /// In en, this message translates to:
-  /// **'Hello! I\'m here to chat. How are you feeling today?'**
+  /// **'Hello! I\'m here to chat or help. How are you feeling today?'**
   String get chatbotGreeting;
 
   /// No description provided for @chatbotGreetingNamed.
   ///
   /// In en, this message translates to:
-  /// **'Hello {name}! I\'m here to chat. How are you feeling today?'**
+  /// **'Hello {name}! I\'m here to chat or help. How are you feeling today?'**
   String chatbotGreetingNamed(String name);
 
   /// No description provided for @chatbotHint.
   ///
   /// In en, this message translates to:
-  /// **'Type how you feel…'**
+  /// **'Type a message…'**
   String get chatbotHint;
 
   /// No description provided for @chatbotQuickLonely.
@@ -3467,7 +3467,7 @@ abstract class AppLocalizations {
   /// No description provided for @wellbeingChatLabel.
   ///
   /// In en, this message translates to:
-  /// **'Well-being Chat'**
+  /// **'AI Assistant'**
   String get wellbeingChatLabel;
 
   /// No description provided for @appTagline.
@@ -3503,7 +3503,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatbotSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Just to talk. It does not do tasks.'**
+  /// **'Talk, or ask me to call, remind or check'**
   String get chatbotSubtitle;
 
   /// No description provided for @youSaidLabel.
@@ -3815,7 +3815,7 @@ abstract class AppLocalizations {
   /// No description provided for @wellbeingChatSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Just to talk'**
+  /// **'Talk, or ask me to do something'**
   String get wellbeingChatSubtitle;
 
   /// No description provided for @chatbotSpeakTooltip.
@@ -4165,6 +4165,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} will be able to call you on {phone}.'**
   String linkRequestCallHint(String name, String phone);
+
+  /// No description provided for @confirmCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}?'**
+  String confirmCall(String name);
+
+  /// No description provided for @confirmCallSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'Call one of your contacts?'**
+  String get confirmCallSomeone;
+
+  /// No description provided for @confirmCreateReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a reminder?'**
+  String get confirmCreateReminder;
+
+  /// No description provided for @confirmCreateReminderTitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a reminder: {title}?'**
+  String confirmCreateReminderTitled(String title);
+
+  /// No description provided for @confirmReadReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Read your next reminder?'**
+  String get confirmReadReminder;
+
+  /// No description provided for @confirmOpenReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your reminders?'**
+  String get confirmOpenReminders;
+
+  /// No description provided for @confirmOpenContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your contacts?'**
+  String get confirmOpenContacts;
+
+  /// No description provided for @confirmReadContactName.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the contact\'s name aloud?'**
+  String get confirmReadContactName;
+
+  /// No description provided for @confirmEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Start an emergency SOS? Your emergency contacts will be alerted.'**
+  String get confirmEmergency;
+
+  /// No description provided for @confirmCheckSafeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Check whether you are in your Safe Zone?'**
+  String get confirmCheckSafeZone;
+
+  /// No description provided for @confirmOpenSafeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your Safe Zone?'**
+  String get confirmOpenSafeZone;
+
+  /// No description provided for @confirmSpeechRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Change how fast I speak?'**
+  String get confirmSpeechRate;
+
+  /// No description provided for @confirmReadMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the message aloud?'**
+  String get confirmReadMessage;
+
+  /// No description provided for @confirmReadNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Read your notification aloud?'**
+  String get confirmReadNotification;
+
+  /// No description provided for @confirmStopSpeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop speaking?'**
+  String get confirmStopSpeaking;
+
+  /// No description provided for @confirmReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it again?'**
+  String get confirmReplay;
+
+  /// No description provided for @confirmScamCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the scam check?'**
+  String get confirmScamCheck;
+
+  /// No description provided for @confirmProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your profile settings?'**
+  String get confirmProfile;
+
+  /// No description provided for @confirmDoIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Do this now?'**
+  String get confirmDoIt;
+
+  /// No description provided for @confirmYesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get confirmYesButton;
+
+  /// No description provided for @commandCancelledInChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Okay, I did not do it.'**
+  String get commandCancelledInChat;
 }
 
 class _AppLocalizationsDelegate

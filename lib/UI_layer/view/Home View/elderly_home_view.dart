@@ -28,7 +28,6 @@ import '../Smart Reminder View/reminder_alert_view.dart';
 import '../Smart Reminder View/reminder_list_view.dart';
 import '../Smart Reminder View/reminder_text.dart';
 import '../Smart Reminder View/widgets/due_reminder_card.dart';
-import '../Voice Command View/voice_command_view.dart';
 import 'widgets/sos_hold_button.dart';
 
 /// Elderly home (design frame 05): bottom navigation with Chats, Contacts,
@@ -122,33 +121,18 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
       body: Stack(
         children: [
           IndexedStack(index: _tab, children: tabs),
-          // "Tap to speak" on every tab (the global bar is hidden here) and,
-          // on Chats, the well-being chat kept apart from it. One row, so
-          // they share the width instead of overlapping on narrow phones.
+          // The AI Assistant on every tab: one place to talk or ask for a
+          // task.
           Positioned(
-            left: 16,
             right: 16,
             bottom: 12,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Flexible(
-                  flex: 3,
-                  child: _TapToSpeakPill(
-                    onTap: () => openVoiceCommandView(Navigator.of(context)),
-                  ),
-                ),
-                if (_tab == 0) ...[
-                  const SizedBox(width: 12),
-                  Flexible(
-                    flex: 2,
-                    child: _WellbeingChatButton(
-                      onTap: () => openChatbotView(Navigator.of(context)),
-                    ),
-                  ),
-                ],
-              ],
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width - 32,
+              ),
+              child: _AssistantButton(
+                onTap: () => openChatbotView(Navigator.of(context)),
+              ),
             ),
           ),
         ],
@@ -704,9 +688,10 @@ class _ChatTile extends StatelessWidget {
   }
 }
 
-/// Navy "Tap to speak" pill with a teal microphone (design frame 05).
-class _TapToSpeakPill extends StatelessWidget {
-  const _TapToSpeakPill({required this.onTap});
+/// Orange "AI Assistant" button: talk about feelings, or ask for a task
+/// (it asks before doing anything).
+class _AssistantButton extends StatelessWidget {
+  const _AssistantButton({required this.onTap});
 
   final VoidCallback onTap;
 
@@ -715,49 +700,44 @@ class _TapToSpeakPill extends StatelessWidget {
     final l10n = context.l10n;
     return Semantics(
       button: true,
-      label: l10n.tapToSpeak,
-      hint: l10n.tapToSpeakSubtitle,
+      label: l10n.wellbeingChatLabel,
+      hint: l10n.wellbeingChatSubtitle,
       child: Material(
-        color: AppTheme.navy,
+        color: AppTheme.orangeDark,
         elevation: 4,
-        shadowColor: AppTheme.navy.withValues(alpha: 0.4),
+        shadowColor: AppTheme.orange.withValues(alpha: 0.5),
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 20, 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: const BoxDecoration(
-                    color: AppTheme.tealDark,
-                    shape: BoxShape.circle,
+            padding: const EdgeInsets.fromLTRB(8, 8, 22, 8),
+            // Already the label and hint; the InkWell keeps its tap action.
+            child: ExcludeSemantics(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.favorite_rounded,
+                      color: AppTheme.orangeDark,
+                      size: 28,
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.mic_rounded,
-                    color: Colors.white,
-                    size: 26,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                // Command mode (Module 2): the second line says it does tasks,
-                // unlike the well-being chat beside it.
-                // The texts are already the button label and hint; leaving
-                // them out keeps the InkWell tap action on the button.
-                Flexible(
-                  child: ExcludeSemantics(
+                  const SizedBox(width: 12),
+                  Flexible(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          l10n.tapToSpeak,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                          l10n.wellbeingChatLabel,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -765,77 +745,16 @@ class _TapToSpeakPill extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          l10n.tapToSpeakSubtitle,
+                          l10n.wellbeingChatSubtitle,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Color(0xFFCFE3EA),
+                            color: Color(0xFFFFE6CC),
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Orange "Well-being Chat" button (design frame 05).
-class _WellbeingChatButton extends StatelessWidget {
-  const _WellbeingChatButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: context.l10n.wellbeingChatLabel,
-      hint: context.l10n.wellbeingChatSubtitle,
-      child: Material(
-        color: AppTheme.orangeDark,
-        elevation: 4,
-        shadowColor: AppTheme.orange.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(AppTheme.radius),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppTheme.radius),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            // Already the label and hint; the InkWell keeps its tap action.
-            child: ExcludeSemantics(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.favorite_rounded,
-                    color: Colors.white,
-                    size: 28,
-                  ),
-                  Text(
-                    context.l10n.wellbeingChatLabel,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  // Conversation mode (Module 3): talks, never does tasks.
-                  Text(
-                    context.l10n.wellbeingChatSubtitle,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Color(0xFFFFE6CC),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],

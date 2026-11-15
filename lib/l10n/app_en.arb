@@ -865,7 +865,7 @@
   "textSizeExtraLarge": "Extra large",
   "highContrastSwitch": "High contrast",
   "highContrastHint": "Stronger colours and darker text",
-  "chatbotSettingsTitle": "Well-being chat",
+  "chatbotSettingsTitle": "AI Assistant",
   "chatbotAloudSwitch": "Read chat replies aloud",
   "scamSettingsTitle": "Scam warnings",
   "scamAloudSwitch": "Speak scam warnings aloud",
@@ -920,12 +920,12 @@
   "micCaptureFailed": "Unable to capture voice input. Please check your microphone and try again.",
   "speechUnavailable": "Speech recognition is currently unavailable. Please try again later.",
   "noSpeechDetected": "No speech was detected. Please try again.",
-  "chatbotTitle": "Well-being chat",
+  "chatbotTitle": "AI Assistant",
   "chatbotFab": "Chat with me",
-  "chatbotDisclaimer": "A friendly chat to talk about how you feel. It is not a doctor and it does not make calls or set reminders; for that, go back and use \"Tap to speak\". In an emergency, press SOS or call 999.",
-  "chatbotGreeting": "Hello! I'm here to chat. How are you feeling today?",
-  "chatbotGreetingNamed": "Hello {name}! I'm here to chat. How are you feeling today?",
-  "chatbotHint": "Type how you feel…",
+  "chatbotDisclaimer": "Talk about how you feel, or ask me to do something, such as calling your family or setting a reminder. I always ask before doing it. I am not a doctor. In an emergency, press SOS or call 999.",
+  "chatbotGreeting": "Hello! I'm here to chat or help. How are you feeling today?",
+  "chatbotGreetingNamed": "Hello {name}! I'm here to chat or help. How are you feeling today?",
+  "chatbotHint": "Type a message…",
   "chatbotQuickLonely": "I feel lonely",
   "chatbotQuickWorried": "I am worried",
   "chatbotQuickHappy": "I feel happy today",
@@ -1128,13 +1128,13 @@
   "greetingAfternoon": "Good afternoon,",
   "greetingEvening": "Good evening,",
   "homeSafeZoneNotSet": "Set up your Safe Zone",
-  "wellbeingChatLabel": "Well-being Chat",
+  "wellbeingChatLabel": "AI Assistant",
   "appTagline": "Communication and safety support",
   "distanceLabel": "Distance",
   "lastCheckedLabel": "Last checked",
   "detailPlaceLabel": "Place",
   "detailSizeLabel": "Area size",
-  "chatbotSubtitle": "Just to talk. It does not do tasks.",
+  "chatbotSubtitle": "Talk, or ask me to call, remind or check",
   "youSaidLabel": "You said",
   "profileSettingsTitle": "Profile & settings",
   "alertDetailTitle": "Safety alert",
@@ -1242,7 +1242,7 @@
   "pickedFromPhoneContacts": "Name and number filled in. Please choose the relationship.",
   "pickFromPhoneContactsFailed": "Could not open your phone contacts. Please type the details.",
   "tapToSpeakSubtitle": "Ask me to do a task",
-  "wellbeingChatSubtitle": "Just to talk",
+  "wellbeingChatSubtitle": "Talk, or ask me to do something",
   "chatbotSpeakTooltip": "Say your message",
   "alertMapTitle": "Where {name} was",
   "@alertMapTitle": {
@@ -1432,6 +1432,41 @@
         "type": "String"
       },
       "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmCall": "Call {name}?",
+  "confirmCallSomeone": "Call one of your contacts?",
+  "confirmCreateReminder": "Create a reminder?",
+  "confirmCreateReminderTitled": "Create a reminder: {title}?",
+  "confirmReadReminder": "Read your next reminder?",
+  "confirmOpenReminders": "Open your reminders?",
+  "confirmOpenContacts": "Open your contacts?",
+  "confirmReadContactName": "Read the contact's name aloud?",
+  "confirmEmergency": "Start an emergency SOS? Your emergency contacts will be alerted.",
+  "confirmCheckSafeZone": "Check whether you are in your Safe Zone?",
+  "confirmOpenSafeZone": "Open your Safe Zone?",
+  "confirmSpeechRate": "Change how fast I speak?",
+  "confirmReadMessage": "Read the message aloud?",
+  "confirmReadNotification": "Read your notification aloud?",
+  "confirmStopSpeaking": "Stop speaking?",
+  "confirmReplay": "Say it again?",
+  "confirmScamCheck": "Open the scam check?",
+  "confirmProfile": "Open your profile settings?",
+  "confirmDoIt": "Do this now?",
+  "confirmYesButton": "Yes",
+  "commandCancelledInChat": "Okay, I did not do it.",
+  "@confirmCall": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@confirmCreateReminderTitled": {
+    "placeholders": {
+      "title": {
         "type": "String"
       }
     }

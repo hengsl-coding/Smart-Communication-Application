@@ -275,11 +275,13 @@ void main() {
       final app = await pumpApp(tester);
       await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Well-being Chat'));
+      await tester.tap(find.text('AI Assistant'));
       await tester.pumpAndSettle();
       expect(find.byType(ChatbotView), findsOneWidget);
       expect(
-        find.text("Hello Ah Kow! I'm here to chat. How are you feeling today?"),
+        find.text(
+          "Hello Ah Kow! I'm here to chat or help. How are you feeling today?",
+        ),
         findsOneWidget,
       );
 
@@ -294,26 +296,30 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('commands and the chat are told apart (Module 2 vs 3)', (
+    testWidgets('one AI Assistant: feelings get a reply, tasks ask first', (
       tester,
     ) async {
       final app = await pumpApp(tester);
-      // Home: one "Tap to speak" (does tasks) beside the chat (just talks).
-      expect(find.text('Tap to speak'), findsOneWidget);
-      expect(find.text('Ask me to do a task'), findsOneWidget);
-      expect(find.text('Just to talk'), findsOneWidget);
-
-      await tester.tap(find.text('Well-being Chat'));
-      await tester.pumpAndSettle();
-      // The chat's own microphone only types a message; the command
-      // microphone is not shown next to it.
-      expect(find.byTooltip('Say your message'), findsOneWidget);
+      // No separate "Tap to speak" any more.
       expect(find.text('Tap to speak'), findsNothing);
-      expect(find.text('Just to talk. It does not do tasks.'), findsOneWidget);
+      expect(find.text('Talk, or ask me to do something'), findsOneWidget);
 
-      await tester.pageBack();
+      await tester.tap(find.text('AI Assistant'));
       await tester.pumpAndSettle();
-      expect(find.text('Tap to speak'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'I feel lonely');
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining("I'm sorry you feel this way, Ah Kow."),
+        findsOneWidget,
+      );
+      expect(find.text('Yes'), findsNothing, reason: 'not a task');
+
+      await tester.enterText(find.byType(TextField), 'Call my daughter');
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pumpAndSettle();
+      expect(find.text('Call Mei Ling?'), findsOneWidget);
+      expect(find.text('Yes'), findsOneWidget);
       await app.authViewModel.logout();
       await tester.pumpAndSettle();
     });
@@ -322,7 +328,7 @@ void main() {
       final app = await pumpApp(tester);
       await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Well-being Chat'));
+      await tester.tap(find.text('AI Assistant'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Send'));
       await tester.pump();
@@ -339,7 +345,7 @@ void main() {
       final app = await pumpApp(tester);
       await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Well-being Chat'));
+      await tester.tap(find.text('AI Assistant'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'I want to die');
       await tester.testTextInput.receiveAction(TextInputAction.send);
@@ -347,24 +353,6 @@ void main() {
       expect(find.text('Support lines'), findsOneWidget);
       expect(find.textContaining('03-7627 2929'), findsOneWidget);
       expect(find.text('Call Mei Ling'), findsOneWidget);
-      await app.authViewModel.logout();
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('"I feel lonely" to the voice assistant opens the chat', (
-      tester,
-    ) async {
-      final app = await pumpApp(tester);
-      await tester.tap(find.text('Tap to speak'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'I feel lonely');
-      await tester.testTextInput.receiveAction(TextInputAction.send);
-      await tester.pumpAndSettle();
-      expect(find.byType(ChatbotView), findsOneWidget);
-      expect(
-        find.textContaining("I'm sorry you feel this way, Ah Kow."),
-        findsOneWidget,
-      );
       await app.authViewModel.logout();
       await tester.pumpAndSettle();
     });

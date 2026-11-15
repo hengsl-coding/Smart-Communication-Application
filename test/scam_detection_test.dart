@@ -445,14 +445,17 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('"Is this a scam" to the voice assistant opens the check', (
+    testWidgets('"Is this a scam" to the AI Assistant opens the check', (
       tester,
     ) async {
       final app = await pumpApp(tester);
-      await tester.tap(find.text('Tap to speak'));
+      await tester.tap(find.text('AI Assistant'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Is this a scam');
       await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pumpAndSettle();
+      expect(find.text('Open the scam check?'), findsOneWidget);
+      await tester.tap(find.text('Yes'));
       await tester.pumpAndSettle();
       expect(find.byType(ScamCheckView), findsOneWidget);
       await app.authViewModel.logout();

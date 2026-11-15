@@ -4,7 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
 import 'package:smart_communication_app/Data_layer/service/Speech To Text Service/speech_to_text.dart';
 import 'package:smart_communication_app/External_services/Speech Recognition/stt.dart';
-import 'package:smart_communication_app/UI_layer/view/Voice Command View/voice_command_view.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Speech Input ViewModel/speech_input_viewmodel.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
 import 'package:smart_communication_app/main.dart';
@@ -131,18 +130,21 @@ void main() {
     await tester.pumpWidget(SmartCommunicationApp(dependencies: app));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Tap to speak'));
+    // Speaking to the AI Assistant: a task is confirmed, then done.
+    await tester.tap(find.text('AI Assistant'));
     await tester.pumpAndSettle();
-    expect(find.byType(VoiceCommandView), findsOneWidget);
-    await tester.tap(find.text('Tap to speak'));
+    await tester.tap(find.byTooltip('Say your message'));
     await tester.pumpAndSettle();
-    expect(find.text('Listening… tap to stop'), findsOneWidget);
+    expect(find.byTooltip('Listening… tap to stop'), findsOneWidget);
 
     mic.say('Call my daughter');
     await tester.pumpAndSettle();
+    expect(find.text('Call Mei Ling?'), findsOneWidget);
+    expect(dialler.dialled, isEmpty);
+    await tester.tap(find.text('Yes'));
+    await tester.pumpAndSettle();
     expect(dialler.dialled, ['+60123456789']);
     expect(find.text('Calling Mei Ling.'), findsOneWidget);
-    expect(find.text('Speech recognised successfully.'), findsOneWidget);
     await app.authViewModel.logout();
     await tester.pumpAndSettle();
   });
