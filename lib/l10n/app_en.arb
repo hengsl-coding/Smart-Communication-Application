@@ -871,7 +871,7 @@
   "scamAloudSwitch": "Speak scam warnings aloud",
   "scamCaregiverSwitch": "Suggest calling a trusted contact when a scam is likely",
   "commonCommandsTitle": "My favourite commands",
-  "commonCommandsHint": "These appear as quick buttons in the voice assistant.",
+  "commonCommandsHint": "These appear as quick buttons in the AI Assistant.",
   "commonCommandNotAdded": "This command is already in the list, or the list is full (6).",
   "addCommonCommandButton": "Add command",
   "permissionsTitle": "Phone permissions",
@@ -1470,5 +1470,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "wakeWordSwitch": "Listen for \"Hi Po\"",
+  "wakeWordDetail": "While this app is open, say \"Hi Po\" and then what you need. The phone listens only for these words; nothing is recorded.",
+  "wakeWordNotSetUp": "\"Hi Po\" is not set up on this phone yet.",
+  "wakeWordNeedsMicrophone": "Allow the microphone to use \"Hi Po\"."
 }

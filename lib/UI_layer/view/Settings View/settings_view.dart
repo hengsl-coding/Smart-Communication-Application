@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
+import '../../viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
 import '../../viewmodel/form_validators.dart';
 import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import '../../../Data_layer/repository/Settings Repository/settings.dart';
@@ -188,6 +189,7 @@ class _SettingsViewState extends State<SettingsView> {
                   value: profile.profile?.chatbotRepliesAloud ?? true,
                   onChanged: profile.setChatbotRepliesAloud,
                 ),
+                const WakeWordSwitch(),
               ],
             ),
             heading(l10n.scamSettingsTitle, Icons.gpp_maybe_rounded),
@@ -499,6 +501,38 @@ class _PermissionTile extends StatelessWidget {
               onPressed: () => profile.requestPermission(permission),
               child: Text(l10n.allowButton),
             ),
+    );
+  }
+}
+
+/// "Listen for 'Hi Po'": off until the user turns it on; greyed out when
+/// this build has no Picovoice key or model.
+class WakeWordSwitch extends StatelessWidget {
+  const WakeWordSwitch({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final wake = context.watch<WakeWordViewModel>();
+    return SwitchListTile(
+      secondary: const Icon(Icons.record_voice_over_rounded),
+      title: Text(l10n.wakeWordSwitch),
+      subtitle: Text(
+        wake.isAvailable ? l10n.wakeWordDetail : l10n.wakeWordNotSetUp,
+      ),
+      value: wake.isAvailable && wake.isEnabled,
+      onChanged: wake.isAvailable
+          ? (value) async {
+              final ok = await wake.setEnabled(value);
+              if (!ok && context.mounted) {
+                showAppSnackBar(
+                  context,
+                  l10n.wakeWordNeedsMicrophone,
+                  isError: true,
+                );
+              }
+            }
+          : null,
     );
   }
 }

@@ -15,19 +15,34 @@ import 'command_destination.dart';
 
 /// Opens the AI Assistant; [opening] is sent straight away, as if the user
 /// had typed it (e.g. a "Try saying" tip).
-Future<void> openChatbotView(NavigatorState navigator, {String? opening}) =>
-    navigator.push(
-      MaterialPageRoute<void>(builder: (_) => ChatbotView(opening: opening)),
-    );
+Future<void> openChatbotView(
+  NavigatorState navigator, {
+  String? opening,
+  bool listenNow = false,
+}) => navigator.push(
+  MaterialPageRoute<void>(
+    builder: (_) => ChatbotView(opening: opening, listenNow: listenNow),
+  ),
+);
 
 /// The AI Assistant: the well-being chat (Heng Siang Lun, UC-03, Figure
 /// 4.5.7) that also takes tasks. Large bubbles, typed or spoken messages,
 /// quick replies, the chatbot's safeguards (call a trusted contact, support
 /// lines, SOS), and for a task a card asking to confirm it before it runs.
 class ChatbotView extends StatefulWidget {
-  const ChatbotView({super.key, this.opening});
+  const ChatbotView({super.key, this.opening, this.listenNow = false});
 
   final String? opening;
+
+  /// Start listening straight away ("Hi Po").
+  final bool listenNow;
+
+  /// Whether the assistant is showing ("Hi Po" then listens here).
+  static bool get isOpen => _openCount > 0;
+  static int _openCount = 0;
+
+  /// Bumped to make an open assistant start listening.
+  static final ValueNotifier<int> listenRequests = ValueNotifier(0);
 
   @override
   State<ChatbotView> createState() => _ChatbotViewState();
@@ -40,6 +55,11 @@ class _ChatbotViewState extends State<ChatbotView> {
   void initState() {
     super.initState();
     context.read<SpeechInputViewModel>().clearResult();
+    ChatbotView._openCount++;
+    ChatbotView.listenRequests.addListener(_listen);
+    if (widget.listenNow) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _listen());
+    }
     final opening = widget.opening;
     if (opening != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -50,8 +70,17 @@ class _ChatbotViewState extends State<ChatbotView> {
 
   @override
   void dispose() {
+    ChatbotView._openCount--;
+    ChatbotView.listenRequests.removeListener(_listen);
     _controller.dispose();
     super.dispose();
+  }
+
+  /// Listens for the request after "Hi Po".
+  void _listen() {
+    if (!mounted) return;
+    final speech = context.read<SpeechInputViewModel>();
+    if (!speech.isListening) speech.start(_send);
   }
 
   void _send(String text) {
@@ -122,15 +151,17 @@ class _ChatbotViewState extends State<ChatbotView> {
     final greeting = name == null || name.isEmpty
         ? l10n.chatbotGreeting
         : l10n.chatbotGreetingNamed(name);
-    final quickReplies = [
+    // A set, so a favourite that is also an example shows once.
+    final quickReplies = <String>{
       l10n.chatbotQuickLonely,
       l10n.chatbotQuickWorried,
       l10n.chatbotQuickHappy,
       l10n.chatbotQuickDay,
-      // Tasks work here too.
+      // Tasks work here too: the user's favourite commands first.
+      ...context.watch<UserProfileViewModel>().commonCommands,
       l10n.exampleCallDaughter,
       l10n.exampleNextReminder,
-    ];
+    }.toList();
     // Only retry messages: "recognised" is clear from the new bubble.
     final speechMessage = speech.failure == null
         ? null

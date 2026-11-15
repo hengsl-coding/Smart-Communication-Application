@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -19,6 +21,8 @@ import 'UI_layer/view/Language Selection View/language_selection_view.dart';
 import 'UI_layer/view/Authentication Login View/login_view.dart';
 import 'UI_layer/view/Contact Management View/safety_setup_view.dart';
 import 'UI_layer/view/Home View/elderly_home_view.dart';
+import 'UI_layer/view/Chatbot View/chatbot_view.dart';
+import 'UI_layer/viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
 import 'UI_layer/view/Shared Widgets/live_island.dart';
 import 'UI_layer/view/Messaging View/conversation_view.dart';
 import 'UI_layer/viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
@@ -29,10 +33,27 @@ import 'UI_layer/view/Voice Assistance View/speaking_banner.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final dependencies = await AppDependencies.initialise();
-  // Coming back to the app counts as using it (well-being summary).
+  // Coming back to the app counts as using it (well-being summary), and
+  // "Hi Po" listens only while the app is on screen.
+  final wakeWord = dependencies.wakeWordViewModel;
   _lifecycle = AppLifecycleListener(
-    onResume: dependencies.wellbeingSharingViewModel.markActive,
+    onResume: () {
+      dependencies.wellbeingSharingViewModel.markActive();
+      wakeWord.setAppVisible(true);
+    },
+    onInactive: () => wakeWord.setAppVisible(false),
+    onHide: () => wakeWord.setAppVisible(false),
+    onPause: () => wakeWord.setAppVisible(false),
   );
+  // The microphone is busy while speaking to type or in a conversation
+  // (voice messages).
+  void micBusy() => wakeWord.setMicBusy(
+    dependencies.speechInputViewModel.isListening ||
+        ConversationView.isOnTop.value,
+  );
+  dependencies.speechInputViewModel.addListener(micBusy);
+  ConversationView.isOnTop.addListener(micBusy);
+  unawaited(wakeWord.initialise());
   runApp(SmartCommunicationApp(dependencies: dependencies));
 }
 
@@ -71,6 +92,7 @@ class SmartCommunicationApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.speechInputViewModel),
         ChangeNotifierProvider.value(value: dependencies.chatbotViewModel),
         ChangeNotifierProvider.value(value: dependencies.assistantViewModel),
+        ChangeNotifierProvider.value(value: dependencies.wakeWordViewModel),
         ChangeNotifierProvider.value(value: dependencies.scamCheckViewModel),
         ChangeNotifierProvider.value(value: dependencies.messagingViewModel),
         ChangeNotifierProvider.value(
@@ -150,6 +172,7 @@ class _AppFrame extends StatelessWidget {
             ],
           ),
           LiveIsland(navigatorKey: _navigatorKey),
+          _WakeWordOpener(navigatorKey: _navigatorKey),
           _MessageTapOpener(navigatorKey: _navigatorKey),
         ],
       ),
@@ -228,6 +251,44 @@ class _MessageTapOpenerState extends State<_MessageTapOpener> {
   @override
   void dispose() {
     _messaging.removeListener(_open);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// "Hi Po" heard: the AI Assistant opens (or, if open, starts) listening for
+/// the request.
+class _WakeWordOpener extends StatefulWidget {
+  const _WakeWordOpener({required this.navigatorKey});
+
+  final GlobalKey<NavigatorState> navigatorKey;
+
+  @override
+  State<_WakeWordOpener> createState() => _WakeWordOpenerState();
+}
+
+class _WakeWordOpenerState extends State<_WakeWordOpener> {
+  StreamSubscription<void>? _subscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription = context.read<WakeWordViewModel>().wakeUps.listen((_) {
+      final navigator = widget.navigatorKey.currentState;
+      if (navigator == null) return;
+      if (ChatbotView.isOpen) {
+        ChatbotView.listenRequests.value++;
+      } else {
+        openChatbotView(navigator, listenNow: true);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
     super.dispose();
   }
 

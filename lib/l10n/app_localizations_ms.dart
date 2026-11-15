@@ -1388,7 +1388,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get commonCommandsHint =>
-      'Arahan ini dipaparkan sebagai butang pantas dalam pembantu suara.';
+      'Arahan ini dipaparkan sebagai butang pantas dalam Pembantu AI.';
 
   @override
   String get commonCommandNotAdded =>
@@ -2453,4 +2453,18 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get commandCancelledInChat => 'Baik, saya tidak melakukannya.';
+
+  @override
+  String get wakeWordSwitch => 'Dengar \"Hi Po\"';
+
+  @override
+  String get wakeWordDetail =>
+      'Semasa aplikasi ini dibuka, sebut \"Hi Po\" dan kemudian apa yang anda perlukan. Telefon hanya mendengar perkataan ini; tiada apa yang dirakam.';
+
+  @override
+  String get wakeWordNotSetUp => '\"Hi Po\" belum disediakan pada telefon ini.';
+
+  @override
+  String get wakeWordNeedsMicrophone =>
+      'Benarkan mikrofon untuk menggunakan \"Hi Po\".';
 }

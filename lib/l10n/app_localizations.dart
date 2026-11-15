@@ -2483,7 +2483,7 @@ abstract class AppLocalizations {
   /// No description provided for @commonCommandsHint.
   ///
   /// In en, this message translates to:
-  /// **'These appear as quick buttons in the voice assistant.'**
+  /// **'These appear as quick buttons in the AI Assistant.'**
   String get commonCommandsHint;
 
   /// No description provided for @commonCommandNotAdded.
@@ -4291,6 +4291,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Okay, I did not do it.'**
   String get commandCancelledInChat;
+
+  /// No description provided for @wakeWordSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen for \"Hi Po\"'**
+  String get wakeWordSwitch;
+
+  /// No description provided for @wakeWordDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'While this app is open, say \"Hi Po\" and then what you need. The phone listens only for these words; nothing is recorded.'**
+  String get wakeWordDetail;
+
+  /// No description provided for @wakeWordNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Hi Po\" is not set up on this phone yet.'**
+  String get wakeWordNotSetUp;
+
+  /// No description provided for @wakeWordNeedsMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone to use \"Hi Po\".'**
+  String get wakeWordNeedsMicrophone;
 }
 
 class _AppLocalizationsDelegate

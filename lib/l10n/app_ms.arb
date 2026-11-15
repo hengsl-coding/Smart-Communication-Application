@@ -397,7 +397,7 @@
   "scamAloudSwitch": "Sebut amaran penipuan",
   "scamCaregiverSwitch": "Cadangkan menelefon kenalan dipercayai apabila penipuan berkemungkinan",
   "commonCommandsTitle": "Arahan kegemaran saya",
-  "commonCommandsHint": "Arahan ini dipaparkan sebagai butang pantas dalam pembantu suara.",
+  "commonCommandsHint": "Arahan ini dipaparkan sebagai butang pantas dalam Pembantu AI.",
   "commonCommandNotAdded": "Arahan ini sudah ada dalam senarai, atau senarai sudah penuh (6).",
   "addCommonCommandButton": "Tambah arahan",
   "permissionsTitle": "Kebenaran telefon",
@@ -698,5 +698,9 @@
   "confirmProfile": "Buka tetapan profil anda?",
   "confirmDoIt": "Lakukan sekarang?",
   "confirmYesButton": "Ya",
-  "commandCancelledInChat": "Baik, saya tidak melakukannya."
+  "commandCancelledInChat": "Baik, saya tidak melakukannya.",
+  "wakeWordSwitch": "Dengar \"Hi Po\"",
+  "wakeWordDetail": "Semasa aplikasi ini dibuka, sebut \"Hi Po\" dan kemudian apa yang anda perlukan. Telefon hanya mendengar perkataan ini; tiada apa yang dirakam.",
+  "wakeWordNotSetUp": "\"Hi Po\" belum disediakan pada telefon ini.",
+  "wakeWordNeedsMicrophone": "Benarkan mikrofon untuk menggunakan \"Hi Po\"."
 }

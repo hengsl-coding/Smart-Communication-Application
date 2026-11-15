@@ -36,6 +36,9 @@ import 'Data_layer/service/Map Service/map.dart';
 import 'Data_layer/repository/Wellbeing Repository/wellbeing.dart';
 import 'UI_layer/viewmodel/Wellbeing ViewModel/wellbeing_sharing_viewmodel.dart';
 import 'UI_layer/viewmodel/Assistant ViewModel/assistant_viewmodel.dart';
+import 'UI_layer/viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
+import 'Data_layer/service/Wake Word Service/wake_word.dart';
+import 'External_services/Wake Word/ww.dart';
 import 'Data_layer/service/Picker Service/picker.dart';
 import 'Data_layer/service/Voice Message Service/voice_message.dart';
 import 'Data_layer/service/Notification Service/notification.dart';
@@ -122,6 +125,7 @@ class AppDependencies {
     MapLauncherExternal mapLauncherExternal = const MapLauncherExternal(),
     AudioRecorderExternal? audioRecorderExternal,
     AudioPlayerExternal? audioPlayerExternal,
+    WakeWordExternal? wakeWordExternal,
     this.firebaseExternal,
     Duration wellbeingPublishDelay = const Duration(seconds: 3),
   }) {
@@ -235,9 +239,21 @@ class AppDependencies {
       ProfilePhotoRepository(localDatabaseService, cloudDatabaseService),
       _pickers,
     );
+    final permissionService = PermissionService(
+      permissionsExternal ?? PermissionsExternal(),
+    );
     userProfileViewModel = UserProfileViewModel(
       profileRepository,
-      PermissionService(permissionsExternal ?? PermissionsExternal()),
+      permissionService,
+    );
+    wakeWordViewModel = WakeWordViewModel(
+      WakeWordService(wakeWordExternal ?? WakeWordExternal()),
+      settingsRepository,
+      permissionService,
+      userId: () {
+        final user = authViewModel.currentUser;
+        return user != null && user.isElderly ? user.userId : null;
+      },
     );
     safeZoneViewModel = SafeZoneViewModel(
       isAppInForeground: () =>
@@ -382,6 +398,8 @@ class AppDependencies {
     MapLauncherExternal mapLauncherExternal = const MapLauncherExternal(),
     AudioRecorderExternal? audioRecorderExternal,
     AudioPlayerExternal? audioPlayerExternal,
+    WakeWordExternal? wakeWordExternal,
+    PermissionsExternal? permissionsExternal,
     bool connectFirebase = true,
   }) async {
     await initializeDateFormatting();
@@ -398,6 +416,8 @@ class AppDependencies {
       mapLauncherExternal: mapLauncherExternal,
       audioRecorderExternal: audioRecorderExternal,
       audioPlayerExternal: audioPlayerExternal,
+      wakeWordExternal: wakeWordExternal,
+      permissionsExternal: permissionsExternal,
       foregroundServiceExternal: foregroundServiceExternal,
       speechRecognitionExternal: speechRecognitionExternal,
       imagePickerExternal: imagePickerExternal,
@@ -442,6 +462,9 @@ class AppDependencies {
 
   /// The one assistant: the well-being chat that also takes tasks.
   late final AssistantViewModel assistantViewModel;
+
+  /// "Hi Po" while the app is open (see `main.dart` for when it listens).
+  late final WakeWordViewModel wakeWordViewModel;
   late final ScamCheckViewModel scamCheckViewModel;
   late final MessagingViewModel messagingViewModel;
   late final TextPreprocessingService textPreprocessingService;
@@ -557,6 +580,7 @@ class AppDependencies {
     contactListViewModel.attachUser(elderlyUserId);
     reminderViewModel.attachUser(elderlyUserId);
     wellbeingSharingViewModel.attachUser(elderlyUserId);
+    wakeWordViewModel.userChanged();
     safeZoneViewModel.attachUser(elderlyUserId);
     emergencyViewModel.attachUser(elderlyUserId);
     voiceAssistanceViewModel.attachUser(user?.userId);

@@ -1387,7 +1387,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonCommandsHint =>
-      'These appear as quick buttons in the voice assistant.';
+      'These appear as quick buttons in the AI Assistant.';
 
   @override
   String get commonCommandNotAdded =>
@@ -2447,4 +2447,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commandCancelledInChat => 'Okay, I did not do it.';
+
+  @override
+  String get wakeWordSwitch => 'Listen for \"Hi Po\"';
+
+  @override
+  String get wakeWordDetail =>
+      'While this app is open, say \"Hi Po\" and then what you need. The phone listens only for these words; nothing is recorded.';
+
+  @override
+  String get wakeWordNotSetUp => '\"Hi Po\" is not set up on this phone yet.';
+
+  @override
+  String get wakeWordNeedsMicrophone =>
+      'Allow the microphone to use \"Hi Po\".';
 }

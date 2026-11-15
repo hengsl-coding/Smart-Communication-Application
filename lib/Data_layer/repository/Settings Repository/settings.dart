@@ -51,4 +51,15 @@ class SettingsRepository {
         'fall_detection_enabled_$userId',
         enabled.toString(),
       );
+
+  /// Whether this user listens for "Hi Po" while the app is open. Off until
+  /// they turn it on; kept per phone, as it uses this phone's microphone.
+  bool isWakeWordEnabled(String userId) =>
+      localDatabaseService.getValue('wake_word_enabled_$userId') == 'true';
+
+  Future<void> setWakeWordEnabled(String userId, bool enabled) =>
+      localDatabaseService.setValue(
+        'wake_word_enabled_$userId',
+        enabled.toString(),
+      );
 }
