@@ -32,8 +32,16 @@ import 'UI_layer/view/Voice Command View/voice_command_bar.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final dependencies = await AppDependencies.initialise();
+  // Coming back to the app counts as using it (well-being summary).
+  _lifecycle = AppLifecycleListener(
+    onResume: dependencies.wellbeingSharingViewModel.markActive,
+  );
   runApp(SmartCommunicationApp(dependencies: dependencies));
 }
+
+/// Lives as long as the app.
+// ignore: unused_element
+AppLifecycleListener? _lifecycle;
 
 final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 

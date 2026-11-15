@@ -1299,5 +1299,140 @@
   "playVoiceMessage": "Play voice message",
   "pauseVoiceMessage": "Pause voice message",
   "voicePlayFailed": "Could not play this voice message.",
-  "messagePending": "Waiting to send"
+  "messagePending": "Waiting to send",
+  "shareWellbeingSwitch": "Share my well-being summary with {name}",
+  "shareWellbeingDetail": "Your mood from the Well-being Chat (never what you type), reminders done or missed, and when you last used the app.",
+  "wellbeingButton": "Well-being summary",
+  "wellbeingTitle": "{name}'s well-being",
+  "wellbeingNotShared": "{name} has not shared a well-being summary with you.",
+  "wellbeingWaiting": "Waiting for {name}'s phone to share the first summary.",
+  "wellbeingActivityTitle": "Activity",
+  "lastActiveAgo": "Last used the app {time} ago",
+  "lastActiveJustNow": "Using the app now",
+  "lastActiveUnknown": "No app use recorded yet",
+  "inactiveWarning": "No app use for {time}. Consider calling {name}.",
+  "durationMinutes": "{count} min",
+  "durationHours": "{count} h",
+  "durationDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "wellbeingMoodTitle": "Mood this week",
+  "moodNone": "No well-being chats this week.",
+  "moodPrivacyNote": "Only the mood is shared, never what {name} typed.",
+  "distressWarning": "Distress detected {when}",
+  "moodLonely": "Lonely",
+  "moodSad": "Sad",
+  "moodWorried": "Worried",
+  "moodScared": "Scared",
+  "moodConfused": "Confused",
+  "moodTired": "Tired",
+  "moodHappy": "Happy",
+  "moodDistressed": "Distressed",
+  "moodPhysicalEmergency": "Felt unwell",
+  "wellbeingRemindersTitle": "Medicine & reminders this week",
+  "remindersDone": "Done",
+  "remindersMissed": "Missed",
+  "remindersSnoozed": "Snoozed",
+  "remindersNone": "No reminders were due this week.",
+  "missedAt": "Missed: {title}, {when}",
+  "wellbeingSafetyTitle": "Safety this week",
+  "safetySos": "SOS",
+  "safetyFalls": "Possible falls",
+  "safetyZoneExits": "Left Safe Zone",
+  "wellbeingUpdated": "Updated {when}",
+  "@shareWellbeingSwitch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@wellbeingTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@wellbeingNotShared": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@wellbeingWaiting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@lastActiveAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@inactiveWarning": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@durationMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@durationHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@durationDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@moodPrivacyNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@distressWarning": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@missedAt": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@wellbeingUpdated": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -43,15 +43,17 @@ class LinkRequestsSection extends StatelessWidget {
 }
 
 /// Before approving: the elderly user's own number, so the caregiver can
-/// call them. Optional; returns `null` when cancelled.
-Future<String?> _askMyPhone(
+/// call them, and whether to share their well-being summary. Both are
+/// optional; returns `null` when cancelled.
+Future<({String phone, bool shareWellbeing})?> _askMyPhone(
   BuildContext context,
   CaregiverLinkViewModel links,
   String caregiverName,
 ) {
   final controller = TextEditingController(text: links.sharedPhone);
   String? error;
-  return showDialog<String>(
+  var share = false;
+  return showDialog<({String phone, bool shareWellbeing})>(
     context: context,
     builder: (context) {
       final l10n = context.l10n;
@@ -62,11 +64,15 @@ Future<String?> _askMyPhone(
               setState(() => error = l10n.errorInvalidPhone);
               return;
             }
-            Navigator.pop(context, controller.text.trim());
+            Navigator.pop(context, (
+              phone: controller.text.trim(),
+              shareWellbeing: share,
+            ));
           }
 
           return AlertDialog(
             title: Text(l10n.shareMyPhoneTitle),
+            scrollable: true,
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,6 +93,14 @@ Future<String?> _askMyPhone(
                     errorText: error,
                     errorMaxLines: 3,
                   ),
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: share,
+                  onChanged: (value) => setState(() => share = value),
+                  title: Text(l10n.shareWellbeingSwitch(caregiverName)),
+                  subtitle: Text(l10n.shareWellbeingDetail),
                 ),
               ],
             ),
@@ -120,13 +134,17 @@ class LinkRequestCard extends StatelessWidget {
       // is shown through the screen's messenger, captured now.
       final messenger = ScaffoldMessenger.of(context);
       final errorColor = Theme.of(context).colorScheme.error;
-      String? myPhone;
+      ({String phone, bool shareWellbeing})? answers;
       if (approve) {
-        myPhone = await _askMyPhone(context, links, request.caregiverName);
-        if (myPhone == null) return; // cancelled
+        answers = await _askMyPhone(context, links, request.caregiverName);
+        if (answers == null) return; // cancelled
       }
       final error = approve
-          ? await links.approve(request, myPhone: myPhone!)
+          ? await links.approve(
+              request,
+              myPhone: answers!.phone,
+              shareWellbeing: answers.shareWellbeing,
+            )
           : await links.decline(request);
       messenger
         ..hideCurrentSnackBar()

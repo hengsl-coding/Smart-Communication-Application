@@ -2248,4 +2248,145 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get messagePending => 'Menunggu untuk dihantar';
+
+  @override
+  String shareWellbeingSwitch(String name) {
+    return 'Kongsi ringkasan kesejahteraan saya dengan $name';
+  }
+
+  @override
+  String get shareWellbeingDetail =>
+      'Mood anda daripada Sembang Kesejahteraan (bukan apa yang anda taip), peringatan yang dibuat atau terlepas, dan bila anda terakhir menggunakan aplikasi.';
+
+  @override
+  String get wellbeingButton => 'Ringkasan kesejahteraan';
+
+  @override
+  String wellbeingTitle(String name) {
+    return 'Kesejahteraan $name';
+  }
+
+  @override
+  String wellbeingNotShared(String name) {
+    return '$name belum berkongsi ringkasan kesejahteraan dengan anda.';
+  }
+
+  @override
+  String wellbeingWaiting(String name) {
+    return 'Menunggu telefon $name berkongsi ringkasan pertama.';
+  }
+
+  @override
+  String get wellbeingActivityTitle => 'Aktiviti';
+
+  @override
+  String lastActiveAgo(String time) {
+    return 'Kali terakhir guna aplikasi $time yang lalu';
+  }
+
+  @override
+  String get lastActiveJustNow => 'Sedang menggunakan aplikasi';
+
+  @override
+  String get lastActiveUnknown => 'Belum ada penggunaan aplikasi direkodkan';
+
+  @override
+  String inactiveWarning(String time, String name) {
+    return 'Tiada penggunaan aplikasi selama $time. Pertimbangkan untuk menelefon $name.';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count minit';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count jam';
+  }
+
+  @override
+  String durationDays(int count) {
+    return '$count hari';
+  }
+
+  @override
+  String get wellbeingMoodTitle => 'Mood minggu ini';
+
+  @override
+  String get moodNone => 'Tiada sembang kesejahteraan minggu ini.';
+
+  @override
+  String moodPrivacyNote(String name) {
+    return 'Hanya mood dikongsi, bukan apa yang $name taip.';
+  }
+
+  @override
+  String distressWarning(String when) {
+    return 'Tekanan dikesan $when';
+  }
+
+  @override
+  String get moodLonely => 'Sunyi';
+
+  @override
+  String get moodSad => 'Sedih';
+
+  @override
+  String get moodWorried => 'Risau';
+
+  @override
+  String get moodScared => 'Takut';
+
+  @override
+  String get moodConfused => 'Keliru';
+
+  @override
+  String get moodTired => 'Letih';
+
+  @override
+  String get moodHappy => 'Gembira';
+
+  @override
+  String get moodDistressed => 'Tertekan';
+
+  @override
+  String get moodPhysicalEmergency => 'Rasa tidak sihat';
+
+  @override
+  String get wellbeingRemindersTitle => 'Ubat & peringatan minggu ini';
+
+  @override
+  String get remindersDone => 'Dibuat';
+
+  @override
+  String get remindersMissed => 'Terlepas';
+
+  @override
+  String get remindersSnoozed => 'Ditunda';
+
+  @override
+  String get remindersNone => 'Tiada peringatan minggu ini.';
+
+  @override
+  String missedAt(String title, String when) {
+    return 'Terlepas: $title, $when';
+  }
+
+  @override
+  String get wellbeingSafetyTitle => 'Keselamatan minggu ini';
+
+  @override
+  String get safetySos => 'SOS';
+
+  @override
+  String get safetyFalls => 'Kemungkinan jatuh';
+
+  @override
+  String get safetyZoneExits => 'Keluar Zon Selamat';
+
+  @override
+  String wellbeingUpdated(String when) {
+    return 'Dikemas kini $when';
+  }
 }

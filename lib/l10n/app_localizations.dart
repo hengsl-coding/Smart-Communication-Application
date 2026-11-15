@@ -3949,6 +3949,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting to send'**
   String get messagePending;
+
+  /// No description provided for @shareWellbeingSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my well-being summary with {name}'**
+  String shareWellbeingSwitch(String name);
+
+  /// No description provided for @shareWellbeingDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mood from the Well-being Chat (never what you type), reminders done or missed, and when you last used the app.'**
+  String get shareWellbeingDetail;
+
+  /// No description provided for @wellbeingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Well-being summary'**
+  String get wellbeingButton;
+
+  /// No description provided for @wellbeingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s well-being'**
+  String wellbeingTitle(String name);
+
+  /// No description provided for @wellbeingNotShared.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has not shared a well-being summary with you.'**
+  String wellbeingNotShared(String name);
+
+  /// No description provided for @wellbeingWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name}\'s phone to share the first summary.'**
+  String wellbeingWaiting(String name);
+
+  /// No description provided for @wellbeingActivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get wellbeingActivityTitle;
+
+  /// No description provided for @lastActiveAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used the app {time} ago'**
+  String lastActiveAgo(String time);
+
+  /// No description provided for @lastActiveJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Using the app now'**
+  String get lastActiveJustNow;
+
+  /// No description provided for @lastActiveUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No app use recorded yet'**
+  String get lastActiveUnknown;
+
+  /// No description provided for @inactiveWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'No app use for {time}. Consider calling {name}.'**
+  String inactiveWarning(String time, String name);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String durationMinutes(int count);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String durationHours(int count);
+
+  /// No description provided for @durationDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String durationDays(int count);
+
+  /// No description provided for @wellbeingMoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood this week'**
+  String get wellbeingMoodTitle;
+
+  /// No description provided for @moodNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No well-being chats this week.'**
+  String get moodNone;
+
+  /// No description provided for @moodPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the mood is shared, never what {name} typed.'**
+  String moodPrivacyNote(String name);
+
+  /// No description provided for @distressWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Distress detected {when}'**
+  String distressWarning(String when);
+
+  /// No description provided for @moodLonely.
+  ///
+  /// In en, this message translates to:
+  /// **'Lonely'**
+  String get moodLonely;
+
+  /// No description provided for @moodSad.
+  ///
+  /// In en, this message translates to:
+  /// **'Sad'**
+  String get moodSad;
+
+  /// No description provided for @moodWorried.
+  ///
+  /// In en, this message translates to:
+  /// **'Worried'**
+  String get moodWorried;
+
+  /// No description provided for @moodScared.
+  ///
+  /// In en, this message translates to:
+  /// **'Scared'**
+  String get moodScared;
+
+  /// No description provided for @moodConfused.
+  ///
+  /// In en, this message translates to:
+  /// **'Confused'**
+  String get moodConfused;
+
+  /// No description provided for @moodTired.
+  ///
+  /// In en, this message translates to:
+  /// **'Tired'**
+  String get moodTired;
+
+  /// No description provided for @moodHappy.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy'**
+  String get moodHappy;
+
+  /// No description provided for @moodDistressed.
+  ///
+  /// In en, this message translates to:
+  /// **'Distressed'**
+  String get moodDistressed;
+
+  /// No description provided for @moodPhysicalEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Felt unwell'**
+  String get moodPhysicalEmergency;
+
+  /// No description provided for @wellbeingRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine & reminders this week'**
+  String get wellbeingRemindersTitle;
+
+  /// No description provided for @remindersDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get remindersDone;
+
+  /// No description provided for @remindersMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get remindersMissed;
+
+  /// No description provided for @remindersSnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed'**
+  String get remindersSnoozed;
+
+  /// No description provided for @remindersNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders were due this week.'**
+  String get remindersNone;
+
+  /// No description provided for @missedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed: {title}, {when}'**
+  String missedAt(String title, String when);
+
+  /// No description provided for @wellbeingSafetyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety this week'**
+  String get wellbeingSafetyTitle;
+
+  /// No description provided for @safetySos.
+  ///
+  /// In en, this message translates to:
+  /// **'SOS'**
+  String get safetySos;
+
+  /// No description provided for @safetyFalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible falls'**
+  String get safetyFalls;
+
+  /// No description provided for @safetyZoneExits.
+  ///
+  /// In en, this message translates to:
+  /// **'Left Safe Zone'**
+  String get safetyZoneExits;
+
+  /// No description provided for @wellbeingUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {when}'**
+  String wellbeingUpdated(String when);
 }
 
 class _AppLocalizationsDelegate

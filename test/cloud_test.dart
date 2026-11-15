@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery.dart';
+import 'package:smart_communication_app/Data_layer/repository/Chatbot Repository/chatbot_engine.dart';
 import 'package:smart_communication_app/Data_layer/service/Dialler Service/dialler.dart';
 import 'package:smart_communication_app/Data_layer/service/Map Service/map.dart';
 import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
@@ -53,6 +54,7 @@ class _Phone {
       motionSensorsExternal: FakeMotionSensorsExternal(),
       phoneDiallerExternal: dialler,
       firebaseExternal: FirebaseExternal(auth: auth, firestore: firestore),
+      wellbeingPublishDelay: Duration.zero,
     );
   }
 
@@ -210,6 +212,54 @@ void main() {
       expect(await links.approve(links.requests.single), isNull);
       await settle();
     }
+
+    test('a shared well-being summary reaches the caregiver, without chat text', () async {
+      expect(
+        await caregiver.app.caregiverHomeViewModel.requestLink(
+          elderlyEmail: 'ahkow@example.com',
+          phone: '+60123456789',
+          relationship: 'Daughter',
+        ),
+        isNull,
+      );
+      await settle();
+      final links = elderly.app.caregiverLinkViewModel;
+      expect(
+        await links.approve(links.requests.single, shareWellbeing: true),
+        isNull,
+      );
+      await settle();
+      expect(links.isSharingWellbeing, isTrue);
+
+      await elderly.app.chatbotViewModel.send('I feel lonely today');
+      await settle();
+      await settle();
+
+      final home = caregiver.app.caregiverHomeViewModel;
+      final link = home.linkedElderly.single;
+      final summary = home.wellbeingOf(link);
+      expect(summary, isNotNull);
+      expect(summary!.moods.first.emotion, ChatbotEmotion.lonely);
+      expect(summary.lastActiveAt, isNotNull);
+      final stored = await firestore.doc('wellbeing_summaries/${elderly.uid}').get();
+      expect(stored.data().toString(), isNot(contains('lonely today')));
+
+      // Switched off: the summary is removed and no longer shown.
+      expect(
+        await links.setAlertPreferences(
+          links.links.single,
+          wellbeingSharing: false,
+        ),
+        isNull,
+      );
+      await settle();
+      await settle();
+      expect(
+        (await firestore.doc('wellbeing_summaries/${elderly.uid}').get()).exists,
+        isFalse,
+      );
+      expect(home.wellbeingOf(home.linkedElderly.single), isNull);
+    });
 
     test('the caregiver can call the elderly user who shared a number', () async {
       expect(

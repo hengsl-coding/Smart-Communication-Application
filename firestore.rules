@@ -116,7 +116,7 @@ service cloud.firestore {
       allow update: if isUser(resource.data.elderlyUserId)
         && resource.data.status == 'pending'
         && request.resource.data.status in ['accepted', 'rejected']
-        && changesOnly(['status', 'acceptedAt', 'trustedContactId', 'elderlyPhone'])
+        && changesOnly(['status', 'acceptedAt', 'trustedContactId', 'elderlyPhone', 'wellbeingSharingEnabled'])
         && (!('elderlyPhone' in request.resource.data)
             || (request.resource.data.elderlyPhone is string
                 && request.resource.data.elderlyPhone.size() <= 20));
@@ -127,11 +127,22 @@ service cloud.firestore {
         && request.resource.data.status == 'revoked';
 
       // The elderly user chooses which alerts an accepted caregiver gets
-      // (FR4.6).
+      // (FR4.6) and whether they see the well-being summary.
       allow update: if isUser(resource.data.elderlyUserId)
         && resource.data.status == 'accepted'
         && request.resource.data.status == 'accepted'
-        && changesOnly(['emergencyAlertEnabled', 'safeZoneAlertEnabled']);
+        && changesOnly(['emergencyAlertEnabled', 'safeZoneAlertEnabled', 'wellbeingSharingEnabled']);
+    }
+
+    // Well-being summary (moods without text, reminders, last app use):
+    // written only by its elderly user; read by them and by an accepted
+    // caregiver to whom they switched sharing on.
+    match /wellbeing_summaries/{uid} {
+      allow read: if isUser(uid)
+        || (isAcceptedCaregiverOf(uid)
+            && get(linkPath(uid + '_' + request.auth.uid)).data.get('wellbeingSharingEnabled', false) == true);
+      allow create, update: if isUser(uid) && request.resource.data.elderlyUserId == uid;
+      allow delete: if isUser(uid);
     }
 
     // In-app messages (shared ChatMessage entity) between the two people of

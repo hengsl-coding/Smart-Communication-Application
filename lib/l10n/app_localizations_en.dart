@@ -2238,4 +2238,151 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messagePending => 'Waiting to send';
+
+  @override
+  String shareWellbeingSwitch(String name) {
+    return 'Share my well-being summary with $name';
+  }
+
+  @override
+  String get shareWellbeingDetail =>
+      'Your mood from the Well-being Chat (never what you type), reminders done or missed, and when you last used the app.';
+
+  @override
+  String get wellbeingButton => 'Well-being summary';
+
+  @override
+  String wellbeingTitle(String name) {
+    return '$name\'s well-being';
+  }
+
+  @override
+  String wellbeingNotShared(String name) {
+    return '$name has not shared a well-being summary with you.';
+  }
+
+  @override
+  String wellbeingWaiting(String name) {
+    return 'Waiting for $name\'s phone to share the first summary.';
+  }
+
+  @override
+  String get wellbeingActivityTitle => 'Activity';
+
+  @override
+  String lastActiveAgo(String time) {
+    return 'Last used the app $time ago';
+  }
+
+  @override
+  String get lastActiveJustNow => 'Using the app now';
+
+  @override
+  String get lastActiveUnknown => 'No app use recorded yet';
+
+  @override
+  String inactiveWarning(String time, String name) {
+    return 'No app use for $time. Consider calling $name.';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String durationHours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String durationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wellbeingMoodTitle => 'Mood this week';
+
+  @override
+  String get moodNone => 'No well-being chats this week.';
+
+  @override
+  String moodPrivacyNote(String name) {
+    return 'Only the mood is shared, never what $name typed.';
+  }
+
+  @override
+  String distressWarning(String when) {
+    return 'Distress detected $when';
+  }
+
+  @override
+  String get moodLonely => 'Lonely';
+
+  @override
+  String get moodSad => 'Sad';
+
+  @override
+  String get moodWorried => 'Worried';
+
+  @override
+  String get moodScared => 'Scared';
+
+  @override
+  String get moodConfused => 'Confused';
+
+  @override
+  String get moodTired => 'Tired';
+
+  @override
+  String get moodHappy => 'Happy';
+
+  @override
+  String get moodDistressed => 'Distressed';
+
+  @override
+  String get moodPhysicalEmergency => 'Felt unwell';
+
+  @override
+  String get wellbeingRemindersTitle => 'Medicine & reminders this week';
+
+  @override
+  String get remindersDone => 'Done';
+
+  @override
+  String get remindersMissed => 'Missed';
+
+  @override
+  String get remindersSnoozed => 'Snoozed';
+
+  @override
+  String get remindersNone => 'No reminders were due this week.';
+
+  @override
+  String missedAt(String title, String when) {
+    return 'Missed: $title, $when';
+  }
+
+  @override
+  String get wellbeingSafetyTitle => 'Safety this week';
+
+  @override
+  String get safetySos => 'SOS';
+
+  @override
+  String get safetyFalls => 'Possible falls';
+
+  @override
+  String get safetyZoneExits => 'Left Safe Zone';
+
+  @override
+  String wellbeingUpdated(String when) {
+    return 'Updated $when';
+  }
 }

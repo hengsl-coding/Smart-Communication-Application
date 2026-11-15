@@ -125,6 +125,14 @@ class ChatbotRepository {
   }
 
   /// The user's conversation, oldest first.
+  /// [historyFor] now and after every change.
+  Stream<List<ChatbotRecord>> watchHistory(String userId) async* {
+    yield historyFor(userId);
+    yield* localDatabaseService
+        .collectionChanges(collection)
+        .map((_) => historyFor(userId));
+  }
+
   List<ChatbotRecord> historyFor(String userId) => [
     for (final r in localDatabaseService.getCollection(collection))
       if (r['userId'] == userId) ChatbotRecord.fromMap(r),

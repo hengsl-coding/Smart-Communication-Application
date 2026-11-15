@@ -8,7 +8,7 @@ const {
   assertFails,
   assertSucceeds,
 } = require("@firebase/rules-unit-testing");
-const {doc, getDoc, setDoc, updateDoc, collection, collectionGroup, getDocs, query, where} =
+const {doc, getDoc, setDoc, updateDoc, deleteDoc, collection, collectionGroup, getDocs, query, where} =
   require("firebase/firestore");
 
 let env;
@@ -301,4 +301,27 @@ test("messages: a photo or file alone is allowed, within the size limit", async 
   // Unknown attachment kind: refused.
   await assertFails(setDoc(doc(db(CARER), path("p4")),
     {...base, messageId: "p4", attachmentType: "video", attachmentData: "AAAA"}));
+});
+
+test("well-being summary: only with the elderly user's consent", async () => {
+  const summary = `wellbeing_summaries/${ELDER}`;
+  const data = {elderlyUserId: ELDER, updatedAt: "2030-01-01T09:00:00.000", moods: [], reminders: []};
+  await seed({[`caregiver_links/${LINK}`]: link("accepted")});
+  // Only the elderly user writes their own summary.
+  await assertFails(setDoc(doc(db(CARER), summary), data));
+  await assertFails(setDoc(doc(db(ELDER), summary), {...data, elderlyUserId: CARER}));
+  await assertSucceeds(setDoc(doc(db(ELDER), summary), data));
+  // Accepted, but sharing is off: the caregiver cannot read it.
+  await assertFails(getDoc(doc(db(CARER), summary)));
+  // The caregiver cannot switch sharing on for themselves.
+  await assertFails(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {wellbeingSharingEnabled: true}));
+  // The elderly user switches it on: now readable, but never by strangers.
+  await assertSucceeds(updateDoc(doc(db(ELDER), `caregiver_links/${LINK}`), {wellbeingSharingEnabled: true}));
+  await assertSucceeds(getDoc(doc(db(CARER), summary)));
+  await assertFails(getDoc(doc(db(STRANGER), summary)));
+  // A removed link loses access even with sharing still on.
+  await assertSucceeds(updateDoc(doc(db(ELDER), `caregiver_links/${LINK}`), {status: "revoked"}));
+  await assertFails(getDoc(doc(db(CARER), summary)));
+  await assertFails(deleteDoc(doc(db(CARER), summary)));
+  await assertSucceeds(deleteDoc(doc(db(ELDER), summary)));
 });

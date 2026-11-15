@@ -28,6 +28,7 @@ class CaregiverLink {
     required this.createdAt,
     this.emergencyAlertEnabled = true,
     this.safeZoneAlertEnabled = true,
+    this.wellbeingSharingEnabled = false,
     this.acceptedAt,
     this.revokedAt,
   });
@@ -52,6 +53,10 @@ class CaregiverLink {
   final CaregiverLinkStatus status;
   final bool emergencyAlertEnabled;
   final bool safeZoneAlertEnabled;
+
+  /// The elderly user lets this caregiver see their well-being summary
+  /// (moods without text, reminders, last app use). Off until they agree.
+  final bool wellbeingSharingEnabled;
   final DateTime createdAt;
   final DateTime? acceptedAt;
   final DateTime? revokedAt;
@@ -64,6 +69,7 @@ class CaregiverLink {
     CaregiverLinkStatus? status,
     bool? emergencyAlertEnabled,
     bool? safeZoneAlertEnabled,
+    bool? wellbeingSharingEnabled,
     String? trustedContactId,
     String? relationshipType,
     String? elderlyPhone,
@@ -83,6 +89,8 @@ class CaregiverLink {
     status: status ?? this.status,
     emergencyAlertEnabled: emergencyAlertEnabled ?? this.emergencyAlertEnabled,
     safeZoneAlertEnabled: safeZoneAlertEnabled ?? this.safeZoneAlertEnabled,
+    wellbeingSharingEnabled:
+        wellbeingSharingEnabled ?? this.wellbeingSharingEnabled,
     createdAt: createdAt ?? this.createdAt,
     acceptedAt: acceptedAt ?? this.acceptedAt,
     revokedAt: revokedAt ?? this.revokedAt,
@@ -102,6 +110,7 @@ class CaregiverLink {
     'status': status.name,
     'emergencyAlertEnabled': emergencyAlertEnabled,
     'safeZoneAlertEnabled': safeZoneAlertEnabled,
+    'wellbeingSharingEnabled': wellbeingSharingEnabled,
     'createdAt': createdAt.toIso8601String(),
     'acceptedAt': acceptedAt?.toIso8601String(),
     'revokedAt': revokedAt?.toIso8601String(),
@@ -120,6 +129,7 @@ class CaregiverLink {
     status: CaregiverLinkStatus.values.byName(map['status'] as String),
     emergencyAlertEnabled: map['emergencyAlertEnabled'] as bool? ?? true,
     safeZoneAlertEnabled: map['safeZoneAlertEnabled'] as bool? ?? true,
+    wellbeingSharingEnabled: map['wellbeingSharingEnabled'] as bool? ?? false,
     createdAt: DateTime.parse(map['createdAt'] as String),
     acceptedAt: _date(map['acceptedAt']),
     revokedAt: _date(map['revokedAt']),

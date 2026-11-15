@@ -82,11 +82,16 @@ class ContactListView extends StatelessWidget {
                       : () => _revokeLink(context, links, link),
                   onAlertPreferencesChanged: link == null
                       ? null
-                      : ({emergencyAlerts, safeZoneAlerts}) async {
+                      : ({
+                          emergencyAlerts,
+                          safeZoneAlerts,
+                          wellbeingSharing,
+                        }) async {
                           final error = await links.setAlertPreferences(
                             link,
                             emergencyAlerts: emergencyAlerts,
                             safeZoneAlerts: safeZoneAlerts,
+                            wellbeingSharing: wellbeingSharing,
                           );
                           if (error != null && context.mounted) {
                             showAppSnackBar(

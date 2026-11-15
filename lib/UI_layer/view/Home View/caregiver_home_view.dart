@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app_theme.dart';
+import '../Wellbeing View/wellbeing_summary_view.dart';
 import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
 import '../../../l10n/l10n_extensions.dart';
@@ -491,6 +492,11 @@ class _LinkedElderlyCard extends StatelessWidget {
                 ),
               ],
             ),
+            // What they share: activity at a glance, the rest one tap away.
+            if (link.wellbeingSharingEnabled) ...[
+              const SizedBox(height: 10),
+              _WellbeingGlance(link: link),
+            ],
             if (link.elderlyPhone.isNotEmpty) ...[
               const SizedBox(height: 12),
               CallElderlyButton(link: link),
@@ -552,6 +558,46 @@ class CallElderlyButton extends StatelessWidget {
       },
       icon: const Icon(Icons.call_rounded),
       label: Text(l10n.callPrimaryButton(link.elderlyName)),
+    );
+  }
+}
+
+/// One line on the linked-person card ("Last used the app 3 h ago", in red
+/// after a long gap) and the button to the full well-being summary.
+class _WellbeingGlance extends StatelessWidget {
+  const _WellbeingGlance({required this.link});
+
+  final CaregiverLink link;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final summary = context.watch<CaregiverHomeViewModel>().wellbeingOf(link);
+    final now = DateTime.now();
+    final inactive = summary?.isInactive(now) ?? false;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (summary != null)
+          Text(
+            activityText(l10n, summary, now, link.elderlyName),
+            style: TextStyle(
+              color: inactive ? AppTheme.sosRed : AppTheme.mutedText,
+              fontSize: 16,
+              fontWeight: inactive ? FontWeight.w800 : FontWeight.w600,
+            ),
+          ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+          ),
+          onPressed: () =>
+              openWellbeingSummaryView(Navigator.of(context), link),
+          icon: const Icon(Icons.insights_rounded),
+          label: Text(l10n.wellbeingButton),
+        ),
+      ],
     );
   }
 }

@@ -32,8 +32,13 @@ class ContactCard extends StatelessWidget {
   final CaregiverLink? link;
   final VoidCallback? onRevokeLink;
 
-  /// Changes which alerts an accepted caregiver receives (FR4.6).
-  final void Function({bool? emergencyAlerts, bool? safeZoneAlerts})?
+  /// Changes which alerts an accepted caregiver receives (FR4.6) and
+  /// whether they see the well-being summary.
+  final void Function({
+    bool? emergencyAlerts,
+    bool? safeZoneAlerts,
+    bool? wellbeingSharing,
+  })?
   onAlertPreferencesChanged;
 
   @override
@@ -150,6 +155,14 @@ class ContactCard extends StatelessWidget {
                 value: link.safeZoneAlertEnabled,
                 onChanged: (value) =>
                     onAlertPreferencesChanged!(safeZoneAlerts: value),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.shareWellbeingSwitch(contact.name)),
+                subtitle: Text(l10n.shareWellbeingDetail),
+                value: link.wellbeingSharingEnabled,
+                onChanged: (value) =>
+                    onAlertPreferencesChanged!(wellbeingSharing: value),
               ),
             ],
             const SizedBox(height: 14),

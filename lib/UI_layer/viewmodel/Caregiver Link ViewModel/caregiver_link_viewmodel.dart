@@ -37,6 +37,11 @@ class CaregiverLinkViewModel extends ChangeNotifier {
   bool get isBusy => _isBusy;
   List<CaregiverLink> get links => _links;
 
+  /// Whether at least one accepted caregiver may see the well-being
+  /// summary.
+  bool get isSharingWellbeing =>
+      _links.any((l) => l.isAccepted && l.wellbeingSharingEnabled);
+
   /// Requests from caregivers waiting for the elderly user's answer.
   List<CaregiverLink> get requests => _links.where((l) => l.isPending).toList();
 
@@ -85,6 +90,7 @@ class CaregiverLinkViewModel extends ChangeNotifier {
   Future<CaregiverLinkError?> approve(
     CaregiverLink request, {
     String myPhone = '',
+    bool shareWellbeing = false,
   }) => _run(() async {
     final contacts = _contacts;
     final elderlyUserId = _elderlyUserId!;
@@ -117,6 +123,7 @@ class CaregiverLinkViewModel extends ChangeNotifier {
       request,
       trustedContactId: contact.contactId,
       elderlyPhone: PhoneNumber.normalise(myPhone) ?? '',
+      shareWellbeing: shareWellbeing,
     );
   });
 
@@ -132,11 +139,13 @@ class CaregiverLinkViewModel extends ChangeNotifier {
     CaregiverLink link, {
     bool? emergencyAlerts,
     bool? safeZoneAlerts,
+    bool? wellbeingSharing,
   }) => _run(
     () => _repository!.setAlertPreferences(
       link,
       emergencyAlerts: emergencyAlerts,
       safeZoneAlerts: safeZoneAlerts,
+      wellbeingSharing: wellbeingSharing,
     ),
   );
 

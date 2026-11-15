@@ -9,6 +9,7 @@ import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_
 import '../../../Data_layer/repository/Contact Repository/phone_number.dart';
 import '../../../Data_layer/repository/Device Repository/registered_device.dart';
 import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
+import '../../../Data_layer/repository/Wellbeing Repository/wellbeing.dart';
 import '../../../Data_layer/service/Dialler Service/dialler.dart';
 import '../../../Data_layer/service/Map Service/map.dart';
 import '../../../Data_layer/service/Notification Service/notification.dart';
@@ -27,6 +28,7 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     required this._notificationService,
     required this._mapService,
     required this._diallerService,
+    this._wellbeingRepository,
     required this._strings,
   });
 
@@ -39,7 +41,12 @@ class CaregiverHomeViewModel extends ChangeNotifier {
   final NotificationService _notificationService;
   final MapService _mapService;
   final DiallerService _diallerService;
+
+  /// `null` in on-device mode.
+  final WellbeingRepository? _wellbeingRepository;
   final AppLocalizations Function() _strings;
+  final Map<String, StreamSubscription<WellbeingSummary?>> _wellbeingWatch = {};
+  final Map<String, WellbeingSummary?> _wellbeing = {};
 
   StreamSubscription<List<CaregiverLink>>? _linksSubscription;
   StreamSubscription<List<AlertDelivery>>? _alertsSubscription;
@@ -71,6 +78,58 @@ class CaregiverHomeViewModel extends ChangeNotifier {
   List<AlertDelivery> get alerts {
     final accepted = {for (final l in linkedElderly) l.linkId};
     return _alerts.where((a) => accepted.contains(a.caregiverLinkId)).toList();
+  }
+
+  /// The well-being summary [link]'s elderly user shares, or `null` when
+  /// they do not share it (or it has not arrived yet).
+  WellbeingSummary? wellbeingOf(CaregiverLink link) =>
+      link.wellbeingSharingEnabled ? _wellbeing[link.elderlyUserId] : null;
+
+  /// [link]'s alerts from the last week (the summary's safety part).
+  List<AlertDelivery> weekAlertsOf(CaregiverLink link, DateTime now) {
+    final since = now.subtract(WellbeingSummary.window);
+    return alerts
+        .where((a) => a.caregiverLinkId == link.linkId)
+        .where((a) => a.triggeredAt.isAfter(since))
+        .toList();
+  }
+
+  /// Follows the summaries of elderly users who share them, and stops
+  /// following the others.
+  void _followWellbeing() {
+    final repository = _wellbeingRepository;
+    if (repository == null) return;
+    final sharing = {
+      for (final l in linkedElderly)
+        if (l.wellbeingSharingEnabled) l.elderlyUserId,
+    };
+    for (final id in _wellbeingWatch.keys.toList()) {
+      if (!sharing.contains(id)) {
+        _wellbeingWatch.remove(id)?.cancel();
+        _wellbeing.remove(id);
+      }
+    }
+    for (final id in sharing) {
+      _wellbeingWatch.putIfAbsent(
+        id,
+        () => repository.watch(id).listen(
+          (summary) {
+            _wellbeing[id] = summary;
+            notifyListeners();
+          },
+          // Not shared (any more): nothing to show.
+          onError: (Object e) => debugPrint('Well-being summary: $e'),
+        ),
+      );
+    }
+  }
+
+  void _stopWellbeing() {
+    for (final s in _wellbeingWatch.values) {
+      s.cancel();
+    }
+    _wellbeingWatch.clear();
+    _wellbeing.clear();
   }
 
   /// The accepted link with id [caregiverLinkId], if any.
@@ -111,6 +170,7 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     final previous = _caregiverUserId;
     _linksSubscription?.cancel();
     _alertsSubscription?.cancel();
+    _stopWellbeing();
     if (previous != null) unawaited(_deviceRepository?.unregister(previous));
     _caregiverUserId = caregiverUserId;
     _links = const [];
@@ -127,6 +187,7 @@ class CaregiverHomeViewModel extends ChangeNotifier {
       value,
     ) {
       _links = value;
+      _followWellbeing();
       notifyListeners();
     }, onError: (Object e) => debugPrint('Links unavailable: $e'));
     _alertsSubscription = deliveries
@@ -244,6 +305,7 @@ class CaregiverHomeViewModel extends ChangeNotifier {
   void dispose() {
     _linksSubscription?.cancel();
     _alertsSubscription?.cancel();
+    _stopWellbeing();
     super.dispose();
   }
 }

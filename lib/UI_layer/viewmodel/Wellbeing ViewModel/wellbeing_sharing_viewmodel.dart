@@ -1,0 +1,159 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../../Data_layer/repository/Chatbot Repository/chatbot_record.dart';
+import '../../../Data_layer/repository/Reminder Repository/reminder.dart';
+import '../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
+import '../../../Data_layer/repository/Reminder Repository/reminder_occurrence.dart';
+import '../../../Data_layer/repository/Wellbeing Repository/wellbeing.dart';
+
+/// Keeps the signed-in elderly user's well-being summary up to date for the
+/// caregivers they share it with: after a well-being chat, a reminder done
+/// or snoozed, and when they use the app. Nothing is published while
+/// sharing is off for every caregiver, and the summary is removed when the
+/// last one is switched off.
+class WellbeingSharingViewModel {
+  WellbeingSharingViewModel({
+    required this._repository,
+    required this._chatbot,
+    required this._reminders,
+    required this._isSharing,
+    this._clock = DateTime.now,
+    this._delay = const Duration(seconds: 3),
+  });
+
+  /// `null` in on-device mode.
+  final WellbeingRepository? _repository;
+  final ChatbotRepository _chatbot;
+  final ReminderRepository _reminders;
+
+  /// Whether sharing is on for at least one accepted caregiver.
+  final bool Function() _isSharing;
+  final DateTime Function() _clock;
+
+  /// Changes are collected for this long and published together.
+  final Duration _delay;
+
+  /// App use is published at most this often.
+  static const Duration activeInterval = Duration(minutes: 10);
+
+  String? _userId;
+  DateTime? _lastActiveAt;
+  DateTime? _publishedActiveAt;
+  bool _published = false;
+  List<ChatbotRecord> _chats = const [];
+  List<Reminder> _reminderList = const [];
+  List<ReminderOccurrence> _occurrences = const [];
+  final List<StreamSubscription<void>> _subscriptions = [];
+  Timer? _timer;
+
+  void attachUser(String? elderlyUserId) {
+    if (elderlyUserId == _userId) return;
+    _stop();
+    _userId = elderlyUserId;
+    _published = false;
+    if (elderlyUserId == null || _repository == null) return;
+    // The first value of each stream is what is already stored; later ones
+    // are the user's own actions, which also count as using the app.
+    _subscriptions
+      ..add(
+        _chatbot.watchHistory(elderlyUserId).skip(1).listen((records) {
+          _chats = records;
+          _changed();
+        }),
+      )
+      ..add(
+        _reminders.watchReminders(elderlyUserId).listen((list) {
+          _reminderList = list;
+          _schedule();
+        }),
+      )
+      ..add(
+        _reminders.watchOccurrences(elderlyUserId).skip(1).listen((list) {
+          _occurrences = list;
+          _changed();
+        }),
+      );
+    _chats = _chatbot.historyFor(elderlyUserId);
+    unawaited(
+      _reminders.watchOccurrences(elderlyUserId).first.then((list) {
+        _occurrences = list;
+      }),
+    );
+    markActive();
+  }
+
+  /// The user opened or is using the app.
+  void markActive() {
+    final now = _clock();
+    _lastActiveAt = now;
+    final last = _publishedActiveAt;
+    if (last == null || now.difference(last) >= activeInterval) _schedule();
+  }
+
+  /// A chat or reminder action: new information, and app use.
+  void _changed() {
+    _lastActiveAt = _clock();
+    _schedule();
+  }
+
+  /// Sharing was switched on or off for a caregiver.
+  void sharingChanged() {
+    if (_isSharing()) {
+      _schedule();
+    } else if (_published) {
+      _timer?.cancel();
+      final userId = _userId;
+      _published = false;
+      if (userId != null) unawaited(_safely(() => _repository!.remove(userId)));
+    }
+  }
+
+  void _schedule() {
+    if (_userId == null || _repository == null || !_isSharing()) return;
+    _timer?.cancel();
+    _timer = Timer(_delay, () => unawaited(_publish()));
+  }
+
+  Future<void> _publish() async {
+    final userId = _userId;
+    final repository = _repository;
+    if (userId == null || repository == null || !_isSharing()) return;
+    final summary = WellbeingSummary.build(
+      elderlyUserId: userId,
+      now: _clock(),
+      lastActiveAt: _lastActiveAt,
+      chatbotRecords: _chats,
+      reminders: _reminderList,
+      occurrences: _occurrences,
+    );
+    await _safely(() => repository.publish(summary));
+    _published = true;
+    _publishedActiveAt = _lastActiveAt;
+  }
+
+  Future<void> _safely(Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (e) {
+      // Firestore retries queued writes; a later change publishes again.
+      debugPrint('Well-being summary not shared: $e');
+    }
+  }
+
+  void _stop() {
+    _timer?.cancel();
+    for (final s in _subscriptions) {
+      s.cancel();
+    }
+    _subscriptions.clear();
+    _chats = const [];
+    _reminderList = const [];
+    _occurrences = const [];
+    _lastActiveAt = null;
+    _publishedActiveAt = null;
+  }
+
+  void dispose() => _stop();
+}

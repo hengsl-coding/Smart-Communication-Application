@@ -33,6 +33,8 @@ import 'Data_layer/service/Cloud Database Service/cloud_database.dart';
 import 'Data_layer/service/Cloud Sync Service/cloud_sync.dart';
 import 'Data_layer/service/Dialler Service/dialler.dart';
 import 'Data_layer/service/Map Service/map.dart';
+import 'Data_layer/repository/Wellbeing Repository/wellbeing.dart';
+import 'UI_layer/viewmodel/Wellbeing ViewModel/wellbeing_sharing_viewmodel.dart';
 import 'Data_layer/service/Picker Service/picker.dart';
 import 'Data_layer/service/Voice Message Service/voice_message.dart';
 import 'Data_layer/service/Notification Service/notification.dart';
@@ -120,6 +122,7 @@ class AppDependencies {
     AudioRecorderExternal? audioRecorderExternal,
     AudioPlayerExternal? audioPlayerExternal,
     this.firebaseExternal,
+    Duration wellbeingPublishDelay = const Duration(seconds: 3),
   }) {
     _voiceMessages = VoiceMessageService(
       recorder: audioRecorderExternal ?? AudioRecorderExternal(),
@@ -282,11 +285,12 @@ class AppDependencies {
       isAppInForeground: () =>
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
     );
+    final chatbotRepository = ChatbotRepository(
+      localDatabaseService,
+      engine: ChatbotEngine(preprocessing: textPreprocessingService),
+    );
     chatbotViewModel = ChatbotViewModel(
-      repository: ChatbotRepository(
-        localDatabaseService,
-        engine: ChatbotEngine(preprocessing: textPreprocessingService),
-      ),
+      repository: chatbotRepository,
       contacts: contactListViewModel,
       voice: voiceAssistanceViewModel,
       userId: () => authViewModel.currentUser?.userId,
@@ -318,6 +322,9 @@ class AppDependencies {
       caregiverLinkRepository,
       contactRepository: _contactRepository,
     );
+    final wellbeingRepository = cloudDatabaseService == null
+        ? null
+        : WellbeingRepository(cloudDatabaseService);
     caregiverHomeViewModel = CaregiverHomeViewModel(
       isAppInForeground: () =>
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
@@ -327,7 +334,18 @@ class AppDependencies {
       notificationService: notificationService,
       mapService: MapService(mapLauncherExternal),
       diallerService: diallerService,
+      wellbeingRepository: wellbeingRepository,
       strings: () => lookupAppLocalizations(languageViewModel.locale),
+    );
+    wellbeingSharingViewModel = WellbeingSharingViewModel(
+      repository: wellbeingRepository,
+      chatbot: chatbotRepository,
+      reminders: _reminderRepository,
+      isSharing: () => caregiverLinkViewModel.isSharingWellbeing,
+      delay: wellbeingPublishDelay,
+    );
+    caregiverLinkViewModel.addListener(
+      wellbeingSharingViewModel.sharingChanged,
     );
     cloudSyncViewModel = CloudSyncViewModel(isEnabled: firebase != null);
 
@@ -403,6 +421,10 @@ class AppDependencies {
   late final VoiceCommandViewModel voiceCommandViewModel;
   late final CaregiverLinkViewModel caregiverLinkViewModel;
   late final CaregiverHomeViewModel caregiverHomeViewModel;
+
+  /// Shares the elderly user's well-being summary with caregivers they
+  /// allow; told when the app is opened again (see `main.dart`).
+  late final WellbeingSharingViewModel wellbeingSharingViewModel;
   late final CloudSyncViewModel cloudSyncViewModel;
   late final UserProfileViewModel userProfileViewModel;
   late final ProfilePhotoViewModel profilePhotoViewModel;
@@ -520,6 +542,7 @@ class AppDependencies {
     );
     contactListViewModel.attachUser(elderlyUserId);
     reminderViewModel.attachUser(elderlyUserId);
+    wellbeingSharingViewModel.attachUser(elderlyUserId);
     safeZoneViewModel.attachUser(elderlyUserId);
     emergencyViewModel.attachUser(elderlyUserId);
     voiceAssistanceViewModel.attachUser(user?.userId);

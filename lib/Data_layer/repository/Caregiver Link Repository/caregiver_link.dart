@@ -118,12 +118,14 @@ class CaregiverLinkRepository {
     CaregiverLink link, {
     required String trustedContactId,
     String elderlyPhone = '',
+    bool shareWellbeing = false,
   }) => _save(
     link.copyWith(
       status: CaregiverLinkStatus.accepted,
       acceptedAt: _clock(),
       trustedContactId: trustedContactId,
       elderlyPhone: elderlyPhone,
+      wellbeingSharingEnabled: shareWellbeing,
     ),
   );
 
@@ -140,10 +142,12 @@ class CaregiverLinkRepository {
     CaregiverLink link, {
     bool? emergencyAlerts,
     bool? safeZoneAlerts,
+    bool? wellbeingSharing,
   }) => _save(
     link.copyWith(
       emergencyAlertEnabled: emergencyAlerts,
       safeZoneAlertEnabled: safeZoneAlerts,
+      wellbeingSharingEnabled: wellbeingSharing,
     ),
   );
 
