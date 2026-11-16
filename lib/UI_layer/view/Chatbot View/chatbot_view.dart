@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app_theme.dart';
@@ -8,8 +9,10 @@ import '../../viewmodel/Assistant ViewModel/assistant_viewmodel.dart';
 import '../../viewmodel/Chatbot ViewModel/chatbot_viewmodel.dart';
 import '../../viewmodel/Speech Input ViewModel/speech_input_viewmodel.dart';
 import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
+import '../../viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
+import '../Shared Widgets/chat_widgets.dart';
 import '../Speech Input View/speech_input_panel.dart';
 import 'command_destination.dart';
 
@@ -26,9 +29,11 @@ Future<void> openChatbotView(
 );
 
 /// The AI Assistant: the well-being chat (Heng Siang Lun, UC-03, Figure
-/// 4.5.7) that also takes tasks. Large bubbles, typed or spoken messages,
-/// quick replies, the chatbot's safeguards (call a trusted contact, support
-/// lines, SOS), and for a task a card asking to confirm it before it runs.
+/// 4.5.7) that also takes tasks. It looks like the family chat: bubbles
+/// with their time, grouped under the day, a rounded message bar whose
+/// round button speaks until something is typed, then Send. Quick replies,
+/// the chatbot's safeguards (call a trusted contact, support lines, SOS),
+/// and for a task a card asking to confirm it before it runs.
 class ChatbotView extends StatefulWidget {
   const ChatbotView({super.key, this.opening, this.listenNow = false});
 
@@ -151,6 +156,7 @@ class _ChatbotViewState extends State<ChatbotView> {
     final greeting = name == null || name.isEmpty
         ? l10n.chatbotGreeting
         : l10n.chatbotGreetingNamed(name);
+    final wakeWord = context.watch<WakeWordViewModel?>();
     // A set, so a favourite that is also an example shows once.
     final quickReplies = <String>{
       l10n.chatbotQuickLonely,
@@ -161,13 +167,18 @@ class _ChatbotViewState extends State<ChatbotView> {
       ...context.watch<UserProfileViewModel>().commonCommands,
       l10n.exampleCallDaughter,
       l10n.exampleNextReminder,
+      // "Hi Po" can be switched from here too.
+      if (wakeWord != null && wakeWord.isAvailable)
+        wakeWord.isEnabled
+            ? l10n.chatbotQuickWakeWordOff
+            : l10n.chatbotQuickWakeWordOn,
     }.toList();
     // Only retry messages: "recognised" is clear from the new bubble.
     final speechMessage = speech.failure == null
         ? null
         : SpeechInputPanel.messageFor(l10n, speech);
 
-    // Chat replies and tasks, oldest first.
+    // Chat replies and tasks, oldest first, each with when it happened.
     final latest = messages.isEmpty ? null : messages.last;
     final timeline = <(DateTime, Widget)>[
       for (final record in messages)
@@ -176,8 +187,16 @@ class _ChatbotViewState extends State<ChatbotView> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Bubble(text: record.userMessage, fromUser: true),
-              _Bubble(text: record.reply.text, fromUser: false),
+              _Bubble(
+                text: record.userMessage,
+                fromUser: true,
+                at: record.createdAt,
+              ),
+              _Bubble(
+                text: record.reply.text,
+                fromUser: false,
+                at: record.createdAt,
+              ),
               // Safeguards stay under the latest reply only.
               if (record == latest) _Safeguards(record.reply),
             ],
@@ -196,33 +215,62 @@ class _ChatbotViewState extends State<ChatbotView> {
         ),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
 
+    // The day above its first message, as in the family chat.
+    final locale = Localizations.localeOf(context).languageCode;
+    final now = DateTime.now();
+    final dated = <Widget>[];
+    DateTime? previous;
+    for (final (at, item) in timeline) {
+      if (previous == null ||
+          previous.year != at.year ||
+          previous.month != at.month ||
+          previous.day != at.day) {
+        dated.add(ChatDayChip(label: chatDayLabel(l10n, locale, at, now)));
+      }
+      dated.add(item);
+      previous = at;
+    }
+
     // Newest at the bottom: the list is reversed so it starts there.
     final items = <Widget>[
       // Design: "This chat is for emotional support only."
-      Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppTheme.orangeSurface,
-          borderRadius: BorderRadius.circular(AppTheme.radius),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(Icons.info_outline_rounded, color: AppTheme.orangeDark),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                l10n.chatbotDisclaimer,
-                style: const TextStyle(color: Color(0xFF7A3E00), fontSize: 17),
+      Center(
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF3C4),
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: const [
+              BoxShadow(color: Color(0x14000000), blurRadius: 2),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(
+                Icons.info_outline_rounded,
+                color: Color(0xFF7A3E00),
+                size: 20,
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.chatbotDisclaimer,
+                  style: const TextStyle(
+                    color: Color(0xFF7A3E00),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-      const SizedBox(height: 8),
       _Bubble(text: greeting, fromUser: false),
       if (messages.isEmpty && assistant.turns.isEmpty) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -230,10 +278,17 @@ class _ChatbotViewState extends State<ChatbotView> {
             for (final reply in quickReplies)
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 56),
-                  backgroundColor: AppTheme.orangeSurface,
-                  foregroundColor: const Color(0xFF7A3E00),
-                  side: const BorderSide(color: AppTheme.orange, width: 2),
+                  minimumSize: const Size(0, 48),
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppTheme.navy,
+                  side: const BorderSide(color: AppTheme.tealDark, width: 1.5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 onPressed: assistant.isBusy ? null : () => _send(reply),
                 child: Text(reply),
@@ -241,7 +296,7 @@ class _ChatbotViewState extends State<ChatbotView> {
           ],
         ),
       ],
-      for (final (_, item) in timeline) item,
+      ...dated,
       if (assistant.isBusy)
         const Padding(
           padding: EdgeInsets.all(8),
@@ -250,18 +305,28 @@ class _ChatbotViewState extends State<ChatbotView> {
     ].reversed.toList();
 
     return Scaffold(
+      backgroundColor: ChatStyle.background,
       appBar: AppBar(
-        backgroundColor: AppTheme.orangeDark,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        title: Row(
           children: [
-            Text(l10n.chatbotTitle),
-            Text(
-              l10n.chatbotSubtitle,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
+            const _AssistantAvatar(radius: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.chatbotTitle, overflow: TextOverflow.ellipsis),
+                  Text(
+                    l10n.chatbotSubtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -269,10 +334,10 @@ class _ChatbotViewState extends State<ChatbotView> {
         actions: [
           if (messages.isNotEmpty)
             IconButton(
-              iconSize: 32,
+              iconSize: 30,
               tooltip: l10n.chatbotClearTitle,
               onPressed: _confirmClear,
-              icon: const Icon(Icons.delete_sweep),
+              icon: const Icon(Icons.delete_sweep_rounded),
             ),
         ],
       ),
@@ -282,13 +347,15 @@ class _ChatbotViewState extends State<ChatbotView> {
             Expanded(
               child: ListView(
                 reverse: true,
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
                 children: items,
               ),
             ),
             if (speech.isListening || speechMessage != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              Container(
+                width: double.infinity,
+                color: Colors.white,
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
                 child: Semantics(
                   liveRegion: true,
                   child: Text(
@@ -301,54 +368,83 @@ class _ChatbotViewState extends State<ChatbotView> {
                   ),
                 ),
               ),
+            // The message bar, as in the family chat: one round button that
+            // listens until something is typed, then sends.
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  IconButton.filled(
-                    iconSize: 32,
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size(56, 56),
-                      // Orange like the chat, so it is not taken for the
-                      // navy "Tap to speak" command button.
-                      backgroundColor: speech.isListening
-                          ? Theme.of(context).colorScheme.error
-                          : AppTheme.orangeDark,
-                    ),
-                    tooltip: speech.isListening
-                        ? l10n.listeningTapToStop
-                        : l10n.chatbotSpeakTooltip,
-                    onPressed: speech.isListening
-                        ? speech.stop
-                        : () => speech.start(_send),
-                    icon: Icon(speech.isListening ? Icons.stop : Icons.mic),
-                  ),
-                  const SizedBox(width: 8),
                   Expanded(
-                    child: TextField(
-                      controller: _controller,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: _send,
-                      minLines: 1,
-                      maxLines: 3,
-                      decoration: InputDecoration(
-                        hintText: l10n.chatbotHint,
-                        border: const OutlineInputBorder(),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x14000000), blurRadius: 4),
+                        ],
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      child: TextField(
+                        controller: _controller,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: _send,
+                        minLines: 1,
+                        maxLines: 4,
+                        textCapitalization: TextCapitalization.sentences,
+                        style: const TextStyle(fontSize: 19),
+                        decoration: InputDecoration(
+                          hintText: l10n.chatbotHint,
+                          filled: false,
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 16,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  IconButton.filled(
-                    iconSize: 32,
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size(56, 56),
-                      backgroundColor: AppTheme.orangeDark,
-                    ),
-                    tooltip: l10n.sendCommandButton,
-                    onPressed: chatbot.isBusy
-                        ? null
-                        : () => _send(_controller.text),
-                    icon: const Icon(Icons.send),
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _controller,
+                    builder: (context, value, _) {
+                      final hasText = value.text.isNotEmpty;
+                      final (icon, tooltip, action, colour) = hasText
+                          ? (
+                              Icons.send_rounded,
+                              l10n.sendCommandButton,
+                              chatbot.isBusy
+                                  ? null
+                                  : () => _send(_controller.text),
+                              AppTheme.tealDark,
+                            )
+                          : speech.isListening
+                          ? (
+                              Icons.stop_rounded,
+                              l10n.listeningTapToStop,
+                              speech.stop,
+                              AppTheme.sosRed,
+                            )
+                          : (
+                              Icons.mic_rounded,
+                              l10n.chatbotSpeakTooltip,
+                              () => speech.start(_send),
+                              AppTheme.tealDark,
+                            );
+                      return IconButton.filled(
+                        tooltip: tooltip,
+                        iconSize: 30,
+                        style: IconButton.styleFrom(
+                          backgroundColor: colour,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(60, 60),
+                        ),
+                        onPressed: action,
+                        icon: Icon(icon),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -360,62 +456,91 @@ class _ChatbotViewState extends State<ChatbotView> {
   }
 }
 
+/// The AI Assistant's round picture, in the app's teal.
+class _AssistantAvatar extends StatelessWidget {
+  const _AssistantAvatar({this.radius = 20});
+
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: CircleAvatar(
+        radius: radius,
+        backgroundColor: AppTheme.teal,
+        child: Icon(
+          Icons.assistant_rounded,
+          color: Colors.white,
+          size: radius * 1.1,
+        ),
+      ),
+    );
+  }
+}
+
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.text, required this.fromUser});
+  const _Bubble({required this.text, required this.fromUser, this.at});
 
   final String text;
   final bool fromUser;
 
+  /// When it was said; shown small at the bottom, as in the family chat.
+  final DateTime? at;
+
   @override
   Widget build(BuildContext context) {
-    // Design: navy bubbles for the user; white ones with the companion's
-    // orange heart for replies.
-    final bubble = Container(
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.sizeOf(context).width * 0.75,
-      ),
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: fromUser ? AppTheme.navy : Colors.white,
-        border: fromUser ? null : Border.all(color: AppTheme.border),
-        borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(18),
-          topRight: const Radius.circular(18),
-          bottomLeft: Radius.circular(fromUser ? 18 : 4),
-          bottomRight: Radius.circular(fromUser ? 4 : 18),
+    final when = at;
+    final foreground = fromUser ? Colors.white : AppTheme.navy;
+    return Align(
+      alignment: fromUser ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width * 0.82,
         ),
-      ),
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.titleMedium
-            ?.copyWith(color: fromUser ? Colors.white : AppTheme.navy),
-      ),
-    );
-    if (fromUser) {
-      return Align(alignment: Alignment.centerRight, child: bubble);
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        ExcludeSemantics(
-          child: Container(
-            width: 36,
-            height: 36,
-            margin: const EdgeInsets.only(right: 8, bottom: 8),
-            decoration: const BoxDecoration(
-              color: AppTheme.orangeDark,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.favorite_rounded,
-              color: Colors.white,
-              size: 20,
-            ),
+        margin: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.fromLTRB(14, 10, 12, 6),
+        decoration: BoxDecoration(
+          color: fromUser ? AppTheme.tealDark : Colors.white,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(fromUser ? 18 : 4),
+            topRight: Radius.circular(fromUser ? 4 : 18),
+            bottomLeft: const Radius.circular(18),
+            bottomRight: const Radius.circular(18),
           ),
+          boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 2)],
         ),
-        Flexible(child: bubble),
-      ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: 1,
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: foreground,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            if (when != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  DateFormat.jm(
+                    Localizations.localeOf(context).languageCode,
+                  ).format(when),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: fromUser ? Colors.white : AppTheme.mutedText,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -552,7 +677,7 @@ class _CommandCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Bubble(text: turn.command.utterance, fromUser: true),
+        _Bubble(text: turn.command.utterance, fromUser: true, at: turn.at),
         Container(
           margin: const EdgeInsets.symmetric(vertical: 6),
           padding: const EdgeInsets.all(14),

@@ -1,7 +1,7 @@
 import 'package:permission_handler/permission_handler.dart';
 
 /// Device permissions shown on the Profile & Accessibility screen.
-enum AppPermission { notifications, location, microphone }
+enum AppPermission { notifications, location, microphone, camera }
 
 /// Gateway to the Android permission state (permission_handler).
 class PermissionsExternal {
@@ -9,6 +9,7 @@ class PermissionsExternal {
     AppPermission.notifications => Permission.notification,
     AppPermission.location => Permission.locationWhenInUse,
     AppPermission.microphone => Permission.microphone,
+    AppPermission.camera => Permission.camera,
   };
 
   Future<bool> isGranted(AppPermission permission) async {

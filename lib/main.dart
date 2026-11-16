@@ -26,6 +26,8 @@ import 'UI_layer/viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
 import 'UI_layer/view/Shared Widgets/live_island.dart';
 import 'UI_layer/view/Messaging View/conversation_view.dart';
 import 'UI_layer/viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
+import 'UI_layer/viewmodel/Call ViewModel/call_viewmodel.dart';
+import 'UI_layer/view/Call View/call_view.dart';
 import 'UI_layer/view/Home View/caregiver_home_view.dart';
 import 'UI_layer/view/Safe Zone View/safe_zone_intro_view.dart';
 import 'UI_layer/view/Voice Assistance View/speaking_banner.dart';
@@ -45,10 +47,14 @@ Future<void> main() async {
     onHide: () => wakeWord.setAppVisible(false),
     onPause: () => wakeWord.setAppVisible(false),
   );
-  // A conversation can record voice messages: "Hi Po" pauses there.
-  ConversationView.isOnTop.addListener(
-    () => wakeWord.setMicBusy(ConversationView.isOnTop.value),
+  // A conversation can record voice messages, and a call uses the
+  // microphone: "Hi Po" pauses for both.
+  final calls = dependencies.callViewModel;
+  void micBusy() => wakeWord.setMicBusy(
+    ConversationView.isOnTop.value || calls.usesMicrophone,
   );
+  ConversationView.isOnTop.addListener(micBusy);
+  calls.addListener(micBusy);
   unawaited(wakeWord.initialise());
   runApp(SmartCommunicationApp(dependencies: dependencies));
 }
@@ -91,6 +97,7 @@ class SmartCommunicationApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.wakeWordViewModel),
         ChangeNotifierProvider.value(value: dependencies.scamCheckViewModel),
         ChangeNotifierProvider.value(value: dependencies.messagingViewModel),
+        ChangeNotifierProvider.value(value: dependencies.callViewModel),
         ChangeNotifierProvider.value(
           value: dependencies.voiceAssistanceViewModel,
         ),
@@ -170,6 +177,7 @@ class _AppFrame extends StatelessWidget {
           LiveIsland(navigatorKey: _navigatorKey),
           _WakeWordOpener(navigatorKey: _navigatorKey),
           _MessageTapOpener(navigatorKey: _navigatorKey),
+          _CallOpener(navigatorKey: _navigatorKey),
         ],
       ),
     );
@@ -247,6 +255,44 @@ class _MessageTapOpenerState extends State<_MessageTapOpener> {
   @override
   void dispose() {
     _messaging.removeListener(_open);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// Shows the call screen over any screen when a call is placed or comes in.
+class _CallOpener extends StatefulWidget {
+  const _CallOpener({required this.navigatorKey});
+
+  final GlobalKey<NavigatorState> navigatorKey;
+
+  @override
+  State<_CallOpener> createState() => _CallOpenerState();
+}
+
+class _CallOpenerState extends State<_CallOpener> {
+  late final CallViewModel _calls = context.read<CallViewModel>();
+
+  @override
+  void initState() {
+    super.initState();
+    _calls.addListener(_open);
+  }
+
+  void _open() {
+    if (!_calls.isActive || _calls.phase == CallPhase.ended) return;
+    if (CallView.isOpen) return;
+    final navigator = widget.navigatorKey.currentState;
+    if (navigator == null) return;
+    CallView.isOpen = true;
+    openCallView(navigator);
+  }
+
+  @override
+  void dispose() {
+    _calls.removeListener(_open);
     super.dispose();
   }
 

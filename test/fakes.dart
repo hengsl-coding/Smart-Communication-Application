@@ -15,6 +15,9 @@ import 'package:smart_communication_app/External_services/File Picker/fp.dart';
 import 'package:smart_communication_app/External_services/Contact Picker/cp.dart';
 import 'package:smart_communication_app/External_services/Text Recognition/tr.dart';
 import 'package:smart_communication_app/External_services/Text To Speech/tts.dart';
+import 'package:smart_communication_app/External_services/Permissions/permissions.dart';
+import 'package:smart_communication_app/External_services/Ringtone/rt.dart';
+import 'package:smart_communication_app/External_services/WebRTC/webrtc.dart';
 
 typedef ScheduledNotification = ({
   DateTime at,
@@ -499,4 +502,130 @@ class FakeAudioPlayerExternal implements AudioPlayerExternal {
   void report(Duration position) => _onPosition?.call(position);
 
   void finish() => _onComplete?.call();
+}
+
+/// Simulated permissions: everything in [granted] is allowed.
+class FakePermissionsExternal extends PermissionsExternal {
+  Set<AppPermission> granted = AppPermission.values.toSet();
+  final requested = <AppPermission>[];
+
+  @override
+  Future<bool> isGranted(AppPermission permission) async =>
+      granted.contains(permission);
+
+  @override
+  Future<bool> request(AppPermission permission) async {
+    requested.add(permission);
+    return granted.contains(permission);
+  }
+
+  @override
+  Future<bool> openSettings() async => true;
+}
+
+/// Simulated ringtone.
+class FakeRingtoneExternal implements RingtoneExternal {
+  bool isRinging = false;
+  int rang = 0;
+
+  @override
+  Future<void> ring() async {
+    isRinging = true;
+    rang++;
+  }
+
+  @override
+  Future<void> stop() async {
+    isRinging = false;
+  }
+}
+
+/// Simulated camera, microphone and WebRTC connection: [connect], [drop]
+/// and [fail] act as the network does.
+class FakeCallMediaExternal implements CallMediaExternal {
+  bool isOpen = false;
+  bool? openedWithVideo;
+  bool microphoneOn = true;
+  bool cameraOn = true;
+  bool speakerOn = false;
+  int cameraSwitches = 0;
+  int closed = 0;
+  Map<String, dynamic>? remoteDescription;
+  final receivedCandidates = <Map<String, dynamic>>[];
+  void Function(Map<String, dynamic> candidate)? _onCandidate;
+  void Function(CallLinkState state)? _onState;
+
+  @override
+  bool get isSupported => true;
+
+  @override
+  RTCVideoRenderer? get localView => null;
+
+  @override
+  RTCVideoRenderer? get remoteView => null;
+
+  @override
+  Future<void> open({
+    required bool video,
+    required void Function(Map<String, dynamic> candidate) onCandidate,
+    required void Function(CallLinkState state) onState,
+  }) async {
+    isOpen = true;
+    openedWithVideo = video;
+    _onCandidate = onCandidate;
+    _onState = onState;
+    // A route is found straight away, as on a real phone.
+    onCandidate({'candidate': 'route-$video', 'sdpMid': '0', 'sdpMLineIndex': 0});
+  }
+
+  @override
+  Future<Map<String, dynamic>> createOffer() async =>
+      {'sdp': 'offer-sdp', 'type': 'offer'};
+
+  @override
+  Future<Map<String, dynamic>> answer(Map<String, dynamic> offer) async {
+    remoteDescription = offer;
+    return {'sdp': 'answer-sdp', 'type': 'answer'};
+  }
+
+  @override
+  Future<void> setAnswer(Map<String, dynamic> answer) async {
+    remoteDescription = answer;
+  }
+
+  @override
+  Future<void> addCandidate(Map<String, dynamic> candidate) async {
+    receivedCandidates.add(candidate);
+  }
+
+  @override
+  void setMicrophoneOn(bool on) {
+    microphoneOn = on;
+  }
+
+  @override
+  void setCameraOn(bool on) {
+    cameraOn = on;
+  }
+
+  @override
+  Future<void> switchCamera() async {
+    cameraSwitches++;
+  }
+
+  @override
+  Future<void> setSpeakerOn(bool on) async {
+    speakerOn = on;
+  }
+
+  @override
+  Future<void> close() async {
+    isOpen = false;
+    closed++;
+  }
+
+  void connect() => _onState?.call(CallLinkState.connected);
+  void drop() => _onState?.call(CallLinkState.interrupted);
+  void fail() => _onState?.call(CallLinkState.failed);
+  void findRoute(Map<String, dynamic> candidate) => _onCandidate?.call(candidate);
 }

@@ -9,11 +9,13 @@ import '../../../app_theme.dart';
 import '../../../Data_layer/repository/Scam Detection Repository/scam_detector.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../Shared Widgets/feature_widgets.dart';
+import '../../viewmodel/Call ViewModel/call_viewmodel.dart';
 import '../../viewmodel/Messaging ViewModel/conversation_viewmodel.dart';
 import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import '../../viewmodel/Speech Input ViewModel/speech_input_viewmodel.dart';
 import '../Scam Check View/scam_check_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
+import '../Shared Widgets/chat_widgets.dart';
 import '../Speech Input View/speech_input_panel.dart';
 
 Future<void> openConversationView(
@@ -31,11 +33,13 @@ Future<void> openConversationView(
 );
 
 /// A chat-style conversation (Heng Siang Lun, Figure 4.5.9), laid out like
-/// familiar chat apps: a message bar with attach (photo or file), camera
-/// and a small microphone that turns speech into text for review, and one
-/// round button that records a voice message until something is typed,
-/// then Send. Voice messages play in the conversation; received messages
-/// can be read aloud and checked for scams.
+/// familiar chat apps: video and voice call buttons at the top, messages
+/// and calls grouped under the day they happened, a message bar with
+/// attach (photo or file), camera and a small microphone that turns speech
+/// into text for review, and one round button that records a voice message
+/// until something is typed, then Send. Voice messages play in the
+/// conversation; received messages can be read aloud and checked for
+/// scams.
 class ConversationView extends StatefulWidget {
   const ConversationView({super.key});
 
@@ -202,6 +206,45 @@ class _ConversationViewState extends State<ConversationView> {
   Future<void> _sendRecording() async =>
       _report(await context.read<ConversationViewModel>().sendRecording());
 
+  /// Rings the other person (video or voice), as in other chat apps.
+  Future<void> _call({required bool video}) async {
+    final l10n = context.l10n;
+    final calls = context.read<CallViewModel?>();
+    final speech = context.read<SpeechInputViewModel>();
+    final conversation = context.read<ConversationViewModel>();
+    if (calls == null) return;
+    if (speech.isListening) await speech.stop();
+    await conversation.cancelRecording();
+    final result = await calls.startCall(
+      conversation.conversation,
+      video: video,
+    );
+    if (!mounted) return;
+    switch (result) {
+      case CallStartResult.permissionDenied:
+        showAppSnackBar(context, l10n.callPermissionNeeded, isError: true);
+      case CallStartResult.busy:
+        showAppSnackBar(context, l10n.callBusy, isError: true);
+      case CallStartResult.unavailable:
+      case CallStartResult.failed:
+        showAppSnackBar(context, l10n.callConnectFailed, isError: true);
+      case CallStartResult.started:
+        break;
+    }
+  }
+
+  /// Messages and calls, newest first (the list grows upwards).
+  static List<_Item> _timeline(ConversationViewModel conversation) =>
+      <_Item>[
+        for (final m in conversation.messages)
+          (at: m.sentAt, message: m, call: null),
+        for (final c in conversation.callHistory)
+          (at: c.createdAt, message: null, call: c),
+      ]..sort((a, b) => b.at.compareTo(a.at));
+
+  static bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -210,7 +253,14 @@ class _ConversationViewState extends State<ConversationView> {
     final speechProblem = speech.failure == null
         ? null
         : SpeechInputPanel.messageFor(l10n, speech);
-    final messages = conversation.messages.reversed.toList();
+    final timeline = _timeline(conversation);
+    final locale = Localizations.localeOf(context).languageCode;
+    final calls = context.watch<CallViewModel?>();
+    final canCall =
+        calls != null &&
+        calls.isAvailable &&
+        conversation.canSend &&
+        !calls.isActive;
 
     final onTop = (ModalRoute.of(context)?.isCurrent ?? false) || _sheetOpen;
     if (ConversationView.isOnTop.value != onTop) {
@@ -220,7 +270,7 @@ class _ConversationViewState extends State<ConversationView> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFEFEAE2),
+      backgroundColor: ChatStyle.background,
       appBar: AppBar(
         title: Row(
           children: [
@@ -239,6 +289,23 @@ class _ConversationViewState extends State<ConversationView> {
             ),
           ],
         ),
+        actions: [
+          if (calls != null && calls.isAvailable && conversation.canSend) ...[
+            IconButton(
+              tooltip: l10n.videoCallButton,
+              iconSize: 30,
+              onPressed: canCall ? () => _call(video: true) : null,
+              icon: const Icon(Icons.videocam_rounded),
+            ),
+            IconButton(
+              tooltip: l10n.voiceCallButton,
+              iconSize: 28,
+              onPressed: canCall ? () => _call(video: false) : null,
+              icon: const Icon(Icons.call_rounded),
+            ),
+            const SizedBox(width: 4),
+          ],
+        ],
       ),
       body: SafeArea(
         child: Column(
@@ -246,7 +313,7 @@ class _ConversationViewState extends State<ConversationView> {
             Expanded(
               child: conversation.isLoading
                   ? const Center(child: CircularProgressIndicator())
-                  : messages.isEmpty
+                  : timeline.isEmpty
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
@@ -264,11 +331,47 @@ class _ConversationViewState extends State<ConversationView> {
                   : ListView.builder(
                       reverse: true,
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-                      itemCount: messages.length,
-                      itemBuilder: (context, index) => _MessageBubble(
-                        message: messages[index],
-                        mine: conversation.isMine(messages[index]),
-                      ),
+                      itemCount: timeline.length,
+                      itemBuilder: (context, index) {
+                        final item = timeline[index];
+                        final message = item.message;
+                        final call = item.call;
+                        final Widget entry = message != null
+                            ? _MessageBubble(
+                                message: message,
+                                mine: conversation.isMine(message),
+                              )
+                            : _CallEntry(
+                                call: call!,
+                                mine: call.callerUserId == conversation.myUserId,
+                                onCallBack: canCall
+                                    ? () => _call(video: call.video)
+                                    : null,
+                              );
+                        // The day above its first message, as in other
+                        // chat apps (the list is upside down: the next
+                        // item is the older one).
+                        final older = index + 1 < timeline.length
+                            ? timeline[index + 1]
+                            : null;
+                        if (older != null && _sameDay(older.at, item.at)) {
+                          return entry;
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ChatDayChip(
+                              label: chatDayLabel(
+                                l10n,
+                                locale,
+                                item.at,
+                                DateTime.now(),
+                              ),
+                            ),
+                            entry,
+                          ],
+                        );
+                      },
                     ),
             ),
             if (conversation.isSending)
@@ -322,6 +425,108 @@ class _ConversationViewState extends State<ConversationView> {
                 onSend: _send,
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One message or one call in the conversation.
+typedef _Item = ({DateTime at, ChatMessage? message, CallRecord? call});
+
+/// A call in the conversation: who called, answered or missed, how long,
+/// and when. Tapping it calls back the same way.
+class _CallEntry extends StatelessWidget {
+  const _CallEntry({
+    required this.call,
+    required this.mine,
+    required this.onCallBack,
+  });
+
+  final CallRecord call;
+  final bool mine;
+  final VoidCallback? onCallBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final answered = call.wasAnswered;
+    final missed = !mine && !answered;
+    final icon = mine
+        ? Icons.call_made_rounded
+        : answered
+        ? Icons.call_received_rounded
+        : Icons.call_missed_rounded;
+    final kind = mine
+        ? (call.video ? l10n.callLogVideoOut : l10n.callLogVoiceOut)
+        : answered
+        ? (call.video ? l10n.callLogVideoIn : l10n.callLogVoiceIn)
+        : (call.video ? l10n.callLogVideoMissed : l10n.callLogVoiceMissed);
+    final talk = call.talkTime;
+    final detail = answered
+        ? (talk == null ? null : formatVoiceLength(talk))
+        : mine
+        ? l10n.callLogNoAnswer
+        : null;
+    final time = DateFormat.jm(
+      Localizations.localeOf(context).languageCode,
+    ).format(call.createdAt);
+    final colour = missed ? AppTheme.sosRed : AppTheme.tealDark;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Semantics(
+          button: onCallBack != null,
+          hint: onCallBack == null ? null : l10n.callBackHint,
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            elevation: 0.5,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: onCallBack,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, color: colour, size: 22),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        [kind, ?detail].join(' · '),
+                        style: TextStyle(
+                          color: missed ? AppTheme.sosRed : AppTheme.navy,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      time,
+                      style: const TextStyle(
+                        color: AppTheme.mutedText,
+                        fontSize: 14,
+                      ),
+                    ),
+                    if (onCallBack != null) ...[
+                      const SizedBox(width: 8),
+                      Icon(
+                        call.video ? Icons.videocam_rounded : Icons.call_rounded,
+                        color: AppTheme.tealDark,
+                        size: 22,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

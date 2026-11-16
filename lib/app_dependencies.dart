@@ -23,6 +23,8 @@ import 'External_services/Phone Dialler/pd.dart';
 import 'External_services/Map Launcher/ml.dart';
 import 'External_services/Audio Player/ap.dart';
 import 'External_services/Audio Recorder/ar.dart';
+import 'External_services/Ringtone/rt.dart';
+import 'External_services/WebRTC/webrtc.dart';
 import 'External_services/Text To Speech/tts.dart';
 
 import 'Data_layer/service/Local Database Service/local_database.dart';
@@ -41,6 +43,8 @@ import 'Data_layer/service/Wake Word Service/wake_word.dart';
 import 'External_services/Wake Word/ww.dart';
 import 'Data_layer/service/Picker Service/picker.dart';
 import 'Data_layer/service/Voice Message Service/voice_message.dart';
+import 'Data_layer/service/Call Service/call.dart';
+import 'UI_layer/viewmodel/Call ViewModel/call_viewmodel.dart';
 import 'Data_layer/service/Notification Service/notification.dart';
 import 'Data_layer/service/Location Service/location.dart';
 import 'Data_layer/service/Motion Sensor Service/motion_sensor.dart';
@@ -125,6 +129,8 @@ class AppDependencies {
     MapLauncherExternal mapLauncherExternal = const MapLauncherExternal(),
     AudioRecorderExternal? audioRecorderExternal,
     AudioPlayerExternal? audioPlayerExternal,
+    CallMediaExternal? callMediaExternal,
+    RingtoneExternal? ringtoneExternal,
     WakeWordExternal? wakeWordExternal,
     this.firebaseExternal,
     Duration wellbeingPublishDelay = const Duration(seconds: 3),
@@ -290,6 +296,8 @@ class AppDependencies {
       strings: () => lookupAppLocalizations(languageViewModel.locale),
       languageCode: () => languageViewModel.language.code,
       messageToRead: (id) => messagingViewModel.messageToRead(messageId: id),
+      setWakeWord: (on) => wakeWordViewModel.setEnabled(on),
+      wakeWordAvailable: () => wakeWordViewModel.isAvailable,
     );
     messagingViewModel = MessagingViewModel(
       messages: cloudDatabaseService == null
@@ -301,6 +309,19 @@ class AppDependencies {
       strings: () => lookupAppLocalizations(languageViewModel.locale),
       isAppInForeground: () =>
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+    );
+    _callRepository = cloudDatabaseService == null
+        ? null
+        : CallRepository(cloudDatabaseService);
+    callViewModel = CallViewModel(
+      messaging: messagingViewModel,
+      calls: _callRepository,
+      service: CallService(
+        media: callMediaExternal ?? CallMediaExternal(),
+        ringtone: ringtoneExternal ?? RingtoneExternal(),
+      ),
+      permissions: permissionService,
+      voice: voiceAssistanceViewModel,
     );
     final chatbotRepository = ChatbotRepository(
       localDatabaseService,
@@ -404,6 +425,8 @@ class AppDependencies {
     MapLauncherExternal mapLauncherExternal = const MapLauncherExternal(),
     AudioRecorderExternal? audioRecorderExternal,
     AudioPlayerExternal? audioPlayerExternal,
+    CallMediaExternal? callMediaExternal,
+    RingtoneExternal? ringtoneExternal,
     WakeWordExternal? wakeWordExternal,
     PermissionsExternal? permissionsExternal,
     bool connectFirebase = true,
@@ -422,6 +445,8 @@ class AppDependencies {
       mapLauncherExternal: mapLauncherExternal,
       audioRecorderExternal: audioRecorderExternal,
       audioPlayerExternal: audioPlayerExternal,
+      callMediaExternal: callMediaExternal,
+      ringtoneExternal: ringtoneExternal,
       wakeWordExternal: wakeWordExternal,
       permissionsExternal: permissionsExternal,
       foregroundServiceExternal: foregroundServiceExternal,
@@ -473,6 +498,10 @@ class AppDependencies {
   late final WakeWordViewModel wakeWordViewModel;
   late final ScamCheckViewModel scamCheckViewModel;
   late final MessagingViewModel messagingViewModel;
+
+  /// Voice and video calls with linked people (app-wide, one at a time).
+  late final CallViewModel callViewModel;
+  late final CallRepository? _callRepository;
   late final TextPreprocessingService textPreprocessingService;
   late final IntentRepository intentRepository;
 
@@ -532,6 +561,7 @@ class AppDependencies {
     ),
     pickers: _pickers,
     voiceMessages: _voiceMessages,
+    calls: _callRepository,
   );
 
   CalibrationViewModel createCalibrationViewModel() => CalibrationViewModel(

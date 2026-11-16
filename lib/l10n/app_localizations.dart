@@ -4315,6 +4315,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow the microphone to use \"Hi Po\".'**
   String get wakeWordNeedsMicrophone;
+
+  /// No description provided for @chatToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get chatToday;
+
+  /// No description provided for @chatYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get chatYesterday;
+
+  /// No description provided for @videoCallButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Video call'**
+  String get videoCallButton;
+
+  /// No description provided for @voiceCallButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice call'**
+  String get voiceCallButton;
+
+  /// No description provided for @callCalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Calling…'**
+  String get callCalling;
+
+  /// No description provided for @callRinging.
+  ///
+  /// In en, this message translates to:
+  /// **'Ringing…'**
+  String get callRinging;
+
+  /// No description provided for @callIncomingVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming voice call'**
+  String get callIncomingVoice;
+
+  /// No description provided for @callIncomingVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming video call'**
+  String get callIncomingVideo;
+
+  /// No description provided for @callConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get callConnecting;
+
+  /// No description provided for @callEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Call ended'**
+  String get callEnded;
+
+  /// No description provided for @callDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Call declined'**
+  String get callDeclined;
+
+  /// No description provided for @callNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get callNoAnswer;
+
+  /// No description provided for @callMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed call'**
+  String get callMissed;
+
+  /// No description provided for @callConnectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The call could not connect. Check the internet and try again.'**
+  String get callConnectFailed;
+
+  /// No description provided for @callBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already on a call.'**
+  String get callBusy;
+
+  /// No description provided for @callPermissionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone (and the camera for video calls) to make calls.'**
+  String get callPermissionNeeded;
+
+  /// No description provided for @callAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get callAccept;
+
+  /// No description provided for @callDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get callDecline;
+
+  /// No description provided for @callEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get callEnd;
+
+  /// No description provided for @callMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get callMute;
+
+  /// No description provided for @callUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get callUnmute;
+
+  /// No description provided for @callSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get callSpeaker;
+
+  /// No description provided for @callCameraOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera off'**
+  String get callCameraOff;
+
+  /// No description provided for @callCameraOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera on'**
+  String get callCameraOn;
+
+  /// No description provided for @callSwitchCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip camera'**
+  String get callSwitchCamera;
+
+  /// No description provided for @callLogVoiceOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Outgoing voice call'**
+  String get callLogVoiceOut;
+
+  /// No description provided for @callLogVideoOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Outgoing video call'**
+  String get callLogVideoOut;
+
+  /// No description provided for @callLogVoiceIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming voice call'**
+  String get callLogVoiceIn;
+
+  /// No description provided for @callLogVideoIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming video call'**
+  String get callLogVideoIn;
+
+  /// No description provided for @callLogVoiceMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed voice call'**
+  String get callLogVoiceMissed;
+
+  /// No description provided for @callLogVideoMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed video call'**
+  String get callLogVideoMissed;
+
+  /// No description provided for @callLogNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get callLogNoAnswer;
+
+  /// No description provided for @callBackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Call back'**
+  String get callBackHint;
+
+  /// No description provided for @permissionCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get permissionCamera;
+
+  /// No description provided for @confirmWakeWordOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on \"Hi Po\"?'**
+  String get confirmWakeWordOn;
+
+  /// No description provided for @confirmWakeWordOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off \"Hi Po\"?'**
+  String get confirmWakeWordOff;
+
+  /// No description provided for @wakeWordTurnedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Hi Po\" is on. While this app is open, say \"Hi Po\" and then what you need.'**
+  String get wakeWordTurnedOn;
+
+  /// No description provided for @wakeWordTurnedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Hi Po\" is off. You can turn it on again here or in Profile.'**
+  String get wakeWordTurnedOff;
+
+  /// No description provided for @chatbotQuickWakeWordOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on \"Hi Po\"'**
+  String get chatbotQuickWakeWordOn;
+
+  /// No description provided for @chatbotQuickWakeWordOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off \"Hi Po\"'**
+  String get chatbotQuickWakeWordOff;
 }
 
 class _AppLocalizationsDelegate

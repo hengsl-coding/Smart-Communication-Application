@@ -2467,4 +2467,128 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get wakeWordNeedsMicrophone =>
       'Benarkan mikrofon untuk menggunakan \"Hi Po\".';
+
+  @override
+  String get chatToday => 'Hari ini';
+
+  @override
+  String get chatYesterday => 'Semalam';
+
+  @override
+  String get videoCallButton => 'Panggilan video';
+
+  @override
+  String get voiceCallButton => 'Panggilan suara';
+
+  @override
+  String get callCalling => 'Memanggil…';
+
+  @override
+  String get callRinging => 'Berdering…';
+
+  @override
+  String get callIncomingVoice => 'Panggilan suara masuk';
+
+  @override
+  String get callIncomingVideo => 'Panggilan video masuk';
+
+  @override
+  String get callConnecting => 'Menyambung…';
+
+  @override
+  String get callEnded => 'Panggilan tamat';
+
+  @override
+  String get callDeclined => 'Panggilan ditolak';
+
+  @override
+  String get callNoAnswer => 'Tiada jawapan';
+
+  @override
+  String get callMissed => 'Panggilan tidak dijawab';
+
+  @override
+  String get callConnectFailed =>
+      'Panggilan tidak dapat disambungkan. Semak internet dan cuba lagi.';
+
+  @override
+  String get callBusy => 'Anda sudah dalam panggilan.';
+
+  @override
+  String get callPermissionNeeded =>
+      'Benarkan mikrofon (dan kamera untuk panggilan video) untuk membuat panggilan.';
+
+  @override
+  String get callAccept => 'Jawab';
+
+  @override
+  String get callDecline => 'Tolak';
+
+  @override
+  String get callEnd => 'Tamat';
+
+  @override
+  String get callMute => 'Senyap';
+
+  @override
+  String get callUnmute => 'Nyahsenyap';
+
+  @override
+  String get callSpeaker => 'Pembesar suara';
+
+  @override
+  String get callCameraOff => 'Tutup kamera';
+
+  @override
+  String get callCameraOn => 'Buka kamera';
+
+  @override
+  String get callSwitchCamera => 'Tukar kamera';
+
+  @override
+  String get callLogVoiceOut => 'Panggilan suara keluar';
+
+  @override
+  String get callLogVideoOut => 'Panggilan video keluar';
+
+  @override
+  String get callLogVoiceIn => 'Panggilan suara masuk';
+
+  @override
+  String get callLogVideoIn => 'Panggilan video masuk';
+
+  @override
+  String get callLogVoiceMissed => 'Panggilan suara tidak dijawab';
+
+  @override
+  String get callLogVideoMissed => 'Panggilan video tidak dijawab';
+
+  @override
+  String get callLogNoAnswer => 'Tiada jawapan';
+
+  @override
+  String get callBackHint => 'Panggil semula';
+
+  @override
+  String get permissionCamera => 'Kamera';
+
+  @override
+  String get confirmWakeWordOn => 'Hidupkan \"Hi Po\"?';
+
+  @override
+  String get confirmWakeWordOff => 'Matikan \"Hi Po\"?';
+
+  @override
+  String get wakeWordTurnedOn =>
+      '\"Hi Po\" dihidupkan. Semasa aplikasi ini dibuka, sebut \"Hi Po\" dan kemudian apa yang anda perlukan.';
+
+  @override
+  String get wakeWordTurnedOff =>
+      '\"Hi Po\" dimatikan. Anda boleh menghidupkannya semula di sini atau di Profil.';
+
+  @override
+  String get chatbotQuickWakeWordOn => 'Hidupkan \"Hi Po\"';
+
+  @override
+  String get chatbotQuickWakeWordOff => 'Matikan \"Hi Po\"';
 }

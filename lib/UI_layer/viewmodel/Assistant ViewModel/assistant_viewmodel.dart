@@ -164,6 +164,8 @@ class AssistantViewModel extends ChangeNotifier {
       null => switch (command.request.actionName) {
         AssistantAction.checkScamMessage => l10n.confirmScamCheck,
         AssistantAction.openProfileSetting => l10n.confirmProfile,
+        AssistantAction.wakeWordOn => l10n.confirmWakeWordOn,
+        AssistantAction.wakeWordOff => l10n.confirmWakeWordOff,
         _ => l10n.confirmDoIt,
       },
     };

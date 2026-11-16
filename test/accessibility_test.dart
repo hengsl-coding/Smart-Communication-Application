@@ -206,7 +206,9 @@ void main() {
 
     // The Safe Zone card is read on its own, not merged with the heading
     // or the chat list below it.
-    final node = tester.getSemantics(find.text('Set up your Safe Zone'));
+    final node = tester.getSemantics(
+      find.bySemanticsLabel('Set up your Safe Zone'),
+    );
     expect(node.label, 'Set up your Safe Zone');
     expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
 

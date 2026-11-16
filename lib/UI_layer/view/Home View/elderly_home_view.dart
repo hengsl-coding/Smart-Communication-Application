@@ -6,7 +6,6 @@ import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
-import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
 import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import '../../viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
@@ -22,7 +21,6 @@ import '../Safe Zone View/safe_zone_text.dart';
 import '../Safe Zone View/safe_zone_view.dart';
 import '../Scam Check View/scam_check_view.dart';
 import '../Settings View/settings_view.dart';
-import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../Smart Reminder View/reminder_alert_view.dart';
 import '../Smart Reminder View/reminder_list_view.dart';
@@ -204,12 +202,10 @@ class _ChatsTab extends StatelessWidget {
     final user = context.watch<AuthenticationViewModel>().currentUser;
     final name =
         context.watch<UserProfileViewModel>().preferredName ?? user?.name ?? '';
-    final contacts = context.watch<ContactListViewModel>();
     final reminders = context.watch<ReminderViewModel>();
     final safeZone = context.watch<SafeZoneViewModel>();
     final emergency = context.watch<EmergencyViewModel>();
     final messaging = context.watch<MessagingViewModel>();
-    final primary = contacts.primaryContact;
     final next = reminders.nextUpcoming;
     final due = reminders.dueNow;
     final zone = safeZone.zone;
@@ -277,27 +273,10 @@ class _ChatsTab extends StatelessWidget {
                 ],
               ),
               if (next != null) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 _NextReminderBanner(
                   slot: next,
                   onTap: () => onOpen(const ReminderListView()),
-                ),
-              ],
-              if (primary != null) ...[
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.safeGreen,
-                    minimumSize: const Size.fromHeight(56),
-                  ),
-                  onPressed: () async {
-                    final opened = await contacts.call(primary);
-                    if (!opened && context.mounted) {
-                      showAppSnackBar(context, l10n.dialFailed, isError: true);
-                    }
-                  },
-                  icon: const Icon(Icons.call_rounded),
-                  label: Text(l10n.callPrimaryButton(primary.name)),
                 ),
               ],
             ],
@@ -311,35 +290,48 @@ class _ChatsTab extends StatelessWidget {
               for (final slot in due) DueReminderCard(slot: slot),
               // Caregivers waiting for approval to link (UC-04 A10).
               const LinkRequestsSection(),
-              // Safe-Zone status (design: "Safe-zone monitoring active").
-              _StatusCard(
-                colors:
-                    zone != null &&
-                        (safeZone.status == SafeZoneStatus.leaving ||
-                            safeZone.status == SafeZoneStatus.outsideAlerted)
-                    ? AppTheme.scam
-                    : AppTheme.safeZone,
-                icon: zone == null
-                    ? Icons.share_location_rounded
-                    : SafeZoneText.icon(
-                        safeZone.status,
-                        enabled: zone.monitoringEnabled,
-                      ),
-                text: zone == null
-                    ? l10n.homeSafeZoneNotSet
-                    : '${l10n.tileSafeZone}: '
-                          '${SafeZoneText.status(context, zone, safeZone.status)}',
-                onTap: () =>
-                    onOpen(SafeZoneView(elderlyUserId: user?.userId ?? '')),
-              ),
-              const SizedBox(height: 10),
-              // Safety tools the design has no tile for.
+              // Safety at a glance: Safe Zone, fall detection and scam
+              // check side by side, each opening its own screen.
               IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
-                      child: _ToolCard(
+                      child: _QuickTile(
+                        colors:
+                            zone != null &&
+                                (safeZone.status == SafeZoneStatus.leaving ||
+                                    safeZone.status ==
+                                        SafeZoneStatus.outsideAlerted)
+                            ? AppTheme.scam
+                            : AppTheme.safeZone,
+                        icon: zone == null
+                            ? Icons.share_location_rounded
+                            : SafeZoneText.icon(
+                                safeZone.status,
+                                enabled: zone.monitoringEnabled,
+                              ),
+                        label: l10n.tileSafeZone,
+                        status: zone == null
+                            ? null
+                            : SafeZoneText.status(
+                                context,
+                                zone,
+                                safeZone.status,
+                              ),
+                        spoken: zone == null
+                            ? l10n.homeSafeZoneNotSet
+                            : '${l10n.tileSafeZone}: '
+                                  '${SafeZoneText.status(context, zone, safeZone.status)}',
+                        onTap: () => onOpen(
+                          SafeZoneView(elderlyUserId: user?.userId ?? ''),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _QuickTile(
+                        colors: AppTheme.fall,
                         icon: emergency.fallDetectionEnabled
                             ? Icons.personal_injury_rounded
                             : Icons.personal_injury_outlined,
@@ -350,9 +342,10 @@ class _ChatsTab extends StatelessWidget {
                         onTap: () => onOpen(const FallDetectionView()),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(
-                      child: _ToolCard(
+                      child: _QuickTile(
+                        colors: AppTheme.scam,
                         icon: Icons.gpp_maybe_rounded,
                         label: l10n.tileScamCheck,
                         onTap: () => openScamCheckView(Navigator.of(context)),
@@ -422,46 +415,46 @@ class _NextReminderBanner extends StatelessWidget {
                 left: BorderSide(color: AppTheme.orange, width: 5),
               ),
             ),
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               children: [
                 IconBadge(
                   icon: ReminderText.icon(slot.reminder.category),
                   color: AppTheme.reminders.accent,
-                  size: 48,
+                  size: 36,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.nextReminderTitle.toUpperCase(),
+                        slot.reminder.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppTheme.navy,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        '${l10n.nextReminderTitle} · '
+                        '${ReminderText.when(context, slot.scheduledAt)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: AppTheme.reminders.onContainer,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                      Text(
-                        slot.reminder.title,
-                        style: const TextStyle(
-                          color: AppTheme.navy,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text(
-                        ReminderText.when(context, slot.scheduledAt),
-                        style: const TextStyle(
-                          color: AppTheme.navy,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
                   ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppTheme.reminders.onContainer,
                 ),
               ],
             ),
@@ -472,17 +465,23 @@ class _NextReminderBanner extends StatelessWidget {
   }
 }
 
-class _StatusCard extends StatelessWidget {
-  const _StatusCard({
+class _QuickTile extends StatelessWidget {
+  const _QuickTile({
     required this.colors,
     required this.icon,
-    required this.text,
+    required this.label,
     required this.onTap,
+    this.status,
+    this.spoken,
   });
 
   final FeatureColors colors;
   final IconData icon;
-  final String text;
+  final String label;
+  final String? status;
+
+  /// What TalkBack reads; the name and status by default.
+  final String? spoken;
   final VoidCallback onTap;
 
   @override
@@ -491,6 +490,8 @@ class _StatusCard extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
+      label: spoken ?? [label, ?status].join(': '),
+      excludeSemantics: true,
       child: Material(
         color: colors.container,
         borderRadius: BorderRadius.circular(AppTheme.radius),
@@ -498,85 +499,45 @@ class _StatusCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppTheme.radius),
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppTheme.radius),
-              border: Border.all(color: colors.accent, width: 1.5),
+              border: Border.all(color: colors.accent, width: 1.2),
             ),
-            child: Row(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(icon, color: colors.accent, size: 28),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    text,
-                    style: TextStyle(
-                      color: colors.onContainer,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                    ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: colors.onContainer,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    height: 1.15,
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: colors.accent),
+                if (status != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    status!,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppTheme.mutedText,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      height: 1.15,
+                    ),
+                  ),
+                ],
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ToolCard extends StatelessWidget {
-  const _ToolCard({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.status,
-  });
-
-  final IconData icon;
-  final String label;
-  final String? status;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              IconBadge(icon: icon, color: AppTheme.navy, size: 44),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      label,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.navy,
-                      ),
-                    ),
-                    if (status != null)
-                      Text(
-                        status!,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          color: AppTheme.mutedText,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
           ),
         ),
       ),
@@ -698,66 +659,56 @@ class _AssistantButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // A small teal pill in the app's chat colours, like a chat app's
+    // floating button: it covers little of the screen.
     return Semantics(
       button: true,
       label: l10n.wellbeingChatLabel,
       hint: l10n.wellbeingChatSubtitle,
       child: Material(
-        color: AppTheme.orangeDark,
         elevation: 4,
-        shadowColor: AppTheme.orange.withValues(alpha: 0.5),
+        shadowColor: AppTheme.tealDark.withValues(alpha: 0.5),
         shape: const StadiumBorder(),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 22, 8),
-            // Already the label and hint; the InkWell keeps its tap action.
-            child: ExcludeSemantics(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [AppTheme.teal, AppTheme.tealDark],
+            ),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(6, 6, 16, 6),
+              // Already the label and hint; the InkWell keeps its tap action.
+              child: ExcludeSemantics(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.assistant_rounded,
+                        color: AppTheme.tealDark,
+                        size: 24,
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.favorite_rounded,
-                      color: AppTheme.orangeDark,
-                      size: 28,
+                    const SizedBox(width: 10),
+                    Text(
+                      l10n.wellbeingChatLabel,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Flexible(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.wellbeingChatLabel,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Text(
-                          l10n.wellbeingChatSubtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFFFFE6CC),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

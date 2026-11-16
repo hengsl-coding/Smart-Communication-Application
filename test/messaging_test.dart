@@ -24,6 +24,8 @@ import 'package:smart_communication_app/External_services/File Picker/fp.dart';
 import 'package:smart_communication_app/l10n/app_localizations.dart';
 import 'package:smart_communication_app/l10n/l10n_extensions.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Messaging ViewModel/conversation_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Call ViewModel/call_viewmodel.dart';
+import 'package:smart_communication_app/External_services/Permissions/permissions.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
 import 'package:smart_communication_app/main.dart';
 
@@ -41,6 +43,9 @@ class _Phone {
   final picker = FakeImagePickerExternal();
   final recorder = FakeAudioRecorderExternal();
   final player = FakeAudioPlayerExternal();
+  final media = FakeCallMediaExternal();
+  final ringtone = FakeRingtoneExternal();
+  final permissions = FakePermissionsExternal();
   late final AppDependencies app;
 
   String get uid => app.authViewModel.currentUser!.userId;
@@ -58,6 +63,9 @@ class _Phone {
       imagePickerExternal: picker,
       audioRecorderExternal: recorder,
       audioPlayerExternal: player,
+      callMediaExternal: media,
+      ringtoneExternal: ringtone,
+      permissionsExternal: permissions,
       firebaseExternal: FirebaseExternal(auth: auth, firestore: firestore),
       wellbeingPublishDelay: Duration.zero,
     );
@@ -366,6 +374,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ConversationView), findsOneWidget);
       expect(find.textContaining('Your account is blocked'), findsOneWidget);
+      // The day above the messages, and video and voice call buttons.
+      expect(
+        find.descendant(
+          of: find.byType(ConversationView),
+          matching: find.text('Today'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Video call'), findsOneWidget);
+      expect(find.byTooltip('Voice call'), findsOneWidget);
 
       // The round button records voice messages; the small microphone
       // in the bar turns speech into text for review, and Send sends it.
@@ -785,6 +803,138 @@ void main() {
       expect(theirs.photoOf(elderly.uid), isNull);
       await elderly.app.authViewModel.logout();
       await caregiver.app.authViewModel.logout();
+    });
+  });
+
+  group('Calls', () {
+    test('a video call rings, is answered, connects, ends and shows in the '
+        'chat', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final carer = caregiver.app.callViewModel;
+      final elder = elderly.app.callViewModel;
+      expect(carer.isAvailable, isTrue);
+
+      // Mei Ling video-calls Ah Kow.
+      expect(
+        await carer.startCall(
+          caregiver.app.messagingViewModel.conversations.single,
+          video: true,
+        ),
+        CallStartResult.started,
+      );
+      await settle();
+      expect(carer.phase, CallPhase.outgoing);
+      expect(carer.isRinging, isTrue);
+      expect(caregiver.media.openedWithVideo, isTrue);
+      expect(
+        caregiver.permissions.requested,
+        containsAll([AppPermission.microphone, AppPermission.camera]),
+      );
+
+      // Ah Kow's phone rings with who is calling.
+      expect(elder.phase, CallPhase.incoming);
+      expect(elder.otherName, 'Mei Ling');
+      expect(elder.isVideo, isTrue);
+      expect(elderly.ringtone.isRinging, isTrue);
+
+      // He answers: the offer and answer cross, and so do network routes.
+      expect(await elder.accept(), CallStartResult.started);
+      await settle();
+      expect(elderly.ringtone.isRinging, isFalse);
+      expect(elderly.media.remoteDescription?['type'], 'offer');
+      expect(caregiver.media.remoteDescription?['type'], 'answer');
+      expect(elderly.media.receivedCandidates, isNotEmpty);
+      expect(caregiver.media.receivedCandidates, isNotEmpty);
+      expect(carer.phase, CallPhase.connecting);
+
+      caregiver.media.connect();
+      elderly.media.connect();
+      expect(carer.phase, CallPhase.connected);
+      expect(elder.phase, CallPhase.connected);
+      expect(elder.usesMicrophone, isTrue);
+
+      // Mute and camera off.
+      elder.toggleMicrophone();
+      elder.toggleCamera();
+      expect(elderly.media.microphoneOn, isFalse);
+      expect(elderly.media.cameraOn, isFalse);
+
+      // Mei Ling hangs up: both phones finish.
+      await carer.hangUp();
+      await settle();
+      expect(carer.phase, CallPhase.ended);
+      expect(carer.endReason, CallEndReason.ended);
+      expect(elder.phase, CallPhase.ended);
+      expect(elderly.media.isOpen, isFalse);
+      expect(caregiver.media.isOpen, isFalse);
+
+      // The call is in the conversation's history, answered.
+      final chat = elderly.app.createConversationViewModel(
+        elderly.app.messagingViewModel.conversations.single,
+      );
+      await settle();
+      final call = chat.callHistory.single;
+      expect(call.status, CallStatus.ended);
+      expect(call.video, isTrue);
+      expect(call.wasAnswered, isTrue);
+      expect(call.callerUserId, caregiver.uid);
+      chat.dispose();
+    });
+
+    test('declined, refused permission, and not answered', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final carer = caregiver.app.callViewModel;
+      final elder = elderly.app.callViewModel;
+      final conversation =
+          caregiver.app.messagingViewModel.conversations.single;
+
+      // No microphone: no call.
+      caregiver.permissions.granted = {};
+      expect(
+        await carer.startCall(conversation, video: false),
+        CallStartResult.permissionDenied,
+      );
+      expect(carer.phase, CallPhase.idle);
+      caregiver.permissions.granted = AppPermission.values.toSet();
+
+      // Ah Kow declines a voice call.
+      await carer.startCall(conversation, video: false);
+      await settle();
+      expect(elder.phase, CallPhase.incoming);
+      expect(elder.isVideo, isFalse);
+      await elder.decline();
+      await settle();
+      expect(elder.phase, CallPhase.idle);
+      expect(elderly.ringtone.isRinging, isFalse);
+      expect(carer.phase, CallPhase.ended);
+      expect(carer.endReason, CallEndReason.declined);
+      expect(caregiver.media.isOpen, isFalse);
+
+      // Mei Ling gives up before he answers: his phone stops ringing.
+      await settle();
+      await Future<void>.delayed(const Duration(seconds: 2));
+      await settle();
+      expect(carer.phase, CallPhase.idle);
+      await carer.startCall(conversation, video: true);
+      await settle();
+      expect(elder.phase, CallPhase.incoming);
+      await carer.hangUp();
+      await settle();
+      expect(elder.phase, CallPhase.ended);
+      expect(elder.endReason, CallEndReason.missed);
+      expect(elderly.ringtone.isRinging, isFalse);
+
+      // His chat shows both calls; the second one as missed.
+      final chat = elderly.app.createConversationViewModel(
+        elderly.app.messagingViewModel.conversations.single,
+      );
+      await settle();
+      expect(chat.callHistory.map((c) => c.status), [
+        CallStatus.declined,
+        CallStatus.missed,
+      ]);
+      expect(chat.callHistory.last.wasAnswered, isFalse);
+      chat.dispose();
     });
   });
 }

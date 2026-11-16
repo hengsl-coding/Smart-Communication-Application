@@ -28,7 +28,17 @@ abstract final class AssistantAction {
   static const openProfileSetting = 'OPEN_PROFILE_SETTING';
   static const askRepeatCommand = 'ASK_REPEAT_COMMAND';
 
-  static const all = {checkScamMessage, openChatbot, openProfileSetting};
+  /// Turns listening for "Hi Po" on or off.
+  static const wakeWordOn = 'WAKE_WORD_ON';
+  static const wakeWordOff = 'WAKE_WORD_OFF';
+
+  static const all = {
+    checkScamMessage,
+    openChatbot,
+    openProfileSetting,
+    wakeWordOn,
+    wakeWordOff,
+  };
 }
 
 /// One intent rule (the `IntentRule` entity, `intent_rules` collection):
@@ -380,6 +390,57 @@ abstract final class DefaultIntentRules {
         'saya sunyi',
         'saya sedih',
         'nak berbual',
+      ],
+    ),
+    // "Hi Po" on or off from the assistant. Double weight, so "stop hi po"
+    // is not taken for "stop" (stop speaking). "hipo" and "hi poo" are
+    // common ways of typing it.
+    IntentRule(
+      id: 'wake-word-on',
+      category: IntentCategory.profileUpdate,
+      actionCode: AssistantAction.wakeWordOn,
+      weight: 2,
+      priority: 4,
+      phrases: [
+        'turn on hi po',
+        'switch on hi po',
+        'open hi po',
+        'enable hi po',
+        'start hi po',
+        'hi po on',
+        'listen for hi po',
+        'turn on hipo',
+        'open hipo',
+        'turn on hi poo',
+        'open hi poo',
+        'buka hi po',
+        'hidupkan hi po',
+        'aktifkan hi po',
+        'pasang hi po',
+      ],
+    ),
+    IntentRule(
+      id: 'wake-word-off',
+      category: IntentCategory.profileUpdate,
+      actionCode: AssistantAction.wakeWordOff,
+      weight: 2,
+      priority: 4,
+      phrases: [
+        'turn off hi po',
+        'switch off hi po',
+        'close hi po',
+        'disable hi po',
+        'stop hi po',
+        'hi po off',
+        'stop listening for hi po',
+        'turn off hipo',
+        'close hipo',
+        'turn off hi poo',
+        'close hi poo',
+        'tutup hi po',
+        'matikan hi po',
+        'nyahaktifkan hi po',
+        'berhenti hi po',
       ],
     ),
     IntentRule(

@@ -2461,4 +2461,128 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wakeWordNeedsMicrophone =>
       'Allow the microphone to use \"Hi Po\".';
+
+  @override
+  String get chatToday => 'Today';
+
+  @override
+  String get chatYesterday => 'Yesterday';
+
+  @override
+  String get videoCallButton => 'Video call';
+
+  @override
+  String get voiceCallButton => 'Voice call';
+
+  @override
+  String get callCalling => 'Calling…';
+
+  @override
+  String get callRinging => 'Ringing…';
+
+  @override
+  String get callIncomingVoice => 'Incoming voice call';
+
+  @override
+  String get callIncomingVideo => 'Incoming video call';
+
+  @override
+  String get callConnecting => 'Connecting…';
+
+  @override
+  String get callEnded => 'Call ended';
+
+  @override
+  String get callDeclined => 'Call declined';
+
+  @override
+  String get callNoAnswer => 'No answer';
+
+  @override
+  String get callMissed => 'Missed call';
+
+  @override
+  String get callConnectFailed =>
+      'The call could not connect. Check the internet and try again.';
+
+  @override
+  String get callBusy => 'You are already on a call.';
+
+  @override
+  String get callPermissionNeeded =>
+      'Allow the microphone (and the camera for video calls) to make calls.';
+
+  @override
+  String get callAccept => 'Answer';
+
+  @override
+  String get callDecline => 'Decline';
+
+  @override
+  String get callEnd => 'End';
+
+  @override
+  String get callMute => 'Mute';
+
+  @override
+  String get callUnmute => 'Unmute';
+
+  @override
+  String get callSpeaker => 'Speaker';
+
+  @override
+  String get callCameraOff => 'Camera off';
+
+  @override
+  String get callCameraOn => 'Camera on';
+
+  @override
+  String get callSwitchCamera => 'Flip camera';
+
+  @override
+  String get callLogVoiceOut => 'Outgoing voice call';
+
+  @override
+  String get callLogVideoOut => 'Outgoing video call';
+
+  @override
+  String get callLogVoiceIn => 'Incoming voice call';
+
+  @override
+  String get callLogVideoIn => 'Incoming video call';
+
+  @override
+  String get callLogVoiceMissed => 'Missed voice call';
+
+  @override
+  String get callLogVideoMissed => 'Missed video call';
+
+  @override
+  String get callLogNoAnswer => 'No answer';
+
+  @override
+  String get callBackHint => 'Call back';
+
+  @override
+  String get permissionCamera => 'Camera';
+
+  @override
+  String get confirmWakeWordOn => 'Turn on \"Hi Po\"?';
+
+  @override
+  String get confirmWakeWordOff => 'Turn off \"Hi Po\"?';
+
+  @override
+  String get wakeWordTurnedOn =>
+      '\"Hi Po\" is on. While this app is open, say \"Hi Po\" and then what you need.';
+
+  @override
+  String get wakeWordTurnedOff =>
+      '\"Hi Po\" is off. You can turn it on again here or in Profile.';
+
+  @override
+  String get chatbotQuickWakeWordOn => 'Turn on \"Hi Po\"';
+
+  @override
+  String get chatbotQuickWakeWordOff => 'Turn off \"Hi Po\"';
 }

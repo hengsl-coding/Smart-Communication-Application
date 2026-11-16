@@ -189,6 +189,54 @@ service cloud.firestore {
         && request.resource.data.isRead == true;
     }
 
+    // Voice and video calls between the two people of a caregiver link.
+    // The record carries the call's set-up (WebRTC offer and answer) and
+    // stays as call history; sound and picture go directly between the
+    // phones. Only an accepted link can ring; the callee answers or
+    // declines, the caller can give up while it rings, and either person
+    // ends an answered call. Who called whom never changes.
+    match /caregiver_links/{linkId}/calls/{callId} {
+      function callLink() {
+        return get(linkPath(linkId)).data;
+      }
+
+      function inCall() {
+        return signedIn()
+          && request.auth.uid in [callLink().elderlyUserId, callLink().caregiverUserId];
+      }
+
+      allow read: if inCall();
+
+      allow create: if inCall()
+        && callLink().status == 'accepted'
+        && request.resource.data.callId == callId
+        && request.resource.data.linkId == linkId
+        && request.resource.data.callerUserId == request.auth.uid
+        && request.resource.data.calleeUserId != request.auth.uid
+        && request.resource.data.calleeUserId in [callLink().elderlyUserId, callLink().caregiverUserId]
+        && request.resource.data.status == 'ringing'
+        && request.resource.data.video is bool;
+
+      allow update: if inCall()
+        && changesOnly(['status', 'answer', 'answeredAt', 'endedAt', 'talkSeconds'])
+        && (
+          (resource.data.status == 'ringing'
+            && request.auth.uid == resource.data.calleeUserId
+            && request.resource.data.status in ['accepted', 'declined'])
+          || (resource.data.status == 'ringing'
+            && request.auth.uid == resource.data.callerUserId
+            && request.resource.data.status == 'missed')
+          || (resource.data.status == 'accepted'
+            && request.resource.data.status == 'ended'));
+
+      // Network routes each phone finds, for the other phone to try.
+      match /candidates/{candidateId} {
+        allow read: if inCall();
+        allow create: if inCall()
+          && request.resource.data.fromUserId == request.auth.uid;
+      }
+    }
+
     // Safety events (emergencies and Safe-Zone exits) with an optional
     // location snapshot. Visible to the elderly user and their currently
     // accepted caregivers only.

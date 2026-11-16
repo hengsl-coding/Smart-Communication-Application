@@ -114,7 +114,9 @@ void main() {
     await registerElderlyWithContact(tester);
 
     expect(find.byType(ElderlyHomeView), findsOneWidget);
-    expect(find.text('Call Mei Ling'), findsOneWidget);
+    // No call button on the home screen: calls start from Contacts or a
+    // chat.
+    expect(find.text('Call Mei Ling'), findsNothing);
     await signOut(tester);
   });
 
@@ -156,7 +158,7 @@ void main() {
 
     await tester.tap(find.text('Chats'));
     await tester.pumpAndSettle();
-    expect(find.text('NEXT REMINDER'), findsOneWidget);
+    expect(find.textContaining('Next reminder ·'), findsOneWidget);
     await signOut(tester);
   });
 
@@ -206,13 +208,17 @@ void main() {
     expect(gps.isMonitoring, isTrue);
     gps.emit(readingNear(metresNorth: 30));
     await tester.pumpAndSettle();
-    expect(find.text('Safe Zone: You are inside Home'), findsOneWidget);
+    Finder onHome(String text) => find.descendant(
+      of: find.byType(ElderlyHomeView),
+      matching: find.text(text),
+    );
+    expect(onHome('You are inside Home'), findsOneWidget);
 
     for (var i = 0; i < 3; i++) {
       gps.emit(readingNear(metresNorth: 800));
       await tester.pumpAndSettle();
     }
-    expect(find.text('Safe Zone: You are outside Home'), findsOneWidget);
+    expect(onHome('You are outside Home'), findsOneWidget);
     expect(
       tts.spoken.last,
       'Warning. You have moved outside your configured Safe Zone.',

@@ -327,3 +327,55 @@ test("well-being summary: only with the elderly user's consent", async () => {
   await assertFails(deleteDoc(doc(db(CARER), summary)));
   await assertSucceeds(deleteDoc(doc(db(ELDER), summary)));
 });
+
+test("calls: only the two people of an accepted link, each with their own part", async () => {
+  const path = (id) => `caregiver_links/${LINK}/calls/${id}`;
+  const call = (id, extra = {}) => ({
+    callId: id, linkId: LINK, callerUserId: CARER, callerName: "Mei Ling", calleeUserId: ELDER,
+    video: true, status: "ringing", createdAt: "x", answeredAt: null, endedAt: null, talkSeconds: null,
+    offer: {sdp: "o", type: "offer"}, answer: null, ...extra,
+  });
+
+  // A pending link cannot ring.
+  await seed({[`caregiver_links/${LINK}`]: link("pending")});
+  await assertFails(setDoc(doc(db(CARER), path("c1")), call("c1")));
+
+  await seed({[`caregiver_links/${LINK}`]: link("accepted")});
+  // Nobody rings in someone else's name, or rings a stranger.
+  await assertFails(setDoc(doc(db(ELDER), path("c1")), call("c1")));
+  await assertFails(setDoc(doc(db(CARER), path("c1")), call("c1", {calleeUserId: STRANGER})));
+  await assertFails(setDoc(doc(db(STRANGER), path("c1")), call("c1", {callerUserId: STRANGER})));
+  await assertSucceeds(setDoc(doc(db(CARER), path("c1")), call("c1")));
+
+  // Both see it (and the elderly user's phone finds it ringing); strangers do not.
+  await assertSucceeds(getDoc(doc(db(ELDER), path("c1"))));
+  await assertSucceeds(getDocs(query(collection(db(ELDER), `caregiver_links/${LINK}/calls`), where("calleeUserId", "==", ELDER))));
+  await assertFails(getDoc(doc(db(STRANGER), path("c1"))));
+
+  // Network routes: each phone adds its own, both read them.
+  const route = `${path("c1")}/candidates/r1`;
+  await assertSucceeds(setDoc(doc(db(CARER), route), {candidate: "a", fromUserId: CARER}));
+  await assertFails(setDoc(doc(db(CARER), `${path("c1")}/candidates/r2`), {candidate: "a", fromUserId: ELDER}));
+  await assertFails(setDoc(doc(db(STRANGER), `${path("c1")}/candidates/r3`), {candidate: "a", fromUserId: STRANGER}));
+  await assertSucceeds(getDoc(doc(db(ELDER), route)));
+
+  // Only the callee answers, and nobody changes who called whom.
+  await assertFails(updateDoc(doc(db(CARER), path("c1")), {status: "accepted", answer: {sdp: "a", type: "answer"}}));
+  await assertFails(updateDoc(doc(db(ELDER), path("c1")), {status: "accepted", callerUserId: ELDER}));
+  await assertSucceeds(updateDoc(doc(db(ELDER), path("c1")),
+    {status: "accepted", answer: {sdp: "a", type: "answer"}, answeredAt: "y"}));
+  // An answered call can only be ended, by either person.
+  await assertFails(updateDoc(doc(db(CARER), path("c1")), {status: "missed"}));
+  await assertSucceeds(updateDoc(doc(db(CARER), path("c1")), {status: "ended", endedAt: "z", talkSeconds: 95}));
+  await assertFails(updateDoc(doc(db(ELDER), path("c1")), {status: "accepted"}));
+
+  // While ringing: the caller may give up, the callee may decline.
+  await assertSucceeds(setDoc(doc(db(CARER), path("c2")), call("c2", {video: false})));
+  await assertFails(updateDoc(doc(db(ELDER), path("c2")), {status: "missed"}));
+  await assertSucceeds(updateDoc(doc(db(CARER), path("c2")), {status: "missed", endedAt: "z"}));
+  await assertSucceeds(setDoc(doc(db(CARER), path("c3")), call("c3")));
+  await assertSucceeds(updateDoc(doc(db(ELDER), path("c3")), {status: "declined", endedAt: "z"}));
+
+  // History cannot be deleted.
+  await assertFails(deleteDoc(doc(db(CARER), path("c1"))));
+});

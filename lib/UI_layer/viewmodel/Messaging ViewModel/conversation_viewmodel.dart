@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../Data_layer/repository/Call Repository/call.dart';
 import '../../../Data_layer/service/Picker Service/picker.dart';
 import '../../../Data_layer/service/Voice Message Service/voice_message.dart';
 import '../Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
@@ -14,10 +15,10 @@ enum AttachResult { sent, cancelled, tooLarge, failed }
 /// Result of starting a voice message.
 enum RecordStartResult { started, permissionDenied, failed }
 
-/// One open conversation (Heng Siang Lun, Figure 4.5.9): the messages,
-/// sending typed or dictated text, photos, files and voice messages,
-/// playing voice messages, reading a message aloud, and marking received
-/// messages as read while the screen is open.
+/// One open conversation (Heng Siang Lun, Figure 4.5.9): the messages and
+/// call history, sending typed or dictated text, photos, files and voice
+/// messages, playing voice messages, reading a message aloud, and marking
+/// received messages as read while the screen is open.
 class ConversationViewModel extends ChangeNotifier {
   ConversationViewModel({
     required this.conversation,
@@ -26,6 +27,7 @@ class ConversationViewModel extends ChangeNotifier {
     this._riskOf = _noRisk,
     this._pickers,
     this._voiceMessages,
+    this._calls,
     this._now = DateTime.now,
   }) {
     final repository = _messaging.repository!;
@@ -40,6 +42,15 @@ class ConversationViewModel extends ChangeNotifier {
             notifyListeners();
           },
         );
+    _callSubscription = _calls
+        ?.watchHistory(conversation.link.linkId)
+        .listen(
+          (calls) {
+            _callHistory = calls;
+            notifyListeners();
+          },
+          onError: (Object e) => debugPrint('Call history unavailable: $e'),
+        );
   }
 
   final Conversation conversation;
@@ -51,7 +62,19 @@ class ConversationViewModel extends ChangeNotifier {
 
   /// Recording and playing voice messages; `null` where unavailable.
   final VoiceMessageService? _voiceMessages;
+
+  /// Voice and video calls of this link; `null` where unavailable.
+  final CallRepository? _calls;
   final DateTime Function() _now;
+  StreamSubscription<List<CallRecord>>? _callSubscription;
+  List<CallRecord> _callHistory = const [];
+
+  /// Calls between the two, oldest first, shown among the messages. A
+  /// call still ringing is left out until it is answered or missed.
+  List<CallRecord> get callHistory => [
+    for (final call in _callHistory)
+      if (!call.isRingingAt(_now())) call,
+  ];
 
   // Recording a voice message.
   bool _isRecording = false;
@@ -390,6 +413,7 @@ class ConversationViewModel extends ChangeNotifier {
     unawaited(_stopPlayback());
     _messaging.setOpenConversation(null);
     _subscription.cancel();
+    _callSubscription?.cancel();
     super.dispose();
   }
 }

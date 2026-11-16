@@ -484,6 +484,7 @@ class _PermissionTile extends StatelessWidget {
       ),
       AppPermission.location => (Icons.location_on, l10n.permissionLocation),
       AppPermission.microphone => (Icons.mic, l10n.permissionMicrophone),
+      AppPermission.camera => (Icons.videocam, l10n.permissionCamera),
     };
     return ListTile(
       contentPadding: EdgeInsets.zero,

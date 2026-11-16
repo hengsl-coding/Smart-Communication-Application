@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 import '../Data_layer/repository/Contact Repository/contact.dart';
 import '../Data_layer/repository/Message Repository/chat_message.dart';
@@ -96,4 +97,24 @@ extension ChatMessagePreview on ChatMessage {
 String formatVoiceLength(Duration length) {
   final seconds = length.inSeconds;
   return '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+}
+
+/// The day shown above a conversation's messages, as in familiar chat
+/// apps: "Today", "Yesterday", the weekday within the last week, then the
+/// date (with the year once it is not this year).
+String chatDayLabel(
+  AppLocalizations l10n,
+  String locale,
+  DateTime day,
+  DateTime now,
+) {
+  final date = DateTime(day.year, day.month, day.day);
+  final today = DateTime(now.year, now.month, now.day);
+  // Rounded, so a change to or from daylight saving time does not matter.
+  final daysAgo = (today.difference(date).inHours / 24).round();
+  if (daysAgo == 0) return l10n.chatToday;
+  if (daysAgo == 1) return l10n.chatYesterday;
+  if (daysAgo > 1 && daysAgo < 7) return DateFormat.EEEE(locale).format(day);
+  if (day.year == now.year) return DateFormat.MMMMd(locale).format(day);
+  return DateFormat.yMMMMd(locale).format(day);
 }

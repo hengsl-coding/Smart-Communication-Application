@@ -77,9 +77,19 @@ class VoiceCommandViewModel extends ChangeNotifier {
     required this._strings,
     required this._languageCode,
     this._messageToRead = _noMessages,
+    this._setWakeWord,
+    this._wakeWordAvailable = _never,
   });
 
   static String? _noMessages(String? messageId) => null;
+  static bool _never() => false;
+
+  /// Turns "Hi Po" on or off; `false` when it could not (see
+  /// [_wakeWordAvailable], or the microphone was refused).
+  final Future<bool> Function(bool on)? _setWakeWord;
+
+  /// Whether this phone has the "Hi Po" model.
+  final bool Function() _wakeWordAvailable;
 
   /// The in-app message READ_MESSAGE reads (by id, or the next unread).
   final String? Function(String? messageId) _messageToRead;
@@ -210,6 +220,9 @@ class VoiceCommandViewModel extends ChangeNotifier {
   Future<ActionResult> runConfirmed(PendingCommand command) async {
     _lastUtterance = command.utterance;
     _lastIntent = command.intent;
+    if (_isWakeWordAction(command.request.actionName)) {
+      return _switchWakeWord(command.request);
+    }
     if (AssistantAction.all.contains(command.request.actionName)) {
       return _routeInAssistant(command.request, command.intent);
     }
@@ -251,10 +264,55 @@ class VoiceCommandViewModel extends ChangeNotifier {
       parameters: intent.parameters,
       languageCode: _languageCode(),
     );
+    if (_isWakeWordAction(intent.actionCode)) {
+      return _switchWakeWord(request);
+    }
     if (intent.isUnknown || AssistantAction.all.contains(intent.actionCode)) {
       return _routeInAssistant(request, intent);
     }
     return execute(request);
+  }
+
+  static bool _isWakeWordAction(String actionCode) =>
+      actionCode == AssistantAction.wakeWordOn ||
+      actionCode == AssistantAction.wakeWordOff;
+
+  /// "Turn on Hi Po" / "Turn off Hi Po": the same switch as on the Profile
+  /// screen.
+  Future<ActionResult> _switchWakeWord(ActionRequest request) async {
+    final l10n = _strings();
+    final on = request.actionName == AssistantAction.wakeWordOn;
+    final available = _wakeWordAvailable();
+    var done = false;
+    final switcher = _setWakeWord;
+    if (switcher != null && (available || !on)) {
+      try {
+        done = await switcher(on);
+      } catch (e) {
+        debugPrint('Hi Po not switched: $e');
+      }
+    }
+    final result = ActionResult(
+      requestId: request.requestId,
+      actionName: request.actionName,
+      status: done ? ActionStatus.success : ActionStatus.failure,
+      reason: done
+          ? null
+          : !available
+          ? ActionReason.notAvailable
+          : ActionReason.executionFailed,
+      message: done
+          ? (on ? l10n.wakeWordTurnedOn : l10n.wakeWordTurnedOff)
+          : !available
+          ? l10n.wakeWordNotSetUp
+          : l10n.wakeWordNeedsMicrophone,
+    );
+    _isBusy = false;
+    _lastRequest = request;
+    _lastResult = result;
+    notifyListeners();
+    _voice.speak(result.message);
+    return result;
   }
 
   /// The AI subsystem's own routes (Table 3.2): open the chatbot, the scam
