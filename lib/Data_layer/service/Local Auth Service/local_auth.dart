@@ -112,6 +112,16 @@ class LocalAuthService implements AuthService {
     return updated!;
   }
 
+  /// On-device accounts involve no email, so there is nothing to verify.
+  @override
+  bool get isEmailVerified => true;
+
+  @override
+  Future<void> sendEmailVerification() async {}
+
+  @override
+  Future<bool> refreshEmailVerified() async => true;
+
   /// On-device accounts have no e-mail service to send a reset link.
   @override
   Future<void> sendPasswordReset(String email) async =>

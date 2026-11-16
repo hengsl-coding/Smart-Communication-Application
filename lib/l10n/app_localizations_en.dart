@@ -2604,4 +2604,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertMapLegendLeftHere => 'Left the zone here';
+
+  @override
+  String get phoneCountryTitle => 'Choose the country';
+
+  @override
+  String phoneCountryButton(String name, String code) {
+    return 'Country: $name, plus $code. Tap to change.';
+  }
+
+  @override
+  String get verifyEmailTitle => 'Verify your email';
+
+  @override
+  String verifyEmailBody(String email) {
+    return 'We sent a link to $email. Open your email (for example Gmail), tap the link, then come back here.';
+  }
+
+  @override
+  String get verifyEmailSpamHint =>
+      'No email? Check the Spam or Promotions folder.';
+
+  @override
+  String get verifyEmailDone => 'I\'ve verified';
+
+  @override
+  String get verifyEmailResend => 'Resend email';
+
+  @override
+  String verifyEmailResendIn(int seconds) {
+    return 'Resend email ($seconds s)';
+  }
+
+  @override
+  String get verifyEmailOtherAccount => 'Use a different account';
+
+  @override
+  String get verifyEmailNotYet =>
+      'Not verified yet. Please tap the link in the email first.';
+
+  @override
+  String get verifyEmailSent => 'Email sent again.';
+
+  @override
+  String get verifyEmailSendFailed =>
+      'Could not send the email. Please try again later.';
 }

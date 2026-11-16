@@ -747,5 +747,17 @@
   "liveLocationUpdated": "Lokasi langsung, dikemas kini {time} yang lalu",
   "liveLocationBackInside": "Sudah kembali dalam Zon Selamat",
   "alertMapLegendNow": "Sekarang",
-  "alertMapLegendLeftHere": "Keluar zon di sini"
+  "alertMapLegendLeftHere": "Keluar zon di sini",
+  "phoneCountryTitle": "Pilih negara",
+  "phoneCountryButton": "Negara: {name}, tambah {code}. Ketik untuk tukar.",
+  "verifyEmailTitle": "Sahkan e-mel anda",
+  "verifyEmailBody": "Kami telah menghantar pautan ke {email}. Buka e-mel anda (contohnya Gmail), ketik pautan itu, kemudian kembali ke sini.",
+  "verifyEmailSpamHint": "Tiada e-mel? Semak folder Spam atau Promosi.",
+  "verifyEmailDone": "Saya sudah sahkan",
+  "verifyEmailResend": "Hantar semula e-mel",
+  "verifyEmailResendIn": "Hantar semula e-mel ({seconds} s)",
+  "verifyEmailOtherAccount": "Guna akaun lain",
+  "verifyEmailNotYet": "Belum disahkan. Sila ketik pautan dalam e-mel dahulu.",
+  "verifyEmailSent": "E-mel telah dihantar semula.",
+  "verifyEmailSendFailed": "E-mel tidak dapat dihantar. Sila cuba lagi kemudian."
 }

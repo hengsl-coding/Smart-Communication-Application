@@ -51,6 +51,16 @@ abstract interface class AuthService {
   /// Sends a password reset link to [email].
   Future<void> sendPasswordReset(String email);
 
+  /// Whether the signed-in account's email address is verified. Always
+  /// true on the device, where no email is involved.
+  bool get isEmailVerified;
+
+  /// Emails the signed-in user a link that verifies their address.
+  Future<void> sendEmailVerification();
+
+  /// Re-reads the account from the server; returns [isEmailVerified].
+  Future<bool> refreshEmailVerified();
+
   /// Changes the signed-in user's password after checking the current one.
   Future<void> changePassword({
     required String currentPassword,

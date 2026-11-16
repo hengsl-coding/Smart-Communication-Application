@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app_dependencies.dart';
+import '../Shared Widgets/phone_number_field.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
@@ -192,13 +193,9 @@ class _ContactFormViewState extends State<ContactFormView> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  TextFormField(
+                  PhoneNumberField(
                     controller: _phone,
-                    decoration: InputDecoration(
-                      labelText: l10n.phoneLabel,
-                      prefixIcon: const Icon(Icons.phone_rounded),
-                    ),
-                    keyboardType: TextInputType.phone,
+                    label: l10n.phoneLabel,
                     onChanged: (v) => viewModel.phone = v,
                     validator: (_) => viewModel.phoneError?.message(l10n),
                   ),

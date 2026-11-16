@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../viewmodel/form_validators.dart';
+import '../Shared Widgets/phone_number_field.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../../Data_layer/repository/User Repository/user_account.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
@@ -137,13 +138,9 @@ class _RegisterViewState extends State<RegisterView> {
                   const SizedBox(height: 16),
                   // Shared with family members the user approves, so they
                   // can call them.
-                  TextFormField(
+                  PhoneNumberField(
                     controller: _phone,
-                    decoration: InputDecoration(
-                      labelText: l10n.phoneLabel,
-                      prefixIcon: const Icon(Icons.phone_outlined),
-                    ),
-                    keyboardType: TextInputType.phone,
+                    label: l10n.phoneLabel,
                     validator: (v) => FormValidators.phone(v)?.message(l10n),
                   ),
                   const SizedBox(height: 16),

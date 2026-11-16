@@ -1533,5 +1533,41 @@
         "type": "String"
       }
     }
+  },
+  "phoneCountryTitle": "Choose the country",
+  "phoneCountryButton": "Country: {name}, plus {code}. Tap to change.",
+  "@phoneCountryButton": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyEmailTitle": "Verify your email",
+  "verifyEmailBody": "We sent a link to {email}. Open your email (for example Gmail), tap the link, then come back here.",
+  "verifyEmailSpamHint": "No email? Check the Spam or Promotions folder.",
+  "verifyEmailDone": "I've verified",
+  "verifyEmailResend": "Resend email",
+  "verifyEmailResendIn": "Resend email ({seconds} s)",
+  "verifyEmailOtherAccount": "Use a different account",
+  "verifyEmailNotYet": "Not verified yet. Please tap the link in the email first.",
+  "verifyEmailSent": "Email sent again.",
+  "verifyEmailSendFailed": "Could not send the email. Please try again later.",
+  "@verifyEmailBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "@verifyEmailResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
   }
 }

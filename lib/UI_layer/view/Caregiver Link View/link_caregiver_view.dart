@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
+import '../Shared Widgets/phone_number_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
@@ -103,13 +104,9 @@ class _LinkElderlyViewState extends State<LinkElderlyView> {
               validator: (value) => FormValidators.email(value)?.message(l10n),
             ),
             const SizedBox(height: 16),
-            TextFormField(
+            PhoneNumberField(
               controller: _phone,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                labelText: l10n.yourPhoneLabel,
-                prefixIcon: const Icon(Icons.phone_rounded),
-              ),
+              label: l10n.yourPhoneLabel,
               validator: (value) => FormValidators.phone(value)?.message(l10n),
             ),
             const SizedBox(height: 16),

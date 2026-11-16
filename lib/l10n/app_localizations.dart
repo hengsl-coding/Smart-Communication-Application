@@ -4585,6 +4585,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Left the zone here'**
   String get alertMapLegendLeftHere;
+
+  /// No description provided for @phoneCountryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the country'**
+  String get phoneCountryTitle;
+
+  /// No description provided for @phoneCountryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Country: {name}, plus {code}. Tap to change.'**
+  String phoneCountryButton(String name, String code);
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @verifyEmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to {email}. Open your email (for example Gmail), tap the link, then come back here.'**
+  String verifyEmailBody(String email);
+
+  /// No description provided for @verifyEmailSpamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No email? Check the Spam or Promotions folder.'**
+  String get verifyEmailSpamHint;
+
+  /// No description provided for @verifyEmailDone.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve verified'**
+  String get verifyEmailDone;
+
+  /// No description provided for @verifyEmailResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email'**
+  String get verifyEmailResend;
+
+  /// No description provided for @verifyEmailResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email ({seconds} s)'**
+  String verifyEmailResendIn(int seconds);
+
+  /// No description provided for @verifyEmailOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different account'**
+  String get verifyEmailOtherAccount;
+
+  /// No description provided for @verifyEmailNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified yet. Please tap the link in the email first.'**
+  String get verifyEmailNotYet;
+
+  /// No description provided for @verifyEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Email sent again.'**
+  String get verifyEmailSent;
+
+  /// No description provided for @verifyEmailSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the email. Please try again later.'**
+  String get verifyEmailSendFailed;
 }
 
 class _AppLocalizationsDelegate

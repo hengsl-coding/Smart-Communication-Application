@@ -17,6 +17,50 @@ class AuthenticationViewModel extends ChangeNotifier {
   bool _hasUnexpectedError = false;
 
   UserAccount? get currentUser => _currentUser;
+
+  /// Signed in, but the email address is not verified yet: the app asks
+  /// the user to tap the link Firebase emailed them.
+  bool get needsEmailVerification => _currentUser != null && !_emailVerified;
+  bool _emailVerified = true;
+
+  /// A new verification email can be asked for this long after the last.
+  static const Duration resendWait = Duration(seconds: 60);
+  DateTime? _verificationSentAt;
+
+  /// Seconds before "Resend" works again (0 when it does).
+  int get resendSecondsLeft {
+    final sent = _verificationSentAt;
+    if (sent == null) return 0;
+    final left = resendWait - DateTime.now().difference(sent);
+    return left.isNegative ? 0 : left.inSeconds + 1;
+  }
+
+  /// Checks again whether the link was tapped (e.g. back from Gmail).
+  Future<bool> checkEmailVerified() async {
+    if (_currentUser == null) return false;
+    try {
+      _emailVerified = await _userRepository.refreshEmailVerified();
+    } on Exception {
+      // Offline: try again later.
+    }
+    notifyListeners();
+    return _emailVerified;
+  }
+
+  /// Sends the verification email again; `false` while [resendWait] has not
+  /// passed or it could not be sent.
+  Future<bool> resendVerificationEmail() async {
+    if (_currentUser == null || resendSecondsLeft > 0) return false;
+    try {
+      await _userRepository.sendEmailVerification();
+      _verificationSentAt = DateTime.now();
+      notifyListeners();
+      return true;
+    } on Exception {
+      return false;
+    }
+  }
+
   bool get isInitialising => _isInitialising;
   bool get isLoading => _isLoading;
   AuthError? get error => _error;
@@ -24,6 +68,7 @@ class AuthenticationViewModel extends ChangeNotifier {
 
   Future<void> restoreSession() async {
     _currentUser = await _userRepository.currentUser();
+    _emailVerified = _currentUser == null || _userRepository.isEmailVerified;
     _isInitialising = false;
     notifyListeners();
   }
@@ -34,6 +79,18 @@ class AuthenticationViewModel extends ChangeNotifier {
 
   Future<bool> login({required String email, required String password}) =>
       _run(() => _userRepository.signIn(email: email, password: password));
+
+  /// After registering, the verification email goes out straight away.
+  Future<void> _sendFirstVerification() async {
+    if (_emailVerified) return;
+    try {
+      await _userRepository.sendEmailVerification();
+      _verificationSentAt = DateTime.now();
+    } on Exception {
+      // "Resend" on the verify screen tries again.
+    }
+    notifyListeners();
+  }
 
   // =========================
   // REGISTER
@@ -46,16 +103,20 @@ class AuthenticationViewModel extends ChangeNotifier {
     required String email,
     required String password,
     String phoneNumber = '',
-  }) => _run(
-    () => _userRepository.register(
-      name: name,
-      age: age,
-      role: role,
-      email: email,
-      password: password,
-      phoneNumber: phoneNumber,
-    ),
-  );
+  }) async {
+    final ok = await _run(
+      () => _userRepository.register(
+        name: name,
+        age: age,
+        role: role,
+        email: email,
+        password: password,
+        phoneNumber: phoneNumber,
+      ),
+    );
+    if (ok) await _sendFirstVerification();
+    return ok;
+  }
 
   // =========================
   // LOGOUT
@@ -97,6 +158,8 @@ class AuthenticationViewModel extends ChangeNotifier {
   Future<void> logout() async {
     await _userRepository.signOut();
     _currentUser = null;
+    _emailVerified = true;
+    _verificationSentAt = null;
     notifyListeners();
   }
 
@@ -119,7 +182,10 @@ class AuthenticationViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       final account = await action();
-      if (!keepUser) _currentUser = account;
+      if (!keepUser) {
+        _currentUser = account;
+        _emailVerified = _userRepository.isEmailVerified;
+      }
       return true;
     } on AuthException catch (e) {
       _error = e.error;

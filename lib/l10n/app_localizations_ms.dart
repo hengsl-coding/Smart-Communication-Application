@@ -2610,4 +2610,49 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get alertMapLegendLeftHere => 'Keluar zon di sini';
+
+  @override
+  String get phoneCountryTitle => 'Pilih negara';
+
+  @override
+  String phoneCountryButton(String name, String code) {
+    return 'Negara: $name, tambah $code. Ketik untuk tukar.';
+  }
+
+  @override
+  String get verifyEmailTitle => 'Sahkan e-mel anda';
+
+  @override
+  String verifyEmailBody(String email) {
+    return 'Kami telah menghantar pautan ke $email. Buka e-mel anda (contohnya Gmail), ketik pautan itu, kemudian kembali ke sini.';
+  }
+
+  @override
+  String get verifyEmailSpamHint =>
+      'Tiada e-mel? Semak folder Spam atau Promosi.';
+
+  @override
+  String get verifyEmailDone => 'Saya sudah sahkan';
+
+  @override
+  String get verifyEmailResend => 'Hantar semula e-mel';
+
+  @override
+  String verifyEmailResendIn(int seconds) {
+    return 'Hantar semula e-mel ($seconds s)';
+  }
+
+  @override
+  String get verifyEmailOtherAccount => 'Guna akaun lain';
+
+  @override
+  String get verifyEmailNotYet =>
+      'Belum disahkan. Sila ketik pautan dalam e-mel dahulu.';
+
+  @override
+  String get verifyEmailSent => 'E-mel telah dihantar semula.';
+
+  @override
+  String get verifyEmailSendFailed =>
+      'E-mel tidak dapat dihantar. Sila cuba lagi kemudian.';
 }

@@ -93,6 +93,20 @@ class FirebaseAuthService implements AuthService {
   @override
   Future<void> signOut() => _auth.signOut();
 
+  @override
+  bool get isEmailVerified => _auth.currentUser?.emailVerified ?? false;
+
+  /// Firebase emails a link to its own page that verifies the address.
+  @override
+  Future<void> sendEmailVerification() =>
+      _guard(() async => _auth.currentUser?.sendEmailVerification());
+
+  @override
+  Future<bool> refreshEmailVerified() => _guard(() async {
+    await _auth.currentUser?.reload();
+    return isEmailVerified;
+  });
+
   /// Firebase e-mails a link to its own page for choosing a new password.
   @override
   Future<void> sendPasswordReset(String email) =>

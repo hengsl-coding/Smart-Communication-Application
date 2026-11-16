@@ -77,6 +77,15 @@ class UserRepository {
     ),
   );
 
+  /// Whether the signed-in account's email is verified.
+  bool get isEmailVerified => authService.isEmailVerified;
+
+  Future<void> sendEmailVerification() =>
+      _guard(authService.sendEmailVerification);
+
+  Future<bool> refreshEmailVerified() =>
+      _guard(authService.refreshEmailVerified);
+
   /// Updates the name, age and (when given) phone number of the signed-in
   /// account (FR5.3).
   Future<UserAccount> updateDetails({

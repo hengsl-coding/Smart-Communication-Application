@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
+import '../Shared Widgets/phone_number_field.dart';
 import '../../viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
 import '../../viewmodel/form_validators.dart';
 import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
@@ -380,12 +381,11 @@ class _AccountCardState extends State<_AccountCard> {
             },
           ),
           const SizedBox(height: 12),
-          TextFormField(
+          PhoneNumberField(
             controller: _phone,
-            keyboardType: TextInputType.phone,
-            decoration: InputDecoration(labelText: l10n.phoneLabel),
+            label: l10n.phoneLabel,
             // Older accounts may have none yet; an entered one must be valid.
-            validator: (v) => (v ?? '').trim().isEmpty
+            validator: (v) => v.trim().isEmpty
                 ? null
                 : FormValidators.phone(v)?.message(l10n),
           ),
