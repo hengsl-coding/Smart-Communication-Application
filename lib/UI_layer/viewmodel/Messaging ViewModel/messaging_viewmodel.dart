@@ -235,23 +235,17 @@ class MessagingViewModel extends ChangeNotifier {
     }
   }
 
-  /// Counts genuinely new messages (never history), with the latest one,
-  /// so the Live Island announces exactly what is announced here.
-  int _announcedCount = 0;
-  ChatMessage? _lastAnnounced;
-  int get announcedCount => _announcedCount;
-  ChatMessage? get lastAnnounced => _lastAnnounced;
-
+  /// A genuinely new message (never history): a notification and, when
+  /// automatic reading is on, the voice.
   void _announce(ChatMessage message) {
-    _announcedCount++;
-    _lastAnnounced = message;
-    notifyListeners();
     final l10n = _strings();
     final spoken = l10n.newMessageSpoken(
       message.senderName,
       message.preview(l10n),
     );
-    if (!_isAppInForeground()) {
+    // A normal notification, also while the app is open, except for the
+    // conversation already on screen.
+    if (!_isAppInForeground() || message.linkId != _openLinkId) {
       final index = _accepted.indexWhere((l) => l.linkId == message.linkId);
       unawaited(
         _notifications.showMessage(

@@ -24,7 +24,6 @@ import 'UI_layer/view/Contact Management View/safety_setup_view.dart';
 import 'UI_layer/view/Home View/elderly_home_view.dart';
 import 'UI_layer/view/Chatbot View/chatbot_view.dart';
 import 'UI_layer/viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
-import 'UI_layer/view/Shared Widgets/live_island.dart';
 import 'UI_layer/view/Messaging View/conversation_view.dart';
 import 'UI_layer/viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import 'UI_layer/viewmodel/Call ViewModel/call_viewmodel.dart';
@@ -122,8 +121,8 @@ class SmartCommunicationApp extends StatelessWidget {
   }
 }
 
-/// Places the speaking / voice-unavailable bar below every screen and the
-/// live island over them.
+/// Places the speaking / voice-unavailable bar below every screen, and the
+/// helpers that open screens from the wake word, message taps and calls.
 class _AppFrame extends StatelessWidget {
   const _AppFrame({required this.child});
 
@@ -144,7 +143,6 @@ class _AppFrame extends StatelessWidget {
     );
     return MediaQuery(
       data: scaled,
-      // The live island floats over every screen, at the top centre.
       child: Stack(
         children: [
           Column(
@@ -175,7 +173,6 @@ class _AppFrame extends StatelessWidget {
               const SpeakingBanner(),
             ],
           ),
-          LiveIsland(navigatorKey: _navigatorKey),
           _WakeWordOpener(navigatorKey: _navigatorKey),
           _MessageTapOpener(navigatorKey: _navigatorKey),
           _CallOpener(navigatorKey: _navigatorKey),

@@ -3566,83 +3566,11 @@ abstract class AppLocalizations {
   /// **'{names} has been sent an alert in their app.'**
   String safeZoneCaregiversAlerted(String names);
 
-  /// No description provided for @islandListening.
-  ///
-  /// In en, this message translates to:
-  /// **'Listening…'**
-  String get islandListening;
-
-  /// No description provided for @islandNew.
-  ///
-  /// In en, this message translates to:
-  /// **'New'**
-  String get islandNew;
-
-  /// No description provided for @islandNewMessageFrom.
-  ///
-  /// In en, this message translates to:
-  /// **'New message from {name}'**
-  String islandNewMessageFrom(String name);
-
   /// No description provided for @islandOpen.
   ///
   /// In en, this message translates to:
   /// **'Open'**
   String get islandOpen;
-
-  /// No description provided for @islandNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Now'**
-  String get islandNow;
-
-  /// No description provided for @islandInMinutes.
-  ///
-  /// In en, this message translates to:
-  /// **'In {minutes} min'**
-  String islandInMinutes(int minutes);
-
-  /// No description provided for @islandOutside.
-  ///
-  /// In en, this message translates to:
-  /// **'Outside {name}'**
-  String islandOutside(String name);
-
-  /// No description provided for @islandFallOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Fall detection is on'**
-  String get islandFallOn;
-
-  /// No description provided for @islandProtected.
-  ///
-  /// In en, this message translates to:
-  /// **'Protected'**
-  String get islandProtected;
-
-  /// No description provided for @islandProtectedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Keeping you safe'**
-  String get islandProtectedTitle;
-
-  /// No description provided for @islandOpenAlerts.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 open alert} other{{count} open alerts}}'**
-  String islandOpenAlerts(int count);
-
-  /// No description provided for @islandExpandHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Double tap for details'**
-  String get islandExpandHint;
-
-  /// No description provided for @islandLeaving.
-  ///
-  /// In en, this message translates to:
-  /// **'Leaving {name}?'**
-  String islandLeaving(String name);
 
   /// No description provided for @profilePhotoTitle.
   ///

@@ -273,8 +273,6 @@ class AppDependencies {
         : LiveLocationRepository(cloudDatabaseService);
     safeZoneViewModel = SafeZoneViewModel(
       liveLocations: liveLocations,
-      isAppInForeground: () =>
-          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
       safeZoneRepository: _safeZoneRepository,
       safetyEventRepository: safetyEventRepository,
       settingsRepository: settingsRepository,
@@ -381,8 +379,6 @@ class AppDependencies {
         ? null
         : WellbeingRepository(cloudDatabaseService);
     caregiverHomeViewModel = CaregiverHomeViewModel(
-      isAppInForeground: () =>
-          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
       linkRepository: caregiverLinkRepository,
       deliveryRepository: alertDeliveryRepository,
       deviceRepository: deviceRepository,

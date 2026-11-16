@@ -29,10 +29,8 @@ void main() {
   late SafetyEventRepository events;
   late LocationService locationService;
   late SafeZoneViewModel viewModel;
-  var appOpen = false;
 
   setUp(() async {
-    appOpen = false;
     final db = await createTestDatabase();
     gps = FakeLocationExternal()..current = readingNear(accuracy: 8);
     notifications = FakeLocalNotificationsExternal();
@@ -48,7 +46,6 @@ void main() {
       notificationService: NotificationService(notifications),
       voiceAssistanceService: VoiceAssistanceService(tts),
       strings: () => lookupAppLocalizations(const Locale('en')),
-      isAppInForeground: () => appOpen,
     )..attachUser('elder-1');
     await settle();
   });
@@ -130,30 +127,27 @@ void main() {
       'Warning. You have moved outside your configured Safe Zone.',
     ]);
     expect(notifications.safetyAlerts.single.title, 'You have left Home');
-    // In the background: a pop-up notification.
-    expect(notifications.quietSafetyAlerts, isEmpty);
     expect(
       zones.getSafeZone('elder-1')!.lastKnownState,
       SafeZoneStatus.outsideAlerted,
     );
   });
 
-  test('with the app open, the exit notification does not pop up', () async {
-    appOpen = true;
-    await createHome();
-    expect(await viewModel.setMonitoringEnabled(true), isTrue);
-    gps.emit(readingNear(metresNorth: 20));
-    await settle();
-    for (var i = 0; i < 5; i++) {
-      gps.emit(readingNear(metresNorth: 600, at: DateTime(2030, 1, 1, 9, i)));
+  test(
+    'with the app open, the exit still gives a normal notification',
+    () async {
+      await createHome();
+      expect(await viewModel.setMonitoringEnabled(true), isTrue);
+      gps.emit(readingNear(metresNorth: 20));
       await settle();
-    }
-    // Shown on screen, spoken and in the Live Island; the notification
-    // only goes into the shade, so it cannot cover the island.
-    expect(notifications.quietSafetyAlerts, [
-      notifications.safetyAlerts.single.id,
-    ]);
-  });
+      for (var i = 0; i < 5; i++) {
+        gps.emit(readingNear(metresNorth: 600, at: DateTime(2030, 1, 1, 9, i)));
+        await settle();
+      }
+      // Shown on screen, spoken, and as a normal notification.
+      expect(notifications.safetyAlerts.single.title, 'You have left Home');
+    },
+  );
 
   test('turning monitoring off stops location readings', () async {
     await createHome();
@@ -207,7 +201,6 @@ void main() {
         notificationService: NotificationService(notifications),
         voiceAssistanceService: VoiceAssistanceService(tts),
         strings: () => lookupAppLocalizations(const Locale('en')),
-        isAppInForeground: () => appOpen,
         liveLocations: live,
       )..attachUser('elder-1');
       await settle();

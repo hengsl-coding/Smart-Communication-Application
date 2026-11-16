@@ -70,7 +70,7 @@ extension SafeZoneProblemText on SafeZoneProblem {
 }
 
 extension ChatMessagePreview on ChatMessage {
-  /// The text to show in lists, notifications and the Live Island.
+  /// The text to show in lists and notifications.
   String preview(AppLocalizations l10n) {
     final label = isPhoto
         ? l10n.photoPreview

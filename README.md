@@ -67,8 +67,8 @@ agreement, commits labelled `[Heng]`)
       caregivers: dictated messages reviewed before sending, Sent / Read,
       read aloud, real-time scam check of received messages
 - [x] Modern, elderly-friendly UI design (see [UI design](#ui-design))
-- [x] Live Island — a Dynamic Island style live status for Android phones
-      (see [UI design](#ui-design))
+- [x] Reminder countdown — a notification counting down to the next
+      reminder from 15 minutes before, also when the app is closed
 - [x] Profile photos — choose from the phone's photos or take one; shown to
       linked people only
 - [x] Message notifications for both the elderly user and the caregiver;
@@ -112,19 +112,12 @@ for accessibility:
 - **Caregiver**: navy greeting header, "Link an elderly user" request form,
   waiting-for-approval, linked-person and alert cards; an alert opens a full
   Safety alert page with Acknowledge.
-- **Live Island** (Android, `Shared Widgets/live_island.dart`): a Dynamic
-  Island style black pill at the top centre of every screen that shows what
-  is happening now (listening, speaking, a reminder due within 15 minutes,
-  a new message, being outside the Safe Zone, a caregiver's open alerts,
-  or a quiet "Protected" when fall detection or the Safe Zone is on). Tap
-  it to open a card with details and an Open / Stop button. It is drawn by
-  the app, so it works on any Android phone and needs no extra permission;
-  it hides during an emergency, whose own screen takes over. Collapsed, it
-  fits inside the status bar (its height follows the phone's status bar),
-  so notification pop-ups from any app (WhatsApp, Telegram, a medical app)
-  slide in below it rather than covering it. While the app is open, its own
-  Safe-Zone and caregiver alerts go quietly to the notification shade
-  instead of popping up over the island.
+- **Notifications** instead of an in-app status pill: Safe-Zone exits,
+  caregiver alerts and new messages are normal notifications, also while
+  the app is open (except for the chat already on screen), and the next
+  reminder gets a silent ongoing countdown notification from 15 minutes
+  before (`android/.../LiveUpdates.kt`, posted by an exact alarm, so it
+  also appears when the app is closed).
 - **Profile photos** (`Settings View/profile_photo_button.dart`): tap the
   photo on the Profile card to choose from photos, take a photo (front
   camera) or remove it. Stored as a small JPEG (256 px, about 20 KB) on the
@@ -144,8 +137,7 @@ for accessibility:
 
 Shared building blocks live in `lib/UI_layer/view/Shared Widgets/`
 (`feature_widgets.dart` with `InitialAvatar`, which shows a person's photo
-when there is one, `brand_header.dart`, `voice_tip_card.dart`,
-`live_island.dart`). The
+when there is one, `brand_header.dart`, `voice_tip_card.dart`). The
 accessibility test checks 19 screen states at 100 %, 150 % and 200 % text
 for overflow, 48 dp tap targets, TalkBack labels and WCAG contrast, and
 that home cards are separate TalkBack items.

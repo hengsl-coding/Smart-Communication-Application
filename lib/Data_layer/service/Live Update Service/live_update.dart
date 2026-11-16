@@ -1,6 +1,6 @@
 import '../../../External_services/Live Updates/live_updates.dart';
 
-/// The status-bar countdown to the next reminder (Android 16 Live Updates).
+/// The countdown notification to the next reminder.
 class LiveUpdateService {
   LiveUpdateService(this._external);
 

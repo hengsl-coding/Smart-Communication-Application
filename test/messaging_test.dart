@@ -18,7 +18,6 @@ import 'package:smart_communication_app/UI_layer/viewmodel/Messaging ViewModel/m
 import 'package:smart_communication_app/UI_layer/view/Home View/caregiver_alert_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Home View/elderly_home_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Messaging View/conversation_view.dart';
-import 'package:smart_communication_app/UI_layer/view/Shared Widgets/live_island.dart';
 import 'package:smart_communication_app/UI_layer/view/Scam Check View/scam_check_view.dart';
 import 'package:smart_communication_app/External_services/File Picker/fp.dart';
 import 'package:smart_communication_app/l10n/app_localizations.dart';
@@ -364,7 +363,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       expect(find.bySemanticsLabel(RegExp('1 new message')), findsOneWidget);
       semantics.dispose();
-      // The chat tile on the home screen (the live island shows the name too).
+      // The chat tile on the home screen.
       await tester.tap(
         find.descendant(
           of: find.byType(ElderlyHomeView),
@@ -544,10 +543,9 @@ void main() {
     });
   });
 
-  group('Live Island', () {
-    testWidgets('a new message pops up; one waiting at sign-in does not', (
-      tester,
-    ) async {
+  group('Message notifications', () {
+    testWidgets('a new message gives a normal notification while the app '
+        'is open', (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.625;
       addTearDown(tester.view.reset);
@@ -578,21 +576,19 @@ void main() {
       await tester.pumpWidget(SmartCommunicationApp(dependencies: elderly.app));
       await letFirestoreFinish();
       await tester.pumpAndSettle();
-      Finder inIsland(Finder f) =>
-          find.descendant(of: find.byType(LiveIsland), matching: f);
-      expect(inIsland(find.text('New')), findsNothing);
+      final before = elderly.notifications.messages.length;
 
-      // Arrives while the app is open: shown, then gone after a few seconds.
+      // Arrives while the app is open (another screen): a normal
+      // notification.
       await tester.runAsync(() async {
         await sender.send('Dinner at 7 tonight');
         await settle();
       });
       await letFirestoreFinish();
-      expect(inIsland(find.text('Mei Ling')), findsOneWidget);
-      expect(inIsland(find.text('New')), findsOneWidget);
-      await tester.pump(LiveIsland.messagePeek);
-      await tester.pumpAndSettle();
-      expect(inIsland(find.text('New')), findsNothing);
+      expect(elderly.notifications.messages, hasLength(before + 1));
+      final notice = elderly.notifications.messages.last;
+      expect(notice.title, contains('Mei Ling'));
+      expect(notice.body, 'Dinner at 7 tonight');
 
       sender.dispose();
       await elderly.app.authViewModel.logout();

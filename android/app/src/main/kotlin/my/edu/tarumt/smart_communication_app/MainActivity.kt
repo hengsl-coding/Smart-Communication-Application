@@ -7,7 +7,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        // Android 16 Live Updates (see LiveUpdates.kt).
+        // Countdown notification to the next reminder (see LiveUpdates.kt).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "smart_communication/live_updates")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

@@ -2012,59 +2012,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get islandListening => 'Listening…';
-
-  @override
-  String get islandNew => 'New';
-
-  @override
-  String islandNewMessageFrom(String name) {
-    return 'New message from $name';
-  }
-
-  @override
   String get islandOpen => 'Open';
-
-  @override
-  String get islandNow => 'Now';
-
-  @override
-  String islandInMinutes(int minutes) {
-    return 'In $minutes min';
-  }
-
-  @override
-  String islandOutside(String name) {
-    return 'Outside $name';
-  }
-
-  @override
-  String get islandFallOn => 'Fall detection is on';
-
-  @override
-  String get islandProtected => 'Protected';
-
-  @override
-  String get islandProtectedTitle => 'Keeping you safe';
-
-  @override
-  String islandOpenAlerts(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count open alerts',
-      one: '1 open alert',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get islandExpandHint => 'Double tap for details';
-
-  @override
-  String islandLeaving(String name) {
-    return 'Leaving $name?';
-  }
 
   @override
   String get profilePhotoTitle => 'Profile photo';

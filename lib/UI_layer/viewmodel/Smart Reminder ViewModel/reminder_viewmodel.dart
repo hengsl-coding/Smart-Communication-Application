@@ -34,7 +34,7 @@ class ReminderViewModel extends ChangeNotifier {
   final AppLocalizations Function() _strings;
   final DateTime Function() _clock;
 
-  /// The status-bar countdown to the next reminder (Android 16), if any.
+  /// The countdown notification to the next reminder, if any.
   final LiveUpdateService? liveUpdates;
 
   ReminderViewModel(
@@ -311,11 +311,11 @@ class ReminderViewModel extends ChangeNotifier {
     }
   }
 
-  /// What the status-bar countdown currently shows, so it is only replaced
+  /// What the countdown notification currently shows, so it is only replaced
   /// when the next reminder changes.
   String? _liveKey;
 
-  /// Points the status-bar countdown at the next reminder: Android shows it
+  /// Points the countdown notification at the next reminder: Android shows it
   /// from [LiveUpdateService.lead] before, also when the app is closed.
   void _syncLiveUpdate() {
     final live = liveUpdates;

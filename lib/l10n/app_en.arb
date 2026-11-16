@@ -1152,54 +1152,7 @@
       }
     }
   },
-  "islandListening": "Listening…",
-  "islandNew": "New",
-  "islandNewMessageFrom": "New message from {name}",
-  "@islandNewMessageFrom": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "islandOpen": "Open",
-  "islandNow": "Now",
-  "islandInMinutes": "In {minutes} min",
-  "@islandInMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "islandOutside": "Outside {name}",
-  "@islandOutside": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "islandFallOn": "Fall detection is on",
-  "islandProtected": "Protected",
-  "islandProtectedTitle": "Keeping you safe",
-  "islandOpenAlerts": "{count, plural, =1{1 open alert} other{{count} open alerts}}",
-  "@islandOpenAlerts": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "islandExpandHint": "Double tap for details",
-  "islandLeaving": "Leaving {name}?",
-  "@islandLeaving": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "profilePhotoTitle": "Profile photo",
   "profilePhotoGallery": "Choose from photos",
   "profilePhotoCamera": "Take a photo",

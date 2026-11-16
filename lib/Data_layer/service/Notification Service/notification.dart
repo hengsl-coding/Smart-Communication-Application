@@ -89,12 +89,10 @@ class NotificationService {
     required int id,
     required String title,
     required String body,
-    bool quiet = false,
   }) => localNotificationsExternal.showSafetyAlert(
     id: id,
     title: title,
     body: body,
-    quiet: quiet,
   );
 
   /// Messages use one notification per conversation, from this id up.

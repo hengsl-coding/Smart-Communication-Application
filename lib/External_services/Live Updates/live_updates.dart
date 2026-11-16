@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Gateway to Android 16 "Live Updates" (android/.../LiveUpdates.kt): an
-/// ongoing countdown notification the system can show in the status bar,
-/// or in the phone's own island, also when the app is not open.
+/// Gateway to the reminder countdown notification (android/.../LiveUpdates.kt):
+/// a normal ongoing notification, posted by Android also when the app is
+/// not open.
 class LiveUpdatesExternal {
   static const _channel = MethodChannel('smart_communication/live_updates');
 
@@ -29,6 +29,8 @@ class LiveUpdatesExternal {
       await _channel.invokeMethod<void>(method, arguments);
     } on MissingPluginException {
       // Tests and other platforms.
+    } on FlutterError {
+      // Plain unit tests: no Flutter binding, so no platform channels.
     } on PlatformException catch (e) {
       debugPrint('Live update failed: $e');
     }

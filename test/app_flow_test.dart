@@ -138,7 +138,7 @@ void main() {
     );
     await tapInForm(tester, 'Save');
 
-    // On the list (the live island at the top may show it too).
+    // On the list.
     final list = find.byType(ReminderListView);
     expect(
       find.descendant(of: list, matching: find.text('Blood pressure pill')),

@@ -2022,59 +2022,7 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get islandListening => 'Mendengar…';
-
-  @override
-  String get islandNew => 'Baharu';
-
-  @override
-  String islandNewMessageFrom(String name) {
-    return 'Mesej baharu daripada $name';
-  }
-
-  @override
   String get islandOpen => 'Buka';
-
-  @override
-  String get islandNow => 'Sekarang';
-
-  @override
-  String islandInMinutes(int minutes) {
-    return 'Dalam $minutes min';
-  }
-
-  @override
-  String islandOutside(String name) {
-    return 'Di luar $name';
-  }
-
-  @override
-  String get islandFallOn => 'Pengesanan jatuh dihidupkan';
-
-  @override
-  String get islandProtected => 'Dilindungi';
-
-  @override
-  String get islandProtectedTitle => 'Menjaga keselamatan anda';
-
-  @override
-  String islandOpenAlerts(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count amaran terbuka',
-      one: '1 amaran terbuka',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get islandExpandHint => 'Ketik dua kali untuk butiran';
-
-  @override
-  String islandLeaving(String name) {
-    return 'Meninggalkan $name?';
-  }
 
   @override
   String get profilePhotoTitle => 'Foto profil';

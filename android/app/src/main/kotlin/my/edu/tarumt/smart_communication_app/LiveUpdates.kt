@@ -11,9 +11,7 @@ import android.content.Intent
 import android.os.Build
 
 /**
- * Android 16 "Live Updates": an ongoing countdown notification that asks to
- * be promoted, so the system shows it as a chip (or the phone's own island)
- * in the status bar, also outside the app.
+ * A normal ongoing notification counting down to the next reminder.
  *
  * [schedule] sets an exact alarm for [startAt]; [LiveUpdateReceiver] then
  * posts the notification, so it appears even when the app is closed. It
@@ -54,14 +52,10 @@ object LiveUpdates {
         context.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
     }
 
-    /** What the phone allows: posting at all, and promotion to the status bar. */
+    /** Whether the phone lets the app post notifications. */
     fun status(context: Context): Map<String, Any> {
         val manager = context.getSystemService(NotificationManager::class.java)
-        return mapOf(
-            "sdk" to Build.VERSION.SDK_INT,
-            "notificationsEnabled" to manager.areNotificationsEnabled(),
-            "canPromote" to (Build.VERSION.SDK_INT >= 36 && manager.canPostPromotedNotifications()),
-        )
+        return mapOf("notificationsEnabled" to manager.areNotificationsEnabled())
     }
 
     fun post(context: Context, title: String, text: String, dueAt: Long) {
@@ -69,8 +63,7 @@ object LiveUpdates {
         if (dueAt + LINGER_MS <= now) return
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-            // Above "min" importance (required for promotion), but silent:
-            // the reminder itself rings at the due time.
+            // Silent: the reminder itself rings at the due time.
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 "Coming up",
@@ -102,9 +95,6 @@ object LiveUpdates {
             .setUsesChronometer(true)
             .setChronometerCountDown(true)
             .setTimeoutAfter(dueAt + LINGER_MS - now)
-        if (Build.VERSION.SDK_INT >= 36) {
-            builder.setRequestPromotedOngoing(true)
-        }
         manager.notify(NOTIFICATION_ID, builder.build())
     }
 

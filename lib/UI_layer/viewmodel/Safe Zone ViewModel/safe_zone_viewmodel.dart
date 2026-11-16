@@ -21,7 +21,6 @@ import 'safe_zone_problem.dart';
 /// (UC-02, FR2.3 – FR2.11).
 class SafeZoneViewModel extends ChangeNotifier {
   SafeZoneViewModel({
-    this._isAppInForeground,
     required this._safeZoneRepository,
     required this._safetyEventRepository,
     required this._settingsRepository,
@@ -33,9 +32,6 @@ class SafeZoneViewModel extends ChangeNotifier {
     this._liveLocations,
   });
 
-  /// While the app is open its own screen, voice and Live Island show the
-  /// alert, so the phone notification is posted without a pop-up.
-  final bool Function()? _isAppInForeground;
   final SafeZoneRepository _safeZoneRepository;
   final SafetyEventRepository _safetyEventRepository;
   final SettingsRepository _settingsRepository;
@@ -385,7 +381,6 @@ class SafeZoneViewModel extends ChangeNotifier {
         id: NotificationService.safeZoneAlertId,
         title: l10n.safeZoneAlertTitle(zone.name),
         body: l10n.safeZoneExitWarning,
-        quiet: _isAppInForeground?.call() ?? false,
       );
     } on Exception catch (e) {
       // The in-app and spoken warnings still reach the user.

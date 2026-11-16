@@ -95,14 +95,9 @@ class FakeLocalNotificationsExternal extends LocalNotificationsExternal {
     required int id,
     required String title,
     required String body,
-    bool quiet = false,
   }) async {
     safetyAlerts.add((id: id, title: title, body: body));
-    if (quiet) quietSafetyAlerts.add(id);
   }
-
-  /// Ids of safety alerts shown without a pop-up (app open).
-  final List<int> quietSafetyAlerts = [];
 
   @override
   Future<void> showAlarm({
@@ -631,7 +626,7 @@ class FakeCallMediaExternal implements CallMediaExternal {
   void findRoute(Map<String, dynamic> candidate) => _onCandidate?.call(candidate);
 }
 
-/// Records the status-bar countdown instead of calling Android.
+/// Records the countdown notification instead of calling Android.
 class FakeLiveUpdatesExternal implements LiveUpdatesExternal {
   /// (title, text, startAt, dueAt) of each countdown shown.
   final List<(String, String, DateTime, DateTime)> shown = [];

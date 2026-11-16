@@ -86,7 +86,7 @@ void main() {
     expect(viewModel.dueNow, isEmpty);
   });
 
-  test('the status-bar countdown follows the next reminder', () async {
+  test('the countdown notification follows the next reminder', () async {
     final live = FakeLiveUpdatesExternal();
     viewModel.dispose();
     viewModel = ReminderViewModel(

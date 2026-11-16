@@ -236,61 +236,18 @@ Constraint C5 (no automatic contact with a caregiver) holds: the chat only offer
 | On-device mode: Messages explains that an online account is needed | *messaging is unavailable in on-device mode* |
 | Only the two people of an accepted link can send; both can read; only the receiver marks read; text never changes | `firestore-tests`: *messages: only the two people of an accepted link*; *a revoked link can still be read but not written to* |
 
-## Live Island (Android)
+## Notifications (the Live Island was removed)
 
-A Dynamic Island style black pill at the top centre of every screen
-(`lib/UI_layer/view/Shared Widgets/live_island.dart`), drawn by the app so
-it works on any Android phone without extra permissions.
+The in-app Dynamic Island style pill was removed: it could not appear
+outside the app, and its position around the camera differed from phone to
+phone. What it showed now comes as normal notifications.
 
-| Behaviour | Automated | Emulator |
+| Behaviour | Automated | Phone |
 |---|---|---|
-| Hidden when nothing is happening | `live_island_test`: *hidden when nothing is happening* | No pill on a fresh home screen |
-| Shows "Speaking…" while the app reads aloud; tap opens the spoken text with Stop, which stops speech | *shows speech, expands, and Stop stops it* | Speech fails on this emulator's voice data (see Module 5) |
-| Quiet "Protected" when fall detection or the Safe Zone is on; tap shows the details; closes by itself after 6 s | *fall detection on shows the quiet "Protected" island* | "Protected" after turning on fall detection; opened to "Keeping you safe · Fall detection is on" |
-| A reminder due within 15 minutes counts down (refreshed every 10 s); when due it reads "Now" and Open goes to the reminder; Taken clears it | — | "In 7 min" → "Now"; Open showed the reminder; after Taken the island went back to "Protected" |
-| Listening while the microphone is on | — | "Listening…" in the voice assistant |
-| New message pops up for 10 s (kept while opened); messages waiting at sign-in do not; Open goes to the conversation | `messaging_test`: *a new message pops up; one waiting at sign-in does not* | "Ah Kow · New" → "New message from Ah Kow · See you at dinner"; Open showed the conversation |
-| Safe Zone: "Leaving Home?" on the first outside reading, "Outside Home" once confirmed | — | Shown after moving 800 m away; back to "Protected" on return |
-| Caregiver: count of open alerts; Open goes to the newest alert; acknowledging lowers the count | — | "2 open alerts" → SOS alert page → Acknowledge → "1 open alert" |
-| Hidden during an emergency (its own screen takes over) | Built into the widget | Hidden on the emergency screen after SOS |
-| Stays between the clock and the status icons (44 % of the width); a long title shortens with "…" while the time label stays whole ("Sekarang"); text kept to a fixed size like system UI | `live_island_test`: *a reminder soon counts down without overflowing the pill* | Checked at 1080 × 2400 in English and Malay |
-
-Found while building it, and fixed:
-
-- Android keeps touches in the status bar for itself, so taps on the upper
-  half of the pill were lost; the collapsed pill now also answers taps
-  just below the status bar.
-- The first version was wide enough to cover the clock and the signal
-  icons; it now stays in the middle half of the screen.
-- Outside the Navigator the text had no Material ancestor and showed
-  yellow underlines; the island now brings its own Material.
-- The open card's content started under the clock; it now starts below
-  the status bar.
-- A reminder countdown froze ("In 8 min" for eight minutes) and could read "In 0 min"; it now refreshes every 30 s and rounds up.
-- Messages already waiting at sign-in popped up as "new".
-- The message pop-up could vanish while it was open; it now stays while open and lasts 10 s.
-- The Safe Zone said "Outside" on the first reading, before the three-reading check confirmed it; it now says "Leaving Home?" until then.
-- The touch strip below the pill was as wide as the pill; it is now narrow so nearby header buttons stay usable.
-- Two existing tests found the reminder title and a contact name twice
-  (once in the island); they now look only inside the screen under test.
-
-## Live Island and notification pop-ups
-
-Android draws every app's high-priority notification (WhatsApp, Telegram, a
-medical app, or this app) as a pop-up just below the status bar, above all
-apps. Checked on the emulator:
-
-| Situation | Before | After |
-|---|---|---|
-| Any app's pop-up while the island shows | The pop-up covered the lower half of the island; only its top edge showed | The collapsed island fits inside the status bar (its height follows the phone's status bar), so pop-ups slide in below it, as under the iPhone's Dynamic Island. Checked with a reminder pop-up |
-| This app's Safe-Zone exit or caregiver alert while the app is open | A pop-up repeating what the island, the screen and the voice already showed | Posted quietly to the notification shade (channel *safety_alerts_in_app*); still a full pop-up when the app is in the background. `safe_zone_viewmodel_test`: *with the app open, the exit notification does not pop up* |
-| New messages while the app is open | — | Never a system pop-up (only the island), as before |
-| Messages that arrived while the app was closed | The island announced them as new when the app opened (depending on timing) | Treated as history, as the messaging logic already did: shown as unread in the chat list, not announced |
-| Reminder countdown when it goes off | Could still read "In 1 min" for up to 30 s | Refreshed every 10 s |
-
-The app cannot see other apps' notifications (that would need notification
-access, which is not appropriate for this app), so the island does not hide
-for them; fitting it inside the status bar is what keeps them apart.
+| Safe-Zone exit gives a normal (pop-up) notification, also with the app open | `safe_zone_viewmodel_test`: *with the app open, the exit still gives a normal notification* | — |
+| A new message gives a normal notification while the app is open, except for the conversation on screen | `messaging_test`: *a new message gives a normal notification while the app is open* | — |
+| Caregiver alerts give a normal notification, also with the app open | — | — |
+| The next reminder gets a silent countdown notification from 15 minutes before, posted by an exact alarm (also with the app closed), removed a minute after it rings; it follows the next reminder and is removed on sign-out | `reminder_viewmodel_test`: *the countdown notification follows the next reminder* | Pending |
 
 ## Profile photos and message notifications
 
