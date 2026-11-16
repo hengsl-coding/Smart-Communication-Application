@@ -74,6 +74,7 @@ class LocationExternal {
     latitude: position.latitude,
     longitude: position.longitude,
     accuracyMetres: position.accuracy,
-    timestamp: position.timestamp,
+    // The plugin gives UTC; shown to the user as the phone's own time.
+    timestamp: position.timestamp.toLocal(),
   );
 }

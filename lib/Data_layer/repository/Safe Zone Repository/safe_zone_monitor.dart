@@ -33,6 +33,12 @@ class SafeZoneCheck {
 ///   outside readings confirm an exit;
 /// - readings less accurate than [maxAccuracyMetres] are ignored and neither
 ///   count towards nor reset the sequence;
+/// - a reading counts as outside only when it is clearly outside: still
+///   beyond the radius after allowing for its accuracy (D - accuracy > R).
+///   Indoors, a phone that has not moved can report places 50-100 m away;
+///   such a reading is "uncertain" and, like an inaccurate one, neither
+///   counts towards nor resets the sequence;
+/// - the same fix delivered again (same place and time) is counted once;
 /// - after an exit is alerted, no new alert is raised until a valid reading
 ///   confirms the user is back inside.
 class SafeZoneMonitor {
@@ -50,6 +56,7 @@ class SafeZoneMonitor {
   SafeZoneStatus _status;
   int _outsideCount = 0;
   DateTime? _firstOutsideAt;
+  LocationReading? _lastOutside;
 
   SafeZoneStatus get status => _status;
 
@@ -69,6 +76,7 @@ class SafeZoneMonitor {
       _status = SafeZoneStatus.inside;
       _outsideCount = 0;
       _firstOutsideAt = null;
+      _lastOutside = null;
       return SafeZoneCheck(
         isValid: true,
         status: _status,
@@ -76,7 +84,17 @@ class SafeZoneMonitor {
       );
     }
 
-    if (_status == SafeZoneStatus.outsideAlerted) {
+    final clearlyOutside =
+        distance - reading.accuracyMetres > zone.radiusMetres;
+    final last = _lastOutside;
+    final repeated =
+        last != null &&
+        last.timestamp == reading.timestamp &&
+        last.latitude == reading.latitude &&
+        last.longitude == reading.longitude;
+    if (_status == SafeZoneStatus.outsideAlerted ||
+        !clearlyOutside ||
+        repeated) {
       return SafeZoneCheck(
         isValid: true,
         status: _status,
@@ -84,6 +102,7 @@ class SafeZoneMonitor {
       );
     }
 
+    _lastOutside = reading;
     _outsideCount++;
     _firstOutsideAt ??= reading.timestamp;
     if (_outsideCount < requiredOutsideReadings) {

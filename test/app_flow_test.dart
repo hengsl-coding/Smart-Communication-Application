@@ -215,7 +215,9 @@ void main() {
     expect(onHome('You are inside Home'), findsOneWidget);
 
     for (var i = 0; i < 3; i++) {
-      gps.emit(readingNear(metresNorth: 800));
+      gps.emit(
+        readingNear(metresNorth: 800, at: DateTime(2030, 1, 1, 9, 1, i * 15)),
+      );
       await tester.pumpAndSettle();
     }
     expect(onHome('You are outside Home'), findsOneWidget);
