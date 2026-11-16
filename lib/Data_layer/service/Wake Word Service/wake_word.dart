@@ -1,6 +1,6 @@
 import '../../../External_services/Wake Word/ww.dart';
 
-/// Listening for "Hi Po" (Picovoice Porcupine, on the phone). ViewModels
+/// Listening for "Hi Po" (Vosk, on the phone). ViewModels
 /// use this service instead of the gateway, like every other platform
 /// feature.
 class WakeWordService {
@@ -8,7 +8,7 @@ class WakeWordService {
 
   final WakeWordExternal _external;
 
-  /// Whether this build has the AccessKey and the "Hi Po" model.
+  /// Whether the app includes the wake-word model.
   Future<bool> isConfigured() => _external.isConfigured();
 
   Future<void> start(

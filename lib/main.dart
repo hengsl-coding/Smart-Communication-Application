@@ -45,14 +45,10 @@ Future<void> main() async {
     onHide: () => wakeWord.setAppVisible(false),
     onPause: () => wakeWord.setAppVisible(false),
   );
-  // The microphone is busy while speaking to type or in a conversation
-  // (voice messages).
-  void micBusy() => wakeWord.setMicBusy(
-    dependencies.speechInputViewModel.isListening ||
-        ConversationView.isOnTop.value,
+  // A conversation can record voice messages: "Hi Po" pauses there.
+  ConversationView.isOnTop.addListener(
+    () => wakeWord.setMicBusy(ConversationView.isOnTop.value),
   );
-  dependencies.speechInputViewModel.addListener(micBusy);
-  ConversationView.isOnTop.addListener(micBusy);
   unawaited(wakeWord.initialise());
   runApp(SmartCommunicationApp(dependencies: dependencies));
 }

@@ -1,31 +1,48 @@
-import 'package:flutter/services.dart' show rootBundle;
-import 'package:porcupine_flutter/porcupine_error.dart';
-import 'package:porcupine_flutter/porcupine_manager.dart';
+import 'dart:async';
+import 'dart:convert';
 
-/// Picovoice settings. The AccessKey comes from \`secrets.json\` at build time
-/// (\`--dart-define-from-file=secrets.json\`), like the Gemini key, so it is
-/// never in the source code or Git. The "Hi Po" model is trained in the
-/// Picovoice Console for Android and saved as [keywordAsset].
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
+import 'package:vosk_flutter_service/vosk_flutter_service.dart';
+
+/// The "Hi Po" settings for Vosk (open source, Apache 2.0): the small
+/// English model shipped with the app, and the phrases it listens for.
 abstract final class WakeWordConfig {
-  static const String accessKey = String.fromEnvironment(
-    'PICOVOICE_ACCESS_KEY',
-  );
+  static const String modelAsset =
+      'assets/wake_word/vosk-model-small-en-us-0.15.zip';
 
-  static const String keywordAsset = 'assets/wake_word/hi_po_android.ppn';
+  /// Vosk only recognises these; "[unk]" catches all other speech, so
+  /// ordinary talk is not forced into "Hi Po". Similar-sounding spellings
+  /// are included because the model may hear either.
+  static const List<String> grammar = [
+    'hi po',
+    'hey po',
+    'hi poe',
+    'hey poe',
+    '[unk]',
+  ];
+
+  static final RegExp _wakePhrase = RegExp(r'\b(hi|hey) (po|poe)\b');
+
+  /// Whether Vosk's recognised [text] is the wake phrase.
+  static bool isWakePhrase(String text) =>
+      _wakePhrase.hasMatch(text.toLowerCase());
 }
 
-/// Gateway to the Picovoice Porcupine wake-word engine. It recognises only
-/// "Hi Po", on the phone; no audio leaves the device. The engine is created
-/// on first use, so tests and phones without it never load it.
+/// Gateway to Vosk for the wake word. Recognition runs on the phone with no
+/// account or key, and no audio leaves the device. The model is unpacked and
+/// the recogniser created on first use, so tests never load them.
 class WakeWordExternal {
-  PorcupineManager? _manager;
+  SpeechService? _speech;
+  StreamSubscription<String>? _results;
+  void Function() _onWake = _nothing;
 
-  /// Whether this build has the AccessKey and the trained "Hi Po" model.
+  static void _nothing() {}
+
+  /// Whether the app includes the Vosk model.
   Future<bool> isConfigured() async {
-    if (WakeWordConfig.accessKey.isEmpty) return false;
     try {
-      await rootBundle.load(WakeWordConfig.keywordAsset);
-      return true;
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      return manifest.listAssets().contains(WakeWordConfig.modelAsset);
     } catch (_) {
       return false;
     }
@@ -36,14 +53,27 @@ class WakeWordExternal {
     void Function() onWake, {
     void Function(String message)? onError,
   }) async {
-    _manager ??= await PorcupineManager.fromKeywordPaths(
-      WakeWordConfig.accessKey,
-      [WakeWordConfig.keywordAsset],
-      (_) => onWake(),
-      errorCallback: (PorcupineException e) => onError?.call(e.message ?? ''),
-    );
-    await _manager!.start();
+    _onWake = onWake;
+    final speech = _speech ??= await _createSpeechService();
+    _results ??= speech.onResult().listen((json) {
+      final decoded = jsonDecode(json);
+      final text = decoded is Map ? decoded['text'] as String? ?? '' : '';
+      if (WakeWordConfig.isWakePhrase(text)) _onWake();
+    });
+    await speech.start(onRecognitionError: (Object e) => onError?.call('$e'));
   }
 
-  Future<void> stop() async => _manager?.stop();
+  Future<void> stop() async => _speech?.stop();
+
+  static Future<SpeechService> _createSpeechService() async {
+    final vosk = VoskFlutterPlugin.instance();
+    final path = await ModelLoader().loadFromAssets(WakeWordConfig.modelAsset);
+    final model = await vosk.createModel(path);
+    final recognizer = await vosk.createRecognizer(
+      model: model,
+      sampleRate: 16000,
+      grammar: WakeWordConfig.grammar,
+    );
+    return vosk.initSpeechService(recognizer);
+  }
 }

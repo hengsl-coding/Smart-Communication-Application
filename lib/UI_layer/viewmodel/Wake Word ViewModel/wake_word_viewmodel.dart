@@ -6,8 +6,9 @@ import '../../../Data_layer/repository/Settings Repository/settings.dart';
 import '../../../Data_layer/service/Permission Service/permission.dart';
 import '../../../Data_layer/service/Wake Word Service/wake_word.dart';
 
-/// "Hi Po": while the app is open, an elderly user who switched it on can
-/// say "Hi Po" and then their request; the AI Assistant opens and listens.
+/// "Hi Po" (recognised on the phone by Vosk): while the app is open, an
+/// elderly user who switched it on can say "Hi Po" and then their request;
+/// the AI Assistant opens and listens.
 ///
 /// It listens only while the app is on screen, never in the background, and
 /// pauses whenever something else uses the microphone (speaking to type,
@@ -31,13 +32,19 @@ class WakeWordViewModel extends ChangeNotifier {
   bool _available = false;
   bool _appVisible = true;
   bool _micBusy = false;
+  bool _speechListening = false;
   bool _running = false;
+
+  /// "Hi Po" was heard: the microphone is handed to the assistant, which
+  /// starts listening for the request.
+  bool _handingOver = false;
+  Timer? _handOverTimeout;
   Future<void> _pending = Future.value();
 
   /// Each time "Hi Po" is heard.
   Stream<void> get wakeUps => _wakeUps.stream;
 
-  /// Whether this build has the Picovoice AccessKey and "Hi Po" model.
+  /// Whether the app includes the wake-word model.
   bool get isAvailable => _available;
 
   bool get isEnabled {
@@ -73,11 +80,41 @@ class WakeWordViewModel extends ChangeNotifier {
     _sync();
   }
 
-  /// Something else is using the microphone.
+  /// Something else is using the microphone (a conversation, which can
+  /// record voice messages).
   void setMicBusy(bool busy) {
     if (_micBusy == busy) return;
     _micBusy = busy;
     _sync();
+  }
+
+  /// Speech-to-text is listening (speaking to type, or the assistant
+  /// listening for the request after "Hi Po").
+  void setSpeechListening(bool listening) {
+    if (_speechListening == listening) return;
+    _speechListening = listening;
+    // The assistant took the microphone: the hand-over is done.
+    if (listening) _endHandOver();
+    _sync();
+  }
+
+  /// "Hi Po": release the microphone first, then tell the app, so the
+  /// assistant can listen for the request. Listening for "Hi Po" resumes
+  /// when the assistant is done (or after a few seconds if it never starts).
+  void _heard() {
+    if (_handingOver) return;
+    _handingOver = true;
+    _handOverTimeout = Timer(const Duration(seconds: 8), () {
+      _endHandOver();
+      _sync();
+    });
+    _sync();
+    _pending = _pending.then((_) => _wakeUps.add(null));
+  }
+
+  void _endHandOver() {
+    _handingOver = false;
+    _handOverTimeout?.cancel();
   }
 
   /// The signed-in user changed.
@@ -91,12 +128,17 @@ class WakeWordViewModel extends ChangeNotifier {
   void _sync() {
     _pending = _pending.then((_) async {
       final shouldRun =
-          _available && isEnabled && _appVisible && !_micBusy;
+          _available &&
+          isEnabled &&
+          _appVisible &&
+          !_micBusy &&
+          !_speechListening &&
+          !_handingOver;
       if (shouldRun == _running) return;
       try {
         if (shouldRun) {
           await _service.start(
-            () => _wakeUps.add(null),
+            _heard,
             onError: (message) => debugPrint('Hi Po: $message'),
           );
         } else {
@@ -113,6 +155,7 @@ class WakeWordViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _handOverTimeout?.cancel();
     unawaited(_service.stop());
     _wakeUps.close();
     super.dispose();

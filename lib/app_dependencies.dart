@@ -370,6 +370,12 @@ class AppDependencies {
     caregiverLinkViewModel.addListener(
       wellbeingSharingViewModel.sharingChanged,
     );
+    // "Hi Po" pauses while speech-to-text has the microphone.
+    speechInputViewModel.addListener(
+      () => wakeWordViewModel.setSpeechListening(
+        speechInputViewModel.isListening,
+      ),
+    );
     cloudSyncViewModel = CloudSyncViewModel(isEnabled: firebase != null);
 
     // Session-scoped ViewModels follow the signed-in user.

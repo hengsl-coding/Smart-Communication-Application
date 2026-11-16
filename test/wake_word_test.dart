@@ -15,7 +15,7 @@ import 'package:smart_communication_app/UI_layer/viewmodel/Wake Word ViewModel/w
 import 'fakes.dart';
 import 'test_helpers.dart';
 
-/// Stands in for Porcupine: records start / stop and lets a test "say" Hi Po.
+/// Stands in for Vosk: records start / stop and lets a test "say" Hi Po.
 class _FakeWakeWord implements WakeWordExternal {
   _FakeWakeWord({this.configured = true});
 
@@ -107,13 +107,25 @@ void main() {
     expect(engine.running, isTrue);
   });
 
-  test('"Hi Po" is reported each time it is heard', () async {
+  test('"Hi Po" hands the microphone over, then listens again', () async {
     wake = await create();
     await wake.setEnabled(true);
     await settle();
     var heard = 0;
     wake.wakeUps.listen((_) => heard++);
     engine.hear();
+    engine.hear(); // while handing over: ignored
+    await settle();
+    expect(heard, 1);
+    expect(engine.running, isFalse, reason: 'released for the request');
+
+    // The assistant listens for the request, then finishes.
+    wake.setSpeechListening(true);
+    await settle();
+    expect(engine.running, isFalse);
+    wake.setSpeechListening(false);
+    await settle();
+    expect(engine.running, isTrue);
     engine.hear();
     await settle();
     expect(heard, 2);

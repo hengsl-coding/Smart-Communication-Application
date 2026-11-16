@@ -506,7 +506,7 @@ class _PermissionTile extends StatelessWidget {
 }
 
 /// "Listen for 'Hi Po'": off until the user turns it on; greyed out when
-/// this build has no Picovoice key or model.
+/// the app has no wake-word model.
 class WakeWordSwitch extends StatelessWidget {
   const WakeWordSwitch({super.key});
 
