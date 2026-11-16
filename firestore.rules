@@ -299,5 +299,16 @@ service cloud.firestore {
     match /{path=**}/deliveries/{deliveryId} {
       allow read: if signedIn() && resource.data.caregiverUserId == request.auth.uid;
     }
+
+    // Email one-time codes: made and checked only by Cloud Functions.
+    match /otp_codes/{id} {
+      allow read, write: if false;
+    }
+
+    // Phones that passed a sign-in code; only Cloud Functions add to it.
+    match /trusted_devices/{uid} {
+      allow read: if isUser(uid);
+      allow write: if false;
+    }
   }
 }

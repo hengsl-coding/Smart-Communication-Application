@@ -2567,14 +2567,8 @@ abstract class AppLocalizations {
   /// No description provided for @forgotPasswordIntro.
   ///
   /// In en, this message translates to:
-  /// **'Enter the e-mail address of your account. We will send you a link to choose a new password.'**
+  /// **'Enter the e-mail address of your account. We will email you a 6-digit code to choose a new password.'**
   String get forgotPasswordIntro;
-
-  /// No description provided for @sendResetLinkButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Send reset link'**
-  String get sendResetLinkButton;
 
   /// No description provided for @resetLinkSentTitle.
   ///
@@ -2582,23 +2576,11 @@ abstract class AppLocalizations {
   /// **'Check your e-mail'**
   String get resetLinkSentTitle;
 
-  /// No description provided for @resetLinkSentBody.
-  ///
-  /// In en, this message translates to:
-  /// **'If an account uses {email}, a link to choose a new password has been sent to it. Open the link, set your new password, then sign in here. Check your spam folder if you cannot find it.'**
-  String resetLinkSentBody(String email);
-
   /// No description provided for @backToSignInButton.
   ///
   /// In en, this message translates to:
   /// **'Back to sign in'**
   String get backToSignInButton;
-
-  /// No description provided for @resendLinkButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Send the link again'**
-  String get resendLinkButton;
 
   /// No description provided for @errorPasswordResetUnavailable.
   ///
@@ -4598,65 +4580,113 @@ abstract class AppLocalizations {
   /// **'Country: {name}, plus {code}. Tap to change.'**
   String phoneCountryButton(String name, String code);
 
-  /// No description provided for @verifyEmailTitle.
+  /// No description provided for @codeTitleRegister.
   ///
   /// In en, this message translates to:
-  /// **'Verify your email'**
-  String get verifyEmailTitle;
+  /// **'Confirm your email'**
+  String get codeTitleRegister;
 
-  /// No description provided for @verifyEmailBody.
+  /// No description provided for @codeTitleDevice.
   ///
   /// In en, this message translates to:
-  /// **'We sent a link to {email}. Open your email (for example Gmail), tap the link, then come back here.'**
-  String verifyEmailBody(String email);
+  /// **'New phone sign-in'**
+  String get codeTitleDevice;
 
-  /// No description provided for @verifyEmailSpamHint.
+  /// No description provided for @codeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We emailed a 6-digit code to {email}. Type it below. It works for 10 minutes.'**
+  String codeBody(String email);
+
+  /// No description provided for @codeDeviceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is signing in on this phone for the first time. The code keeps your account safe.'**
+  String get codeDeviceHint;
+
+  /// No description provided for @codeSpamHint.
   ///
   /// In en, this message translates to:
   /// **'No email? Check the Spam or Promotions folder.'**
-  String get verifyEmailSpamHint;
+  String get codeSpamHint;
 
-  /// No description provided for @verifyEmailDone.
+  /// No description provided for @codeLabel.
   ///
   /// In en, this message translates to:
-  /// **'I\'ve verified'**
-  String get verifyEmailDone;
+  /// **'6-digit code'**
+  String get codeLabel;
 
-  /// No description provided for @verifyEmailResend.
+  /// No description provided for @codeConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Resend email'**
-  String get verifyEmailResend;
+  /// **'Confirm'**
+  String get codeConfirm;
 
-  /// No description provided for @verifyEmailResendIn.
+  /// No description provided for @codeResend.
   ///
   /// In en, this message translates to:
-  /// **'Resend email ({seconds} s)'**
-  String verifyEmailResendIn(int seconds);
+  /// **'Send a new code'**
+  String get codeResend;
 
-  /// No description provided for @verifyEmailOtherAccount.
+  /// No description provided for @codeResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code ({seconds} s)'**
+  String codeResendIn(int seconds);
+
+  /// No description provided for @codeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code has been sent.'**
+  String get codeSent;
+
+  /// No description provided for @codeOtherAccount.
   ///
   /// In en, this message translates to:
   /// **'Use a different account'**
-  String get verifyEmailOtherAccount;
+  String get codeOtherAccount;
 
-  /// No description provided for @verifyEmailNotYet.
+  /// No description provided for @sendResetCodeButton.
   ///
   /// In en, this message translates to:
-  /// **'Not verified yet. Please tap the link in the email first.'**
-  String get verifyEmailNotYet;
+  /// **'Send code'**
+  String get sendResetCodeButton;
 
-  /// No description provided for @verifyEmailSent.
+  /// No description provided for @resetCodeSentBody.
   ///
   /// In en, this message translates to:
-  /// **'Email sent again.'**
-  String get verifyEmailSent;
+  /// **'If an account uses {email}, a 6-digit code has been sent to it. Type the code and your new password below.'**
+  String resetCodeSentBody(String email);
 
-  /// No description provided for @verifyEmailSendFailed.
+  /// No description provided for @resetPasswordButton.
   ///
   /// In en, this message translates to:
-  /// **'Could not send the email. Please try again later.'**
-  String get verifyEmailSendFailed;
+  /// **'Set new password'**
+  String get resetPasswordButton;
+
+  /// No description provided for @resetPasswordDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Please sign in with your new password.'**
+  String get resetPasswordDone;
+
+  /// No description provided for @errorInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Please type the 6 digits from the email.'**
+  String get errorInvalidCode;
+
+  /// No description provided for @errorWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or has expired. Check the newest email, or send a new code.'**
+  String get errorWrongCode;
+
+  /// No description provided for @errorCodeTooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a minute before asking for another code.'**
+  String get errorCodeTooSoon;
 }
 
 class _AppLocalizationsDelegate

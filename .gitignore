@@ -60,3 +60,7 @@ secrets.json
 # Service account keys (used only as a GitHub secret)
 *firebase-adminsdk*.json
 service-account*.json
+
+# Cloud Functions secrets for the emulator (Gmail App Password)
+functions/.secret.local
+functions/.env.local

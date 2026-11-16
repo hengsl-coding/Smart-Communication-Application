@@ -1,5 +1,8 @@
 import 'dart:typed_data';
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
 
 import 'package:smart_communication_app/External_services/Foreground Service/fs.dart';
 import 'package:smart_communication_app/External_services/Map Launcher/ml.dart';
@@ -628,4 +631,43 @@ class FakeCallMediaExternal implements CallMediaExternal {
   void drop() => _onState?.call(CallLinkState.interrupted);
   void fail() => _onState?.call(CallLinkState.failed);
   void findRoute(Map<String, dynamic> candidate) => _onCandidate?.call(candidate);
+}
+
+/// Stands in for the Cloud Functions requestOtp / verifyOtp
+/// (functions/otp.js): every code is [code]; a right device or sign-up code
+/// trusts the phone in `trusted_devices`, as the real server does.
+class FakeOtpServer {
+  FakeOtpServer({required this.firestore, required this.uid});
+
+  static const String code = '123456';
+
+  final FakeFirebaseFirestore firestore;
+
+  /// The signed-in user's id (the real server reads it from the request).
+  final String? Function() uid;
+
+  /// (purpose, email) of every code sent.
+  final List<(String, String)> sent = [];
+
+  /// Reset passwords, by email.
+  final Map<String, String> newPasswords = {};
+
+  Future<Object?> call(String name, Map<String, Object?> data) async {
+    final purpose = data['purpose'] as String;
+    if (name == 'requestOtp') {
+      sent.add((purpose, data['email'] as String));
+      return {'sent': true};
+    }
+    if (data['code'] != code) {
+      throw const CloudFunctionException('permission-denied');
+    }
+    if (purpose == 'reset') {
+      newPasswords[data['email'] as String] = data['newPassword'] as String;
+      return {'ok': true};
+    }
+    await firestore.doc('trusted_devices/${uid()}').set({
+      'deviceIds': FieldValue.arrayUnion([data['deviceId']]),
+    }, SetOptions(merge: true));
+    return {'ok': true};
+  }
 }

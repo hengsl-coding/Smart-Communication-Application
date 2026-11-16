@@ -118,10 +118,13 @@ class CloudSyncService {
   /// user's records have been downloaded, or immediately when offline.
   Future<void> attachUser(String? userId) async {
     if (userId == _userId) return;
-    for (final subscription in _subscriptions) {
+    // Copied first: a quick sign-out and sign-in can start another attach
+    // while these are being cancelled.
+    final old = List.of(_subscriptions);
+    _subscriptions.clear();
+    for (final subscription in old) {
       await subscription.cancel();
     }
-    _subscriptions.clear();
     _lastPushed.clear();
     _userId = userId;
     if (userId == null) return;

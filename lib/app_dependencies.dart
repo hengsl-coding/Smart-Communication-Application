@@ -258,7 +258,7 @@ class AppDependencies {
       settingsRepository,
       permissionService,
       userId: () {
-        final user = authViewModel.currentUser;
+        final user = authViewModel.activeUser;
         return user != null && user.isElderly ? user.userId : null;
       },
     );
@@ -591,11 +591,12 @@ class AppDependencies {
 
   void _syncSignedInUser() => unawaited(_attachSignedInUser());
 
-  /// Attaches the session-scoped ViewModels to the signed-in user. With
+  /// Attaches the session-scoped ViewModels to the signed-in user (once
+  /// any emailed code is entered: [AuthenticationViewModel.activeUser]). With
   /// Firebase, the user's cloud records are downloaded first so a new phone
   /// does not briefly look empty.
   Future<void> _attachSignedInUser() async {
-    final user = authViewModel.currentUser;
+    final user = authViewModel.activeUser;
     if (user?.userId == _attachedUserId) return;
     _attachedUserId = user?.userId;
     final sync = _cloudSyncService;
@@ -603,7 +604,7 @@ class AppDependencies {
       cloudSyncViewModel.setRestoring(user != null);
       await sync.attachUser(user?.userId);
       cloudSyncViewModel.setRestoring(false);
-      if (authViewModel.currentUser?.userId != user?.userId) return;
+      if (authViewModel.activeUser?.userId != user?.userId) return;
     }
     final elderlyUserId = user != null && user.isElderly ? user.userId : null;
     final caregiverUserId = user != null && !user.isElderly
@@ -644,7 +645,7 @@ class AppDependencies {
   /// monitoring is on for a signed-in elderly user (Chapter 3 §3.1.1,
   /// §3.1.2), so both keep working when the user switches apps.
   void _syncBackgroundMonitoring() {
-    final user = authViewModel.currentUser;
+    final user = authViewModel.activeUser;
     final isElderly = user != null && user.isElderly;
     final needs = MonitoringNeeds(
       fallDetection: isElderly && emergencyViewModel.isMonitoringFalls,

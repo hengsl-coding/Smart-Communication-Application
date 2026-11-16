@@ -1431,24 +1431,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forgotPasswordIntro =>
-      'Enter the e-mail address of your account. We will send you a link to choose a new password.';
-
-  @override
-  String get sendResetLinkButton => 'Send reset link';
+      'Enter the e-mail address of your account. We will email you a 6-digit code to choose a new password.';
 
   @override
   String get resetLinkSentTitle => 'Check your e-mail';
 
   @override
-  String resetLinkSentBody(String email) {
-    return 'If an account uses $email, a link to choose a new password has been sent to it. Open the link, set your new password, then sign in here. Check your spam folder if you cannot find it.';
-  }
-
-  @override
   String get backToSignInButton => 'Back to sign in';
-
-  @override
-  String get resendLinkButton => 'Send the link again';
 
   @override
   String get errorPasswordResetUnavailable =>
@@ -2614,39 +2603,66 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get verifyEmailTitle => 'Verify your email';
+  String get codeTitleRegister => 'Confirm your email';
 
   @override
-  String verifyEmailBody(String email) {
-    return 'We sent a link to $email. Open your email (for example Gmail), tap the link, then come back here.';
+  String get codeTitleDevice => 'New phone sign-in';
+
+  @override
+  String codeBody(String email) {
+    return 'We emailed a 6-digit code to $email. Type it below. It works for 10 minutes.';
   }
 
   @override
-  String get verifyEmailSpamHint =>
-      'No email? Check the Spam or Promotions folder.';
+  String get codeDeviceHint =>
+      'This account is signing in on this phone for the first time. The code keeps your account safe.';
 
   @override
-  String get verifyEmailDone => 'I\'ve verified';
+  String get codeSpamHint => 'No email? Check the Spam or Promotions folder.';
 
   @override
-  String get verifyEmailResend => 'Resend email';
+  String get codeLabel => '6-digit code';
 
   @override
-  String verifyEmailResendIn(int seconds) {
-    return 'Resend email ($seconds s)';
+  String get codeConfirm => 'Confirm';
+
+  @override
+  String get codeResend => 'Send a new code';
+
+  @override
+  String codeResendIn(int seconds) {
+    return 'Send a new code ($seconds s)';
   }
 
   @override
-  String get verifyEmailOtherAccount => 'Use a different account';
+  String get codeSent => 'A new code has been sent.';
 
   @override
-  String get verifyEmailNotYet =>
-      'Not verified yet. Please tap the link in the email first.';
+  String get codeOtherAccount => 'Use a different account';
 
   @override
-  String get verifyEmailSent => 'Email sent again.';
+  String get sendResetCodeButton => 'Send code';
 
   @override
-  String get verifyEmailSendFailed =>
-      'Could not send the email. Please try again later.';
+  String resetCodeSentBody(String email) {
+    return 'If an account uses $email, a 6-digit code has been sent to it. Type the code and your new password below.';
+  }
+
+  @override
+  String get resetPasswordButton => 'Set new password';
+
+  @override
+  String get resetPasswordDone =>
+      'Password changed. Please sign in with your new password.';
+
+  @override
+  String get errorInvalidCode => 'Please type the 6 digits from the email.';
+
+  @override
+  String get errorWrongCode =>
+      'That code is wrong or has expired. Check the newest email, or send a new code.';
+
+  @override
+  String get errorCodeTooSoon =>
+      'Please wait a minute before asking for another code.';
 }

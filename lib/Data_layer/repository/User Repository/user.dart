@@ -1,4 +1,6 @@
 import '../../service/Auth Service/auth_service.dart';
+
+export '../../service/Auth Service/auth_service.dart' show CodePurpose;
 import '../Contact Repository/phone_number.dart';
 import 'user_account.dart';
 
@@ -8,6 +10,8 @@ enum AuthError {
   weakPassword,
   network,
   notAvailable,
+  wrongCode,
+  tooSoon,
 }
 
 class AuthException implements Exception {
@@ -64,9 +68,6 @@ class UserRepository {
 
   Future<void> signOut() => authService.signOut();
 
-  Future<void> sendPasswordReset(String email) =>
-      _guard(() => authService.sendPasswordReset(email));
-
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,
@@ -80,11 +81,27 @@ class UserRepository {
   /// Whether the signed-in account's email is verified.
   bool get isEmailVerified => authService.isEmailVerified;
 
-  Future<void> sendEmailVerification() =>
-      _guard(authService.sendEmailVerification);
+  /// Emails a 6-digit code (see [AuthService.sendCode]).
+  Future<void> sendCode(CodePurpose purpose, {String email = ''}) =>
+      _guard(() => authService.sendCode(purpose, email: email));
 
-  Future<bool> refreshEmailVerified() =>
-      _guard(authService.refreshEmailVerified);
+  /// Checks an emailed code (see [AuthService.confirmCode]).
+  Future<void> confirmCode(
+    CodePurpose purpose,
+    String code, {
+    String email = '',
+    String newPassword = '',
+  }) => _guard(
+    () => authService.confirmCode(
+      purpose,
+      code,
+      email: email,
+      newPassword: newPassword,
+    ),
+  );
+
+  /// Whether this phone has passed a sign-in code for the account.
+  Future<bool> isDeviceTrusted() => _guard(authService.isDeviceTrusted);
 
   /// Updates the name, age and (when given) phone number of the signed-in
   /// account (FR5.3).
@@ -112,6 +129,8 @@ class UserRepository {
         AuthFailure.weakPassword => AuthError.weakPassword,
         AuthFailure.network => AuthError.network,
         AuthFailure.notAvailable => AuthError.notAvailable,
+        AuthFailure.wrongCode => AuthError.wrongCode,
+        AuthFailure.tooSoon => AuthError.tooSoon,
       });
     }
   }

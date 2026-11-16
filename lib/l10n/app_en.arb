@@ -885,19 +885,9 @@
   "hidePassword": "Hide password",
   "forgotPasswordButton": "Forgot password?",
   "forgotPasswordTitle": "Forgot password",
-  "forgotPasswordIntro": "Enter the e-mail address of your account. We will send you a link to choose a new password.",
-  "sendResetLinkButton": "Send reset link",
+  "forgotPasswordIntro": "Enter the e-mail address of your account. We will email you a 6-digit code to choose a new password.",
   "resetLinkSentTitle": "Check your e-mail",
-  "resetLinkSentBody": "If an account uses {email}, a link to choose a new password has been sent to it. Open the link, set your new password, then sign in here. Check your spam folder if you cannot find it.",
-  "@resetLinkSentBody": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
   "backToSignInButton": "Back to sign in",
-  "resendLinkButton": "Send the link again",
   "errorPasswordResetUnavailable": "This needs cloud sign-in, which is not set up in this version of the app.",
   "changePasswordTitle": "Change password",
   "currentPasswordLabel": "Current password",
@@ -1546,27 +1536,42 @@
       }
     }
   },
-  "verifyEmailTitle": "Verify your email",
-  "verifyEmailBody": "We sent a link to {email}. Open your email (for example Gmail), tap the link, then come back here.",
-  "verifyEmailSpamHint": "No email? Check the Spam or Promotions folder.",
-  "verifyEmailDone": "I've verified",
-  "verifyEmailResend": "Resend email",
-  "verifyEmailResendIn": "Resend email ({seconds} s)",
-  "verifyEmailOtherAccount": "Use a different account",
-  "verifyEmailNotYet": "Not verified yet. Please tap the link in the email first.",
-  "verifyEmailSent": "Email sent again.",
-  "verifyEmailSendFailed": "Could not send the email. Please try again later.",
-  "@verifyEmailBody": {
+  "codeTitleRegister": "Confirm your email",
+  "codeTitleDevice": "New phone sign-in",
+  "codeBody": "We emailed a 6-digit code to {email}. Type it below. It works for 10 minutes.",
+  "codeDeviceHint": "This account is signing in on this phone for the first time. The code keeps your account safe.",
+  "codeSpamHint": "No email? Check the Spam or Promotions folder.",
+  "codeLabel": "6-digit code",
+  "codeConfirm": "Confirm",
+  "codeResend": "Send a new code",
+  "codeResendIn": "Send a new code ({seconds} s)",
+  "codeSent": "A new code has been sent.",
+  "codeOtherAccount": "Use a different account",
+  "sendResetCodeButton": "Send code",
+  "resetCodeSentBody": "If an account uses {email}, a 6-digit code has been sent to it. Type the code and your new password below.",
+  "resetPasswordButton": "Set new password",
+  "resetPasswordDone": "Password changed. Please sign in with your new password.",
+  "errorInvalidCode": "Please type the 6 digits from the email.",
+  "errorWrongCode": "That code is wrong or has expired. Check the newest email, or send a new code.",
+  "errorCodeTooSoon": "Please wait a minute before asking for another code.",
+  "@codeBody": {
     "placeholders": {
       "email": {
         "type": "String"
       }
     }
   },
-  "@verifyEmailResendIn": {
+  "@codeResendIn": {
     "placeholders": {
       "seconds": {
         "type": "int"
+      }
+    }
+  },
+  "@resetCodeSentBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
       }
     }
   }

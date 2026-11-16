@@ -3,6 +3,9 @@ import 'package:flutter/foundation.dart';
 import '../../../Data_layer/repository/User Repository/user.dart';
 import '../../../Data_layer/repository/User Repository/user_account.dart';
 
+export '../../../Data_layer/repository/User Repository/user.dart'
+    show CodePurpose;
+
 /// Session state for the whole app: who is signed in and their role, which
 /// drives role-based navigation in `AppGate`.
 class AuthenticationViewModel extends ChangeNotifier {
@@ -18,46 +21,95 @@ class AuthenticationViewModel extends ChangeNotifier {
 
   UserAccount? get currentUser => _currentUser;
 
-  /// Signed in, but the email address is not verified yet: the app asks
-  /// the user to tap the link Firebase emailed them.
-  bool get needsEmailVerification => _currentUser != null && !_emailVerified;
-  bool _emailVerified = true;
+  /// [currentUser] once no emailed code is pending: only then does the app
+  /// sync the account's data to this phone.
+  UserAccount? get activeUser => pendingCode == null ? _currentUser : null;
 
-  /// A new verification email can be asked for this long after the last.
+  /// An emailed code the signed-in user must enter before using the app:
+  /// [CodePurpose.register] proves a new account's email address and
+  /// [CodePurpose.device] is the first sign-in on this phone. `null` when
+  /// none is needed.
+  CodePurpose? get pendingCode => _currentUser == null ? null : _pendingCode;
+  CodePurpose? _pendingCode;
+
+  /// A new code can be asked for this long after the last.
   static const Duration resendWait = Duration(seconds: 60);
-  DateTime? _verificationSentAt;
+  DateTime? _codeSentAt;
 
-  /// Seconds before "Resend" works again (0 when it does).
+  /// Seconds before "Send a new code" works again (0 when it does).
   int get resendSecondsLeft {
-    final sent = _verificationSentAt;
+    final sent = _codeSentAt;
     if (sent == null) return 0;
     final left = resendWait - DateTime.now().difference(sent);
     return left.isNegative ? 0 : left.inSeconds + 1;
   }
 
-  /// Checks again whether the link was tapped (e.g. back from Gmail).
-  Future<bool> checkEmailVerified() async {
-    if (_currentUser == null) return false;
-    try {
-      _emailVerified = await _userRepository.refreshEmailVerified();
-    } on Exception {
-      // Offline: try again later.
+  /// Checks the code for [pendingCode]; on success the app opens.
+  Future<bool> confirmCode(String code) async {
+    final purpose = pendingCode;
+    if (purpose == null) return true;
+    final ok = await _runWithoutAccount(
+      () => _userRepository.confirmCode(purpose, code),
+    );
+    if (ok) {
+      _pendingCode = null;
+      _codeSentAt = null;
+      notifyListeners();
     }
-    notifyListeners();
-    return _emailVerified;
+    return ok;
   }
 
-  /// Sends the verification email again; `false` while [resendWait] has not
-  /// passed or it could not be sent.
-  Future<bool> resendVerificationEmail() async {
-    if (_currentUser == null || resendSecondsLeft > 0) return false;
+  /// Emails a new code for [pendingCode]; `false` while [resendWait] has
+  /// not passed or it could not be sent ([error] says why).
+  Future<bool> resendCode() async {
+    final purpose = pendingCode;
+    if (purpose == null || resendSecondsLeft > 0) return false;
+    return _runWithoutAccount(() => _sendCode(purpose));
+  }
+
+  /// With [first], a code sent moments ago (e.g. before the app restarted)
+  /// is not an error: it still works.
+  Future<void> _sendCode(
+    CodePurpose purpose, {
+    String email = '',
+    bool first = false,
+  }) async {
     try {
-      await _userRepository.sendEmailVerification();
-      _verificationSentAt = DateTime.now();
-      notifyListeners();
-      return true;
+      await _userRepository.sendCode(purpose, email: email);
+    } on AuthException catch (e) {
+      if (!first || e.error != AuthError.tooSoon) rethrow;
+    }
+    _codeSentAt = DateTime.now();
+  }
+
+  /// Asks for [purpose] and emails its first code; a failed send is shown
+  /// on the code screen, where "Send a new code" tries again.
+  Future<void> _startCode(CodePurpose purpose) async {
+    _pendingCode = purpose;
+    _codeSentAt = null;
+    notifyListeners();
+    try {
+      await _sendCode(purpose, first: true);
+    } on AuthException catch (e) {
+      _error = e.error;
     } on Exception {
-      return false;
+      _hasUnexpectedError = true;
+    }
+    notifyListeners();
+  }
+
+  /// The code the signed-in account still needs on this phone, if any.
+  /// Offline, a phone that cannot check is let in (it holds no data of the
+  /// account until it is online, when the check runs again).
+  Future<CodePurpose?> _codeNeeded({required bool failOffline}) async {
+    if (!_userRepository.isEmailVerified) return CodePurpose.register;
+    try {
+      return await _userRepository.isDeviceTrusted()
+          ? null
+          : CodePurpose.device;
+    } on Exception {
+      if (failOffline) rethrow;
+      return null;
     }
   }
 
@@ -68,28 +120,42 @@ class AuthenticationViewModel extends ChangeNotifier {
 
   Future<void> restoreSession() async {
     _currentUser = await _userRepository.currentUser();
-    _emailVerified = _currentUser == null || _userRepository.isEmailVerified;
+    final needed = _currentUser == null
+        ? null
+        : await _codeNeeded(failOffline: false);
     _isInitialising = false;
-    notifyListeners();
+    if (needed != null) {
+      await _startCode(needed);
+    } else {
+      notifyListeners();
+    }
   }
 
   // =========================
   // LOGIN
   // =========================
 
-  Future<bool> login({required String email, required String password}) =>
-      _run(() => _userRepository.signIn(email: email, password: password));
-
-  /// After registering, the verification email goes out straight away.
-  Future<void> _sendFirstVerification() async {
-    if (_emailVerified) return;
-    try {
-      await _userRepository.sendEmailVerification();
-      _verificationSentAt = DateTime.now();
-    } on Exception {
-      // "Resend" on the verify screen tries again.
-    }
-    notifyListeners();
+  /// Signs in; an unverified email or a phone not used before then asks
+  /// for an emailed code (see [pendingCode]).
+  Future<bool> login({required String email, required String password}) async {
+    CodePurpose? needed;
+    final ok = await _run(() async {
+      final account = await _userRepository.signIn(
+        email: email,
+        password: password,
+      );
+      try {
+        needed = await _codeNeeded(failOffline: true);
+      } on Exception {
+        // Not let in without the check: sign out again.
+        await _userRepository.signOut();
+        rethrow;
+      }
+      _pendingCode = needed;
+      return account;
+    });
+    if (ok && needed != null) await _startCode(needed!);
+    return ok;
   }
 
   // =========================
@@ -104,17 +170,23 @@ class AuthenticationViewModel extends ChangeNotifier {
     required String password,
     String phoneNumber = '',
   }) async {
-    final ok = await _run(
-      () => _userRepository.register(
+    final ok = await _run(() async {
+      final account = await _userRepository.register(
         name: name,
         age: age,
         role: role,
         email: email,
         password: password,
         phoneNumber: phoneNumber,
-      ),
-    );
-    if (ok) await _sendFirstVerification();
+      );
+      // Set before the account shows, so the home screen never flashes.
+      _pendingCode = _userRepository.isEmailVerified
+          ? null
+          : CodePurpose.register;
+      return account;
+    });
+    final needed = _pendingCode;
+    if (ok && needed != null) await _startCode(needed);
     return ok;
   }
 
@@ -135,9 +207,25 @@ class AuthenticationViewModel extends ChangeNotifier {
     ),
   );
 
-  /// Sends a password reset link (Forgot Password).
-  Future<bool> sendPasswordReset(String email) =>
-      _runWithoutAccount(() => _userRepository.sendPasswordReset(email));
+  /// Forgot password: emails a code to [email]. For privacy the answer is
+  /// the same whether or not [email] has an account.
+  Future<bool> sendResetCode(String email) => _runWithoutAccount(
+    () => _sendCode(CodePurpose.reset, email: email),
+  );
+
+  /// Forgot password: sets [newPassword] when [code] is right.
+  Future<bool> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) => _runWithoutAccount(
+    () => _userRepository.confirmCode(
+      CodePurpose.reset,
+      code,
+      email: email,
+      newPassword: newPassword,
+    ),
+  );
 
   Future<bool> changePassword({
     required String currentPassword,
@@ -152,14 +240,14 @@ class AuthenticationViewModel extends ChangeNotifier {
   Future<bool> _runWithoutAccount(Future<void> Function() action) =>
       _run(() async {
         await action();
-        return _currentUser!;
+        return _currentUser;
       }, keepUser: true);
 
   Future<void> logout() async {
     await _userRepository.signOut();
     _currentUser = null;
-    _emailVerified = true;
-    _verificationSentAt = null;
+    _pendingCode = null;
+    _codeSentAt = null;
     notifyListeners();
   }
 
@@ -184,7 +272,6 @@ class AuthenticationViewModel extends ChangeNotifier {
       final account = await action();
       if (!keepUser) {
         _currentUser = account;
-        _emailVerified = _userRepository.isEmailVerified;
       }
       return true;
     } on AuthException catch (e) {

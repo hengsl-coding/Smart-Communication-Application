@@ -10,6 +10,7 @@ enum FieldError {
   invalidPhone,
   pastDateTime,
   locationRequired,
+  invalidCode,
 }
 
 /// Validation rules shared by the form ViewModels.
@@ -30,6 +31,14 @@ abstract final class FormValidators {
   static FieldError? password(String? value) {
     if (value == null || value.isEmpty) return FieldError.required;
     return value.length < minPasswordLength ? FieldError.weakPassword : null;
+  }
+
+  /// An emailed one-time code: exactly 6 digits.
+  static FieldError? code(String? value) {
+    if (required(value) != null) return FieldError.required;
+    return RegExp(r'^\d{6}$').hasMatch(value!.trim())
+        ? null
+        : FieldError.invalidCode;
   }
 
   static FieldError? age(String? value) {

@@ -7,6 +7,24 @@ enum AuthFailure {
 
   /// The feature needs Firebase (e.g. password reset e-mails).
   notAvailable,
+
+  /// The emailed code is wrong, expired or was tried too often.
+  wrongCode,
+
+  /// A new code was asked for too soon after the last one.
+  tooSoon,
+}
+
+/// What an emailed one-time code is for.
+enum CodePurpose {
+  /// Proves a new account's email address.
+  register,
+
+  /// Lets the user choose a new password (Forgot password).
+  reset,
+
+  /// The first sign-in on a phone this account has not used before.
+  device,
 }
 
 class AuthServiceException implements Exception {
@@ -48,18 +66,28 @@ abstract interface class AuthService {
   /// the updated account.
   Future<Map<String, dynamic>> updateAccount(Map<String, dynamic> changes);
 
-  /// Sends a password reset link to [email].
-  Future<void> sendPasswordReset(String email);
-
   /// Whether the signed-in account's email address is verified. Always
   /// true on the device, where no email is involved.
   bool get isEmailVerified;
 
-  /// Emails the signed-in user a link that verifies their address.
-  Future<void> sendEmailVerification();
+  /// Emails a 6-digit code for [purpose]: to the signed-in user, or to
+  /// [email] for [CodePurpose.reset]. Throws [AuthServiceException].
+  Future<void> sendCode(CodePurpose purpose, {String email = ''});
 
-  /// Re-reads the account from the server; returns [isEmailVerified].
-  Future<bool> refreshEmailVerified();
+  /// Checks [code]. [CodePurpose.register] then marks the email verified
+  /// and [CodePurpose.device] trusts this phone (both trust it from then
+  /// on); [CodePurpose.reset] sets [newPassword] for [email]. Throws
+  /// [AuthServiceException] ([AuthFailure.wrongCode] for a wrong code).
+  Future<void> confirmCode(
+    CodePurpose purpose,
+    String code, {
+    String email = '',
+    String newPassword = '',
+  });
+
+  /// Whether this phone has signed in to the signed-in account with a code
+  /// before. Always true on the device.
+  Future<bool> isDeviceTrusted();
 
   /// Changes the signed-in user's password after checking the current one.
   Future<void> changePassword({
