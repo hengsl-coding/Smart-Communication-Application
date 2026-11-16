@@ -4555,6 +4555,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn off \"Hi Po\"'**
   String get chatbotQuickWakeWordOff;
+
+  /// No description provided for @alertMapNowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where {name} is now'**
+  String alertMapNowTitle(String name);
+
+  /// No description provided for @liveLocationUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Live location, updated {time} ago'**
+  String liveLocationUpdated(String time);
+
+  /// No description provided for @liveLocationBackInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Back inside the Safe Zone'**
+  String get liveLocationBackInside;
+
+  /// No description provided for @alertMapLegendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get alertMapLegendNow;
+
+  /// No description provided for @alertMapLegendLeftHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Left the zone here'**
+  String get alertMapLegendLeftHere;
 }
 
 class _AppLocalizationsDelegate

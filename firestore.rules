@@ -137,6 +137,17 @@ service cloud.firestore {
                 && request.resource.data.elderlyPhone.size() <= 20));
     }
 
+    // Live location while outside the Safe Zone after an exit alert:
+    // written only by its elderly user; read by them and by an accepted
+    // caregiver who receives their Safe-Zone alerts.
+    match /live_locations/{uid} {
+      allow read: if isUser(uid)
+        || (isAcceptedCaregiverOf(uid)
+            && get(linkPath(uid + '_' + request.auth.uid)).data.get('safeZoneAlertEnabled', true) == true);
+      allow create, update: if isUser(uid) && request.resource.data.elderlyUserId == uid;
+      allow delete: if isUser(uid);
+    }
+
     // Well-being summary (moods without text, reminders, last app use):
     // written only by its elderly user; read by them and by an accepted
     // caregiver to whom they switched sharing on.

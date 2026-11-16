@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../Data_layer/repository/Live Location Repository/live_location.dart';
 import '../../../Data_layer/repository/Safe Zone Repository/safe_zone.dart';
 import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
 import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_monitor.dart';
@@ -29,6 +30,7 @@ class SafeZoneViewModel extends ChangeNotifier {
     required this._voiceAssistanceService,
     required this._strings,
     this._uuid = const Uuid(),
+    this._liveLocations,
   });
 
   /// While the app is open its own screen, voice and Live Island show the
@@ -42,6 +44,15 @@ class SafeZoneViewModel extends ChangeNotifier {
   final VoiceAssistanceService _voiceAssistanceService;
   final AppLocalizations Function() _strings;
   final Uuid _uuid;
+
+  /// Live location for caregivers while outside the zone; `null` in
+  /// on-device mode.
+  final LiveLocationRepository? _liveLocations;
+
+  /// How often the live location is shared while outside.
+  static const Duration liveInterval = Duration(minutes: 1);
+  DateTime? _liveSharedAt;
+  bool _liveActive = false;
 
   StreamSubscription<SafeZone?>? _zoneSubscription;
   StreamSubscription<List<SafetyEvent>>? _eventsSubscription;
@@ -250,6 +261,56 @@ class SafeZoneViewModel extends ChangeNotifier {
   void _stopReadings() {
     _readingSubscription?.cancel();
     _readingSubscription = null;
+    _stopLiveLocation(DateTime.now());
+  }
+
+  /// After an exit alert, shares where the user is about once a minute
+  /// until a valid reading shows them back inside.
+  void _updateLiveLocation(LocationReading reading, SafeZoneStatus status) {
+    final repository = _liveLocations;
+    final userId = _elderlyUserId;
+    if (repository == null || userId == null) return;
+    if (status == SafeZoneStatus.outsideAlerted) {
+      final last = _liveSharedAt;
+      if (last != null && reading.timestamp.difference(last) < liveInterval) {
+        return;
+      }
+      _liveSharedAt = reading.timestamp;
+      _liveActive = true;
+      unawaited(
+        _shareSafely(
+          () => repository.share(
+            LiveLocation(
+              elderlyUserId: userId,
+              latitude: reading.latitude,
+              longitude: reading.longitude,
+              accuracyMetres: reading.accuracyMetres,
+              updatedAt: reading.timestamp,
+            ),
+          ),
+        ),
+      );
+    } else if (status == SafeZoneStatus.inside) {
+      _stopLiveLocation(reading.timestamp);
+    }
+  }
+
+  void _stopLiveLocation(DateTime at) {
+    final repository = _liveLocations;
+    final userId = _elderlyUserId;
+    if (!_liveActive || repository == null || userId == null) return;
+    _liveActive = false;
+    _liveSharedAt = null;
+    unawaited(_shareSafely(() => repository.stop(userId, at)));
+  }
+
+  static Future<void> _shareSafely(Future<void> Function() write) async {
+    try {
+      await write();
+    } catch (e) {
+      // Firestore retries queued writes; the next reading shares again.
+      debugPrint('Live location not shared: $e');
+    }
   }
 
   Future<void> _onReading(LocationReading reading) async {
@@ -280,6 +341,7 @@ class SafeZoneViewModel extends ChangeNotifier {
     notifyListeners();
 
     if (check.exitConfirmed) await _handleConfirmedExit(zone, reading, check);
+    _updateLiveLocation(reading, check.status);
     if (check.status != previousStatus) {
       await _safeZoneRepository.updateMonitoringState(
         _zone ?? zone,

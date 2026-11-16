@@ -75,12 +75,17 @@ class AlertDelivery {
 
   /// For a Safe-Zone exit: how far the last position was beyond the zone's
   /// edge, in metres (0 if inside). `null` without a zone or location.
-  double? get metresOutsideZone {
-    if (!hasZone || !hasLocation) return null;
+  double? get metresOutsideZone =>
+      hasLocation ? metresOutsideZoneAt(latitude!, longitude!) : null;
+
+  /// How far [latitude], [longitude] (e.g. a live position) is beyond this
+  /// alert's zone edge, in metres (0 if inside); `null` without a zone.
+  double? metresOutsideZoneAt(double latitude, double longitude) {
+    if (!hasZone) return null;
     final fromCentre = const Distance().as(
       LengthUnit.Meter,
       LatLng(zoneLatitude!, zoneLongitude!),
-      LatLng(latitude!, longitude!),
+      LatLng(latitude, longitude),
     );
     return math.max(0, fromCentre - zoneRadiusMetres!);
   }

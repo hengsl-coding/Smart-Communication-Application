@@ -9,6 +9,7 @@ import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_
 import '../../../Data_layer/repository/Contact Repository/phone_number.dart';
 import '../../../Data_layer/repository/Device Repository/registered_device.dart';
 import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
+import '../../../Data_layer/repository/Live Location Repository/live_location.dart';
 import '../../../Data_layer/repository/Wellbeing Repository/wellbeing.dart';
 import '../../../Data_layer/service/Dialler Service/dialler.dart';
 import '../../../Data_layer/service/Map Service/map.dart';
@@ -29,6 +30,7 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     required this._mapService,
     required this._diallerService,
     this._wellbeingRepository,
+    this._liveLocations,
     required this._strings,
   });
 
@@ -47,6 +49,11 @@ class CaregiverHomeViewModel extends ChangeNotifier {
   final AppLocalizations Function() _strings;
   final Map<String, StreamSubscription<WellbeingSummary?>> _wellbeingWatch = {};
   final Map<String, WellbeingSummary?> _wellbeing = {};
+
+  /// `null` in on-device mode.
+  final LiveLocationRepository? _liveLocations;
+  final Map<String, StreamSubscription<LiveLocation?>> _liveWatch = {};
+  final Map<String, LiveLocation?> _live = {};
 
   StreamSubscription<List<CaregiverLink>>? _linksSubscription;
   StreamSubscription<List<AlertDelivery>>? _alertsSubscription;
@@ -124,12 +131,50 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     }
   }
 
+  /// Where [elderlyUserId] is now, while they share it (outside their Safe
+  /// Zone after an exit alert); the last one, marked inactive, afterwards.
+  LiveLocation? liveLocationOf(String elderlyUserId) => _live[elderlyUserId];
+
+  /// Follows the live location of linked elderly users whose Safe-Zone
+  /// alerts this caregiver receives.
+  void _followLiveLocations() {
+    final repository = _liveLocations;
+    if (repository == null) return;
+    final ids = {
+      for (final l in linkedElderly)
+        if (l.safeZoneAlertEnabled) l.elderlyUserId,
+    };
+    for (final id in _liveWatch.keys.toList()) {
+      if (!ids.contains(id)) {
+        _liveWatch.remove(id)?.cancel();
+        _live.remove(id);
+      }
+    }
+    for (final id in ids) {
+      _liveWatch.putIfAbsent(
+        id,
+        () => repository.watch(id).listen(
+          (location) {
+            _live[id] = location;
+            notifyListeners();
+          },
+          onError: (Object e) => debugPrint('Live location: $e'),
+        ),
+      );
+    }
+  }
+
   void _stopWellbeing() {
     for (final s in _wellbeingWatch.values) {
       s.cancel();
     }
     _wellbeingWatch.clear();
     _wellbeing.clear();
+    for (final s in _liveWatch.values) {
+      s.cancel();
+    }
+    _liveWatch.clear();
+    _live.clear();
   }
 
   /// The accepted link with id [caregiverLinkId], if any.
@@ -188,6 +233,7 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     ) {
       _links = value;
       _followWellbeing();
+      _followLiveLocations();
       notifyListeners();
     }, onError: (Object e) => debugPrint('Links unavailable: $e'));
     _alertsSubscription = deliveries

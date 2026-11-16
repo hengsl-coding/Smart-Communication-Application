@@ -2585,4 +2585,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatbotQuickWakeWordOff => 'Turn off \"Hi Po\"';
+
+  @override
+  String alertMapNowTitle(String name) {
+    return 'Where $name is now';
+  }
+
+  @override
+  String liveLocationUpdated(String time) {
+    return 'Live location, updated $time ago';
+  }
+
+  @override
+  String get liveLocationBackInside => 'Back inside the Safe Zone';
+
+  @override
+  String get alertMapLegendNow => 'Now';
+
+  @override
+  String get alertMapLegendLeftHere => 'Left the zone here';
 }

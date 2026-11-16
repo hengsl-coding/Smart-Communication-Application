@@ -36,6 +36,7 @@ import 'Data_layer/service/Cloud Sync Service/cloud_sync.dart';
 import 'Data_layer/service/Dialler Service/dialler.dart';
 import 'Data_layer/service/Map Service/map.dart';
 import 'Data_layer/repository/Wellbeing Repository/wellbeing.dart';
+import 'Data_layer/repository/Live Location Repository/live_location.dart';
 import 'UI_layer/viewmodel/Wellbeing ViewModel/wellbeing_sharing_viewmodel.dart';
 import 'UI_layer/viewmodel/Assistant ViewModel/assistant_viewmodel.dart';
 import 'UI_layer/viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
@@ -261,7 +262,11 @@ class AppDependencies {
         return user != null && user.isElderly ? user.userId : null;
       },
     );
+    final liveLocations = cloudDatabaseService == null
+        ? null
+        : LiveLocationRepository(cloudDatabaseService);
     safeZoneViewModel = SafeZoneViewModel(
+      liveLocations: liveLocations,
       isAppInForeground: () =>
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
       safeZoneRepository: _safeZoneRepository,
@@ -379,6 +384,7 @@ class AppDependencies {
       mapService: MapService(mapLauncherExternal),
       diallerService: diallerService,
       wellbeingRepository: wellbeingRepository,
+      liveLocations: liveLocations,
       strings: () => lookupAppLocalizations(languageViewModel.locale),
     );
     wellbeingSharingViewModel = WellbeingSharingViewModel(

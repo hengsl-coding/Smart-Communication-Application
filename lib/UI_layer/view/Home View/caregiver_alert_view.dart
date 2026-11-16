@@ -187,6 +187,9 @@ class CaregiverAlertView extends StatelessWidget {
                   AlertLocationMap(
                     alert: current,
                     onAttributionTap: home.openMapCopyright,
+                    live: current.eventType == SafetyEventType.safeZoneExit
+                        ? home.liveLocationOf(current.elderlyUserId)
+                        : null,
                   ),
                 ],
                 const SizedBox(height: 16),

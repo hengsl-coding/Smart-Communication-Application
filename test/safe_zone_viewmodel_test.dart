@@ -1,6 +1,11 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_communication_app/Data_layer/repository/Live Location Repository/live_location.dart';
 import 'package:smart_communication_app/Data_layer/repository/Safe Zone Repository/safe_zone.dart';
+import 'package:smart_communication_app/Data_layer/service/Cloud Database Service/cloud_database.dart';
+import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
 import 'package:smart_communication_app/Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event.dart';
 import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event_model.dart';
@@ -183,4 +188,68 @@ void main() {
     await events.recordEvent(event);
     expect(await events.watchEvents('elder-1').first, hasLength(1));
   });
+
+  test(
+    'after an exit, the live location is shared until back inside',
+    () async {
+      final firestore = FakeFirebaseFirestore();
+      final live = LiveLocationRepository(
+        CloudDatabaseService(
+          FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore),
+        ),
+      );
+      viewModel.dispose();
+      viewModel = SafeZoneViewModel(
+        safeZoneRepository: zones,
+        safetyEventRepository: events,
+        settingsRepository: SettingsRepository(await createTestDatabase()),
+        locationService: locationService,
+        notificationService: NotificationService(notifications),
+        voiceAssistanceService: VoiceAssistanceService(tts),
+        strings: () => lookupAppLocalizations(const Locale('en')),
+        isAppInForeground: () => appOpen,
+        liveLocations: live,
+      )..attachUser('elder-1');
+      await settle();
+      await createHome();
+      expect(await viewModel.setMonitoringEnabled(true), isTrue);
+      Future<Map<String, dynamic>?> shared() async =>
+          (await firestore.doc('live_locations/elder-1').get()).data();
+
+      // Inside: nothing shared.
+      gps.emit(readingNear(metresNorth: 20));
+      await settle();
+      expect(await shared(), isNull);
+
+      // Leaving: shared once the exit is confirmed (third outside reading).
+      for (var i = 0; i < 3; i++) {
+        gps.emit(
+          readingNear(metresNorth: 600, at: DateTime(2030, 1, 1, 9, 0, i)),
+        );
+        await settle();
+      }
+      expect(viewModel.status, SafeZoneStatus.outsideAlerted);
+      expect((await shared())!['isActive'], isTrue);
+      final first = (await shared())!['updatedAt'];
+
+      // Within a minute: not shared again; after a minute: the new position.
+      gps.emit(
+        readingNear(metresNorth: 700, at: DateTime(2030, 1, 1, 9, 0, 30)),
+      );
+      await settle();
+      expect((await shared())!['updatedAt'], first);
+      gps.emit(
+        readingNear(metresNorth: 800, at: DateTime(2030, 1, 1, 9, 1, 5)),
+      );
+      await settle();
+      final moved = LiveLocation.fromMap((await shared())!);
+      expect(moved.updatedAt, DateTime(2030, 1, 1, 9, 1, 5));
+      expect(moved.latitude, closeTo(3.1390 + 800 / 111320, 1e-9));
+
+      // Back inside: sharing ends, marked inactive.
+      gps.emit(readingNear(metresNorth: 10, at: DateTime(2030, 1, 1, 9, 5)));
+      await settle();
+      expect(LiveLocation.fromMap((await shared())!).isActive, isFalse);
+    },
+  );
 }

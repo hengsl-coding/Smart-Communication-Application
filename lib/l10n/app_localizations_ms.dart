@@ -2591,4 +2591,23 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get chatbotQuickWakeWordOff => 'Matikan \"Hi Po\"';
+
+  @override
+  String alertMapNowTitle(String name) {
+    return 'Lokasi $name sekarang';
+  }
+
+  @override
+  String liveLocationUpdated(String time) {
+    return 'Lokasi langsung, dikemas kini $time yang lalu';
+  }
+
+  @override
+  String get liveLocationBackInside => 'Sudah kembali dalam Zon Selamat';
+
+  @override
+  String get alertMapLegendNow => 'Sekarang';
+
+  @override
+  String get alertMapLegendLeftHere => 'Keluar zon di sini';
 }

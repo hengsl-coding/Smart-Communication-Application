@@ -379,3 +379,20 @@ test("calls: only the two people of an accepted link, each with their own part",
   // History cannot be deleted.
   await assertFails(deleteDoc(doc(db(CARER), path("c1"))));
 });
+
+test("live location: only accepted caregivers with Safe-Zone alerts on", async () => {
+  const live = `live_locations/${ELDER}`;
+  const data = {elderlyUserId: ELDER, latitude: 3.139, longitude: 101.687, updatedAt: "2030-01-01T09:00:00.000", isActive: true};
+  await seed({[`caregiver_links/${LINK}`]: link("accepted")});
+  await assertFails(setDoc(doc(db(CARER), live), data));
+  await assertSucceeds(setDoc(doc(db(ELDER), live), data));
+  await assertSucceeds(getDoc(doc(db(CARER), live)));
+  await assertFails(getDoc(doc(db(STRANGER), live)));
+  // Safe-Zone alerts switched off for this caregiver: no live location.
+  await assertSucceeds(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {safeZoneAlertEnabled: false}));
+  await assertFails(getDoc(doc(db(CARER), live)));
+  // A removed link loses access.
+  await assertSucceeds(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {safeZoneAlertEnabled: true}));
+  await assertSucceeds(updateDoc(doc(db(ELDER), `caregiver_links/${LINK}`), {status: "revoked"}));
+  await assertFails(getDoc(doc(db(CARER), live)));
+});

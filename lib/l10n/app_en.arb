@@ -1514,5 +1514,24 @@
   "wakeWordTurnedOn": "\"Hi Po\" is on. While this app is open, say \"Hi Po\" and then what you need.",
   "wakeWordTurnedOff": "\"Hi Po\" is off. You can turn it on again here or in Profile.",
   "chatbotQuickWakeWordOn": "Turn on \"Hi Po\"",
-  "chatbotQuickWakeWordOff": "Turn off \"Hi Po\""
+  "chatbotQuickWakeWordOff": "Turn off \"Hi Po\"",
+  "alertMapNowTitle": "Where {name} is now",
+  "liveLocationUpdated": "Live location, updated {time} ago",
+  "liveLocationBackInside": "Back inside the Safe Zone",
+  "alertMapLegendNow": "Now",
+  "alertMapLegendLeftHere": "Left the zone here",
+  "@alertMapNowTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@liveLocationUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

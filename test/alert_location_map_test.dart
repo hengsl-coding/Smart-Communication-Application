@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event_model.dart';
+import 'package:smart_communication_app/Data_layer/repository/Live Location Repository/live_location.dart';
 import 'package:smart_communication_app/Data_layer/service/Map Service/map.dart';
 import 'package:smart_communication_app/UI_layer/view/Home View/widgets/alert_location_map.dart';
 import 'package:smart_communication_app/l10n/app_localizations.dart';
@@ -43,6 +44,7 @@ Future<void> _pump(
   WidgetTester tester,
   AlertDelivery alert, {
   VoidCallback? onAttributionTap,
+  LiveLocation? live,
 }) => tester.pumpWidget(
   MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -53,6 +55,7 @@ Future<void> _pump(
           AlertLocationMap(
             alert: alert,
             onAttributionTap: onAttributionTap ?? () {},
+            live: live,
           ),
         ],
       ),
@@ -159,5 +162,43 @@ void main() {
       find.text('OpenStreetMap contributors', findRichText: true),
     );
     expect(tapped, 1);
+  });
+
+  testWidgets('a live position moves the map; back inside is shown', (
+    tester,
+  ) async {
+    final exit = _alert(type: SafetyEventType.safeZoneExit);
+    // 2 km north, shared after the alert.
+    await _pump(
+      tester,
+      exit,
+      live: LiveLocation(
+        elderlyUserId: 'u1',
+        latitude: _north(2000),
+        longitude: _lng,
+        updatedAt: exit.triggeredAt.add(const Duration(minutes: 3)),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Where Ah Kow is now'), findsOneWidget);
+    expect(find.textContaining('Live location, updated'), findsOneWidget);
+    expect(find.textContaining('km outside the Safe Zone'), findsOneWidget);
+    expect(find.text('Now'), findsOneWidget);
+    expect(find.text('Left the zone here'), findsOneWidget);
+
+    await _pump(
+      tester,
+      exit,
+      live: LiveLocation(
+        elderlyUserId: 'u1',
+        latitude: _lat,
+        longitude: _lng,
+        updatedAt: exit.triggeredAt.add(const Duration(minutes: 9)),
+        isActive: false,
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Back inside the Safe Zone'), findsOneWidget);
+    expect(find.textContaining('outside the Safe Zone'), findsNothing);
   });
 }

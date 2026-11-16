@@ -742,5 +742,10 @@
   "wakeWordTurnedOn": "\"Hi Po\" dihidupkan. Semasa aplikasi ini dibuka, sebut \"Hi Po\" dan kemudian apa yang anda perlukan.",
   "wakeWordTurnedOff": "\"Hi Po\" dimatikan. Anda boleh menghidupkannya semula di sini atau di Profil.",
   "chatbotQuickWakeWordOn": "Hidupkan \"Hi Po\"",
-  "chatbotQuickWakeWordOff": "Matikan \"Hi Po\""
+  "chatbotQuickWakeWordOff": "Matikan \"Hi Po\"",
+  "alertMapNowTitle": "Lokasi {name} sekarang",
+  "liveLocationUpdated": "Lokasi langsung, dikemas kini {time} yang lalu",
+  "liveLocationBackInside": "Sudah kembali dalam Zon Selamat",
+  "alertMapLegendNow": "Sekarang",
+  "alertMapLegendLeftHere": "Keluar zon di sini"
 }

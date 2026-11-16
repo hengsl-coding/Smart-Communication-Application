@@ -4,7 +4,9 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../app_theme.dart';
 import '../../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
+import '../../../../Data_layer/repository/Live Location Repository/live_location.dart';
 import '../../../../l10n/l10n_extensions.dart';
+import '../../Wellbeing View/wellbeing_summary_view.dart' show durationText;
 
 /// Map in a caregiver's alert: where the elderly user was and, for a
 /// Safe-Zone exit, the zone they left (its circle and centre), so the
@@ -18,7 +20,11 @@ class AlertLocationMap extends StatelessWidget {
     super.key,
     required this.alert,
     required this.onAttributionTap,
+    this.live,
   });
+
+  /// Where they are now, when they share it after this alert.
+  final LiveLocation? live;
 
   /// Must have a location ([AlertDelivery.hasLocation]).
   final AlertDelivery alert;
@@ -32,6 +38,23 @@ class AlertLocationMap extends StatelessWidget {
 
   static const _zoneColour = AppTheme.teal;
   static const _positionColour = AppTheme.sosRed;
+  static const _nowColour = Color(0xFF1565C0);
+
+  /// The live position, while it is shared after this alert.
+  LatLng? get _now {
+    final live = this.live;
+    if (live == null || !live.isActive) return null;
+    if (live.updatedAt.isBefore(alert.triggeredAt)) return null;
+    return LatLng(live.latitude, live.longitude);
+  }
+
+  /// Sharing ended after this alert: they are back inside.
+  bool get _backInside {
+    final live = this.live;
+    return live != null &&
+        !live.isActive &&
+        live.updatedAt.isAfter(alert.triggeredAt);
+  }
 
   LatLng get _position => LatLng(alert.latitude!, alert.longitude!);
   LatLng? get _centre =>
@@ -45,11 +68,13 @@ class AlertLocationMap extends StatelessWidget {
   /// The whole circle plus the position, so both are always in view.
   List<LatLng> _pointsToShow() {
     final centre = _centre;
-    if (centre == null) return [_position];
+    final now = _now;
+    if (centre == null) return [_position, ?now];
     const distance = Distance();
     final radius = alert.zoneRadiusMetres!;
     return [
       _position,
+      ?now,
       for (final bearing in const [0, 90, 180, 270])
         distance.offset(centre, radius, bearing),
     ];
@@ -59,10 +84,23 @@ class AlertLocationMap extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final centre = _centre;
-    final outside = alert.metresOutsideZone;
-    final outsideText = outside == null
+    final now = _now;
+    final outside = now == null
+        ? alert.metresOutsideZone
+        : alert.metresOutsideZoneAt(now.latitude, now.longitude);
+    final outsideText = _backInside || outside == null
         ? null
         : l10n.alertMapOutsideBy(formatDistance(outside));
+    final liveText = now != null
+        ? l10n.liveLocationUpdated(
+            durationText(l10n, DateTime.now().difference(live!.updatedAt)),
+          )
+        : _backInside
+        ? l10n.liveLocationBackInside
+        : null;
+    final title = now != null
+        ? l10n.alertMapNowTitle(alert.elderlyName)
+        : l10n.alertMapTitle(alert.elderlyName);
     final points = _pointsToShow();
 
     return Card(
@@ -74,7 +112,7 @@ class AlertLocationMap extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
             child: Text(
-              l10n.alertMapTitle(alert.elderlyName),
+              title,
               style: const TextStyle(
                 fontFamily: AppTheme.displayFont,
                 color: AppTheme.navy,
@@ -107,18 +145,45 @@ class AlertLocationMap extends StatelessWidget {
                 ],
               ),
             ),
+          if (liveText != null)
+            Container(
+              color: now != null
+                  ? const Color(0xFFE3F2FD)
+                  : AppTheme.safeSurface,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
+                children: [
+                  Icon(
+                    now != null
+                        ? Icons.my_location_rounded
+                        : Icons.check_circle_rounded,
+                    color: now != null ? _nowColour : AppTheme.safeGreen,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      liveText,
+                      style: TextStyle(
+                        color: now != null ? _nowColour : AppTheme.safeGreen,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           // The map itself is described in words; the pins and tiles add
           // nothing for TalkBack.
           Semantics(
             container: true,
-            label: [
-              l10n.alertMapTitle(alert.elderlyName),
-              ?outsideText,
-            ].join('. '),
+            label: [title, ?outsideText, ?liveText].join('. '),
             excludeSemantics: true,
             child: SizedBox(
               height: 280,
               child: FlutterMap(
+                // A new live position fits the map to it again.
+                key: ValueKey(now),
                 options: MapOptions(
                   initialCameraFit: points.length == 1
                       ? null
@@ -184,6 +249,24 @@ class AlertLocationMap extends StatelessWidget {
                           ],
                         ),
                       ),
+                      if (now != null)
+                        Marker(
+                          point: now,
+                          width: 30,
+                          height: 30,
+                          child: const DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: _nowColour,
+                              shape: BoxShape.circle,
+                              border: Border.fromBorderSide(
+                                BorderSide(color: Colors.white, width: 4),
+                              ),
+                              boxShadow: [
+                                BoxShadow(color: Colors.black38, blurRadius: 6),
+                              ],
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                   // Required by the OpenStreetMap tile usage policy.
@@ -201,10 +284,18 @@ class AlertLocationMap extends StatelessWidget {
               spacing: 18,
               runSpacing: 8,
               children: [
+                if (now != null)
+                  _Legend(
+                    icon: Icons.circle,
+                    colour: _nowColour,
+                    label: l10n.alertMapLegendNow,
+                  ),
                 _Legend(
                   icon: Icons.location_on_rounded,
                   colour: _positionColour,
-                  label: alert.elderlyName,
+                  label: now != null || _backInside
+                      ? l10n.alertMapLegendLeftHere
+                      : alert.elderlyName,
                 ),
                 if (centre != null) ...[
                   _Legend(
