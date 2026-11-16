@@ -12,7 +12,7 @@ import 'safe_zone_form_view.dart';
 import 'safe_zone_text.dart';
 import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
 import 'widgets/location_problem_card.dart';
-import 'widgets/safe_zone_radar.dart';
+import 'widgets/safe_zone_map.dart';
 
 /// Safe-Zone status and monitoring control (Figure 4.5.4). Shows an
 /// understandable status instead of raw coordinates and keeps no history of
@@ -150,11 +150,13 @@ class SafeZoneView extends StatelessWidget {
           ),
           if (enabled) ...[
             const SizedBox(height: 12),
-            SafeZoneRadar(
+            SafeZoneMap(
+              centreLatitude: zone.centreLatitude,
+              centreLongitude: zone.centreLongitude,
               radiusMetres: zone.radiusMetres.toDouble(),
               radiusLabel: SafeZoneText.distance(zone.radiusMetres),
-              distanceMetres: distance,
-              bearingDegrees: viewModel.bearingDegrees,
+              latitude: viewModel.latitude,
+              longitude: viewModel.longitude,
               outside: outside,
               semanticLabel: [
                 SafeZoneText.status(context, zone, viewModel.status),

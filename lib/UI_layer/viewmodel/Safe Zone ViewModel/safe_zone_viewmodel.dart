@@ -54,6 +54,8 @@ class SafeZoneViewModel extends ChangeNotifier {
   SafeZoneStatus _status = SafeZoneStatus.unknown;
   double? _distanceMetres;
   double? _bearingDegrees;
+  double? _latitude;
+  double? _longitude;
   DateTime? _lastCheckedAt;
   SafeZoneProblem? _problem;
   bool _isChecking = false;
@@ -66,6 +68,11 @@ class SafeZoneViewModel extends ChangeNotifier {
   /// Direction of the last reading from the centre (0 = north), for the
   /// Safe Zone picture. Kept in memory only, like the distance.
   double? get bearingDegrees => _bearingDegrees;
+
+  /// The last checked position, for the Safe Zone map. Kept in memory only
+  /// (this phone's own screen); it is shared only with an exit alert.
+  double? get latitude => _latitude;
+  double? get longitude => _longitude;
   DateTime? get lastCheckedAt => _lastCheckedAt;
   SafeZoneProblem? get problem => _problem;
   bool get isChecking => _isChecking;
@@ -101,6 +108,8 @@ class SafeZoneViewModel extends ChangeNotifier {
     _status = SafeZoneStatus.unknown;
     _distanceMetres = null;
     _bearingDegrees = null;
+    _latitude = null;
+    _longitude = null;
     _lastCheckedAt = null;
     _problem = null;
     _exitEvents = const [];
@@ -142,6 +151,8 @@ class SafeZoneViewModel extends ChangeNotifier {
     _status = SafeZoneStatus.unknown;
     _distanceMetres = null;
     _bearingDegrees = null;
+    _latitude = null;
+    _longitude = null;
     _problem = null;
     notifyListeners();
     await _safeZoneRepository.saveSafeZone(reset);
@@ -195,6 +206,8 @@ class SafeZoneViewModel extends ChangeNotifier {
       _status = _monitor?.status ?? SafeZoneStatus.unknown;
       _distanceMetres = null;
       _bearingDegrees = null;
+      _latitude = null;
+      _longitude = null;
       _lastCheckedAt = zone?.lastCheckedAt;
     }
     if (zone != null && zone.monitoringEnabled) {
@@ -255,6 +268,8 @@ class SafeZoneViewModel extends ChangeNotifier {
     _problem = null;
     _status = check.status;
     _distanceMetres = check.distanceMetres;
+    _latitude = reading.latitude;
+    _longitude = reading.longitude;
     _bearingDegrees = _bearing(
       zone.centreLatitude,
       zone.centreLongitude,

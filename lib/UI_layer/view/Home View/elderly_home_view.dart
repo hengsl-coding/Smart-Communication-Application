@@ -673,7 +673,8 @@ class _AssistantButton extends StatelessWidget {
         child: Ink(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [AppTheme.teal, AppTheme.tealDark],
+              // Dark enough for white text to stay readable (WCAG 4.5:1).
+              colors: [AppTheme.tealDark, Color(0xFF065F55)],
             ),
           ),
           child: InkWell(
