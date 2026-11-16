@@ -104,7 +104,7 @@ class SmartCommunicationApp extends StatelessWidget {
       ],
       child: Consumer<LanguageViewModel>(
         builder: (context, language, _) => MaterialApp(
-          title: 'Smart Communication',
+          title: 'PulseChat',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(
             highContrast: context.watch<UserProfileViewModel>().highContrast,

@@ -10,7 +10,7 @@ class AppLocalizationsMs extends AppLocalizations {
   AppLocalizationsMs([String locale = 'ms']) : super(locale);
 
   @override
-  String get appTitle => 'Smart Communication';
+  String get appTitle => 'PulseChat';
 
   @override
   String get chooseLanguageTitle => 'Pilih bahasa anda';

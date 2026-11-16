@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Smart Communication'**
+  /// **'PulseChat'**
   String get appTitle;
 
   /// No description provided for @chooseLanguageTitle.
