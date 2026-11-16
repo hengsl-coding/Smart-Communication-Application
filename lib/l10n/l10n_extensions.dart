@@ -23,7 +23,6 @@ extension FieldErrorText on FieldError {
     FieldError.invalidPhone => l10n.errorInvalidPhone,
     FieldError.pastDateTime => l10n.errorPastDateTime,
     FieldError.locationRequired => l10n.errorLocationRequired,
-    FieldError.invalidCode => l10n.errorInvalidCode,
   };
 }
 
@@ -34,8 +33,6 @@ extension AuthErrorText on AuthError {
     AuthError.weakPassword => l10n.errorWeakPassword,
     AuthError.network => l10n.errorNetwork,
     AuthError.notAvailable => l10n.errorPasswordResetUnavailable,
-    AuthError.wrongCode => l10n.errorWrongCode,
-    AuthError.tooSoon => l10n.errorCodeTooSoon,
   };
 }
 

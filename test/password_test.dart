@@ -64,10 +64,10 @@ void main() {
     );
   });
 
-  test('on the device: a reset code is not available', () async {
+  test('on the device: a reset e-mail is not available', () async {
     final repository = await registeredLocal();
     expect(
-      repository.sendCode(CodePurpose.reset, email: 'ahkow@example.com'),
+      repository.sendPasswordReset('ahkow@example.com'),
       throwsAuth(AuthError.notAvailable),
     );
   });
@@ -96,6 +96,10 @@ void main() {
         email: 'ahkow@example.com',
         password: 'secret1',
       );
+    });
+
+    test('the reset link is requested from Firebase', () async {
+      await repository.sendPasswordReset(' AhKow@Example.com ');
     });
 
     test('a wrong current password is reported', () async {
@@ -149,7 +153,7 @@ void main() {
     await tester.tap(find.text('Forgot password?'));
     await tester.pumpAndSettle();
     expect(find.text('Forgot password'), findsOneWidget);
-    await tester.tap(find.text('Send code'));
+    await tester.tap(find.text('Send reset link'));
     await tester.pumpAndSettle();
     // On-device mode has no e-mail service, and says so.
     expect(

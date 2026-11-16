@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 import '../../../External_services/Firebase/firebase.dart';
 import '../Auth Service/auth_service.dart';
 import '../Cloud Database Service/cloud_database.dart';
-import '../Local Database Service/installation_id.dart';
 import '../Local Database Service/local_database.dart';
 
 /// Sign-up and sign-in with Firebase Authentication (email and password).
@@ -17,11 +16,6 @@ import '../Local Database Service/local_database.dart';
 /// offline. `user_directory/{email}` lets an elderly user find a registered
 /// caregiver by email when sending a link invitation, without exposing the
 /// full user list.
-///
-/// Emailed one-time codes (sign-up, Forgot password, a new phone) are made
-/// and checked by the Cloud Functions `requestOtp` and `verifyOtp`
-/// (functions/otp.js); the phones that passed one are in
-/// `trusted_devices/{uid}`.
 class FirebaseAuthService implements AuthService {
   FirebaseAuthService(
     this.firebaseExternal,
@@ -102,76 +96,29 @@ class FirebaseAuthService implements AuthService {
   @override
   bool get isEmailVerified => _auth.currentUser?.emailVerified ?? false;
 
+  /// Firebase emails a link to its own page that verifies the address.
   @override
-  Future<void> sendCode(CodePurpose purpose, {String email = ''}) =>
-      _callOtp('requestOtp', {
-        'purpose': purpose.name,
-        'email': normaliseEmail(email),
-      });
+  Future<void> sendEmailVerification() =>
+      _guard(() async => _auth.currentUser?.sendEmailVerification());
 
+  /// Re-reads the account and renews its sign-in token, so a link tapped
+  /// in Gmail (even on another device) is seen straight away.
   @override
-  Future<void> confirmCode(
-    CodePurpose purpose,
-    String code, {
-    String email = '',
-    String newPassword = '',
-  }) async {
-    await _callOtp('verifyOtp', {
-      'purpose': purpose.name,
-      'email': normaliseEmail(email),
-      'code': code.trim(),
-      if (purpose == CodePurpose.reset) 'newPassword': newPassword,
-      if (purpose != CodePurpose.reset)
-        'deviceId': await installationId(localDatabaseService),
-    });
-    if (purpose == CodePurpose.register) {
-      // The server marked the email verified; read it back.
-      await _auth.currentUser?.reload().catchError((_) {});
+  Future<bool> refreshEmailVerified() => _guard(() async {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    await user.reload();
+    if (isEmailVerified) {
+      // Security rules read the verified flag from the token.
+      await _auth.currentUser?.getIdToken(true);
     }
-    if (purpose != CodePurpose.reset) await _rememberTrusted();
-  }
-
-  String get _trustedKey => 'trusted_device_${_auth.currentUser?.uid}';
-
-  Future<void> _rememberTrusted() =>
-      localDatabaseService.setValue(_trustedKey, 'true');
-
-  /// Without Cloud Functions no code can be sent, so every phone is
-  /// trusted (tests and older setups).
-  @override
-  Future<bool> isDeviceTrusted() => _guard(() async {
-    final uid = _auth.currentUser?.uid;
-    if (uid == null || firebaseExternal.callFunction == null) return true;
-    // Known on this phone already: no wait for the server, even offline.
-    if (localDatabaseService.getValue(_trustedKey) == 'true') return true;
-    final trusted = await cloudDatabaseService
-        .getDocument('trusted_devices/$uid')
-        .timeout(_serverTimeLimit);
-    final ids = (trusted?['deviceIds'] as List?) ?? const [];
-    final isTrusted = ids.contains(await installationId(localDatabaseService));
-    if (isTrusted) await _rememberTrusted();
-    return isTrusted;
+    return isEmailVerified;
   });
 
-  Future<void> _callOtp(String name, Map<String, Object?> data) async {
-    final call = firebaseExternal.callFunction;
-    if (call == null) {
-      throw const AuthServiceException(AuthFailure.notAvailable);
-    }
-    try {
-      await call(name, data).timeout(const Duration(seconds: 30));
-    } on CloudFunctionException catch (e) {
-      throw AuthServiceException(switch (e.code) {
-        'permission-denied' || 'not-found' => AuthFailure.wrongCode,
-        'resource-exhausted' => AuthFailure.tooSoon,
-        'invalid-argument' => AuthFailure.weakPassword,
-        'failed-precondition' || 'unimplemented' => AuthFailure.notAvailable,
-        _ => AuthFailure.network,
-      });
-    } on TimeoutException {
-      throw const AuthServiceException(AuthFailure.network);
-    }
-  }
+  /// Firebase e-mails a link to its own page for choosing a new password.
+  @override
+  Future<void> sendPasswordReset(String email) =>
+      _guard(() => _auth.sendPasswordResetEmail(email: normaliseEmail(email)));
 
   @override
   Future<void> changePassword({

@@ -5,15 +5,12 @@ import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/form_validators.dart';
 import '../../../app_theme.dart';
-import '../Shared Widgets/app_snack_bar.dart';
-import '../Shared Widgets/code_field.dart';
 import '../Shared Widgets/feature_widgets.dart';
-import '../Shared Widgets/password_field.dart';
 
 /// Forgot Password (Heng Siang Lun, Figure 4.5.2), adapted from the
-/// MysteryMalaysia flow: enter the e-mail, then a "check your e-mail" step
-/// where the user types the 6-digit code that was e-mailed and a new
-/// password, then signs in with it.
+/// MysteryMalaysia flow: enter the e-mail, then a "check your e-mail" step.
+/// Firebase e-mails a link to its own secure page for choosing the new
+/// password, after which the user signs in as usual.
 class ForgotPasswordView extends StatefulWidget {
   const ForgotPasswordView({super.key, this.initialEmail = ''});
 
@@ -26,42 +23,20 @@ class ForgotPasswordView extends StatefulWidget {
 class _ForgotPasswordViewState extends State<ForgotPasswordView> {
   final _formKey = GlobalKey<FormState>();
   late final _email = TextEditingController(text: widget.initialEmail);
-  final _code = TextEditingController();
-  final _new = TextEditingController();
-  final _confirm = TextEditingController();
   bool _sent = false;
 
   @override
   void dispose() {
     _email.dispose();
-    _code.dispose();
-    _new.dispose();
-    _confirm.dispose();
     super.dispose();
   }
 
   Future<void> _send() async {
-    final l10n = context.l10n;
-    if (!_sent && !_formKey.currentState!.validate()) return;
-    final ok = await context.read<AuthenticationViewModel>().sendResetCode(
+    if (!_formKey.currentState!.validate()) return;
+    final ok = await context.read<AuthenticationViewModel>().sendPasswordReset(
       _email.text,
     );
-    if (!ok || !mounted) return;
-    if (_sent) showAppSnackBar(context, l10n.codeSent);
-    setState(() => _sent = true);
-  }
-
-  Future<void> _reset() async {
-    final l10n = context.l10n;
-    if (!_formKey.currentState!.validate()) return;
-    final ok = await context.read<AuthenticationViewModel>().resetPassword(
-      email: _email.text,
-      code: _code.text,
-      newPassword: _new.text,
-    );
-    if (!ok || !mounted) return;
-    showAppSnackBar(context, l10n.resetPasswordDone);
-    Navigator.of(context).pop();
+    if (ok && mounted) setState(() => _sent = true);
   }
 
   @override
@@ -91,54 +66,18 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      l10n.resetCodeSentBody(_email.text.trim()),
+                      l10n.resetLinkSentBody(_email.text.trim()),
                       style: textTheme.bodyLarge,
                     ),
-                    const SizedBox(height: 8),
-                    Text(l10n.codeSpamHint, style: textTheme.bodyMedium),
-                    const SizedBox(height: 20),
-                    CodeField(
-                      controller: _code,
-                      label: l10n.codeLabel,
-                      autofocus: true,
-                      validator: (v) => FormValidators.code(v)?.message(l10n),
-                    ),
-                    const SizedBox(height: 16),
-                    PasswordField(
-                      controller: _new,
-                      label: l10n.newPasswordLabel,
-                      isNewPassword: true,
-                      validator: (v) =>
-                          FormValidators.password(v)?.message(l10n),
-                    ),
-                    const SizedBox(height: 16),
-                    PasswordField(
-                      controller: _confirm,
-                      label: l10n.confirmPasswordLabel,
-                      isNewPassword: true,
-                      validator: (v) =>
-                          v != _new.text ? l10n.passwordsDoNotMatch : null,
-                      onSubmitted: (_) => _reset(),
-                    ),
-                    if (errorText != null) ...[
-                      const SizedBox(height: 16),
-                      _ErrorBanner(errorText),
-                    ],
                     const SizedBox(height: 24),
                     FilledButton(
-                      onPressed: viewModel.isLoading ? null : _reset,
-                      child: viewModel.isLoading
-                          ? const CircularProgressIndicator()
-                          : Text(l10n.resetPasswordButton),
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(l10n.backToSignInButton),
                     ),
                     const SizedBox(height: 12),
                     TextButton(
                       onPressed: viewModel.isLoading ? null : _send,
-                      child: Text(l10n.codeResend),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(l10n.backToSignInButton),
+                      child: Text(l10n.resendLinkButton),
                     ),
                   ]
                 : [
@@ -168,7 +107,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                       onPressed: viewModel.isLoading ? null : _send,
                       child: viewModel.isLoading
                           ? const CircularProgressIndicator()
-                          : Text(l10n.sendResetCodeButton),
+                          : Text(l10n.sendResetLinkButton),
                     ),
                   ],
           ),

@@ -19,7 +19,7 @@ import 'UI_layer/viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 
 import 'UI_layer/view/Language Selection View/language_selection_view.dart';
 import 'UI_layer/view/Authentication Login View/login_view.dart';
-import 'UI_layer/view/Authentication Login View/verify_code_view.dart';
+import 'UI_layer/view/Authentication Login View/verify_email_view.dart';
 import 'UI_layer/view/Contact Management View/safety_setup_view.dart';
 import 'UI_layer/view/Home View/elderly_home_view.dart';
 import 'UI_layer/view/Chatbot View/chatbot_view.dart';
@@ -201,7 +201,7 @@ class AppGate extends StatelessWidget {
     if (auth.isInitialising) return const _LoadingView();
     if (user == null) return const LoginView();
     // The email link must be tapped before the app is used.
-    if (auth.pendingCode != null) return const VerifyCodeView();
+    if (auth.needsEmailVerification) return const VerifyEmailView();
     // The user's cloud records arrive first, so setup is not offered again.
     if (context.watch<CloudSyncViewModel>().isRestoring) {
       return const _LoadingView();

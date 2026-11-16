@@ -116,22 +116,16 @@ class LocalAuthService implements AuthService {
   @override
   bool get isEmailVerified => true;
 
-  /// On-device accounts have no e-mail service to send codes.
   @override
-  Future<void> sendCode(CodePurpose purpose, {String email = ''}) async =>
+  Future<void> sendEmailVerification() async {}
+
+  @override
+  Future<bool> refreshEmailVerified() async => true;
+
+  /// On-device accounts have no e-mail service to send a reset link.
+  @override
+  Future<void> sendPasswordReset(String email) async =>
       throw const AuthServiceException(AuthFailure.notAvailable);
-
-  @override
-  Future<void> confirmCode(
-    CodePurpose purpose,
-    String code, {
-    String email = '',
-    String newPassword = '',
-  }) async => throw const AuthServiceException(AuthFailure.notAvailable);
-
-  /// A phone with on-device accounts is the only phone they are on.
-  @override
-  Future<bool> isDeviceTrusted() async => true;
 
   @override
   Future<void> changePassword({

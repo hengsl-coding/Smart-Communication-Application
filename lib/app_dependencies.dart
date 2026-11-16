@@ -592,7 +592,7 @@ class AppDependencies {
   void _syncSignedInUser() => unawaited(_attachSignedInUser());
 
   /// Attaches the session-scoped ViewModels to the signed-in user (once
-  /// any emailed code is entered: [AuthenticationViewModel.activeUser]). With
+  /// the email is verified: [AuthenticationViewModel.activeUser]). With
   /// Firebase, the user's cloud records are downloaded first so a new phone
   /// does not briefly look empty.
   Future<void> _attachSignedInUser() async {

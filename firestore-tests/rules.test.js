@@ -396,15 +396,3 @@ test("live location: only accepted caregivers with Safe-Zone alerts on", async (
   await assertSucceeds(updateDoc(doc(db(ELDER), `caregiver_links/${LINK}`), {status: "revoked"}));
   await assertFails(getDoc(doc(db(CARER), live)));
 });
-
-test("one-time codes are closed to apps; trusted devices are read-only to their owner", async () => {
-  await seed({
-    [`otp_codes/register_${ELDER}`]: {uid: ELDER, codeHash: "x"},
-    [`trusted_devices/${ELDER}`]: {deviceIds: ["phone-a"]},
-  });
-  await assertFails(getDoc(doc(db(ELDER), `otp_codes/register_${ELDER}`)));
-  await assertFails(setDoc(doc(db(ELDER), `otp_codes/register_${ELDER}`), {codeHash: "y"}));
-  await assertSucceeds(getDoc(doc(db(ELDER), `trusted_devices/${ELDER}`)));
-  await assertFails(getDoc(doc(db(STRANGER), `trusted_devices/${ELDER}`)));
-  await assertFails(setDoc(doc(db(ELDER), `trusted_devices/${ELDER}`), {deviceIds: ["phone-b"]}));
-});

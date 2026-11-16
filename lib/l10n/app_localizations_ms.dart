@@ -1432,13 +1432,24 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get forgotPasswordIntro =>
-      'Masukkan alamat e-mel akaun anda. Kami akan menghantar kod 6 digit ke e-mel anda untuk memilih kata laluan baharu.';
+      'Masukkan alamat e-mel akaun anda. Kami akan menghantar pautan untuk memilih kata laluan baharu.';
+
+  @override
+  String get sendResetLinkButton => 'Hantar pautan';
 
   @override
   String get resetLinkSentTitle => 'Semak e-mel anda';
 
   @override
+  String resetLinkSentBody(String email) {
+    return 'Jika ada akaun yang menggunakan $email, pautan untuk memilih kata laluan baharu telah dihantar. Buka pautan itu, tetapkan kata laluan baharu, kemudian log masuk di sini. Semak folder spam jika anda tidak menjumpainya.';
+  }
+
+  @override
   String get backToSignInButton => 'Kembali ke log masuk';
+
+  @override
+  String get resendLinkButton => 'Hantar pautan sekali lagi';
 
   @override
   String get errorPasswordResetUnavailable =>
@@ -2609,66 +2620,39 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get codeTitleRegister => 'Sahkan e-mel anda';
+  String get verifyEmailTitle => 'Sahkan e-mel anda';
 
   @override
-  String get codeTitleDevice => 'Log masuk telefon baharu';
-
-  @override
-  String codeBody(String email) {
-    return 'Kami telah menghantar kod 6 digit ke $email. Taip kod itu di bawah. Kod sah selama 10 minit.';
+  String verifyEmailBody(String email) {
+    return 'Kami telah menghantar pautan ke $email. Buka e-mel anda (contohnya Gmail), ketik pautan itu, kemudian kembali ke sini.';
   }
 
   @override
-  String get codeDeviceHint =>
-      'Akaun ini log masuk pada telefon ini buat kali pertama. Kod ini melindungi akaun anda.';
+  String get verifyEmailSpamHint =>
+      'Tiada e-mel? Semak folder Spam atau Promosi.';
 
   @override
-  String get codeSpamHint => 'Tiada e-mel? Semak folder Spam atau Promosi.';
+  String get verifyEmailDone => 'Saya sudah sahkan';
 
   @override
-  String get codeLabel => 'Kod 6 digit';
+  String get verifyEmailResend => 'Hantar semula e-mel';
 
   @override
-  String get codeConfirm => 'Sahkan';
-
-  @override
-  String get codeResend => 'Hantar kod baharu';
-
-  @override
-  String codeResendIn(int seconds) {
-    return 'Hantar kod baharu ($seconds s)';
+  String verifyEmailResendIn(int seconds) {
+    return 'Hantar semula e-mel ($seconds s)';
   }
 
   @override
-  String get codeSent => 'Kod baharu telah dihantar.';
+  String get verifyEmailOtherAccount => 'Guna akaun lain';
 
   @override
-  String get codeOtherAccount => 'Guna akaun lain';
+  String get verifyEmailNotYet =>
+      'Belum disahkan. Sila ketik pautan dalam e-mel dahulu.';
 
   @override
-  String get sendResetCodeButton => 'Hantar kod';
+  String get verifyEmailSent => 'E-mel telah dihantar semula.';
 
   @override
-  String resetCodeSentBody(String email) {
-    return 'Jika ada akaun yang menggunakan $email, kod 6 digit telah dihantar kepadanya. Taip kod dan kata laluan baharu anda di bawah.';
-  }
-
-  @override
-  String get resetPasswordButton => 'Tetapkan kata laluan baharu';
-
-  @override
-  String get resetPasswordDone =>
-      'Kata laluan telah ditukar. Sila log masuk dengan kata laluan baharu.';
-
-  @override
-  String get errorInvalidCode => 'Sila taip 6 digit daripada e-mel.';
-
-  @override
-  String get errorWrongCode =>
-      'Kod itu salah atau telah tamat tempoh. Semak e-mel terbaru, atau hantar kod baharu.';
-
-  @override
-  String get errorCodeTooSoon =>
-      'Sila tunggu seminit sebelum meminta kod lain.';
+  String get verifyEmailSendFailed =>
+      'E-mel tidak dapat dihantar. Sila cuba lagi kemudian.';
 }

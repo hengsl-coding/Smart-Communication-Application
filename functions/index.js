@@ -110,6 +110,3 @@ async function record(ref, status, failureReason = null) {
   });
   logger.info(`Delivery ${ref.path}: ${status}${failureReason ? ` (${failureReason})` : ""}`);
 }
-
-// One-time codes by email (sign-up, password reset, new phone).
-Object.assign(exports, require("./otp"));
