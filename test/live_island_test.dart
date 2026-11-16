@@ -1,3 +1,5 @@
+import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -103,6 +105,61 @@ void main() {
     await app.authViewModel.logout();
     await tester.pumpAndSettle();
     expect(inIsland(find.byType(Text)), findsNothing);
+  });
+
+  testWidgets('sits in the status bar, wrapped around the front camera', (
+    tester,
+  ) async {
+    await start(tester);
+    // A 40 dp status bar (padding in physical pixels) with a 30 dp
+    // punch-hole camera at the top centre (display features in dp).
+    tester.view.padding = const FakeViewPadding(top: 105);
+    const cameraCentre = Offset(1080 / 2.625 / 2, 20);
+    final camera = Rect.fromCenter(center: cameraCentre, width: 30, height: 30);
+    tester.view.displayFeatures = [
+      DisplayFeature(
+        bounds: camera,
+        type: DisplayFeatureType.cutout,
+        state: DisplayFeatureState.unknown,
+      ),
+    ];
+    final soon = DateTime.now().add(const Duration(minutes: 10));
+    final form =
+        app.createReminderFormViewModel(
+            elderlyUserId: app.authViewModel.currentUser!.userId,
+          )
+          ..title = 'Blood pressure pill'
+          ..setDate(soon)
+          ..setTime(soon.hour, soon.minute);
+    await tester.runAsync(form.save);
+    await tester.pumpAndSettle();
+
+    final title = tester.getRect(inIsland(find.text('Blood pressure pill')));
+    final time = tester.getRect(inIsland(find.textContaining('min')));
+    // The name left of the camera, the time right of it, both in the
+    // status bar at the camera's height.
+    expect(title.right, lessThan(cameraCentre.dx - 15));
+    expect(time.left, greaterThan(cameraCentre.dx + 15));
+    expect(title.center.dy, closeTo(cameraCentre.dy, 2));
+    expect(time.center.dy, closeTo(cameraCentre.dy, 2));
+
+    // Reported the vivo way, as a strip the height of the status bar: the
+    // pill stays in the middle of the status bar, around the hole.
+    tester.view.displayFeatures = [
+      DisplayFeature(
+        bounds: Rect.fromLTWH(cameraCentre.dx - 12, 0, 24, 40),
+        type: DisplayFeatureType.cutout,
+        state: DisplayFeatureState.unknown,
+      ),
+    ];
+    await tester.pumpAndSettle();
+    final title2 = tester.getRect(inIsland(find.text('Blood pressure pill')));
+    final time2 = tester.getRect(inIsland(find.textContaining('min')));
+    expect(title2.right, lessThan(cameraCentre.dx - 12));
+    expect(time2.left, greaterThan(cameraCentre.dx + 12));
+    expect(title2.center.dy, closeTo(20, 2));
+    await app.authViewModel.logout();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('the speaking panel closes with its X button', (tester) async {

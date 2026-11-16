@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' show DisplayFeatureType;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -348,15 +350,30 @@ class _LiveIslandState extends State<LiveIsland> {
 
     final media = MediaQuery.of(context);
     final width = media.size.width;
-    // The pill sits right under the status bar, so the front camera
-    // (inside the status bar) never covers it, and Android's status bar,
-    // which keeps touches for itself, does not block taps on it.
     final statusBar = media.padding.top;
-    // Smaller than the status bar, so it covers little of the screen below.
-    final pillHeight = (statusBar * 0.75).clamp(22.0, 30.0);
-    // Phones leave a little empty room under the status bar icons; the
-    // pill moves up into it.
-    final top = statusBar - 6;
+    final camera = frontCamera(media);
+    // Like a phone's own island, the pill sits inside the status bar,
+    // between the clock and the battery, wrapped around the front camera
+    // (or at the top centre on a phone without a camera hole).
+    // A punch hole is round, but many phones (e.g. vivo) report it as a
+    // strip as tall as the status bar: its width is the hole's size, and
+    // the hole is then in the middle of the status bar.
+    final hole = camera == null ? 0.0 : math.min(camera.width, camera.height);
+    final pillHeight = (camera == null ? statusBar - 8 : hole + 6)
+        .clamp(22.0, math.max(22.0, statusBar - 4))
+        .toDouble();
+    final centreY = camera == null || camera.height > camera.width * 1.3
+        ? statusBar / 2
+        : camera.center.dy;
+    final top = math.max(0.0, centreY - pillHeight / 2);
+    // The camera sits in the gap between the two halves of the pill.
+    final cameraGap = camera == null ? 0.0 : camera.width + 10;
+    final pillWidth = math.max(
+      (width - 24) * 0.44,
+      cameraGap + 2 * pillHeight + 40,
+    );
+    // Moves the collapsed pill sideways onto a camera that is off centre.
+    final shift = camera == null ? 0.0 : camera.center.dx - width / 2;
     final main = hidden ? null : activities.first;
 
     // Outside the Navigator, so it brings its own Material for text styles.
@@ -376,35 +393,40 @@ class _LiveIslandState extends State<LiveIsland> {
             top: top,
             left: 0,
             right: 0,
-            child: Center(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                child: main == null
-                    ? const SizedBox.shrink()
-                    : MediaQuery(
-                        // Fixed size like the system UI it imitates; the
-                        // expanded card still grows with large text a little.
-                        data: media.copyWith(
-                          textScaler: _expanded
-                              ? media.textScaler.clamp(maxScaleFactor: 1.4)
-                              // Must fit the status bar, as system icons do.
-                              : TextScaler.noScaling,
-                        ),
-                        child: _Island(
-                          key: const ValueKey('island'),
-                          activities: activities,
-                          expanded: _expanded,
-                          maxWidth: width - 24,
-                          pillHeight: pillHeight,
-                          // Keeps the open card's content below the clock.
-                          statusBarGap: (media.padding.top - top).clamp(
-                            0.0,
-                            60.0,
+            child: Transform.translate(
+              offset: Offset(_expanded ? 0 : shift, 0),
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  child: main == null
+                      ? const SizedBox.shrink()
+                      : MediaQuery(
+                          // Fixed size like the system UI it imitates; the
+                          // expanded card still grows with large text a little.
+                          data: media.copyWith(
+                            textScaler: _expanded
+                                ? media.textScaler.clamp(maxScaleFactor: 1.4)
+                                // Must fit the status bar, as system icons do.
+                                : TextScaler.noScaling,
                           ),
-                          onTap: () => _setExpanded(!_expanded),
-                          onAction: _run,
+                          child: _Island(
+                            key: const ValueKey('island'),
+                            activities: activities,
+                            expanded: _expanded,
+                            maxWidth: width - 24,
+                            pillWidth: pillWidth,
+                            cameraGap: cameraGap,
+                            pillHeight: pillHeight,
+                            // Keeps the open card's content below the clock.
+                            statusBarGap: (media.padding.top - top).clamp(
+                              0.0,
+                              60.0,
+                            ),
+                            onTap: () => _setExpanded(!_expanded),
+                            onAction: _run,
+                          ),
                         ),
-                      ),
+                ),
               ),
             ),
           ),
@@ -414,12 +436,27 @@ class _LiveIslandState extends State<LiveIsland> {
   }
 }
 
+/// The front camera hole in the status bar, as Android reports it, or
+/// `null` (no hole, a wide notch, or not reported).
+@visibleForTesting
+Rect? frontCamera(MediaQueryData media) => media.displayFeatures
+    .where(
+      (f) =>
+          f.type == DisplayFeatureType.cutout &&
+          f.bounds.top < media.padding.top &&
+          f.bounds.width < media.size.width / 3,
+    )
+    .map((f) => f.bounds)
+    .firstOrNull;
+
 class _Island extends StatelessWidget {
   const _Island({
     super.key,
     required this.activities,
     required this.expanded,
     required this.maxWidth,
+    required this.pillWidth,
+    required this.cameraGap,
     required this.statusBarGap,
     required this.pillHeight,
     required this.onTap,
@@ -430,6 +467,12 @@ class _Island extends StatelessWidget {
   final bool expanded;
   final double maxWidth;
   final double statusBarGap;
+
+  /// Width of the collapsed pill.
+  final double pillWidth;
+
+  /// Room left free in the middle of the pill for the front camera.
+  final double cameraGap;
 
   /// Height of the collapsed pill (fits the status bar).
   final double pillHeight;
@@ -459,11 +502,11 @@ class _Island extends StatelessWidget {
               duration: const Duration(milliseconds: 350),
               curve: Curves.easeOutBack,
               constraints: BoxConstraints(
-                minWidth: expanded ? 128 : 96,
-                // Collapsed, it stays between the clock and the status icons.
-                // About 40 % of the screen: clear of the clock and notification icons
-                // on the left and the status icons on the right.
-                maxWidth: expanded ? maxWidth : maxWidth * 0.44,
+                // Collapsed, a fixed width centred on the camera, between the
+                // clock and notification icons on the left and the status
+                // icons on the right.
+                minWidth: expanded ? 128 : pillWidth,
+                maxWidth: expanded ? maxWidth : pillWidth,
                 minHeight: expanded ? 36 : pillHeight,
                 maxHeight: expanded ? double.infinity : pillHeight,
               ),
@@ -489,18 +532,19 @@ class _Island extends StatelessWidget {
                         main: main,
                         others: others,
                         height: pillHeight,
+                        cameraGap: cameraGap,
                       ),
               ),
             ),
           ),
           // Android keeps touches in the status bar for itself, so the
-          // collapsed island also answers taps on a narrow strip just below
-          // it (narrow, so header buttons beside it still work).
+          // collapsed island also answers taps on a strip just below it (no
+          // wider than the pill, so header buttons beside it still work).
           if (!expanded)
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: onTap,
-              child: const SizedBox(width: 120, height: 28),
+              child: SizedBox(width: pillWidth, height: 28),
             ),
         ],
       ),
@@ -513,56 +557,93 @@ class _Collapsed extends StatelessWidget {
     required this.main,
     required this.others,
     required this.height,
+    required this.cameraGap,
   });
 
   final double height;
+  final double cameraGap;
 
   final LiveActivity main;
   final List<LiveActivity> others;
 
   @override
   Widget build(BuildContext context) {
-    return ExcludeSemantics(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _Dot(icon: main.icon, color: main.color, size: height - 4),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              main.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: (height * 0.6).clamp(13.0, 16.0),
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          if (main.trailing case final trailing?) ...[
-            const SizedBox(width: 10),
-            // Kept whole ("Now", "In 5 min"); only the title shrinks. Scaled
-            // down only if the pill is extremely narrow.
-            FittedBox(
+    final fontSize = (height * 0.6).clamp(13.0, 16.0);
+    final dot = _Dot(icon: main.icon, color: main.color, size: height - 4);
+    final label = Flexible(
+      child: Text(
+        main.label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: fontSize,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+    // Kept whole ("Now", "In 5 min"); only the title shrinks. Scaled down
+    // only if the pill is extremely narrow.
+    final trailing = main.trailing == null
+        ? null
+        : Flexible(
+            child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                trailing,
+                main.trailing!,
                 maxLines: 1,
                 softWrap: false,
                 style: TextStyle(
                   color: main.color,
-                  fontSize: (height * 0.6).clamp(13.0, 16.0),
+                  fontSize: fontSize,
                   fontWeight: FontWeight.w800,
                 ),
               ),
             ),
-          ],
-          // Other ongoing activities as small icons, like the split island.
-          for (final other in others) ...[
+          );
+    // Other ongoing activities as small icons, like the split island.
+    final extras = [
+      for (final other in others) ...[
+        const SizedBox(width: 6),
+        Icon(other.icon, color: other.color, size: height * 0.7),
+      ],
+    ];
+
+    if (cameraGap == 0) {
+      return ExcludeSemantics(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            dot,
             const SizedBox(width: 8),
-            Icon(other.icon, color: other.color, size: height * 0.7),
+            label,
+            if (trailing != null) ...[const SizedBox(width: 10), trailing],
+            ...extras,
           ],
+        ),
+      );
+    }
+
+    // Split around the camera, like a phone's own island: the icon (and
+    // the name) on the left, the time or the name on the right.
+    final right = [?trailing, ...extras];
+    return ExcludeSemantics(
+      child: Row(
+        children: [
+          Expanded(
+            child: Row(
+              children: right.isEmpty
+                  ? [dot]
+                  : [dot, const SizedBox(width: 6), label],
+            ),
+          ),
+          SizedBox(width: cameraGap),
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: right.isEmpty ? [label] : right,
+            ),
+          ),
         ],
       ),
     );
