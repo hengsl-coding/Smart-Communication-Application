@@ -42,7 +42,7 @@
         android:maxSdkVersion="32"/>
 
     <application
-        android:label="Smart Communication"
+        android:label="PulseChat"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <!-- Safety monitoring service. It stops when the app is closed from
