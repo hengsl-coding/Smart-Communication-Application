@@ -6,6 +6,7 @@ import '../../../Data_layer/repository/Reminder Repository/reminder.dart';
 import '../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../../../Data_layer/repository/Reminder Repository/reminder_occurrence.dart';
 import '../../../Data_layer/repository/Reminder Repository/reminder_schedule.dart';
+import '../../../Data_layer/service/Live Update Service/live_update.dart';
 import '../../../Data_layer/service/Notification Service/notification.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
@@ -33,11 +34,15 @@ class ReminderViewModel extends ChangeNotifier {
   final AppLocalizations Function() _strings;
   final DateTime Function() _clock;
 
+  /// The status-bar countdown to the next reminder (Android 16), if any.
+  final LiveUpdateService? liveUpdates;
+
   ReminderViewModel(
     this._reminderRepository,
     this._notificationService,
     this._strings, {
     DateTime Function()? clock,
+    this.liveUpdates,
   }) : _clock = clock ?? DateTime.now {
     _tapSubscription = _notificationService.taps.listen(_onNotificationTap);
   }
@@ -158,6 +163,7 @@ class ReminderViewModel extends ChangeNotifier {
     _pendingAlert = null;
     _isLoading = elderlyUserId != null;
     notifyListeners();
+    _syncLiveUpdate();
     if (elderlyUserId == null) return;
 
     _remindersSubscription = _reminderRepository
@@ -167,6 +173,7 @@ class ReminderViewModel extends ChangeNotifier {
           _isLoading = false;
           _resolveUnresolvedTap();
           notifyListeners();
+          _syncLiveUpdate();
         });
     _occurrencesSubscription = _reminderRepository
         .watchOccurrences(elderlyUserId)
@@ -175,10 +182,10 @@ class ReminderViewModel extends ChangeNotifier {
           notifyListeners();
         });
     // "Due now" and "next" depend on the clock.
-    _minuteTicker = Timer.periodic(
-      const Duration(minutes: 1),
-      (_) => notifyListeners(),
-    );
+    _minuteTicker = Timer.periodic(const Duration(minutes: 1), (_) {
+      notifyListeners();
+      _syncLiveUpdate();
+    });
 
     final launchTap = _notificationService.takeLaunchTap();
     if (launchTap != null) _onNotificationTap(launchTap);
@@ -301,6 +308,36 @@ class ReminderViewModel extends ChangeNotifier {
       return null;
     } on ReminderException catch (e) {
       return e.error;
+    }
+  }
+
+  /// What the status-bar countdown currently shows, so it is only replaced
+  /// when the next reminder changes.
+  String? _liveKey;
+
+  /// Points the status-bar countdown at the next reminder: Android shows it
+  /// from [LiveUpdateService.lead] before, also when the app is closed.
+  void _syncLiveUpdate() {
+    final live = liveUpdates;
+    if (live == null) return;
+    final next = _elderlyUserId == null ? null : nextUpcoming;
+    final reminder = next?.reminder;
+    final key = next == null
+        ? null
+        : '${reminder!.reminderId}|${next.scheduledAt}|${reminder.title}|'
+              '${reminder.category.name}';
+    if (key == _liveKey) return;
+    _liveKey = key;
+    if (next == null) {
+      unawaited(live.clear());
+    } else {
+      unawaited(
+        live.showCountdown(
+          title: next.reminder.title,
+          text: next.reminder.category.label(_strings()),
+          dueAt: next.scheduledAt,
+        ),
+      );
     }
   }
 

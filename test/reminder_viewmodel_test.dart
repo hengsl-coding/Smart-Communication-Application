@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_occurrence.dart';
+import 'package:smart_communication_app/Data_layer/service/Live Update Service/live_update.dart';
 import 'package:smart_communication_app/Data_layer/service/Notification Service/notification.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Smart Reminder ViewModel/reminder_form_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
@@ -83,6 +84,35 @@ void main() {
     now = DateTime(2030, 1, 10, 22);
     await attachWith([daily]);
     expect(viewModel.dueNow, isEmpty);
+  });
+
+  test('the status-bar countdown follows the next reminder', () async {
+    final live = FakeLiveUpdatesExternal();
+    viewModel.dispose();
+    viewModel = ReminderViewModel(
+      repository,
+      notificationService,
+      () => lookupAppLocalizations(const Locale('en')),
+      clock: () => now,
+      liveUpdates: LiveUpdateService(live),
+    );
+    await attachWith([daily]);
+    // Tomorrow 09:00, shown from 08:45 (Android posts it then by itself).
+    final (title, text, startAt, dueAt) = live.shown.single;
+    expect(title, daily.title);
+    expect(text, 'Medication');
+    expect(dueAt, DateTime(2030, 1, 11, 9));
+    expect(startAt, DateTime(2030, 1, 11, 8, 45));
+
+    // Unchanged: not posted again.
+    viewModel.notifyListeners();
+    await settle();
+    expect(live.shown, hasLength(1));
+
+    // Signing out removes it.
+    viewModel.attachUser(null);
+    await settle();
+    expect(live.cancels, greaterThan(0));
   });
 
   test('notification text uses the medication wording', () {

@@ -27,6 +27,7 @@ import 'External_services/Ringtone/rt.dart';
 import 'External_services/WebRTC/webrtc.dart';
 import 'External_services/Text To Speech/tts.dart';
 
+import 'Data_layer/service/Live Update Service/live_update.dart';
 import 'Data_layer/service/Local Database Service/local_database.dart';
 import 'Data_layer/service/Local Auth Service/local_auth.dart';
 import 'Data_layer/service/Auth Service/auth_service.dart';
@@ -42,6 +43,7 @@ import 'UI_layer/viewmodel/Assistant ViewModel/assistant_viewmodel.dart';
 import 'UI_layer/viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
 import 'Data_layer/service/Wake Word Service/wake_word.dart';
 import 'External_services/Wake Word/ww.dart';
+import 'External_services/Live Updates/live_updates.dart';
 import 'Data_layer/service/Picker Service/picker.dart';
 import 'Data_layer/service/Voice Message Service/voice_message.dart';
 import 'Data_layer/service/Call Service/call.dart';
@@ -133,6 +135,7 @@ class AppDependencies {
     CallMediaExternal? callMediaExternal,
     RingtoneExternal? ringtoneExternal,
     WakeWordExternal? wakeWordExternal,
+    LiveUpdatesExternal? liveUpdatesExternal,
     this.firebaseExternal,
     Duration wellbeingPublishDelay = const Duration(seconds: 3),
   }) {
@@ -225,6 +228,9 @@ class AppDependencies {
       _reminderRepository,
       notificationService,
       () => lookupAppLocalizations(languageViewModel.locale),
+      liveUpdates: LiveUpdateService(
+        liveUpdatesExternal ?? LiveUpdatesExternal(),
+      ),
     );
     voiceAssistanceViewModel = VoiceAssistanceViewModel(
       voiceAssistanceService,

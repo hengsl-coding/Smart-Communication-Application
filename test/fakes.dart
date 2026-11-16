@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'dart:async';
+import 'package:smart_communication_app/External_services/Live Updates/live_updates.dart';
 
 import 'package:smart_communication_app/External_services/Foreground Service/fs.dart';
 import 'package:smart_communication_app/External_services/Map Launcher/ml.dart';
@@ -628,4 +629,22 @@ class FakeCallMediaExternal implements CallMediaExternal {
   void drop() => _onState?.call(CallLinkState.interrupted);
   void fail() => _onState?.call(CallLinkState.failed);
   void findRoute(Map<String, dynamic> candidate) => _onCandidate?.call(candidate);
+}
+
+/// Records the status-bar countdown instead of calling Android.
+class FakeLiveUpdatesExternal implements LiveUpdatesExternal {
+  /// (title, text, startAt, dueAt) of each countdown shown.
+  final List<(String, String, DateTime, DateTime)> shown = [];
+  int cancels = 0;
+
+  @override
+  Future<void> schedule({
+    required String title,
+    required String text,
+    required DateTime startAt,
+    required DateTime dueAt,
+  }) async => shown.add((title, text, startAt, dueAt));
+
+  @override
+  Future<void> cancel() async => cancels++;
 }
