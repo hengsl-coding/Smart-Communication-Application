@@ -5167,6 +5167,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the SMS app.'**
   String get sosSmsFailed;
+
+  /// No description provided for @caregiverAlertLowMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is running low on medicine: {medicine}'**
+  String caregiverAlertLowMedicine(String name, String medicine);
+
+  /// No description provided for @medicineTrackButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Track tablets left (for refills)'**
+  String get medicineTrackButton;
+
+  /// No description provided for @medicineLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String medicineLeft(int count);
+
+  /// No description provided for @medicineDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'about {days} days'**
+  String medicineDaysLeft(int days);
+
+  /// No description provided for @medicineRefillSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'refill soon'**
+  String get medicineRefillSoon;
+
+  /// No description provided for @medicineStockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablets left: {medicine}'**
+  String medicineStockTitle(String medicine);
+
+  /// No description provided for @medicineLeftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablets left now'**
+  String get medicineLeftLabel;
+
+  /// No description provided for @medicinePerDoseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablets each time'**
+  String get medicinePerDoseLabel;
+
+  /// No description provided for @medicineStopTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop counting'**
+  String get medicineStopTracking;
+
+  /// No description provided for @medicineLowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Running low: {medicine}'**
+  String medicineLowTitle(String medicine);
+
+  /// No description provided for @medicineLowBodyDays.
+  ///
+  /// In en, this message translates to:
+  /// **'About {days} days left. Ask your doctor or pharmacy for a refill.'**
+  String medicineLowBodyDays(int days);
+
+  /// No description provided for @medicineLowBodyDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left. Ask your doctor or pharmacy for a refill.'**
+  String medicineLowBodyDoses(int count);
 }
 
 class _AppLocalizationsDelegate

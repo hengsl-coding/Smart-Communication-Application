@@ -88,6 +88,9 @@ class NotificationService {
   /// "Are you OK?" when the daily check-in time has passed.
   static const int checkInPromptId = 99985;
 
+  /// "Running low" medicine warnings, from this id up (one per reminder).
+  static const int medicineLowBaseId = 97000;
+
   /// The medical card on the lock screen during an emergency.
   static const int medicalCardId = 99975;
 

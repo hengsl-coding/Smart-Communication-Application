@@ -396,6 +396,10 @@ class CaregiverHomeViewModel extends ChangeNotifier {
           alert.elderlyName,
           alert.detail ?? '',
         ),
+        SafetyEventType.medicineRunningLow => l10n.caregiverAlertLowMedicine(
+          alert.elderlyName,
+          alert.detail ?? '',
+        ),
       };
 
   @override

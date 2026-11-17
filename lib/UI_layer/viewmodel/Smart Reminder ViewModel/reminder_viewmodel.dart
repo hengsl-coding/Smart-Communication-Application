@@ -46,12 +46,16 @@ class ReminderViewModel extends ChangeNotifier {
     DateTime Function()? clock,
     this.liveUpdates,
     this.safetyEvents,
+    this.onMedicineTaken,
   }) : _clock = clock ?? DateTime.now {
     _tapSubscription = _notificationService.taps.listen(_onNotificationTap);
   }
 
   /// Missed medication alerts to linked caregivers; `null` without them.
   final SafetyEventRepository? safetyEvents;
+
+  /// A medication reminder was marked Taken (refill counting).
+  final Future<void> Function(Reminder reminder)? onMedicineTaken;
 
   /// A medication reminder not marked Taken this long after it rang (or
   /// after its snooze ended) alerts linked caregivers.
@@ -229,6 +233,9 @@ class ReminderViewModel extends ChangeNotifier {
         now: _clock(),
       ),
     );
+    if (error == null && slot.reminder.isMedication) {
+      await onMedicineTaken?.call(slot.reminder);
+    }
     // Taken after all: the caregivers' missed-medication alert is resolved.
     final userId = _elderlyUserId;
     final events = safetyEvents;

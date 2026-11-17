@@ -10,6 +10,7 @@ import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.da
 import '../Shared Widgets/app_snack_bar.dart';
 import 'reminder_form_view.dart';
 import 'reminder_text.dart';
+import 'widgets/medicine_stock_line.dart';
 import 'widgets/due_reminder_card.dart';
 import 'widgets/reminder_card.dart';
 import '../Shared Widgets/feature_widgets.dart';
@@ -82,7 +83,7 @@ class ReminderListView extends StatelessWidget {
     final l10n = context.l10n;
     return [
       SectionHeader(category.label(l10n), icon: ReminderText.icon(category)),
-      for (final reminder in reminders)
+      for (final reminder in reminders) ...[
         ReminderCard(
           reminder: reminder,
           nextTrigger: viewModel.nextTriggerOf(reminder),
@@ -103,6 +104,9 @@ class ReminderListView extends StatelessWidget {
           ),
           onDelete: () => _delete(context, viewModel, reminder),
         ),
+        // Tablets left, for refills.
+        if (reminder.isMedication) MedicineStockLine(reminder: reminder),
+      ],
     ];
   }
 

@@ -2957,4 +2957,54 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get sosSmsFailed => 'Tidak dapat membuka aplikasi SMS.';
+
+  @override
+  String caregiverAlertLowMedicine(String name, String medicine) {
+    return 'Ubat $name hampir habis: $medicine';
+  }
+
+  @override
+  String get medicineTrackButton => 'Kira baki tablet (untuk tambah stok)';
+
+  @override
+  String medicineLeft(int count) {
+    return 'baki $count';
+  }
+
+  @override
+  String medicineDaysLeft(int days) {
+    return 'kira-kira $days hari';
+  }
+
+  @override
+  String get medicineRefillSoon => 'tambah stok segera';
+
+  @override
+  String medicineStockTitle(String medicine) {
+    return 'Baki tablet: $medicine';
+  }
+
+  @override
+  String get medicineLeftLabel => 'Baki tablet sekarang';
+
+  @override
+  String get medicinePerDoseLabel => 'Tablet setiap kali';
+
+  @override
+  String get medicineStopTracking => 'Berhenti mengira';
+
+  @override
+  String medicineLowTitle(String medicine) {
+    return 'Hampir habis: $medicine';
+  }
+
+  @override
+  String medicineLowBodyDays(int days) {
+    return 'Tinggal kira-kira $days hari. Minta doktor atau farmasi untuk tambah stok.';
+  }
+
+  @override
+  String medicineLowBodyDoses(int count) {
+    return 'Tinggal $count. Minta doktor atau farmasi untuk tambah stok.';
+  }
 }

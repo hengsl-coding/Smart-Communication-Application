@@ -63,6 +63,10 @@ class CaregiverAlertView extends StatelessWidget {
         AppTheme.orangeDark,
         Icons.person_search_rounded,
       ),
+      SafetyEventType.medicineRunningLow => (
+        AppTheme.orangeDark,
+        Icons.medication_liquid_rounded,
+      ),
     };
     final headerColour = isOpen ? colour : AppTheme.safeGreen;
     final conversation = context

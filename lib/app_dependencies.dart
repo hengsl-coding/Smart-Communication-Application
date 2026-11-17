@@ -92,6 +92,7 @@ import 'UI_layer/viewmodel/Voice Command ViewModel/voice_command_viewmodel.dart'
 import 'UI_layer/viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import 'UI_layer/viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import 'UI_layer/viewmodel/Medical Card ViewModel/medical_card_viewmodel.dart';
+import 'UI_layer/viewmodel/Medicine Stock ViewModel/medicine_stock_viewmodel.dart';
 import 'UI_layer/viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
 import 'UI_layer/viewmodel/Cloud Sync ViewModel/cloud_sync_viewmodel.dart';
 import 'UI_layer/viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
@@ -236,6 +237,13 @@ class AppDependencies {
         liveUpdatesExternal ?? LiveUpdatesExternal(),
       ),
       safetyEvents: safetyEventRepository,
+      onMedicineTaken: (reminder) => medicineStockViewModel.doseTaken(reminder),
+    );
+    medicineStockViewModel = MedicineStockViewModel(
+      MedicineStockRepository(localDatabaseService),
+      safetyEvents: safetyEventRepository,
+      strings: () => lookupAppLocalizations(languageViewModel.locale),
+      notifications: notificationService,
     );
     voiceAssistanceViewModel = VoiceAssistanceViewModel(
       voiceAssistanceService,
@@ -534,6 +542,9 @@ class AppDependencies {
 
   /// The elderly user's emergency medical card.
   late final MedicalCardViewModel medicalCardViewModel;
+
+  /// Tablets left per medication reminder, and "running low" warnings.
+  late final MedicineStockViewModel medicineStockViewModel;
   late final CloudSyncViewModel cloudSyncViewModel;
   late final UserProfileViewModel userProfileViewModel;
   late final ProfilePhotoViewModel profilePhotoViewModel;

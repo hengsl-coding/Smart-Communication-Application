@@ -303,6 +303,10 @@ class _AlertCard extends StatelessWidget {
         AppTheme.reminders,
         Icons.person_search_rounded,
       ),
+      SafetyEventType.medicineRunningLow => (
+        AppTheme.reminders,
+        Icons.medication_liquid_rounded,
+      ),
     };
 
     return Card(

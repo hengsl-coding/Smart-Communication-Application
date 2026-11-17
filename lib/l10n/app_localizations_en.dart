@@ -2952,4 +2952,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sosSmsFailed => 'Could not open the SMS app.';
+
+  @override
+  String caregiverAlertLowMedicine(String name, String medicine) {
+    return '$name is running low on medicine: $medicine';
+  }
+
+  @override
+  String get medicineTrackButton => 'Track tablets left (for refills)';
+
+  @override
+  String medicineLeft(int count) {
+    return '$count left';
+  }
+
+  @override
+  String medicineDaysLeft(int days) {
+    return 'about $days days';
+  }
+
+  @override
+  String get medicineRefillSoon => 'refill soon';
+
+  @override
+  String medicineStockTitle(String medicine) {
+    return 'Tablets left: $medicine';
+  }
+
+  @override
+  String get medicineLeftLabel => 'Tablets left now';
+
+  @override
+  String get medicinePerDoseLabel => 'Tablets each time';
+
+  @override
+  String get medicineStopTracking => 'Stop counting';
+
+  @override
+  String medicineLowTitle(String medicine) {
+    return 'Running low: $medicine';
+  }
+
+  @override
+  String medicineLowBodyDays(int days) {
+    return 'About $days days left. Ask your doctor or pharmacy for a refill.';
+  }
+
+  @override
+  String medicineLowBodyDoses(int count) {
+    return '$count left. Ask your doctor or pharmacy for a refill.';
+  }
 }

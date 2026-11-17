@@ -20,6 +20,7 @@ import 'package:smart_communication_app/External_services/Firebase/firebase.dart
 import 'package:smart_communication_app/UI_layer/viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Medical Card ViewModel/medical_card_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Medicine Stock ViewModel/medicine_stock_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
 import 'package:smart_communication_app/l10n/app_localizations.dart';
 
@@ -281,6 +282,57 @@ void main() {
       await emergency.resolve();
       expect(notifications.lockScreen, isEmpty);
       emergency.dispose();
+    });
+  });
+
+  group('Medicine refill', () {
+    test('counts down with each Taken; at 5 days left the user and '
+        'caregivers are told once; a refill starts again', () async {
+      now = DateTime(2030, 1, 10, 9);
+      final notifications = FakeLocalNotificationsExternal();
+      final stock = MedicineStockViewModel(
+        MedicineStockRepository(db),
+        safetyEvents: events,
+        strings: () => _en,
+        notifications: NotificationService(notifications),
+        clock: () => now,
+      );
+      final pill = buildReminder(
+        title: 'Amlodipine',
+        start: DateTime(2030, 1, 1, 9),
+        recurrence: ReminderRecurrence.daily,
+      );
+      expect(stock.daysLeft(pill), isNull);
+
+      await stock.setStock(pill, left: 8);
+      expect(stock.daysLeft(pill), 8);
+      expect(stock.isLow(pill), isFalse);
+      for (var i = 0; i < 3; i++) {
+        await stock.doseTaken(pill);
+      }
+      expect(stock.stockOf(pill.reminderId)!.left, 5);
+      expect(stock.isLow(pill), isTrue);
+      expect(
+        notifications.safetyAlerts.single.title,
+        'Running low: Amlodipine',
+      );
+      expect(notifications.safetyAlerts.single.body, contains('About 5 days'));
+      expect(
+        stored(SafetyEventType.medicineRunningLow).single.detail,
+        'Amlodipine',
+      );
+      // Told once per refill.
+      await stock.doseTaken(pill);
+      expect(notifications.safetyAlerts, hasLength(1));
+      expect(stored(SafetyEventType.medicineRunningLow), hasLength(1));
+
+      // Refilled: counting starts again, and it can warn again later.
+      now = DateTime(2030, 1, 14, 9);
+      await stock.setStock(pill, left: 30, perDose: 2);
+      expect(stock.daysLeft(pill), 15);
+      expect(stock.isLow(pill), isFalse);
+      await stock.setStock(pill, left: 4, perDose: 2);
+      expect(stored(SafetyEventType.medicineRunningLow), hasLength(2));
     });
   });
 

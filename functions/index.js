@@ -33,6 +33,8 @@ const TITLES = {
   safeZoneExit: (name) => `${name} has left the Safe Zone`,
   missedMedication: (name, detail) =>
     `${name} has not taken their medicine${detail ? ` (${detail})` : ""}`,
+  medicineRunningLow: (name, detail) =>
+    `${name} is running low on medicine${detail ? `: ${detail}` : ""}`,
   noCheckIn: (name, detail) =>
     `${name} has not checked in today${detail ? ` (by ${detail})` : ""}`,
 };

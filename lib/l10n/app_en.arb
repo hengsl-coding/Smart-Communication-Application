@@ -1775,5 +1775,69 @@
         "type": "String"
       }
     }
+  },
+  "caregiverAlertLowMedicine": "{name} is running low on medicine: {medicine}",
+  "medicineTrackButton": "Track tablets left (for refills)",
+  "medicineLeft": "{count} left",
+  "medicineDaysLeft": "about {days} days",
+  "medicineRefillSoon": "refill soon",
+  "medicineStockTitle": "Tablets left: {medicine}",
+  "medicineLeftLabel": "Tablets left now",
+  "medicinePerDoseLabel": "Tablets each time",
+  "medicineStopTracking": "Stop counting",
+  "medicineLowTitle": "Running low: {medicine}",
+  "medicineLowBodyDays": "About {days} days left. Ask your doctor or pharmacy for a refill.",
+  "medicineLowBodyDoses": "{count} left. Ask your doctor or pharmacy for a refill.",
+  "@caregiverAlertLowMedicine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "@medicineLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@medicineDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@medicineStockTitle": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "@medicineLowTitle": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "@medicineLowBodyDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@medicineLowBodyDoses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

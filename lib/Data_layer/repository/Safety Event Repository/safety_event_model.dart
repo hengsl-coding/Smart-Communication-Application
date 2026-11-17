@@ -10,6 +10,10 @@ enum SafetyEventType {
   /// No daily check-in by the chosen time ([SafetyEvent.detail]: that
   /// time, e.g. "10:00").
   noCheckIn,
+
+  /// A medicine is running low ([SafetyEvent.detail]: the reminder's
+  /// title).
+  medicineRunningLow,
 }
 
 enum SafetyEventStatus { recorded, resolved }

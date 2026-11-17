@@ -844,5 +844,17 @@
   "sosSmsText": "SOS daripada {name} (PulseChat): Saya perlukan bantuan.",
   "sosSmsSomeone": "ahli keluarga anda",
   "sosSmsLocation": "Lokasi saya: {link}",
-  "sosSmsFailed": "Tidak dapat membuka aplikasi SMS."
+  "sosSmsFailed": "Tidak dapat membuka aplikasi SMS.",
+  "caregiverAlertLowMedicine": "Ubat {name} hampir habis: {medicine}",
+  "medicineTrackButton": "Kira baki tablet (untuk tambah stok)",
+  "medicineLeft": "baki {count}",
+  "medicineDaysLeft": "kira-kira {days} hari",
+  "medicineRefillSoon": "tambah stok segera",
+  "medicineStockTitle": "Baki tablet: {medicine}",
+  "medicineLeftLabel": "Baki tablet sekarang",
+  "medicinePerDoseLabel": "Tablet setiap kali",
+  "medicineStopTracking": "Berhenti mengira",
+  "medicineLowTitle": "Hampir habis: {medicine}",
+  "medicineLowBodyDays": "Tinggal kira-kira {days} hari. Minta doktor atau farmasi untuk tambah stok.",
+  "medicineLowBodyDoses": "Tinggal {count}. Minta doktor atau farmasi untuk tambah stok."
 }
