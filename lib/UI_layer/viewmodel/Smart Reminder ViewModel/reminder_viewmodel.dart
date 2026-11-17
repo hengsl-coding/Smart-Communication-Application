@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 
 import '../../../Data_layer/repository/Reminder Repository/reminder.dart';
 import '../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
@@ -339,6 +340,14 @@ class ReminderViewModel extends ChangeNotifier {
           ? l10n.takenButton
           : l10n.completedButton,
       snoozeActionLabel: l10n.snoozeButton(reminder.snoozeMinutes),
+      leaveTitle: reminder.leaveReminder == null
+          ? null
+          : l10n.leaveNowTitle(reminder.title),
+      leaveBody: reminder.leaveReminder == null
+          ? null
+          : l10n.leaveNowBody(
+              DateFormat.jm(l10n.localeName).format(reminder.startDateTime),
+            ),
     );
   }
 

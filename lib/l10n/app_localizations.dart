@@ -5869,6 +5869,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read today\'s plan now'**
   String get briefingReadNow;
+
+  /// No description provided for @leaveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me to leave'**
+  String get leaveLabel;
+
+  /// No description provided for @leaveOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get leaveOff;
+
+  /// No description provided for @leaveNowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to leave for {title}'**
+  String leaveNowTitle(Object title);
+
+  /// No description provided for @leaveNowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your appointment is at {time}. Take your IC and medicines.'**
+  String leaveNowBody(Object time);
 }
 
 class _AppLocalizationsDelegate

@@ -3398,4 +3398,20 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get briefingReadNow => 'Bacakan rancangan hari ini sekarang';
+
+  @override
+  String get leaveLabel => 'Ingatkan saya untuk bertolak';
+
+  @override
+  String get leaveOff => 'Tidak';
+
+  @override
+  String leaveNowTitle(Object title) {
+    return 'Masa untuk bertolak ke $title';
+  }
+
+  @override
+  String leaveNowBody(Object time) {
+    return 'Temu janji anda pada $time. Bawa IC dan ubat anda.';
+  }
 }

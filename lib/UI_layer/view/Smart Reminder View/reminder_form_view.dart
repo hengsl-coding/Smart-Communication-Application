@@ -252,6 +252,36 @@ class _ReminderFormViewState extends State<ReminderFormView> {
                 title: l10n.reminderAlertSection,
                 icon: Icons.notifications_active_rounded,
                 children: [
+                  if (viewModel.category == ReminderCategory.appointment) ...[
+                    Text(l10n.leaveLabel, style: textTheme.titleMedium),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: Text(
+                            l10n.leaveOff,
+                            style: const TextStyle(fontSize: 18),
+                          ),
+                          selected: viewModel.leaveMinutes == null,
+                          onSelected: (_) => viewModel.setLeaveMinutes(null),
+                        ),
+                        for (final minutes
+                            in ReminderFormViewModel.leaveOptions)
+                          ChoiceChip(
+                            label: Text(
+                              l10n.minutesLabel(minutes),
+                              style: const TextStyle(fontSize: 18),
+                            ),
+                            selected: viewModel.leaveMinutes == minutes,
+                            onSelected: (_) =>
+                                viewModel.setLeaveMinutes(minutes),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   Text(l10n.snoozeLabel, style: textTheme.titleMedium),
                   const SizedBox(height: 8),
                   Wrap(

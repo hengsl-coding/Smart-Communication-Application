@@ -117,6 +117,7 @@ class ReminderRepository {
   Future<void> deleteReminder(Reminder reminder) async {
     await notificationService.cancel(reminder.mainNotificationId);
     await notificationService.cancel(reminder.snoozeNotificationId);
+    await notificationService.cancel(reminder.leaveNotificationId);
     await localDatabaseService.setCollection(_remindersCollection, [
       for (final r in _readReminders())
         if (r.reminderId != reminder.reminderId) r.toMap(),
@@ -196,6 +197,8 @@ class ReminderRepository {
     if (payload == null) return null;
     try {
       final map = jsonDecode(payload) as Map<String, dynamic>;
+      // "Time to leave" and other notices only open the app.
+      if (map['reminderId'] is! String) return null;
       final scheduledMs = map['scheduledAt'] as int?;
       return ReminderTapTarget(
         reminderId: map['reminderId'] as String,
@@ -224,6 +227,37 @@ class ReminderRepository {
         },
         content: content,
         payload: _payload(reminder.reminderId),
+      );
+    } on Exception {
+      throw const ReminderException(ReminderError.scheduleFailed);
+    }
+    await _scheduleLeave(reminder, content);
+  }
+
+  /// The "time to leave" notification before an appointment.
+  Future<void> _scheduleLeave(
+    Reminder reminder,
+    NotificationContent content,
+  ) async {
+    try {
+      await notificationService.cancel(reminder.leaveNotificationId);
+      final leave = reminder.leaveReminder;
+      final title = content.leaveTitle;
+      final body = content.leaveBody;
+      if (!reminder.isActive || leave == null || title == null) return;
+      final at = ReminderSchedule.nextAfter(leave, DateTime.now());
+      if (at == null) return;
+      await notificationService.scheduleNotice(
+        id: reminder.leaveNotificationId,
+        at: at,
+        repeat: switch (reminder.recurrence) {
+          ReminderRecurrence.once => NotificationRepeat.none,
+          ReminderRecurrence.daily => NotificationRepeat.daily,
+          ReminderRecurrence.weekly => NotificationRepeat.weekly,
+        },
+        title: title,
+        body: body ?? '',
+        payload: jsonEncode({'leaveFor': reminder.reminderId}),
       );
     } on Exception {
       throw const ReminderException(ReminderError.scheduleFailed);

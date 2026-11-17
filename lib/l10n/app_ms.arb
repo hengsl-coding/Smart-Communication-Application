@@ -961,5 +961,9 @@
   "briefingSettingsTitle": "Taklimat pagi",
   "briefingSwitch": "Bacakan rancangan saya setiap pagi",
   "briefingSwitchHint": "Kali pertama anda membuka aplikasi sebelum tengah hari: tarikh, ubat, temu janji dan tugasan.",
-  "briefingReadNow": "Bacakan rancangan hari ini sekarang"
+  "briefingReadNow": "Bacakan rancangan hari ini sekarang",
+  "leaveLabel": "Ingatkan saya untuk bertolak",
+  "leaveOff": "Tidak",
+  "leaveNowTitle": "Masa untuk bertolak ke {title}",
+  "leaveNowBody": "Temu janji anda pada {time}. Bawa IC dan ubat anda."
 }

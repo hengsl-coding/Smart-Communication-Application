@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_occurrence.dart';
@@ -14,6 +15,7 @@ import 'fakes.dart';
 import 'test_helpers.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting());
   late FakeLocalNotificationsExternal notifications;
   late NotificationService notificationService;
   late ReminderRepository repository;
@@ -188,6 +190,59 @@ void main() {
         notifications.scheduled[saved.mainNotificationId]!.actionLabels.first,
         'Done',
       );
+    });
+
+    test('an appointment can remind the user when to leave; turning it off '
+        'or deleting cancels it', () async {
+      final vm = form()
+        ..title = 'Clinic'
+        ..setCategory(ReminderCategory.appointment)
+        ..setRecurrence(ReminderRecurrence.once)
+        ..setDate(DateTime(2030, 2, 1))
+        ..setTime(10, 30)
+        ..setLeaveMinutes(45);
+      expect(await vm.save(), isTrue);
+
+      final saved = (await repository.getReminders('elder-1')).single;
+      expect(saved.leaveMinutesBefore, 45);
+      final leave = notifications.scheduled[saved.leaveNotificationId]!;
+      expect(leave.at, DateTime(2030, 2, 1, 9, 45));
+      expect(leave.title, 'Time to leave for Clinic');
+      expect(leave.body, startsWith('Your appointment is at 10:30'));
+      expect(leave.actionLabels, isEmpty, reason: 'no Taken / Snooze');
+      // Tapping it only opens the app.
+      expect(
+        ReminderRepository.decodeTap(
+          NotificationTap(payload: leave.payload, actionId: null),
+        ),
+        isNull,
+      );
+
+      // Off again: cancelled.
+      final edit = form(existing: saved)..setLeaveMinutes(null);
+      expect(await edit.save(), isTrue);
+      expect(notifications.scheduled[saved.leaveNotificationId], isNull);
+      expect(
+        (await repository.getReminders('elder-1')).single.leaveMinutesBefore,
+        isNull,
+      );
+
+      // Medicines never get one, and deleting cancels it.
+      final pill = form()
+        ..title = 'Metformin'
+        ..setLeaveMinutes(30);
+      expect(await pill.save(), isTrue);
+      final pillSaved = (await repository.getReminders('elder-1'))
+          .firstWhere((r) => r.title == 'Metformin');
+      expect(pillSaved.leaveMinutesBefore, isNull);
+
+      final again = form(existing: saved)..setLeaveMinutes(15);
+      expect(await again.save(), isTrue);
+      final withLeave = (await repository.getReminders('elder-1'))
+          .firstWhere((r) => r.title == 'Clinic');
+      expect(notifications.scheduled[withLeave.leaveNotificationId], isNotNull);
+      await repository.deleteReminder(withLeave);
+      expect(notifications.scheduled[withLeave.leaveNotificationId], isNull);
     });
 
     test('editing keeps the reminder id and notification id', () async {

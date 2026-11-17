@@ -3391,4 +3391,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get briefingReadNow => 'Read today\'s plan now';
+
+  @override
+  String get leaveLabel => 'Remind me to leave';
+
+  @override
+  String get leaveOff => 'No';
+
+  @override
+  String leaveNowTitle(Object title) {
+    return 'Time to leave for $title';
+  }
+
+  @override
+  String leaveNowBody(Object time) {
+    return 'Your appointment is at $time. Take your IC and medicines.';
+  }
 }

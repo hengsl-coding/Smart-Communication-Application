@@ -2084,5 +2084,9 @@
   "briefingSettingsTitle": "Morning briefing",
   "briefingSwitch": "Read my plan each morning",
   "briefingSwitchHint": "The first time you open the app before noon: the date, medicines, appointments and tasks.",
-  "briefingReadNow": "Read today's plan now"
+  "briefingReadNow": "Read today's plan now",
+  "leaveLabel": "Remind me to leave",
+  "leaveOff": "No",
+  "leaveNowTitle": "Time to leave for {title}",
+  "leaveNowBody": "Your appointment is at {time}. Take your IC and medicines."
 }

@@ -20,6 +20,7 @@ class Reminder {
     required this.updatedAt,
     this.details,
     this.isActive = true,
+    this.leaveMinutesBefore,
   });
 
   final String reminderId;
@@ -47,6 +48,24 @@ class Reminder {
 
   bool get isMedication => category == ReminderCategory.medication;
 
+  /// Appointments: a "time to leave" notification this many minutes
+  /// before; `null`: none.
+  final int? leaveMinutesBefore;
+
+  /// Id of the "time to leave" notification, apart from reminder ids.
+  int get leaveNotificationId => 1000000 + notificationId;
+
+  /// The same schedule, [leaveMinutesBefore] earlier (`null` without one).
+  Reminder? get leaveReminder {
+    final minutes = leaveMinutesBefore;
+    if (minutes == null || category != ReminderCategory.appointment) {
+      return null;
+    }
+    return copyWith(
+      startDateTime: startDateTime.subtract(Duration(minutes: minutes)),
+    );
+  }
+
   /// Id of the scheduled (possibly repeating) notification.
   int get mainNotificationId => notificationId * 2;
 
@@ -64,6 +83,8 @@ class Reminder {
     bool? readAloud,
     bool? isActive,
     DateTime? updatedAt,
+    int? leaveMinutesBefore,
+    bool clearLeave = false,
   }) => Reminder(
     reminderId: reminderId,
     elderlyUserId: elderlyUserId,
@@ -78,6 +99,9 @@ class Reminder {
     isActive: isActive ?? this.isActive,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    leaveMinutesBefore: clearLeave
+        ? null
+        : leaveMinutesBefore ?? this.leaveMinutesBefore,
   );
 
   Map<String, dynamic> toMap() => {
@@ -94,6 +118,7 @@ class Reminder {
     'isActive': isActive,
     'createdAt': createdAt.toIso8601String(),
     'updatedAt': updatedAt.toIso8601String(),
+    'leaveMinutesBefore': ?leaveMinutesBefore,
   };
 
   factory Reminder.fromMap(Map<String, dynamic> map) => Reminder(
@@ -112,5 +137,6 @@ class Reminder {
     isActive: map['isActive'] as bool? ?? true,
     createdAt: DateTime.parse(map['createdAt'] as String),
     updatedAt: DateTime.parse(map['updatedAt'] as String),
+    leaveMinutesBefore: (map['leaveMinutesBefore'] as num?)?.toInt(),
   );
 }

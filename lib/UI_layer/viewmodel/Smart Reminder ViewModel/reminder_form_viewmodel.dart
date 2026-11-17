@@ -53,6 +53,7 @@ class ReminderFormViewModel extends ChangeNotifier {
       _recurrence = reminder.recurrence;
       _snoozeMinutes = reminder.snoozeMinutes;
       _readAloud = reminder.readAloud;
+      _leaveMinutes = reminder.leaveMinutesBefore;
     } else {
       // Default to the next whole hour today (tomorrow after 11 p.m.).
       final next = _clock().add(const Duration(hours: 1));
@@ -65,6 +66,9 @@ class ReminderFormViewModel extends ChangeNotifier {
   }
 
   static const List<int> snoozeOptions = [5, 10, 15, 30];
+
+  /// "Time to leave" choices for appointments, in minutes before.
+  static const List<int> leaveOptions = [15, 30, 45, 60, 90];
 
   void _applyDraft(ReminderDraft draft) {
     title = draft.title ?? title;
@@ -107,6 +111,7 @@ class ReminderFormViewModel extends ChangeNotifier {
   ReminderRecurrence _recurrence = ReminderRecurrence.daily;
   int _snoozeMinutes = 10;
   late bool _readAloud;
+  int? _leaveMinutes;
   bool _isSaving = false;
   ReminderError? _saveError;
 
@@ -118,6 +123,17 @@ class ReminderFormViewModel extends ChangeNotifier {
   ReminderRecurrence get recurrence => _recurrence;
   int get snoozeMinutes => _snoozeMinutes;
   bool get readAloud => _readAloud;
+
+  /// Minutes before an appointment for "time to leave"; `null`: off.
+  int? get leaveMinutes => _leaveMinutes;
+
+  void setLeaveMinutes(int? value) {
+    _leaveMinutes = value;
+    notifyListeners();
+  }
+
+  int? get _leaveToSave =>
+      _category == ReminderCategory.appointment ? _leaveMinutes : null;
   bool get isSaving => _isSaving;
   ReminderError? get saveError => _saveError;
 
@@ -188,6 +204,8 @@ class ReminderFormViewModel extends ChangeNotifier {
               snoozeMinutes: _snoozeMinutes,
               readAloud: _readAloud,
               updatedAt: now,
+              leaveMinutesBefore: _leaveToSave,
+              clearLeave: _leaveToSave == null,
             )
           : Reminder(
               reminderId: _uuid.v4(),
@@ -203,6 +221,7 @@ class ReminderFormViewModel extends ChangeNotifier {
               readAloud: _readAloud,
               createdAt: now,
               updatedAt: now,
+              leaveMinutesBefore: _leaveToSave,
             );
       await _reminderRepository.saveReminder(reminder, _contentFor(reminder));
       return true;

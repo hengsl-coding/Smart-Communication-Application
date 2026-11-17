@@ -12,12 +12,18 @@ class NotificationContent {
     required this.body,
     required this.doneActionLabel,
     required this.snoozeActionLabel,
+    this.leaveTitle,
+    this.leaveBody,
   });
 
   final String title;
   final String body;
   final String doneActionLabel;
   final String snoozeActionLabel;
+
+  /// The "time to leave" notification of an appointment, if it has one.
+  final String? leaveTitle;
+  final String? leaveBody;
 }
 
 /// Schedules, cancels and reports taps on local reminder notifications.
@@ -75,6 +81,25 @@ class NotificationService {
       ],
     );
   }
+
+  /// A plain notification at [at] (no Taken / Snooze buttons), e.g.
+  /// "time to leave" before an appointment.
+  Future<void> scheduleNotice({
+    required int id,
+    required DateTime at,
+    required NotificationRepeat repeat,
+    required String title,
+    required String body,
+    required String payload,
+  }) => localNotificationsExternal.schedule(
+    id: id,
+    at: at,
+    repeat: repeat,
+    title: title,
+    body: body,
+    payload: payload,
+    actions: const [],
+  );
 
   /// Safety alerts on the elderly user's own phone. Reminder notification
   /// ids are always >= 2, so this fixed id never collides with them.
