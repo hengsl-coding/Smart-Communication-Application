@@ -38,6 +38,36 @@ void main() {
   };
 
   group('GeminiExternal', () {
+    test('limits: a few keys per model, and a total cap', () async {
+      final asked = <String>[];
+      GeminiExternal gateway({int? perModel, int? total}) => GeminiExternal(
+        apiKeys: const ['k1', 'k2', 'k3', 'k4', 'k5'],
+        attemptsPerModel: perModel,
+        maxAttempts: total,
+        client: MockClient((request) async {
+          asked.add(
+            '${request.url.pathSegments.last.split(':').first} '
+            '${request.headers['x-goog-api-key']}',
+          );
+          return http.Response('{"error":{"status":"UNAVAILABLE"}}', 503);
+        }),
+      );
+      Future<void> ask(GeminiExternal g) => expectLater(
+        g.generateJson(system: 's', prompt: 'p', schema: const {}),
+        throwsA(isA<GeminiException>()),
+      );
+      await ask(gateway(perModel: 2));
+      expect(asked, [
+        'gemini-flash-latest k1',
+        'gemini-flash-latest k2',
+        'gemini-flash-lite-latest k1',
+        'gemini-flash-lite-latest k2',
+      ]);
+      asked.clear();
+      await ask(gateway(total: 3));
+      expect(asked, hasLength(3));
+    });
+
     test('a busy model is skipped for the next one', () async {
       final asked = <String>[];
       final gemini = GeminiExternal(

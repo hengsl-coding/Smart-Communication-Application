@@ -179,6 +179,36 @@ void main() {
     expect(notifications.safetyAlerts, hasLength(1));
   });
 
+  test('after a location error, monitoring restarts on Check now and by '
+      'itself a minute later', () async {
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    expect(gps.isMonitoring, isTrue);
+
+    gps.failStream();
+    await settle();
+    expect(viewModel.problem, SafeZoneProblem.locationUnavailable);
+    expect(viewModel.isMonitoring, isFalse);
+
+    // "Check now" gets a reading and starts watching again.
+    await viewModel.checkNow();
+    await settle();
+    expect(viewModel.problem, isNull);
+    expect(viewModel.isMonitoring, isTrue);
+
+    // Failing again: retried after a while without any tap (a minute in
+    // the app; shortened here).
+    final retry = SafeZoneViewModel.retryAfter;
+    SafeZoneViewModel.retryAfter = const Duration(milliseconds: 50);
+    addTearDown(() => SafeZoneViewModel.retryAfter = retry);
+    gps.failStream();
+    await settle();
+    expect(viewModel.isMonitoring, isFalse);
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    await settle();
+    expect(viewModel.isMonitoring, isTrue);
+  });
+
   test('a confirmed exit records one event, speaks and notifies', () async {
     await createHome();
     expect(await viewModel.setMonitoringEnabled(true), isTrue);

@@ -327,11 +327,12 @@ class _ChatsTab extends StatelessWidget {
                                 context,
                                 zone,
                                 safeZone.status,
+                                placeName: safeZone.insidePlaceName,
                               ),
                         spoken: zone == null
                             ? l10n.homeSafeZoneNotSet
                             : '${l10n.tileSafeZone}: '
-                                  '${SafeZoneText.status(context, zone, safeZone.status)}',
+                                  '${SafeZoneText.status(context, zone, safeZone.status, placeName: safeZone.insidePlaceName)}',
                         onTap: () => onOpen(
                           SafeZoneView(elderlyUserId: user?.userId ?? ''),
                         ),

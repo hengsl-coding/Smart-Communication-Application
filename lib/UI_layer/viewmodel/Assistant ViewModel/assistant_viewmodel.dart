@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Settings Repository/settings.dart';
@@ -122,16 +124,38 @@ class AssistantViewModel extends ChangeNotifier {
     var aiCommands = const <PendingCommand>[];
     try {
       command = await _commands.recognise(message);
-      // An SOS never waits for the network.
-      if (usesAi && command?.action != ActionCode.triggerEmergency) {
+      final ruleEmergency = command?.action == ActionCode.triggerEmergency;
+      // A short cry for help ("help!", "tolong", "SOS") never waits for
+      // the network. A longer sentence the rules took for an emergency
+      // ("tolong call anak saya...": "tolong" is also "please") gets a
+      // quick second opinion from Gemini, at most [emergencyCheckLimit].
+      final askAi =
+          usesAi && (!ruleEmergency || _wordCount(message) > shortCryWords);
+      if (askAi) {
         try {
-          ai = await _ai!.interpret(message, _contextWith(_aiContext!()));
-          aiCommands = [
-            for (final a in ai.actions)
-              ?await _commands.commandFromAi(message, a.action, a.parameters),
-          ];
+          final asked = _ai!.interpret(message, _contextWith(_aiContext!()));
+          ai = ruleEmergency
+              ? await asked.timeout(emergencyCheckLimit)
+              : await asked;
+          // Gemini also sees an emergency or distress: the SOS stands.
+          if (ruleEmergency &&
+              (ai.distress ||
+                  ai.actions.isEmpty ||
+                  ai.actions.any(
+                    (a) => a.action == ActionCode.triggerEmergency.wireName,
+                  ))) {
+            ai = null;
+          } else {
+            aiCommands = [
+              for (final a in ai.actions)
+                ?await _commands.commandFromAi(message, a.action, a.parameters),
+            ];
+          }
         } on GeminiException catch (e) {
           debugPrint('Assistant falls back to the rules: $e');
+          ai = null;
+        } on TimeoutException {
+          // Too slow for a possible emergency: the SOS question shows.
           ai = null;
         }
       }
@@ -176,6 +200,16 @@ class AssistantViewModel extends ChangeNotifier {
     notifyListeners();
     _voice.speak(questionFor(turn));
   }
+
+  /// A message of at most this many words that the rules take for an
+  /// emergency shows the SOS question at once.
+  static const int shortCryWords = 4;
+
+  /// Longest wait for Gemini's second opinion on a possible emergency.
+  static const Duration emergencyCheckLimit = Duration(seconds: 4);
+
+  static int _wordCount(String text) =>
+      text.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
 
   /// [base] with the latest chat turns added, so Gemini can follow the
   /// conversation ("call her" after talking about Mei Ling).

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../Shared Widgets/dialog_controllers.dart';
 import '../../../app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
@@ -181,8 +182,9 @@ class _HealthCard extends StatelessWidget {
     final first = TextEditingController();
     final second = TextEditingController();
     final isBp = type == HealthType.bloodPressure;
-    final saved = await showDialog<bool>(
+    final saved = await showDialogWithControllers<bool>(
       context: context,
+      controllers: [first, second],
       builder: (dialogContext) => AlertDialog(
         title: Text(healthTypeLabel(l10n, type)),
         content: Column(
@@ -226,8 +228,6 @@ class _HealthCard extends StatelessWidget {
     );
     final value = double.tryParse(first.text.trim());
     final value2 = double.tryParse(second.text.trim());
-    first.dispose();
-    second.dispose();
     if (saved != true || value == null || (isBp && value2 == null)) return;
     final reading = await health.add(type, value, value2: value2);
     if (reading == null || !context.mounted) return;

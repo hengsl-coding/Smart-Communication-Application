@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../Shared Widgets/dialog_controllers.dart';
 import '../../../app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
 
@@ -121,13 +122,12 @@ class SafeZoneView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          viewModel.insidePlaceName != null && enabled
-                              ? l10n.statusInside(viewModel.insidePlaceName!)
-                              : SafeZoneText.status(
-                                  context,
-                                  zone,
-                                  viewModel.status,
-                                ),
+                          SafeZoneText.status(
+                            context,
+                            zone,
+                            viewModel.status,
+                            placeName: viewModel.insidePlaceName,
+                          ),
                           style: TextStyle(
                             fontFamily: AppTheme.displayFont,
                             color: color,
@@ -167,7 +167,12 @@ class SafeZoneView extends StatelessWidget {
               outside: outside,
               extraPlaces: zone.extraPlaces,
               semanticLabel: [
-                SafeZoneText.status(context, zone, viewModel.status),
+                SafeZoneText.status(
+                  context,
+                  zone,
+                  viewModel.status,
+                  placeName: viewModel.insidePlaceName,
+                ),
                 if (distance != null)
                   l10n.distanceFromCentre(SafeZoneText.distance(distance)),
               ].join('. '),
@@ -427,8 +432,9 @@ Future<void> _addPlace(
   final l10n = context.l10n;
   final name = TextEditingController();
   var radius = 200;
-  final ok = await showDialog<bool>(
+  final ok = await showDialogWithControllers<bool>(
     context: context,
+    controllers: [name],
     builder: (dialogContext) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
         title: Text(l10n.addPlaceHereButton),
@@ -476,7 +482,6 @@ Future<void> _addPlace(
     ),
   );
   final placeName = name.text.trim();
-  name.dispose();
   if (ok != true || !context.mounted) return;
   final added = await viewModel.addPlaceHere(placeName, radius);
   if (!context.mounted) return;

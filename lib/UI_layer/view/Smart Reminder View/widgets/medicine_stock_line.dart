@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../Shared Widgets/dialog_controllers.dart';
 import '../../../../app_theme.dart';
 import '../../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../../../../l10n/l10n_extensions.dart';
@@ -79,8 +80,9 @@ class MedicineStockLine extends StatelessWidget {
     final perDose = TextEditingController(
       text: (current?.perDose ?? 1).toString(),
     );
-    final result = await showDialog<String>(
+    final result = await showDialogWithControllers<String>(
       context: context,
+      controllers: [left, perDose],
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.medicineStockTitle(reminder.title)),
         content: Column(
@@ -119,19 +121,13 @@ class MedicineStockLine extends StatelessWidget {
         ],
       ),
     );
+    // Read now: the controllers go with the dialog.
+    final count = int.tryParse(left.text.trim());
+    final each = int.tryParse(perDose.text.trim()) ?? 1;
     if (result == 'stop') {
       await stock.stopTracking(reminder);
-    } else if (result == 'save') {
-      final count = int.tryParse(left.text.trim());
-      if (count != null) {
-        await stock.setStock(
-          reminder,
-          left: count,
-          perDose: int.tryParse(perDose.text.trim()) ?? 1,
-        );
-      }
+    } else if (result == 'save' && count != null) {
+      await stock.setStock(reminder, left: count, perDose: each);
     }
-    left.dispose();
-    perDose.dispose();
   }
 }

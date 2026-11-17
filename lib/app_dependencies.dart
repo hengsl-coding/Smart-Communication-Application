@@ -386,7 +386,6 @@ class AppDependencies {
       repliesAloud: () =>
           userProfileViewModel.profile?.chatbotRepliesAloud ?? true,
     );
-    final gemini = geminiExternal ?? GeminiExternal();
     assistantViewModel = AssistantViewModel(
       chatbot: chatbotViewModel,
       commands: voiceCommandViewModel,
@@ -420,7 +419,11 @@ class AppDependencies {
       repository: ScamDetectionRepository(
         localDatabaseService,
         detector: ScamDetector(preprocessing: textPreprocessingService),
-        ai: AiScamService(gemini),
+        // At most 3 keys per model, so a busy model cannot stall the
+        // check for minutes; the rules answer when Gemini cannot.
+        ai: AiScamService(
+          geminiExternal ?? GeminiExternal(attemptsPerModel: 3),
+        ),
       ),
       contacts: contactListViewModel,
       voiceCommands: voiceCommandViewModel,

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../app_theme.dart';
 import '../../../l10n/l10n_extensions.dart';
+import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 
 /// Shown below every screen while the app is speaking, with Stop and Replay
@@ -20,6 +21,14 @@ class SpeakingBanner extends StatelessWidget {
       return _UnavailableCard(onClose: voice.dismissUnavailableNotice);
     }
     if (!voice.isSpeaking) return const SizedBox.shrink();
+    // During the fall countdown the panel would push "I am OK" up while
+    // speaking and let it jump back down when speech ends, under the
+    // user's finger. The countdown screen shows the same words.
+    if (context.select<EmergencyViewModel, bool>(
+      (e) => e.phase == EmergencyPhase.confirmingFall,
+    )) {
+      return const SizedBox.shrink();
+    }
 
     return _Panel(
       color: AppTheme.navy,

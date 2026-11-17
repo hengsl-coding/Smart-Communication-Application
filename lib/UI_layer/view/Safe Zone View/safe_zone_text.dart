@@ -15,12 +15,14 @@ abstract final class SafeZoneText {
   static String status(
     BuildContext context,
     SafeZone zone,
-    SafeZoneStatus status,
-  ) {
+    SafeZoneStatus status, {
+    String? placeName,
+  }) {
     final l10n = context.l10n;
     if (!zone.monitoringEnabled) return l10n.monitoringOffHint;
     return switch (status) {
-      SafeZoneStatus.inside => l10n.statusInside(zone.name),
+      // At one of the other safe places: its name.
+      SafeZoneStatus.inside => l10n.statusInside(placeName ?? zone.name),
       SafeZoneStatus.leaving => l10n.statusLeaving(zone.name),
       SafeZoneStatus.outsideAlerted => l10n.statusOutside(zone.name),
       SafeZoneStatus.unknown => l10n.statusWaiting,

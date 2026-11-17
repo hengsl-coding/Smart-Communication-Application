@@ -53,6 +53,13 @@ class SafeZoneViewModel extends ChangeNotifier {
   StreamSubscription<SafeZone?>? _zoneSubscription;
   StreamSubscription<List<SafetyEvent>>? _eventsSubscription;
   StreamSubscription<LocationReading>? _readingSubscription;
+
+  /// After the location stream failed, monitoring tries again after
+  /// [retryAfter] (and on "Check now"), so a short location problem never
+  /// leaves the Safe Zone unwatched with the switch still on.
+  Timer? _retryTimer;
+  @visibleForTesting
+  static Duration retryAfter = const Duration(minutes: 1);
   bool _isStarting = false;
 
   String? _elderlyUserId;
@@ -261,6 +268,10 @@ class SafeZoneViewModel extends ChangeNotifier {
       _problem = SafeZoneProblem.fromAccess(access);
       if (_problem == null) {
         await _onReading(await _locationService.currentReading());
+        // Monitoring stopped after an error: start it again.
+        if (_zone?.monitoringEnabled ?? false) {
+          unawaited(_startReadings(requestPermission: false));
+        }
       }
     } on Exception {
       _problem = SafeZoneProblem.locationUnavailable;
@@ -327,6 +338,12 @@ class SafeZoneViewModel extends ChangeNotifier {
         onError: (Object _) {
           _problem = SafeZoneProblem.locationUnavailable;
           _stopReadings();
+          _retryTimer?.cancel();
+          _retryTimer = Timer(retryAfter, () {
+            if (_zone?.monitoringEnabled ?? false) {
+              unawaited(_startReadings(requestPermission: false));
+            }
+          });
           notifyListeners();
         },
       );
@@ -338,6 +355,7 @@ class SafeZoneViewModel extends ChangeNotifier {
   }
 
   void _stopReadings() {
+    if (_problem == null) _retryTimer?.cancel();
     _readingSubscription?.cancel();
     _readingSubscription = null;
     _stopLiveLocation(DateTime.now());
@@ -479,6 +497,7 @@ class SafeZoneViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _retryTimer?.cancel();
     _stopReadings();
     _zoneSubscription?.cancel();
     _eventsSubscription?.cancel();

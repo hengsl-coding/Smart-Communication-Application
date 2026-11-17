@@ -202,11 +202,16 @@ class _ChatbotViewState extends State<ChatbotView> {
             ],
           ),
         ),
-      for (final turn in assistant.turns)
+      for (final (i, turn) in assistant.turns.indexed)
         (
           turn.at,
           _CommandCard(
             turn: turn,
+            // Several tasks from one message: the message is shown once.
+            showMessage: !_sameMessage(
+              i == 0 ? null : assistant.turns[i - 1],
+              turn,
+            ),
             busy: assistant.isBusy,
             onConfirm: () => _confirm(assistant, turn),
             onCancel: () => assistant.cancel(turn),
@@ -518,19 +523,16 @@ class _Bubble extends StatelessWidget {
               widthFactor: 1,
               child: Text(
                 text,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: foreground,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(color: foreground, fontWeight: FontWeight.w500),
               ),
             ),
             if (when != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  DateFormat.jm(
-                    Localizations.localeOf(context).languageCode,
-                  ).format(when),
+                  DateFormat.jm(Localizations.localeOf(context).languageCode)
+                      .format(when),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -627,6 +629,7 @@ class _Safeguards extends StatelessWidget {
 /// then what happened (or the choices when several matched).
 class _CommandCard extends StatelessWidget {
   const _CommandCard({
+    this.showMessage = true,
     required this.turn,
     required this.busy,
     required this.onConfirm,
@@ -635,6 +638,10 @@ class _CommandCard extends StatelessWidget {
   });
 
   final CommandTurn turn;
+
+  /// Show what the user said above the task (not for the second task of
+  /// the same message).
+  final bool showMessage;
   final bool busy;
   final VoidCallback onConfirm;
   final VoidCallback onCancel;
@@ -677,7 +684,8 @@ class _CommandCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Bubble(text: turn.command.utterance, fromUser: true, at: turn.at),
+        if (showMessage)
+          _Bubble(text: turn.command.utterance, fromUser: true, at: turn.at),
         Container(
           margin: const EdgeInsets.symmetric(vertical: 6),
           padding: const EdgeInsets.all(14),
@@ -754,3 +762,9 @@ class _CommandCard extends StatelessWidget {
     );
   }
 }
+
+/// [b] came from the same message as [a] (asked together).
+bool _sameMessage(CommandTurn? a, CommandTurn b) =>
+    a != null &&
+    a.command.utterance == b.command.utterance &&
+    b.at.difference(a.at).abs() < const Duration(seconds: 2);

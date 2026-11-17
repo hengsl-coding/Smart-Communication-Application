@@ -17,6 +17,7 @@ class _ScriptedGemini extends GeminiExternal {
 
   Map<String, dynamic>? answer;
   bool busy = false;
+  Duration delay = Duration.zero;
   final List<String> systems = [];
   final List<String> prompts = [];
 
@@ -29,6 +30,7 @@ class _ScriptedGemini extends GeminiExternal {
     systems.add(system);
     prompts.add(prompt);
     if (busy) throw const GeminiException('HTTP 503');
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
     return answer!;
   }
 }
@@ -269,6 +271,62 @@ void main() {
         ActionCode.triggerEmergency,
       );
     });
+
+    test(
+      '"tolong" in a longer request: Gemini decides it is not an SOS',
+      () async {
+        gemini.answer = {
+          'reply': 'Okay.',
+          'distress': false,
+          'actions': [
+            {'action': 'CALL_CONTACT', 'contactName': 'Mei Ling'},
+          ],
+        };
+        await assistant().send('tolong call anak saya sekarang ya');
+        await settle();
+        expect(gemini.prompts, hasLength(1));
+        expect(assistant().turns.single.command.action, ActionCode.callContact);
+      },
+    );
+
+    test(
+      'a longer emergency sentence: SOS when Gemini agrees or is slow',
+      () async {
+        gemini.answer = {
+          'reply': 'Help is coming.',
+          'distress': true,
+          'actions': [
+            {'action': 'TRIGGER_EMERGENCY'},
+          ],
+        };
+        await assistant().send(
+          'tolong saya jatuh di bilik air tak boleh bangun',
+        );
+        await settle();
+        expect(
+          assistant().turns.last.command.action,
+          ActionCode.triggerEmergency,
+        );
+
+        // Gemini too slow: the SOS question does not wait for it.
+        gemini
+          ..delay = const Duration(seconds: 6)
+          ..answer = {
+            'reply': 'Okay.',
+            'distress': false,
+            'actions': [
+              {'action': 'CALL_CONTACT', 'contactName': 'Mei Ling'},
+            ],
+          };
+        final watch = Stopwatch()..start();
+        await assistant().send('help me please I cannot breathe properly now');
+        expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+        expect(
+          assistant().turns.last.command.action,
+          ActionCode.triggerEmergency,
+        );
+      },
+    );
 
     test('Gemini busy or switched off: the on-device rules answer', () async {
       gemini.busy = true;

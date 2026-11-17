@@ -205,6 +205,9 @@ class FakeLocationExternal extends LocationExternal {
   /// Sends a reading to the active monitoring stream.
   void emit(LocationReading reading) => _readings!.add(reading);
 
+  /// The location stream fails (e.g. location briefly unavailable).
+  void failStream() => _readings!.addError(Exception('location lost'));
+
   @override
   Future<LocationAccess> ensurePermission({bool request = true}) async {
     if (request) permissionRequests++;
