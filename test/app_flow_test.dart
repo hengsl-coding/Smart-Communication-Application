@@ -324,7 +324,7 @@ void main() {
 
     Future<void> say(String text) async {
       await tester.enterText(find.byType(TextField), text);
-      await tester.tap(find.byTooltip('Send'));
+      await tester.testTextInput.receiveAction(TextInputAction.send);
       await tester.pumpAndSettle();
     }
 

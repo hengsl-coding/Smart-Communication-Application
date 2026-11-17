@@ -497,6 +497,9 @@ class _QuickTile extends StatelessWidget {
       container: true,
       button: true,
       label: spoken ?? [label, ?status].join(': '),
+      // The inner InkWell is excluded with the text, so the tap action is
+      // given here (TalkBack double-tap).
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: colors.container,
@@ -706,12 +709,17 @@ class _AssistantButton extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Text(
-                      l10n.wellbeingChatLabel,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                    // Wraps at very large text sizes instead of overflowing.
+                    Flexible(
+                      child: Text(
+                        l10n.wellbeingChatLabel,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ],

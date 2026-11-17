@@ -302,7 +302,7 @@ void main() {
       final app = await pumpApp(tester);
       // No separate "Tap to speak" any more.
       expect(find.text('Tap to speak'), findsNothing);
-      expect(find.text('Talk, or ask me to do something'), findsOneWidget);
+      expect(find.text('AI Assistant'), findsOneWidget);
 
       await tester.tap(find.text('AI Assistant'));
       await tester.pumpAndSettle();
@@ -330,7 +330,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('AI Assistant'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Send'));
+      // An empty box shows the microphone, not Send: the keyboard's Send
+      // key is the way to send nothing.
+      expect(find.byTooltip('Send'), findsNothing);
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.testTextInput.receiveAction(TextInputAction.send);
       await tester.pump();
       expect(
         find.text('Please enter a message before sending.'),

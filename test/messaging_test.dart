@@ -520,6 +520,12 @@ void main() {
         300,
         scrollable: find.byType(Scrollable).first,
       );
+      // Into the middle, clear of the bottom bar.
+      await Scrollable.ensureVisible(
+        tester.element(find.text('Ah Kow needs help (SOS)')),
+        alignment: 0.5,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Ah Kow needs help (SOS)'));
       await tester.pumpAndSettle();
       expect(find.byType(CaregiverAlertView), findsOneWidget);
