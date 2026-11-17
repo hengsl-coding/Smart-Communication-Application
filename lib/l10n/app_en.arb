@@ -1586,5 +1586,77 @@
   "scamAiNotice": "Checked with Google Gemini AI: the messages you check are sent to Google for this.",
   "scamCheckedByAi": "Checked by Gemini AI",
   "scamCheckedOnPhone": "Checked on this phone",
-  "scamAiReasonsTitle": "What the AI noticed:"
+  "scamAiReasonsTitle": "What the AI noticed:",
+  "caregiverAlertMedication": "{name} has not taken their medicine: {medicine}",
+  "caregiverAlertNoCheckIn": "{name} has not checked in today (by {time})",
+  "checkInTitle": "Daily check-in",
+  "checkInHint": "Tap once a day, by {time}, so your family knows you are well.",
+  "checkInButton": "I'm OK today",
+  "checkInDone": "You checked in today at {time}. Thank you!",
+  "checkInPromptTitle": "Good day! Are you OK?",
+  "checkInPromptBody": "Open PulseChat and tap \"I'm OK today\" so your family knows you are well.",
+  "checkInSettingsTitle": "Daily check-in",
+  "checkInSwitch": "Daily \"I'm OK\" check-in",
+  "checkInSwitchHint": "If you do not check in or open the app by the time below, the app asks if you are OK, then tells your caregivers.",
+  "checkInTimeLabel": "Check in by",
+  "checkInDoneAt": "Checked in today at {time}",
+  "checkInNotYet": "Not checked in yet today (by {time})",
+  "checkInLate": "Has not checked in today (was due by {time})",
+  "alertMapLegendHelpHere": "Asked for help here",
+  "liveLocationSosEnded": "They said they are safe: sharing has stopped",
+  "@caregiverAlertMedication": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "@caregiverAlertNoCheckIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@checkInHint": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@checkInDone": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@checkInDoneAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@checkInNotYet": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@checkInLate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

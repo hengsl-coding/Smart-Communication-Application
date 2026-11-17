@@ -158,5 +158,6 @@ class AlertDeliveryRepository {
     deliveryStatus: DeliveryStatus.pending,
     createdAt: now,
     updatedAt: now,
+    detail: event.detail,
   );
 }

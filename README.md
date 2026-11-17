@@ -70,6 +70,16 @@ agreement, commits labelled `[Heng]`)
       (scam chance %, the kind of scam, the messages behind it, Semak Mule
       look-up of account numbers) and an automatic scam watch that checks
       every new chat message for 1 hour, 1 day, 7 days or always
+- [x] Missed medication alert — a medication reminder not marked Taken
+      30 minutes after it rang (or after its snooze) alerts linked caregivers
+      once; marking it Taken later resolves the alert
+- [x] Daily check-in — "I'm OK today" on the home screen; with no check-in
+      and no app use by the chosen time (default 10:00) the user is asked
+      "Are you OK?", and 30 minutes later caregivers are alerted; the last
+      check-in is in the caregiver's well-being summary
+- [x] Live location during an SOS or fall — shared every 30 s until the
+      emergency is resolved; the caregiver's alert map follows it and "Open
+      location" opens where they are now
 - [x] Gemini AI scam checking — chats are checked by Google Gemini
       (`gemini-flash-latest`, then `gemini-flash-lite-latest` when busy) for
       the scam chance, kind, reasons and flagged messages; the on-device

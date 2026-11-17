@@ -89,6 +89,7 @@ import 'UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import 'UI_layer/viewmodel/Emergency ViewModel/calibration_viewmodel.dart';
 import 'UI_layer/viewmodel/Voice Command ViewModel/voice_command_viewmodel.dart';
 import 'UI_layer/viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
+import 'UI_layer/viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import 'UI_layer/viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
 import 'UI_layer/viewmodel/Cloud Sync ViewModel/cloud_sync_viewmodel.dart';
 import 'UI_layer/viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
@@ -231,6 +232,7 @@ class AppDependencies {
       liveUpdates: LiveUpdateService(
         liveUpdatesExternal ?? LiveUpdatesExternal(),
       ),
+      safetyEvents: safetyEventRepository,
     );
     voiceAssistanceViewModel = VoiceAssistanceViewModel(
       voiceAssistanceService,
@@ -293,6 +295,7 @@ class AppDependencies {
       notificationService: notificationService,
       isAppInForeground: () =>
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+      liveLocations: liveLocations,
     );
     voiceCommandViewModel = VoiceCommandViewModel(
       intents: intentRepository,
@@ -402,6 +405,16 @@ class AppDependencies {
     caregiverLinkViewModel.addListener(
       wellbeingSharingViewModel.sharingChanged,
     );
+    checkInViewModel = CheckInViewModel(
+      settings: settingsRepository,
+      safetyEvents: safetyEventRepository,
+      shareCheckIn: (at, hour) => wellbeingSharingViewModel.updateCheckIn(
+        lastCheckInAt: at,
+        checkInHour: hour,
+      ),
+      strings: () => lookupAppLocalizations(languageViewModel.locale),
+      notifications: notificationService,
+    );
     // "Hi Po" pauses while speech-to-text has the microphone.
     speechInputViewModel.addListener(
       () => wakeWordViewModel.setSpeechListening(
@@ -492,6 +505,10 @@ class AppDependencies {
   /// Shares the elderly user's well-being summary with caregivers they
   /// allow; told when the app is opened again (see `main.dart`).
   late final WellbeingSharingViewModel wellbeingSharingViewModel;
+
+  /// The elderly user's daily "I'm OK" check-in; told when the app is
+  /// opened again (see `main.dart`).
+  late final CheckInViewModel checkInViewModel;
   late final CloudSyncViewModel cloudSyncViewModel;
   late final UserProfileViewModel userProfileViewModel;
   late final ProfilePhotoViewModel profilePhotoViewModel;
@@ -626,6 +643,7 @@ class AppDependencies {
     contactListViewModel.attachUser(elderlyUserId);
     reminderViewModel.attachUser(elderlyUserId);
     wellbeingSharingViewModel.attachUser(elderlyUserId);
+    checkInViewModel.attachUser(elderlyUserId);
     wakeWordViewModel.userChanged();
     safeZoneViewModel.attachUser(elderlyUserId);
     emergencyViewModel.attachUser(elderlyUserId);

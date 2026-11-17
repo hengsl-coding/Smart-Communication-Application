@@ -38,6 +38,7 @@ class AlertDelivery {
     this.failureReason,
     this.acknowledgedAt,
     this.eventResolvedAt,
+    this.detail,
   });
 
   final String eventId;
@@ -66,6 +67,9 @@ class AlertDelivery {
 
   /// Set when the elderly user marked the event as resolved.
   final DateTime? eventResolvedAt;
+
+  /// What the alert is about (the missed medicine, the check-in time).
+  final String? detail;
 
   String get deliveryId => caregiverLinkId;
   bool get isAcknowledged => deliveryStatus == DeliveryStatus.acknowledged;
@@ -115,6 +119,7 @@ class AlertDelivery {
     'failureReason': failureReason,
     'acknowledgedAt': acknowledgedAt?.toIso8601String(),
     'eventResolvedAt': eventResolvedAt?.toIso8601String(),
+    'detail': ?detail,
   };
 
   factory AlertDelivery.fromMap(Map<String, dynamic> map) => AlertDelivery(
@@ -141,6 +146,7 @@ class AlertDelivery {
     failureReason: map['failureReason'] as String?,
     acknowledgedAt: _date(map['acknowledgedAt']),
     eventResolvedAt: _date(map['eventResolvedAt']),
+    detail: map['detail'] as String?,
   );
 
   static DateTime? _date(Object? value) =>

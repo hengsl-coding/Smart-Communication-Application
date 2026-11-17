@@ -72,6 +72,8 @@ class WellbeingSummary {
     this.lastActiveAt,
     this.moods = const [],
     this.reminders = const [],
+    this.lastCheckInAt,
+    this.checkInHour,
   });
 
   /// How far back the summary looks.
@@ -91,6 +93,8 @@ class WellbeingSummary {
     required String elderlyUserId,
     required DateTime now,
     DateTime? lastActiveAt,
+    DateTime? lastCheckInAt,
+    int? checkInHour,
     required List<ChatbotRecord> chatbotRecords,
     required List<Reminder> reminders,
     required List<ReminderOccurrence> occurrences,
@@ -146,6 +150,8 @@ class WellbeingSummary {
       elderlyUserId: elderlyUserId,
       updatedAt: now,
       lastActiveAt: lastActiveAt,
+      lastCheckInAt: lastCheckInAt,
+      checkInHour: checkInHour,
       moods: moods.take(_maxMoods).toList(),
       reminders: entries.take(_maxReminders).toList(),
     );
@@ -156,6 +162,8 @@ class WellbeingSummary {
         elderlyUserId: map['elderlyUserId'] as String,
         updatedAt: DateTime.parse(map['updatedAt'] as String),
         lastActiveAt: DateTime.tryParse(map['lastActiveAt'] as String? ?? ''),
+        lastCheckInAt: DateTime.tryParse(map['lastCheckInAt'] as String? ?? ''),
+        checkInHour: (map['checkInHour'] as num?)?.toInt(),
         moods: [
           for (final m in (map['moods'] as List? ?? const []))
             MoodEntry.fromMap(Map<String, dynamic>.from(m as Map)),
@@ -169,6 +177,11 @@ class WellbeingSummary {
   final String elderlyUserId;
   final DateTime updatedAt;
   final DateTime? lastActiveAt;
+
+  /// When they last pressed "I'm OK" (daily check-in), and the hour by
+  /// which they check in (`null` when the check-in is off).
+  final DateTime? lastCheckInAt;
+  final int? checkInHour;
 
   /// Newest first.
   final List<MoodEntry> moods;
@@ -204,6 +217,8 @@ class WellbeingSummary {
     'elderlyUserId': elderlyUserId,
     'updatedAt': updatedAt.toIso8601String(),
     'lastActiveAt': lastActiveAt?.toIso8601String(),
+    'lastCheckInAt': lastCheckInAt?.toIso8601String(),
+    'checkInHour': checkInHour,
     'moods': [for (final m in moods) m.toMap()],
     'reminders': [for (final r in reminders) r.toMap()],
   };

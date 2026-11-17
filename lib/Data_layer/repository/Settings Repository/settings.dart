@@ -62,4 +62,42 @@ class SettingsRepository {
         'wake_word_enabled_$userId',
         enabled.toString(),
       );
+
+  /// Daily check-in: on unless the user turned it off.
+  bool isCheckInEnabled(String userId) =>
+      localDatabaseService.getValue('check_in_enabled_$userId') != 'false';
+
+  Future<void> setCheckInEnabled(String userId, bool enabled) =>
+      localDatabaseService.setValue(
+        'check_in_enabled_$userId',
+        enabled.toString(),
+      );
+
+  /// The hour by which the user checks in each day (default 10:00).
+  int checkInHour(String userId) =>
+      int.tryParse(
+        localDatabaseService.getValue('check_in_hour_$userId') ?? '',
+      ) ??
+      10;
+
+  Future<void> setCheckInHour(String userId, int hour) =>
+      localDatabaseService.setValue('check_in_hour_$userId', '$hour');
+
+  /// When the user last pressed "I'm OK".
+  DateTime? lastCheckIn(String userId) => DateTime.tryParse(
+    localDatabaseService.getValue('last_check_in_$userId') ?? '',
+  );
+
+  Future<void> setLastCheckIn(String userId, DateTime at) =>
+      localDatabaseService.setValue(
+        'last_check_in_$userId',
+        at.toIso8601String(),
+      );
+
+  /// The day (yyyy-mm-dd) the user was last asked "Are you OK?".
+  String? checkInPromptedOn(String userId) =>
+      localDatabaseService.getValue('check_in_prompted_$userId');
+
+  Future<void> setCheckInPromptedOn(String userId, String day) =>
+      localDatabaseService.setValue('check_in_prompted_$userId', day);
 }

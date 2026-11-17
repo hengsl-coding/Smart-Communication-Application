@@ -7,6 +7,7 @@ import '../../../Data_layer/repository/Contact Repository/contact.dart';
 import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../../Data_layer/repository/Emergency Repository/fall_detector.dart';
+import '../../../Data_layer/repository/Live Location Repository/live_location.dart';
 import '../../../Data_layer/repository/Safety Event Repository/safety_event.dart';
 import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
 import '../../../Data_layer/repository/Settings Repository/settings.dart';
@@ -68,6 +69,7 @@ class EmergencyViewModel extends ChangeNotifier {
     required this._strings,
     this._notificationService,
     this._isAppInForeground,
+    this._liveLocations,
     FallDetectionConfig fallDetectionConfig = const FallDetectionConfig(),
     this._uuid = const Uuid(),
     this._now = DateTime.now,
@@ -85,6 +87,10 @@ class EmergencyViewModel extends ChangeNotifier {
   /// Shows the possible-fall prompt when the app is not on screen.
   final NotificationService? _notificationService;
   final bool Function()? _isAppInForeground;
+
+  /// Shares where the user is with caregivers until the emergency is
+  /// resolved; `null` without Firebase.
+  final LiveLocationRepository? _liveLocations;
   final FallDetector _fallDetector;
   final Uuid _uuid;
   final DateTime Function() _now;
@@ -94,6 +100,11 @@ class EmergencyViewModel extends ChangeNotifier {
 
   /// Location must never hold up the emergency response (C5).
   static const Duration locationTimeLimit = Duration(seconds: 10);
+
+  /// During an emergency the position is shared this often, so a caregiver
+  /// can find the user even if they move (or are moved).
+  static const Duration liveInterval = Duration(seconds: 30);
+  Timer? _liveTimer;
 
   StreamSubscription<MotionSample>? _accelerometerSubscription;
   StreamSubscription<MotionSample>? _gyroscopeSubscription;
@@ -164,6 +175,7 @@ class EmergencyViewModel extends ChangeNotifier {
 
   void attachUser(String? elderlyUserId) {
     if (elderlyUserId == _elderlyUserId) return;
+    _stopLiveSharing();
     _stopMonitoring();
     _countdown?.cancel();
     unawaited(_alarmService.stop());
@@ -230,6 +242,7 @@ class EmergencyViewModel extends ChangeNotifier {
     if (_phase != EmergencyPhase.active || _isProcessing) return;
     final event = _event;
     await _alarmService.stop();
+    _stopLiveSharing();
     _resetEmergency();
     notifyListeners();
     if (event != null) {
@@ -327,6 +340,7 @@ class EmergencyViewModel extends ChangeNotifier {
       _emergencyContacts = contacts;
       _event = event;
       _watchDeliveries(event.eventId);
+      _startLiveSharing(userId, reading);
     } finally {
       _isProcessing = false;
       notifyListeners();
@@ -360,6 +374,65 @@ class EmergencyViewModel extends ChangeNotifier {
       _locationProblem = EmergencyLocationProblem.unavailable;
       return null;
     }
+  }
+
+  /// Shares [first] now and a new position every [liveInterval] until the
+  /// emergency is resolved (only with location access).
+  void _startLiveSharing(String userId, LocationReading? first) {
+    final repository = _liveLocations;
+    if (repository == null || first == null) return;
+    _shareLive(repository, userId, first);
+    _liveTimer?.cancel();
+    _liveTimer = Timer.periodic(liveInterval, (_) async {
+      if (_phase != EmergencyPhase.active || _elderlyUserId != userId) return;
+      try {
+        final reading = await _locationService.currentReading().timeout(
+          locationTimeLimit,
+        );
+        if (_phase == EmergencyPhase.active && _elderlyUserId == userId) {
+          _shareLive(repository, userId, reading);
+        }
+      } on Object catch (e) {
+        // The last shared position stays; the next attempt may work.
+        debugPrint('Live location during emergency: $e');
+      }
+    });
+  }
+
+  void _shareLive(
+    LiveLocationRepository repository,
+    String userId,
+    LocationReading reading,
+  ) => unawaited(
+    repository
+        .share(
+          LiveLocation(
+            elderlyUserId: userId,
+            latitude: reading.latitude,
+            longitude: reading.longitude,
+            accuracyMetres: reading.accuracyMetres,
+            updatedAt: reading.timestamp,
+          ),
+          reason: LiveLocationReason.emergency,
+        )
+        .catchError((Object e) => debugPrint('Live location not shared: $e')),
+  );
+
+  void _stopLiveSharing() {
+    _liveTimer?.cancel();
+    _liveTimer = null;
+    final repository = _liveLocations;
+    final userId = _elderlyUserId;
+    if (repository == null ||
+        userId == null ||
+        !repository.isSharingFor(LiveLocationReason.emergency)) {
+      return;
+    }
+    unawaited(
+      repository
+          .stop(userId, _now(), reason: LiveLocationReason.emergency)
+          .catchError((Object e) => debugPrint('Live location: $e')),
+    );
   }
 
   String _spokenStatus() {
@@ -525,6 +598,7 @@ class EmergencyViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _deliveriesSubscription?.cancel();
+    _liveTimer?.cancel();
     _deliveryRetry?.cancel();
     _stopMonitoring();
     _countdown?.cancel();

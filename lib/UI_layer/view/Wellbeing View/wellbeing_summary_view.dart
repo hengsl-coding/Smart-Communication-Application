@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app_theme.dart';
@@ -217,10 +218,79 @@ class _ActivitySection extends StatelessWidget {
             ),
           ],
         ),
+        if (summary.checkInHour case final hour?) ...[
+          const SizedBox(height: 10),
+          _CheckInLine(summary: summary, hour: hour, now: now),
+        ],
         if (inactive && link.elderlyPhone.isNotEmpty) ...[
           const SizedBox(height: 12),
           CallElderlyButton(link: link),
         ],
+      ],
+    );
+  }
+}
+
+/// The daily check-in: "Checked in today at 9:12", or not yet (late once
+/// the check-in time has passed).
+class _CheckInLine extends StatelessWidget {
+  const _CheckInLine({
+    required this.summary,
+    required this.hour,
+    required this.now,
+  });
+
+  final WellbeingSummary summary;
+  final int hour;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // A check-in day starts at 5 a.m. (as on the elderly user's phone).
+    var dayStart = DateTime(now.year, now.month, now.day, 5);
+    if (now.isBefore(dayStart)) {
+      dayStart = dayStart.subtract(const Duration(days: 1));
+    }
+    final last = summary.lastCheckInAt;
+    final done = last != null && !last.isBefore(dayStart);
+    final deadline = DateTime(
+      dayStart.year,
+      dayStart.month,
+      dayStart.day,
+      hour,
+    );
+    final late = !done && !now.isBefore(deadline);
+    final time = '${hour.toString().padLeft(2, '0')}:00';
+    final colour = done
+        ? AppTheme.safeGreen
+        : late
+        ? AppTheme.sosRed
+        : AppTheme.mutedText;
+    return Row(
+      children: [
+        Icon(
+          done ? Icons.waving_hand_rounded : Icons.schedule_rounded,
+          color: colour,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            done
+                ? l10n.checkInDoneAt(
+                    DateFormat.jm(Localizations.localeOf(context).languageCode)
+                        .format(last),
+                  )
+                : late
+                ? l10n.checkInLate(time)
+                : l10n.checkInNotYet(time),
+            style: TextStyle(
+              color: late ? AppTheme.sosRed : AppTheme.navy,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
       ],
     );
   }

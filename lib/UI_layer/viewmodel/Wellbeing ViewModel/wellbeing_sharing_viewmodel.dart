@@ -40,6 +40,8 @@ class WellbeingSharingViewModel {
 
   String? _userId;
   DateTime? _lastActiveAt;
+  DateTime? _lastCheckInAt;
+  int? _checkInHour;
   DateTime? _publishedActiveAt;
   bool _published = false;
   List<ChatbotRecord> _chats = const [];
@@ -92,6 +94,16 @@ class WellbeingSharingViewModel {
     if (last == null || now.difference(last) >= activeInterval) _schedule();
   }
 
+  /// The daily check-in: when the user last pressed "I'm OK" and the hour
+  /// they check in by (`null` when it is off). Published with the summary.
+  void updateCheckIn({DateTime? lastCheckInAt, int? checkInHour}) {
+    final changed =
+        lastCheckInAt != _lastCheckInAt || checkInHour != _checkInHour;
+    _lastCheckInAt = lastCheckInAt;
+    _checkInHour = checkInHour;
+    if (changed) _schedule();
+  }
+
   /// A chat or reminder action: new information, and app use.
   void _changed() {
     _lastActiveAt = _clock();
@@ -124,6 +136,8 @@ class WellbeingSharingViewModel {
       elderlyUserId: userId,
       now: _clock(),
       lastActiveAt: _lastActiveAt,
+      lastCheckInAt: _lastCheckInAt,
+      checkInHour: _checkInHour,
       chatbotRecords: _chats,
       reminders: _reminderList,
       occurrences: _occurrences,

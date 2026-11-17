@@ -7,8 +7,8 @@ import '../Alert Delivery Repository/alert_delivery.dart';
 import '../Alert Delivery Repository/alert_delivery_model.dart';
 import 'safety_event_model.dart';
 
-/// Stores safety events: manual and possible-fall emergencies and confirmed
-/// Safe-Zone exits.
+/// Stores safety events: manual and possible-fall emergencies, confirmed
+/// Safe-Zone exits, missed medication and missed daily check-ins.
 ///
 /// Events are always recorded on the device first, so an emergency never
 /// waits for the network (constraint C5). With Firebase configured
@@ -77,6 +77,10 @@ class SafetyEventRepository {
       }
     }
   }
+
+  /// The event recorded with [idempotencyKey], if any.
+  SafetyEvent? eventWithKey(String idempotencyKey) =>
+      _readAll().where((e) => e.idempotencyKey == idempotencyKey).firstOrNull;
 
   /// Delivery states of an event's caregiver alerts (empty without
   /// Firebase).

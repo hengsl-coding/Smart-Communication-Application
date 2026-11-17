@@ -1,0 +1,291 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_communication_app/Data_layer/repository/Contact Repository/contact.dart';
+import 'package:smart_communication_app/Data_layer/repository/Live Location Repository/live_location.dart';
+import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder.dart';
+import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_model.dart';
+import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event.dart';
+import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event_model.dart';
+import 'package:smart_communication_app/Data_layer/repository/Settings Repository/settings.dart';
+import 'package:smart_communication_app/Data_layer/service/Alarm Service/alarm.dart';
+import 'package:smart_communication_app/Data_layer/service/Cloud Database Service/cloud_database.dart';
+import 'package:smart_communication_app/Data_layer/service/Local Database Service/local_database.dart';
+import 'package:smart_communication_app/Data_layer/service/Location Service/location.dart';
+import 'package:smart_communication_app/Data_layer/service/Motion Sensor Service/motion_sensor.dart';
+import 'package:smart_communication_app/Data_layer/service/Notification Service/notification.dart';
+import 'package:smart_communication_app/Data_layer/service/Voice Assistance Service/voice_assistance.dart';
+import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Check In ViewModel/check_in_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
+import 'package:smart_communication_app/l10n/app_localizations.dart';
+
+import 'fakes.dart';
+import 'test_helpers.dart';
+
+final _en = lookupAppLocalizations(const Locale('en'));
+
+/// Missed medication alerts, the daily check-in, and live location during
+/// an emergency: each reaches caregivers as a safety event, like an SOS.
+void main() {
+  late LocalDatabaseService db;
+  late SafetyEventRepository events;
+  late DateTime now;
+
+  setUp(() async {
+    db = await createTestDatabase();
+    events = SafetyEventRepository(db);
+  });
+
+  List<SafetyEvent> stored(SafetyEventType type) => [
+    for (final map in db.getCollection('safety_events'))
+      if (map['eventType'] == type.name) SafetyEvent.fromMap(map),
+  ];
+
+  group('Missed medication', () {
+    late ReminderViewModel reminders;
+
+    Future<void> start(List<Reminder> list) async {
+      final notifications = NotificationService(
+        FakeLocalNotificationsExternal(),
+      );
+      await notifications.initialise();
+      final repository = ReminderRepository(db, notifications);
+      reminders = ReminderViewModel(
+        repository,
+        notifications,
+        () => _en,
+        clock: () => now,
+        safetyEvents: events,
+      );
+      for (final r in list) {
+        await repository.saveReminder(r, reminders.notificationContentFor(r));
+      }
+      reminders.attachUser('elder-1');
+      await settle();
+    }
+
+    tearDown(() => reminders.dispose());
+
+    test('not Taken 30 minutes after it rang: caregivers are told once; '
+        'Taken later resolves it', () async {
+      now = DateTime(2030, 1, 10, 9, 20);
+      await start([
+        buildReminder(
+          title: 'Blood pressure pill',
+          start: DateTime(2030, 1, 10, 9),
+        ),
+      ]);
+      await reminders.checkMissedMedicationNow();
+      expect(stored(SafetyEventType.missedMedication), isEmpty);
+
+      now = DateTime(2030, 1, 10, 9, 31);
+      await reminders.checkMissedMedicationNow();
+      await reminders.checkMissedMedicationNow();
+      final missed = stored(SafetyEventType.missedMedication).single;
+      expect(missed.detail, 'Blood pressure pill');
+      expect(missed.triggerSource, 'medication_reminder');
+      expect(missed.eventStatus, SafetyEventStatus.recorded);
+
+      expect(await reminders.markDone(reminders.dueNow.single), isNull);
+      expect(
+        stored(SafetyEventType.missedMedication).single.eventStatus,
+        SafetyEventStatus.resolved,
+      );
+    });
+
+    test('a snooze moves the deadline; other reminders and old ones are not '
+        'alerted', () async {
+      now = DateTime(2030, 1, 10, 9, 5);
+      await start([
+        buildReminder(id: 'pill', start: DateTime(2030, 1, 10, 9)),
+        buildReminder(
+          id: 'walk',
+          title: 'Morning walk',
+          category: ReminderCategory.dailyTask,
+          start: DateTime(2030, 1, 10, 9),
+          notificationId: 2,
+        ),
+        buildReminder(
+          id: 'old',
+          title: 'Old pill',
+          start: DateTime(2030, 1, 10, 1),
+          notificationId: 3,
+        ),
+      ]);
+      await reminders.snooze(
+        reminders.dueNow.firstWhere((s) => s.reminder.reminderId == 'pill'),
+      );
+      await settle();
+      // Snoozed until 09:15: not missed at 09:40, missed at 09:46.
+      now = DateTime(2030, 1, 10, 9, 40);
+      await reminders.checkMissedMedicationNow();
+      expect(stored(SafetyEventType.missedMedication), isEmpty);
+      now = DateTime(2030, 1, 10, 9, 46);
+      await reminders.checkMissedMedicationNow();
+      expect(stored(SafetyEventType.missedMedication).map((e) => e.detail), [
+        'Blood pressure pill',
+      ]);
+    });
+  });
+
+  group('Daily check-in', () {
+    late SettingsRepository settings;
+    late FakeLocalNotificationsExternal notifications;
+    late CheckInViewModel checkIn;
+    final shared = <(DateTime?, int?)>[];
+
+    setUp(() async {
+      settings = SettingsRepository(db);
+      notifications = FakeLocalNotificationsExternal();
+      shared.clear();
+      checkIn = CheckInViewModel(
+        settings: settings,
+        safetyEvents: events,
+        shareCheckIn: (at, hour) => shared.add((at, hour)),
+        strings: () => _en,
+        notifications: NotificationService(notifications),
+        clock: () => now,
+      );
+    });
+
+    tearDown(() => checkIn.dispose());
+
+    test('no sign by 10:00: asked "Are you OK?"; 30 min later caregivers '
+        'are told; checking in resolves it', () async {
+      // Opened the app late the night before, not since.
+      now = DateTime(2030, 1, 10, 23);
+      checkIn.attachUser('elder-1');
+      await settle();
+      expect(checkIn.checkInHour, 10);
+      expect(shared.last, (null, 10));
+
+      now = DateTime(2030, 1, 11, 9, 59);
+      await checkIn.evaluateNow();
+      expect(notifications.safetyAlerts, isEmpty);
+
+      now = DateTime(2030, 1, 11, 10);
+      await checkIn.evaluateNow();
+      expect(notifications.safetyAlerts.single.title, _en.checkInPromptTitle);
+      expect(stored(SafetyEventType.noCheckIn), isEmpty);
+
+      now = DateTime(2030, 1, 11, 10, 31);
+      await checkIn.evaluateNow();
+      await checkIn.evaluateNow();
+      // Asked once, and one alert.
+      expect(notifications.safetyAlerts, hasLength(1));
+      final alert = stored(SafetyEventType.noCheckIn).single;
+      expect(alert.detail, '10:00');
+
+      now = DateTime(2030, 1, 11, 10, 40);
+      await checkIn.checkIn();
+      expect(checkIn.checkedInToday, isTrue);
+      expect(shared.last.$1, now);
+      expect(
+        stored(SafetyEventType.noCheckIn).single.eventStatus,
+        SafetyEventStatus.resolved,
+      );
+      expect(settings.lastCheckIn('elder-1'), now);
+    });
+
+    test('opening the app that morning counts; switched off, nothing '
+        'happens', () async {
+      now = DateTime(2030, 1, 11, 8);
+      checkIn.attachUser('elder-1');
+      now = DateTime(2030, 1, 11, 11);
+      await checkIn.evaluateNow();
+      expect(checkIn.seenToday, isTrue);
+      expect(checkIn.checkedInToday, isFalse);
+      expect(notifications.safetyAlerts, isEmpty);
+
+      await checkIn.setEnabled(false);
+      expect(shared.last.$2, isNull);
+      now = DateTime(2030, 1, 12, 12);
+      await checkIn.evaluateNow();
+      expect(notifications.safetyAlerts, isEmpty);
+      expect(stored(SafetyEventType.noCheckIn), isEmpty);
+    });
+
+    test('the check-in time can be changed', () async {
+      now = DateTime(2030, 1, 11, 4);
+      checkIn.attachUser('elder-1');
+      await checkIn.setCheckInHour(8);
+      expect(checkIn.checkInHour, 8);
+      expect(shared.last.$2, 8);
+      // 4 a.m. still belongs to the day before (a day starts at 5).
+      now = DateTime(2030, 1, 11, 8, 31);
+      await checkIn.evaluateNow();
+      expect(stored(SafetyEventType.noCheckIn).single.detail, '08:00');
+    });
+  });
+
+  group('Live location during an emergency', () {
+    test('shared at once and every 30 s until resolved; the Safe Zone '
+        'keeps its own sharing', () async {
+      final firestore = FakeFirebaseFirestore();
+      final live = LiveLocationRepository(
+        CloudDatabaseService(
+          FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore),
+        ),
+      );
+      final gps = FakeLocationExternal()..current = readingNear();
+      final contacts = ContactRepository(db);
+      await contacts.saveContact(buildContact(id: 'a', isPrimary: true));
+      final emergency = EmergencyViewModel(
+        safetyEventRepository: events,
+        contactRepository: contacts,
+        settingsRepository: SettingsRepository(db),
+        locationService: LocationService(gps),
+        motionSensorService: MotionSensorService(FakeMotionSensorsExternal()),
+        alarmService: AlarmService(
+          NotificationService(FakeLocalNotificationsExternal()),
+        ),
+        voiceAssistanceService: VoiceAssistanceService(
+          FakeTextToSpeechExternal(autoComplete: true),
+        ),
+        strings: () => _en,
+        liveLocations: live,
+      )..attachUser('elder-1');
+      Future<Map<String, dynamic>?> doc() async =>
+          (await firestore.doc('live_locations/elder-1').get()).data();
+
+      await emergency.triggerManualSos();
+      await settle();
+      expect(live.isSharingFor(LiveLocationReason.emergency), isTrue);
+      expect((await doc())!['isActive'], isTrue);
+      expect((await doc())!['latitude'], closeTo(readingNear().latitude, 1e-9));
+
+      // Moved: the next share has the new place.
+      gps.current = readingNear(metresNorth: 300);
+      await Future<void>.delayed(
+        EmergencyViewModel.liveInterval + const Duration(milliseconds: 200),
+      );
+      await settle();
+      expect(
+        (await doc())!['latitude'],
+        closeTo(readingNear(metresNorth: 300).latitude, 1e-9),
+      );
+
+      // The Safe Zone shares too; ending the SOS leaves its sharing on.
+      await live.share(
+        LiveLocation(
+          elderlyUserId: 'elder-1',
+          latitude: 3.2,
+          longitude: 101.7,
+          updatedAt: DateTime.now(),
+        ),
+      );
+      await emergency.resolve();
+      await settle();
+      expect(live.isSharingFor(LiveLocationReason.emergency), isFalse);
+      expect((await doc())!['isActive'], isTrue);
+
+      // Back inside the zone too: sharing ends.
+      await live.stop('elder-1', DateTime.now());
+      expect((await doc())!['isActive'], isFalse);
+      emergency.dispose();
+    }, timeout: const Timeout(Duration(minutes: 2)));
+  });
+}

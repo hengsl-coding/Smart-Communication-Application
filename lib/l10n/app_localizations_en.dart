@@ -2703,4 +2703,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scamAiReasonsTitle => 'What the AI noticed:';
+
+  @override
+  String caregiverAlertMedication(String name, String medicine) {
+    return '$name has not taken their medicine: $medicine';
+  }
+
+  @override
+  String caregiverAlertNoCheckIn(String name, String time) {
+    return '$name has not checked in today (by $time)';
+  }
+
+  @override
+  String get checkInTitle => 'Daily check-in';
+
+  @override
+  String checkInHint(String time) {
+    return 'Tap once a day, by $time, so your family knows you are well.';
+  }
+
+  @override
+  String get checkInButton => 'I\'m OK today';
+
+  @override
+  String checkInDone(String time) {
+    return 'You checked in today at $time. Thank you!';
+  }
+
+  @override
+  String get checkInPromptTitle => 'Good day! Are you OK?';
+
+  @override
+  String get checkInPromptBody =>
+      'Open PulseChat and tap \"I\'m OK today\" so your family knows you are well.';
+
+  @override
+  String get checkInSettingsTitle => 'Daily check-in';
+
+  @override
+  String get checkInSwitch => 'Daily \"I\'m OK\" check-in';
+
+  @override
+  String get checkInSwitchHint =>
+      'If you do not check in or open the app by the time below, the app asks if you are OK, then tells your caregivers.';
+
+  @override
+  String get checkInTimeLabel => 'Check in by';
+
+  @override
+  String checkInDoneAt(String time) {
+    return 'Checked in today at $time';
+  }
+
+  @override
+  String checkInNotYet(String time) {
+    return 'Not checked in yet today (by $time)';
+  }
+
+  @override
+  String checkInLate(String time) {
+    return 'Has not checked in today (was due by $time)';
+  }
+
+  @override
+  String get alertMapLegendHelpHere => 'Asked for help here';
+
+  @override
+  String get liveLocationSosEnded =>
+      'They said they are safe: sharing has stopped';
 }

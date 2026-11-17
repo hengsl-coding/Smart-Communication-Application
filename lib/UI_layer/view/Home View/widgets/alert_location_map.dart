@@ -48,7 +48,8 @@ class AlertLocationMap extends StatelessWidget {
     return LatLng(live.latitude, live.longitude);
   }
 
-  /// Sharing ended after this alert: they are back inside.
+  /// Sharing ended after this alert: back inside the zone, or the
+  /// emergency is over.
   bool get _backInside {
     final live = this.live;
     return live != null &&
@@ -96,7 +97,9 @@ class AlertLocationMap extends StatelessWidget {
             durationText(l10n, DateTime.now().difference(live!.updatedAt)),
           )
         : _backInside
-        ? l10n.liveLocationBackInside
+        ? (alert.hasZone
+              ? l10n.liveLocationBackInside
+              : l10n.liveLocationSosEnded)
         : null;
     final title = now != null
         ? l10n.alertMapNowTitle(alert.elderlyName)
@@ -293,9 +296,11 @@ class AlertLocationMap extends StatelessWidget {
                 _Legend(
                   icon: Icons.location_on_rounded,
                   colour: _positionColour,
-                  label: now != null || _backInside
+                  label: now == null && !_backInside
+                      ? alert.elderlyName
+                      : alert.hasZone
                       ? l10n.alertMapLegendLeftHere
-                      : alert.elderlyName,
+                      : l10n.alertMapLegendHelpHere,
                 ),
                 if (centre != null) ...[
                   _Legend(

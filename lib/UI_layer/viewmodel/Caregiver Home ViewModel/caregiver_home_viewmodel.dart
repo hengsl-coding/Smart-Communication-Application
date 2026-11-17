@@ -137,8 +137,9 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     final repository = _liveLocations;
     if (repository == null) return;
     final ids = {
+      // Shared after a Safe-Zone exit or during an SOS or fall.
       for (final l in linkedElderly)
-        if (l.safeZoneAlertEnabled) l.elderlyUserId,
+        if (l.safeZoneAlertEnabled || l.emergencyAlertEnabled) l.elderlyUserId,
     };
     for (final id in _liveWatch.keys.toList()) {
       if (!ids.contains(id)) {
@@ -149,13 +150,10 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     for (final id in ids) {
       _liveWatch.putIfAbsent(
         id,
-        () => repository.watch(id).listen(
-          (location) {
-            _live[id] = location;
-            notifyListeners();
-          },
-          onError: (Object e) => debugPrint('Live location: $e'),
-        ),
+        () => repository.watch(id).listen((location) {
+          _live[id] = location;
+          notifyListeners();
+        }, onError: (Object e) => debugPrint('Live location: $e')),
       );
     }
   }
@@ -187,7 +185,15 @@ class CaregiverHomeViewModel extends ChangeNotifier {
 
   /// Opens where [alert] happened in the phone's maps app; `false` if it
   /// has no location or no maps app could open it.
+  /// Opens where they are now when their live location is still shared
+  /// after [alert], otherwise where the alert happened.
   Future<bool> openLocation(AlertDelivery alert) async {
+    final live = _live[alert.elderlyUserId];
+    if (live != null &&
+        live.isActive &&
+        !live.updatedAt.isBefore(alert.triggeredAt)) {
+      return _mapService.openLocation(live.latitude, live.longitude);
+    }
     if (!alert.hasLocation) return false;
     return _mapService.openLocation(alert.latitude!, alert.longitude!);
   }
@@ -339,6 +345,14 @@ class CaregiverHomeViewModel extends ChangeNotifier {
         ),
         SafetyEventType.safeZoneExit => l10n.caregiverAlertSafeZone(
           alert.elderlyName,
+        ),
+        SafetyEventType.missedMedication => l10n.caregiverAlertMedication(
+          alert.elderlyName,
+          alert.detail ?? '',
+        ),
+        SafetyEventType.noCheckIn => l10n.caregiverAlertNoCheckIn(
+          alert.elderlyName,
+          alert.detail ?? '',
         ),
       };
 

@@ -4759,6 +4759,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What the AI noticed:'**
   String get scamAiReasonsTitle;
+
+  /// No description provided for @caregiverAlertMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has not taken their medicine: {medicine}'**
+  String caregiverAlertMedication(String name, String medicine);
+
+  /// No description provided for @caregiverAlertNoCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has not checked in today (by {time})'**
+  String caregiverAlertNoCheckIn(String name, String time);
+
+  /// No description provided for @checkInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily check-in'**
+  String get checkInTitle;
+
+  /// No description provided for @checkInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap once a day, by {time}, so your family knows you are well.'**
+  String checkInHint(String time);
+
+  /// No description provided for @checkInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m OK today'**
+  String get checkInButton;
+
+  /// No description provided for @checkInDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You checked in today at {time}. Thank you!'**
+  String checkInDone(String time);
+
+  /// No description provided for @checkInPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Good day! Are you OK?'**
+  String get checkInPromptTitle;
+
+  /// No description provided for @checkInPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open PulseChat and tap \"I\'m OK today\" so your family knows you are well.'**
+  String get checkInPromptBody;
+
+  /// No description provided for @checkInSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily check-in'**
+  String get checkInSettingsTitle;
+
+  /// No description provided for @checkInSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily \"I\'m OK\" check-in'**
+  String get checkInSwitch;
+
+  /// No description provided for @checkInSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you do not check in or open the app by the time below, the app asks if you are OK, then tells your caregivers.'**
+  String get checkInSwitchHint;
+
+  /// No description provided for @checkInTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in by'**
+  String get checkInTimeLabel;
+
+  /// No description provided for @checkInDoneAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in today at {time}'**
+  String checkInDoneAt(String time);
+
+  /// No description provided for @checkInNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked in yet today (by {time})'**
+  String checkInNotYet(String time);
+
+  /// No description provided for @checkInLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Has not checked in today (was due by {time})'**
+  String checkInLate(String time);
+
+  /// No description provided for @alertMapLegendHelpHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked for help here'**
+  String get alertMapLegendHelpHere;
+
+  /// No description provided for @liveLocationSosEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'They said they are safe: sharing has stopped'**
+  String get liveLocationSosEnded;
 }
 
 class _AppLocalizationsDelegate

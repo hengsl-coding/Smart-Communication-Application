@@ -2708,4 +2708,72 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get scamAiReasonsTitle => 'Apa yang AI perasan:';
+
+  @override
+  String caregiverAlertMedication(String name, String medicine) {
+    return '$name belum mengambil ubat: $medicine';
+  }
+
+  @override
+  String caregiverAlertNoCheckIn(String name, String time) {
+    return '$name belum melapor diri hari ini (sebelum $time)';
+  }
+
+  @override
+  String get checkInTitle => 'Lapor diri harian';
+
+  @override
+  String checkInHint(String time) {
+    return 'Ketik sekali sehari, sebelum $time, supaya keluarga tahu anda sihat.';
+  }
+
+  @override
+  String get checkInButton => 'Saya OK hari ini';
+
+  @override
+  String checkInDone(String time) {
+    return 'Anda telah melapor diri hari ini pada $time. Terima kasih!';
+  }
+
+  @override
+  String get checkInPromptTitle => 'Selamat sejahtera! Anda OK?';
+
+  @override
+  String get checkInPromptBody =>
+      'Buka PulseChat dan ketik \"Saya OK hari ini\" supaya keluarga tahu anda sihat.';
+
+  @override
+  String get checkInSettingsTitle => 'Lapor diri harian';
+
+  @override
+  String get checkInSwitch => 'Lapor diri harian \"Saya OK\"';
+
+  @override
+  String get checkInSwitchHint =>
+      'Jika anda tidak melapor diri atau membuka aplikasi sebelum masa di bawah, aplikasi bertanya sama ada anda OK, kemudian memberitahu penjaga anda.';
+
+  @override
+  String get checkInTimeLabel => 'Lapor diri sebelum';
+
+  @override
+  String checkInDoneAt(String time) {
+    return 'Telah melapor diri hari ini pada $time';
+  }
+
+  @override
+  String checkInNotYet(String time) {
+    return 'Belum melapor diri hari ini (sebelum $time)';
+  }
+
+  @override
+  String checkInLate(String time) {
+    return 'Belum melapor diri hari ini (sepatutnya sebelum $time)';
+  }
+
+  @override
+  String get alertMapLegendHelpHere => 'Meminta bantuan di sini';
+
+  @override
+  String get liveLocationSosEnded =>
+      'Mereka kata mereka selamat: perkongsian telah berhenti';
 }

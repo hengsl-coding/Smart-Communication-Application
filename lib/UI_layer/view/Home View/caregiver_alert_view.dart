@@ -55,6 +55,14 @@ class CaregiverAlertView extends StatelessWidget {
         AppTheme.orangeDark,
         Icons.wrong_location_rounded,
       ),
+      SafetyEventType.missedMedication => (
+        AppTheme.orangeDark,
+        Icons.medication_rounded,
+      ),
+      SafetyEventType.noCheckIn => (
+        AppTheme.orangeDark,
+        Icons.person_search_rounded,
+      ),
     };
     final headerColour = isOpen ? colour : AppTheme.safeGreen;
     final conversation = context
@@ -187,9 +195,8 @@ class CaregiverAlertView extends StatelessWidget {
                   AlertLocationMap(
                     alert: current,
                     onAttributionTap: home.openMapCopyright,
-                    live: current.eventType == SafetyEventType.safeZoneExit
-                        ? home.liveLocationOf(current.elderlyUserId)
-                        : null,
+                    // After a Safe-Zone exit, and during an SOS or fall.
+                    live: home.liveLocationOf(current.elderlyUserId),
                   ),
                 ],
                 const SizedBox(height: 16),

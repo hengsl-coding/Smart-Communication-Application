@@ -6,6 +6,8 @@ import '../../../Data_layer/repository/Reminder Repository/reminder.dart';
 import '../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../../../Data_layer/repository/Reminder Repository/reminder_occurrence.dart';
 import '../../../Data_layer/repository/Reminder Repository/reminder_schedule.dart';
+import '../../../Data_layer/repository/Safety Event Repository/safety_event.dart';
+import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
 import '../../../Data_layer/service/Live Update Service/live_update.dart';
 import '../../../Data_layer/service/Notification Service/notification.dart';
 import '../../../l10n/app_localizations.dart';
@@ -43,9 +45,21 @@ class ReminderViewModel extends ChangeNotifier {
     this._strings, {
     DateTime Function()? clock,
     this.liveUpdates,
+    this.safetyEvents,
   }) : _clock = clock ?? DateTime.now {
     _tapSubscription = _notificationService.taps.listen(_onNotificationTap);
   }
+
+  /// Missed medication alerts to linked caregivers; `null` without them.
+  final SafetyEventRepository? safetyEvents;
+
+  /// A medication reminder not marked Taken this long after it rang (or
+  /// after its snooze ended) alerts linked caregivers.
+  static const Duration missedMedicationAfter = Duration(minutes: 30);
+
+  /// Older reminders are not alerted any more (e.g. after the phone was
+  /// off all day).
+  static const Duration missedMedicationWindow = Duration(hours: 6);
 
   /// How long an unanswered reminder stays in "Due now".
   static const Duration dueWindow = Duration(hours: 12);
@@ -174,17 +188,20 @@ class ReminderViewModel extends ChangeNotifier {
           _resolveUnresolvedTap();
           notifyListeners();
           _syncLiveUpdate();
+          unawaited(_checkMissedMedication());
         });
     _occurrencesSubscription = _reminderRepository
         .watchOccurrences(elderlyUserId)
         .listen((occurrences) {
           _occurrences = {for (final o in occurrences) o.occurrenceId: o};
           notifyListeners();
+          unawaited(_checkMissedMedication());
         });
     // "Due now" and "next" depend on the clock.
     _minuteTicker = Timer.periodic(const Duration(minutes: 1), (_) {
       notifyListeners();
       _syncLiveUpdate();
+      unawaited(_checkMissedMedication());
     });
 
     final launchTap = _notificationService.takeLaunchTap();
@@ -204,13 +221,83 @@ class ReminderViewModel extends ChangeNotifier {
   }
 
   /// Marks the occurrence Taken (medication) or Completed (FR3.8, FR3.9).
-  Future<ReminderError?> markDone(ReminderSlot slot) => _guard(
-    () => _reminderRepository.recordDone(
-      slot.reminder,
-      slot.scheduledAt,
-      now: _clock(),
-    ),
-  );
+  Future<ReminderError?> markDone(ReminderSlot slot) async {
+    final error = await _guard(
+      () => _reminderRepository.recordDone(
+        slot.reminder,
+        slot.scheduledAt,
+        now: _clock(),
+      ),
+    );
+    // Taken after all: the caregivers' missed-medication alert is resolved.
+    final userId = _elderlyUserId;
+    final events = safetyEvents;
+    if (error == null && userId != null && events != null) {
+      final missed = events.eventWithKey(
+        _missedKey(userId, slot.reminder.reminderId, slot.scheduledAt),
+      );
+      if (missed != null && missed.eventStatus == SafetyEventStatus.recorded) {
+        await events.resolveEvent(missed.eventId, _clock());
+      }
+    }
+    return error;
+  }
+
+  static String _missedKey(
+    String userId,
+    String reminderId,
+    DateTime scheduledAt,
+  ) =>
+      '$userId-missedMedication-$reminderId-'
+      '${scheduledAt.millisecondsSinceEpoch}';
+
+  bool _checkingMissed = false;
+
+  /// Runs the minute's missed-medication check now (tests).
+  @visibleForTesting
+  Future<void> checkMissedMedicationNow() => _checkMissedMedication();
+
+  /// Alerts linked caregivers once for each medication not marked Taken
+  /// [missedMedicationAfter] after it rang or its snooze ended.
+  Future<void> _checkMissedMedication() async {
+    final userId = _elderlyUserId;
+    final events = safetyEvents;
+    if (userId == null || events == null || _checkingMissed) return;
+    _checkingMissed = true;
+    try {
+      final now = _clock();
+      for (final reminder in _reminders) {
+        if (!reminder.isActive ||
+            reminder.category != ReminderCategory.medication) {
+          continue;
+        }
+        final slot = latestSlotOf(reminder);
+        if (slot == null ||
+            slot.status == OccurrenceStatus.taken ||
+            slot.status == OccurrenceStatus.completed ||
+            now.difference(slot.scheduledAt) > missedMedicationWindow) {
+          continue;
+        }
+        final from = slot.occurrence?.snoozedUntil ?? slot.scheduledAt;
+        if (now.isBefore(from.add(missedMedicationAfter))) continue;
+        final key = _missedKey(userId, reminder.reminderId, slot.scheduledAt);
+        if (events.eventWithKey(key) != null) continue;
+        await events.recordEvent(
+          SafetyEvent(
+            eventId: '$userId-${now.microsecondsSinceEpoch}',
+            elderlyUserId: userId,
+            eventType: SafetyEventType.missedMedication,
+            triggerSource: 'medication_reminder',
+            triggeredAt: now,
+            idempotencyKey: key,
+            detail: reminder.title,
+          ),
+        );
+      }
+    } finally {
+      _checkingMissed = false;
+    }
+  }
 
   Future<ReminderError?> snooze(ReminderSlot slot) => _guard(
     () => _reminderRepository.snooze(

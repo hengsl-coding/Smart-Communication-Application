@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import '../../../app_theme.dart';
+import '../../../l10n/l10n_extensions.dart';
+import '../../viewmodel/Check In ViewModel/check_in_viewmodel.dart';
+
+/// The daily check-in on the elderly home screen: a big "I'm OK today"
+/// button until they have checked in, then a short "Checked in at 9:12".
+/// Hidden when the check-in is switched off in Settings.
+class CheckInCard extends StatelessWidget {
+  const CheckInCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final checkIn = context.watch<CheckInViewModel>();
+    if (checkIn.userId == null || !checkIn.isEnabled) {
+      return const SizedBox.shrink();
+    }
+    final last = checkIn.lastCheckIn;
+    if (checkIn.checkedInToday && last != null) {
+      final time = DateFormat.jm(Localizations.localeOf(context).languageCode)
+          .format(last);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Semantics(
+          container: true,
+          liveRegion: true,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppTheme.safeSurface,
+              borderRadius: BorderRadius.circular(AppTheme.radius),
+              border: Border.all(color: AppTheme.safeGreen),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppTheme.safeGreen,
+                  size: 32,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    l10n.checkInDone(time),
+                    style: const TextStyle(
+                      color: AppTheme.navy,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    final hour = '${checkIn.checkInHour.toString().padLeft(2, '0')}:00';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card(
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(color: AppTheme.safeGreen, width: 2),
+          borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.waving_hand_rounded,
+                    color: AppTheme.safeGreen,
+                    size: 30,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.checkInTitle,
+                        style: const TextStyle(
+                          fontFamily: AppTheme.displayFont,
+                          color: AppTheme.navy,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.checkInHint(hour),
+                style: const TextStyle(color: AppTheme.navy, fontSize: 17),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppTheme.safeGreen,
+                  minimumSize: const Size.fromHeight(64),
+                  textStyle: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                onPressed: checkIn.checkIn,
+                icon: const Icon(Icons.thumb_up_alt_rounded, size: 30),
+                label: Text(l10n.checkInButton),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

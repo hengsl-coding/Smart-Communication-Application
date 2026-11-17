@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../Check In View/check_in_card.dart';
 import '../../../app_theme.dart';
 import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
 import '../../../l10n/app_localizations.dart';
@@ -290,6 +291,8 @@ class _ChatsTab extends StatelessWidget {
               for (final slot in due) DueReminderCard(slot: slot),
               // Caregivers waiting for approval to link (UC-04 A10).
               const LinkRequestsSection(),
+              // "I'm OK today" until checked in.
+              const CheckInCard(),
               // Safety at a glance: Safe Zone, fall detection and scam
               // check side by side, each opening its own screen.
               IntrinsicHeight(

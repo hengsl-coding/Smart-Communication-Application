@@ -141,9 +141,12 @@ service cloud.firestore {
     // written only by its elderly user; read by them and by an accepted
     // caregiver who receives their Safe-Zone alerts.
     match /live_locations/{uid} {
+      // Shared after a Safe-Zone exit or during an emergency, so read by a
+      // caregiver who receives either kind of alert.
       allow read: if isUser(uid)
         || (isAcceptedCaregiverOf(uid)
-            && get(linkPath(uid + '_' + request.auth.uid)).data.get('safeZoneAlertEnabled', true) == true);
+            && (get(linkPath(uid + '_' + request.auth.uid)).data.get('safeZoneAlertEnabled', true) == true
+                || get(linkPath(uid + '_' + request.auth.uid)).data.get('emergencyAlertEnabled', true) == true));
       allow create, update: if isUser(uid) && request.resource.data.elderlyUserId == uid;
       allow delete: if isUser(uid);
     }

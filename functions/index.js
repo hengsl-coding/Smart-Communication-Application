@@ -31,6 +31,10 @@ const TITLES = {
   manualEmergency: (name) => `${name} needs help (SOS)`,
   fallEmergency: (name) => `Possible fall: ${name}`,
   safeZoneExit: (name) => `${name} has left the Safe Zone`,
+  missedMedication: (name, detail) =>
+    `${name} has not taken their medicine${detail ? ` (${detail})` : ""}`,
+  noCheckIn: (name, detail) =>
+    `${name} has not checked in today${detail ? ` (by ${detail})` : ""}`,
 };
 
 exports.submitSafetyAlert = onDocumentCreated(
@@ -60,7 +64,8 @@ exports.submitSafetyAlert = onDocumentCreated(
     const tokens = devices.docs.map((d) => d.data().fcmToken).filter(Boolean);
     if (tokens.length === 0) return fail("noActiveDevice");
 
-    const title = (TITLES[delivery.eventType] || TITLES.manualEmergency)(delivery.elderlyName);
+    const title = (TITLES[delivery.eventType] || TITLES.manualEmergency)(
+        delivery.elderlyName, delivery.detail);
     const response = await admin.messaging().sendEachForMulticast({
       tokens,
       notification: {

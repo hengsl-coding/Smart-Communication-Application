@@ -776,5 +776,22 @@
   "scamAiNotice": "Disemak dengan AI Google Gemini: mesej yang anda semak dihantar kepada Google untuk tujuan ini.",
   "scamCheckedByAi": "Disemak oleh AI Gemini",
   "scamCheckedOnPhone": "Disemak pada telefon ini",
-  "scamAiReasonsTitle": "Apa yang AI perasan:"
+  "scamAiReasonsTitle": "Apa yang AI perasan:",
+  "caregiverAlertMedication": "{name} belum mengambil ubat: {medicine}",
+  "caregiverAlertNoCheckIn": "{name} belum melapor diri hari ini (sebelum {time})",
+  "checkInTitle": "Lapor diri harian",
+  "checkInHint": "Ketik sekali sehari, sebelum {time}, supaya keluarga tahu anda sihat.",
+  "checkInButton": "Saya OK hari ini",
+  "checkInDone": "Anda telah melapor diri hari ini pada {time}. Terima kasih!",
+  "checkInPromptTitle": "Selamat sejahtera! Anda OK?",
+  "checkInPromptBody": "Buka PulseChat dan ketik \"Saya OK hari ini\" supaya keluarga tahu anda sihat.",
+  "checkInSettingsTitle": "Lapor diri harian",
+  "checkInSwitch": "Lapor diri harian \"Saya OK\"",
+  "checkInSwitchHint": "Jika anda tidak melapor diri atau membuka aplikasi sebelum masa di bawah, aplikasi bertanya sama ada anda OK, kemudian memberitahu penjaga anda.",
+  "checkInTimeLabel": "Lapor diri sebelum",
+  "checkInDoneAt": "Telah melapor diri hari ini pada {time}",
+  "checkInNotYet": "Belum melapor diri hari ini (sebelum {time})",
+  "checkInLate": "Belum melapor diri hari ini (sepatutnya sebelum {time})",
+  "alertMapLegendHelpHere": "Meminta bantuan di sini",
+  "liveLocationSosEnded": "Mereka kata mereka selamat: perkongsian telah berhenti"
 }

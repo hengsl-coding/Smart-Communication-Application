@@ -85,6 +85,9 @@ class NotificationService {
   /// above the ids reminders use in practice.
   static const int possibleFallAlertId = 99990;
 
+  /// "Are you OK?" when the daily check-in time has passed.
+  static const int checkInPromptId = 99985;
+
   /// The automatic scam watch's warning about a chat message.
   static const int scamWatchAlertId = 99980;
 

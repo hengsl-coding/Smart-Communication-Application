@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../Shared Widgets/phone_number_field.dart';
+import '../../viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import '../../viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
 import '../../viewmodel/form_validators.dart';
 import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
@@ -193,6 +194,8 @@ class _SettingsViewState extends State<SettingsView> {
                 const WakeWordSwitch(),
               ],
             ),
+            heading(l10n.checkInSettingsTitle, Icons.waving_hand_rounded),
+            const GroupCard(children: [_CheckInSettings()]),
             heading(l10n.scamSettingsTitle, Icons.gpp_maybe_rounded),
             GroupCard(
               children: [
@@ -534,6 +537,47 @@ class WakeWordSwitch extends StatelessWidget {
               }
             }
           : null,
+    );
+  }
+}
+
+/// Daily check-in: on or off, and the time to check in by.
+class _CheckInSettings extends StatelessWidget {
+  const _CheckInSettings();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final checkIn = context.watch<CheckInViewModel>();
+    return Column(
+      children: [
+        SwitchListTile(
+          title: Text(l10n.checkInSwitch),
+          subtitle: Text(l10n.checkInSwitchHint),
+          value: checkIn.isEnabled,
+          onChanged: checkIn.setEnabled,
+        ),
+        if (checkIn.isEnabled)
+          ListTile(
+            title: Text(l10n.checkInTimeLabel),
+            trailing: DropdownButton<int>(
+              value: checkIn.checkInHour,
+              onChanged: (hour) {
+                if (hour != null) checkIn.setCheckInHour(hour);
+              },
+              items: [
+                for (final hour in CheckInViewModel.hours)
+                  DropdownMenuItem(
+                    value: hour,
+                    child: Text(
+                      '${hour.toString().padLeft(2, '0')}:00',
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

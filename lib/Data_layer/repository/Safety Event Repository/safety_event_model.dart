@@ -1,9 +1,22 @@
-enum SafetyEventType { manualEmergency, fallEmergency, safeZoneExit }
+enum SafetyEventType {
+  manualEmergency,
+  fallEmergency,
+  safeZoneExit,
+
+  /// A medication reminder not marked Taken in time ([SafetyEvent.detail]:
+  /// the reminder's title).
+  missedMedication,
+
+  /// No daily check-in by the chosen time ([SafetyEvent.detail]: that
+  /// time, e.g. "10:00").
+  noCheckIn,
+}
 
 enum SafetyEventStatus { recorded, resolved }
 
 /// `SafetyEvent` entity (Chapter 4, Table 4.2.2.1): a manual emergency,
-/// possible-fall emergency or confirmed Safe-Zone exit. Location fields are
+/// possible-fall emergency, confirmed Safe-Zone exit, missed medication or
+/// missed daily check-in. Location fields are
 /// optional so a missing location never blocks the event (constraint C5).
 class SafetyEvent {
   const SafetyEvent({
@@ -22,6 +35,7 @@ class SafetyEvent {
     this.zoneRadiusMetres,
     this.eventStatus = SafetyEventStatus.recorded,
     this.resolvedAt,
+    this.detail,
   });
 
   final String eventId;
@@ -48,6 +62,9 @@ class SafetyEvent {
   final String idempotencyKey;
   final DateTime? resolvedAt;
 
+  /// What the alert is about, shown to caregivers (see [SafetyEventType]).
+  final String? detail;
+
   bool get hasLocation => latitude != null && longitude != null;
 
   SafetyEvent copyWith({
@@ -69,6 +86,7 @@ class SafetyEvent {
     eventStatus: eventStatus ?? this.eventStatus,
     idempotencyKey: idempotencyKey,
     resolvedAt: resolvedAt ?? this.resolvedAt,
+    detail: detail,
   );
 
   Map<String, dynamic> toMap() => {
@@ -89,6 +107,7 @@ class SafetyEvent {
     'eventStatus': eventStatus.name,
     'idempotencyKey': idempotencyKey,
     'resolvedAt': resolvedAt?.toIso8601String(),
+    'detail': ?detail,
   };
 
   factory SafetyEvent.fromMap(Map<String, dynamic> map) => SafetyEvent(
@@ -109,5 +128,6 @@ class SafetyEvent {
     resolvedAt: map['resolvedAt'] == null
         ? null
         : DateTime.parse(map['resolvedAt'] as String),
+    detail: map['detail'] as String?,
   );
 }

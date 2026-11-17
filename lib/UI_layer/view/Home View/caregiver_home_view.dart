@@ -295,6 +295,14 @@ class _AlertCard extends StatelessWidget {
         AppTheme.reminders,
         Icons.wrong_location_rounded,
       ),
+      SafetyEventType.missedMedication => (
+        AppTheme.reminders,
+        Icons.medication_rounded,
+      ),
+      SafetyEventType.noCheckIn => (
+        AppTheme.reminders,
+        Icons.person_search_rounded,
+      ),
     };
 
     return Card(

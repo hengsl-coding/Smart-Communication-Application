@@ -388,11 +388,14 @@ test("live location: only accepted caregivers with Safe-Zone alerts on", async (
   await assertSucceeds(setDoc(doc(db(ELDER), live), data));
   await assertSucceeds(getDoc(doc(db(CARER), live)));
   await assertFails(getDoc(doc(db(STRANGER), live)));
-  // Safe-Zone alerts switched off for this caregiver: no live location.
+  // Shared after a Safe-Zone exit or during an SOS: readable with either
+  // kind of alert on, not with both off.
   await assertSucceeds(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {safeZoneAlertEnabled: false}));
+  await assertSucceeds(getDoc(doc(db(CARER), live)));
+  await assertSucceeds(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {emergencyAlertEnabled: false}));
   await assertFails(getDoc(doc(db(CARER), live)));
   // A removed link loses access.
-  await assertSucceeds(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {safeZoneAlertEnabled: true}));
+  await assertSucceeds(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {safeZoneAlertEnabled: true, emergencyAlertEnabled: true}));
   await assertSucceeds(updateDoc(doc(db(ELDER), `caregiver_links/${LINK}`), {status: "revoked"}));
   await assertFails(getDoc(doc(db(CARER), live)));
 });

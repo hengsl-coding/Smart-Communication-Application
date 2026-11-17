@@ -1,9 +1,9 @@
 import '../../service/Cloud Database Service/cloud_database.dart';
 
 /// Where an elderly user is now, shared only while they are outside their
-/// Safe Zone after an exit alert (the `live_locations/{elderlyUserId}`
-/// document). [isActive] turns false when they are back inside or stop
-/// monitoring, so caregivers see the sharing has ended.
+/// Safe Zone after an exit alert, or during an SOS or fall emergency (the
+/// `live_locations/{elderlyUserId}` document). [isActive] turns false when
+/// that is over, so caregivers see the sharing has ended.
 class LiveLocation {
   const LiveLocation({
     required this.elderlyUserId,
@@ -40,31 +40,56 @@ class LiveLocation {
   };
 }
 
-/// Live location while outside the Safe Zone. The elderly user's phone
-/// writes it; an accepted caregiver who receives their Safe-Zone alerts can
-/// read it (security rules).
+/// Why the live location is being shared.
+enum LiveLocationReason { safeZone, emergency }
+
+/// Live location while outside the Safe Zone or during an emergency. The
+/// elderly user's phone writes it; an accepted caregiver who receives their
+/// Safe-Zone or emergency alerts can read it (security rules).
+///
+/// Both can share at once (an SOS while outside the zone): sharing stops
+/// only when neither needs it any more.
 class LiveLocationRepository {
   LiveLocationRepository(this.cloudDatabaseService);
 
   final CloudDatabaseService cloudDatabaseService;
 
+  /// Who is sharing on this phone now.
+  final Set<LiveLocationReason> _sharingFor = {};
+
+  bool isSharingFor(LiveLocationReason reason) => _sharingFor.contains(reason);
+
   static const String collection = 'live_locations';
 
   static String _path(String elderlyUserId) => '$collection/$elderlyUserId';
 
-  Future<void> share(LiveLocation location) => cloudDatabaseService.setDocument(
-    _path(location.elderlyUserId),
-    location.toMap(),
-  );
+  Future<void> share(
+    LiveLocation location, {
+    LiveLocationReason reason = LiveLocationReason.safeZone,
+  }) {
+    _sharingFor.add(reason);
+    return cloudDatabaseService.setDocument(
+      _path(location.elderlyUserId),
+      location.toMap(),
+    );
+  }
 
   /// Sharing ended (back inside, or monitoring off): the last position
   /// stays, marked inactive.
-  Future<void> stop(String elderlyUserId, DateTime at) =>
-      cloudDatabaseService.setDocument(_path(elderlyUserId), {
-        'elderlyUserId': elderlyUserId,
-        'isActive': false,
-        'updatedAt': at.toIso8601String(),
-      }, merge: true);
+  Future<void> stop(
+    String elderlyUserId,
+    DateTime at, {
+    LiveLocationReason reason = LiveLocationReason.safeZone,
+  }) async {
+    _sharingFor.remove(reason);
+    // Still needed by the other reason: keep sharing.
+    if (_sharingFor.isNotEmpty) return;
+    await cloudDatabaseService.setDocument(_path(elderlyUserId), {
+      'elderlyUserId': elderlyUserId,
+      'isActive': false,
+      'updatedAt': at.toIso8601String(),
+    }, merge: true);
+  }
 
   Stream<LiveLocation?> watch(String elderlyUserId) => cloudDatabaseService
       .watchDocument(_path(elderlyUserId))

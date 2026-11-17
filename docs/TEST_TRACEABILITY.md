@@ -272,6 +272,24 @@ so.
 | Without Gemini the rules decide alone | *without Gemini the rules decide alone* | — |
 | The AI result is stored with the check | *the AI result is stored with the check* | — |
 
+## Missed medication, daily check-in, live location during an emergency
+
+All three reach caregivers as safety events (`missedMedication`,
+`noCheckIn`, and the SOS / fall itself), so they use the same delivery,
+push notification (`submitSafetyAlert`, with titles for the new types),
+acknowledgement and resolution as an SOS. The event's `detail` (the
+medicine, the check-in time) is copied to each delivery.
+
+| Behaviour | Automated (`safety_followups_test`) |
+|---|---|
+| A medication not marked Taken 30 min after it rang alerts caregivers once (detail: its title); Taken later resolves the alert | *not Taken 30 minutes after it rang: caregivers are told once; Taken later resolves it* |
+| A snooze moves the deadline; daily tasks and reminders older than 6 h are not alerted | *a snooze moves the deadline; other reminders and old ones are not alerted* |
+| No check-in or app use by 10:00: "Are you OK?" notification once; 30 min later one caregiver alert (detail "10:00"); checking in resolves it and is shared with caregivers | *no sign by 10:00: asked "Are you OK?"; 30 min later caregivers are told; checking in resolves it* |
+| Opening the app that morning counts; switched off, nothing happens | *opening the app that morning counts; switched off, nothing happens* |
+| The check-in time can be changed; a day starts at 5 a.m. | *the check-in time can be changed* |
+| During an SOS the location is shared at once and every 30 s, stops when resolved, and does not stop the Safe Zone's own sharing | *shared at once and every 30 s until resolved; the Safe Zone keeps its own sharing* |
+| A caregiver with Safe-Zone or emergency alerts on can read the live location; with both off, not | `firestore-tests`: *live_locations* |
+
 ## Notifications (the Live Island was removed)
 
 The in-app Dynamic Island style pill was removed: it could not appear
