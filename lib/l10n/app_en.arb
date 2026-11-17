@@ -1894,5 +1894,20 @@
         "type": "String"
       }
     }
-  }
+  },
+  "healthTitle": "My health readings",
+  "healthSettingsHint": "Blood pressure, blood sugar, heart rate and weight",
+  "healthIntro": "Write down your readings here. Your doctor and, if you share your well-being, your family can see how they change.",
+  "healthBloodPressure": "Blood pressure",
+  "healthBloodSugar": "Blood sugar",
+  "healthHeartRate": "Heart rate",
+  "healthWeight": "Weight",
+  "healthAddButton": "Add",
+  "healthNone": "No readings yet",
+  "healthSystolic": "Top number (systolic)",
+  "healthDiastolic": "Bottom number (diastolic)",
+  "healthSaved": "Reading saved.",
+  "healthFlagLow": "Lower than usual. Rest and measure again; call your doctor if you feel unwell.",
+  "healthFlagHigh": "Higher than usual. Rest and measure again; tell your doctor.",
+  "healthFlagUrgent": "Very high or very low. If you feel unwell, call your doctor or 999 now."
 }

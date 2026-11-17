@@ -866,5 +866,20 @@
   "checkAskSent": "Telah bertanya kepada {name}. Jawapan akan dipaparkan di sini.",
   "checkWaiting": "Ditanya pada {time}, menunggu jawapan",
   "checkAnsweredOk": "{name} kata mereka OK ({time})",
-  "checkAnsweredHelp": "{name} kata mereka perlukan bantuan: SOS telah dihantar"
+  "checkAnsweredHelp": "{name} kata mereka perlukan bantuan: SOS telah dihantar",
+  "healthTitle": "Bacaan kesihatan saya",
+  "healthSettingsHint": "Tekanan darah, gula darah, kadar jantung dan berat badan",
+  "healthIntro": "Catat bacaan anda di sini. Doktor dan, jika anda berkongsi kesejahteraan, keluarga anda boleh melihat perubahannya.",
+  "healthBloodPressure": "Tekanan darah",
+  "healthBloodSugar": "Gula darah",
+  "healthHeartRate": "Kadar jantung",
+  "healthWeight": "Berat badan",
+  "healthAddButton": "Tambah",
+  "healthNone": "Belum ada bacaan",
+  "healthSystolic": "Nombor atas (sistolik)",
+  "healthDiastolic": "Nombor bawah (diastolik)",
+  "healthSaved": "Bacaan disimpan.",
+  "healthFlagLow": "Lebih rendah daripada biasa. Berehat dan ukur semula; hubungi doktor jika rasa tidak sihat.",
+  "healthFlagHigh": "Lebih tinggi daripada biasa. Berehat dan ukur semula; beritahu doktor.",
+  "healthFlagUrgent": "Terlalu tinggi atau terlalu rendah. Jika rasa tidak sihat, hubungi doktor atau 999 sekarang."
 }

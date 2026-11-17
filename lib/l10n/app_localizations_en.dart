@@ -3044,4 +3044,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String checkAnsweredHelp(String name) {
     return '$name said they need help: an SOS has been sent';
   }
+
+  @override
+  String get healthTitle => 'My health readings';
+
+  @override
+  String get healthSettingsHint =>
+      'Blood pressure, blood sugar, heart rate and weight';
+
+  @override
+  String get healthIntro =>
+      'Write down your readings here. Your doctor and, if you share your well-being, your family can see how they change.';
+
+  @override
+  String get healthBloodPressure => 'Blood pressure';
+
+  @override
+  String get healthBloodSugar => 'Blood sugar';
+
+  @override
+  String get healthHeartRate => 'Heart rate';
+
+  @override
+  String get healthWeight => 'Weight';
+
+  @override
+  String get healthAddButton => 'Add';
+
+  @override
+  String get healthNone => 'No readings yet';
+
+  @override
+  String get healthSystolic => 'Top number (systolic)';
+
+  @override
+  String get healthDiastolic => 'Bottom number (diastolic)';
+
+  @override
+  String get healthSaved => 'Reading saved.';
+
+  @override
+  String get healthFlagLow =>
+      'Lower than usual. Rest and measure again; call your doctor if you feel unwell.';
+
+  @override
+  String get healthFlagHigh =>
+      'Higher than usual. Rest and measure again; tell your doctor.';
+
+  @override
+  String get healthFlagUrgent =>
+      'Very high or very low. If you feel unwell, call your doctor or 999 now.';
 }

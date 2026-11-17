@@ -1,3 +1,4 @@
+import '../Health Repository/health_reading.dart';
 import '../Chatbot Repository/chatbot_record.dart';
 import '../Reminder Repository/reminder_model.dart';
 import '../Reminder Repository/reminder_occurrence.dart';
@@ -74,6 +75,7 @@ class WellbeingSummary {
     this.reminders = const [],
     this.lastCheckInAt,
     this.checkInHour,
+    this.healthReadings = const [],
   });
 
   /// How far back the summary looks.
@@ -95,6 +97,7 @@ class WellbeingSummary {
     DateTime? lastActiveAt,
     DateTime? lastCheckInAt,
     int? checkInHour,
+    List<HealthReading> healthReadings = const [],
     required List<ChatbotRecord> chatbotRecords,
     required List<Reminder> reminders,
     required List<ReminderOccurrence> occurrences,
@@ -152,6 +155,7 @@ class WellbeingSummary {
       lastActiveAt: lastActiveAt,
       lastCheckInAt: lastCheckInAt,
       checkInHour: checkInHour,
+      healthReadings: healthReadings,
       moods: moods.take(_maxMoods).toList(),
       reminders: entries.take(_maxReminders).toList(),
     );
@@ -164,6 +168,10 @@ class WellbeingSummary {
         lastActiveAt: DateTime.tryParse(map['lastActiveAt'] as String? ?? ''),
         lastCheckInAt: DateTime.tryParse(map['lastCheckInAt'] as String? ?? ''),
         checkInHour: (map['checkInHour'] as num?)?.toInt(),
+        healthReadings: [
+          for (final h in (map['healthReadings'] as List? ?? const []))
+            HealthReading.fromMap(Map<String, dynamic>.from(h as Map)),
+        ],
         moods: [
           for (final m in (map['moods'] as List? ?? const []))
             MoodEntry.fromMap(Map<String, dynamic>.from(m as Map)),
@@ -182,6 +190,9 @@ class WellbeingSummary {
   /// which they check in (`null` when the check-in is off).
   final DateTime? lastCheckInAt;
   final int? checkInHour;
+
+  /// Health readings of the last two weeks, newest first.
+  final List<HealthReading> healthReadings;
 
   /// Newest first.
   final List<MoodEntry> moods;
@@ -219,6 +230,7 @@ class WellbeingSummary {
     'lastActiveAt': lastActiveAt?.toIso8601String(),
     'lastCheckInAt': lastCheckInAt?.toIso8601String(),
     'checkInHour': checkInHour,
+    'healthReadings': [for (final h in healthReadings) h.toMap()],
     'moods': [for (final m in moods) m.toMap()],
     'reminders': [for (final r in reminders) r.toMap()],
   };

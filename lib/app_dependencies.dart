@@ -92,6 +92,7 @@ import 'UI_layer/viewmodel/Voice Command ViewModel/voice_command_viewmodel.dart'
 import 'UI_layer/viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import 'UI_layer/viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import 'UI_layer/viewmodel/Check Request ViewModel/check_request_viewmodel.dart';
+import 'UI_layer/viewmodel/Health ViewModel/health_viewmodel.dart';
 import 'UI_layer/viewmodel/Medical Card ViewModel/medical_card_viewmodel.dart';
 import 'UI_layer/viewmodel/Medicine Stock ViewModel/medicine_stock_viewmodel.dart';
 import 'UI_layer/viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
@@ -434,6 +435,10 @@ class AppDependencies {
           if (r.isActive && r.isMedication) r.title,
       ],
     );
+    healthViewModel = HealthViewModel(
+      HealthRepository(localDatabaseService),
+      share: wellbeingSharingViewModel.updateHealth,
+    );
     checkRequestViewModel = CheckRequestViewModel(
       cloudDatabaseService == null
           ? null
@@ -556,6 +561,9 @@ class AppDependencies {
 
   /// "Are you OK?" from caregivers, answered by the elderly user.
   late final CheckRequestViewModel checkRequestViewModel;
+
+  /// The elderly user's health readings.
+  late final HealthViewModel healthViewModel;
 
   /// The elderly user's emergency medical card.
   late final MedicalCardViewModel medicalCardViewModel;
@@ -697,6 +705,7 @@ class AppDependencies {
     reminderViewModel.attachUser(elderlyUserId);
     wellbeingSharingViewModel.attachUser(elderlyUserId);
     checkInViewModel.attachUser(elderlyUserId);
+    healthViewModel.attachUser(elderlyUserId);
     checkRequestViewModel.attachUser(
       user?.userId,
       isElderly: user?.isElderly ?? false,

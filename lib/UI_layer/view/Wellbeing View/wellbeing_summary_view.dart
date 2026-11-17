@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../Health View/health_view.dart';
 import '../../../app_theme.dart';
 import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
 import '../../../Data_layer/repository/Chatbot Repository/chatbot_engine.dart';
@@ -9,6 +10,7 @@ import '../../../Data_layer/repository/Safety Event Repository/safety_event_mode
 import '../../../Data_layer/repository/Wellbeing Repository/wellbeing_summary.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
+import '../../viewmodel/Health ViewModel/health_viewmodel.dart';
 import '../../viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
 import '../Home View/caregiver_home_view.dart' show CallElderlyButton;
 import '../Smart Reminder View/reminder_text.dart';
@@ -100,6 +102,10 @@ class WellbeingSummaryView extends StatelessWidget {
             _MoodSection(summary: summary, name: name),
             const SizedBox(height: 16),
             _RemindersSection(summary: summary),
+            if (summary.healthReadings.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _HealthSection(summary: summary),
+            ],
             const SizedBox(height: 16),
             _SafetySection(home: home, link: current, now: now),
             const SizedBox(height: 12),
@@ -487,4 +493,58 @@ class _Count extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The latest health reading of each kind from the last two weeks, with
+/// its warning colour.
+class _HealthSection extends StatelessWidget {
+  const _HealthSection({required this.summary});
+
+  final WellbeingSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
+    return _Section(
+      icon: Icons.monitor_heart_rounded,
+      title: l10n.healthTitle,
+      children: [
+        for (final type in HealthType.values)
+          if (summary.healthReadings.where((r) => r.type == type).firstOrNull
+              case final latest?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Icon(
+                    healthIcon(type),
+                    color: healthFlagLook(l10n, latest.flag).$1,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      [
+                        '${healthTypeLabel(l10n, type)}: '
+                            '${latest.display} ${healthUnit(type)}',
+                        DateFormat.MMMd(locale)
+                            .add_jm()
+                            .format(latest.measuredAt),
+                        ?healthFlagLook(l10n, latest.flag).$2,
+                      ].join(' · '),
+                      style: TextStyle(
+                        color: latest.flag == HealthFlag.normal
+                            ? AppTheme.navy
+                            : healthFlagLook(l10n, latest.flag).$1,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+      ],
+    );
+  }
 }

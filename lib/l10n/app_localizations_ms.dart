@@ -3050,4 +3050,54 @@ class AppLocalizationsMs extends AppLocalizations {
   String checkAnsweredHelp(String name) {
     return '$name kata mereka perlukan bantuan: SOS telah dihantar';
   }
+
+  @override
+  String get healthTitle => 'Bacaan kesihatan saya';
+
+  @override
+  String get healthSettingsHint =>
+      'Tekanan darah, gula darah, kadar jantung dan berat badan';
+
+  @override
+  String get healthIntro =>
+      'Catat bacaan anda di sini. Doktor dan, jika anda berkongsi kesejahteraan, keluarga anda boleh melihat perubahannya.';
+
+  @override
+  String get healthBloodPressure => 'Tekanan darah';
+
+  @override
+  String get healthBloodSugar => 'Gula darah';
+
+  @override
+  String get healthHeartRate => 'Kadar jantung';
+
+  @override
+  String get healthWeight => 'Berat badan';
+
+  @override
+  String get healthAddButton => 'Tambah';
+
+  @override
+  String get healthNone => 'Belum ada bacaan';
+
+  @override
+  String get healthSystolic => 'Nombor atas (sistolik)';
+
+  @override
+  String get healthDiastolic => 'Nombor bawah (diastolik)';
+
+  @override
+  String get healthSaved => 'Bacaan disimpan.';
+
+  @override
+  String get healthFlagLow =>
+      'Lebih rendah daripada biasa. Berehat dan ukur semula; hubungi doktor jika rasa tidak sihat.';
+
+  @override
+  String get healthFlagHigh =>
+      'Lebih tinggi daripada biasa. Berehat dan ukur semula; beritahu doktor.';
+
+  @override
+  String get healthFlagUrgent =>
+      'Terlalu tinggi atau terlalu rendah. Jika rasa tidak sihat, hubungi doktor atau 999 sekarang.';
 }

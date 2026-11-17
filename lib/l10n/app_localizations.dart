@@ -5299,6 +5299,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} said they need help: an SOS has been sent'**
   String checkAnsweredHelp(String name);
+
+  /// No description provided for @healthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My health readings'**
+  String get healthTitle;
+
+  /// No description provided for @healthSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure, blood sugar, heart rate and weight'**
+  String get healthSettingsHint;
+
+  /// No description provided for @healthIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Write down your readings here. Your doctor and, if you share your well-being, your family can see how they change.'**
+  String get healthIntro;
+
+  /// No description provided for @healthBloodPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure'**
+  String get healthBloodPressure;
+
+  /// No description provided for @healthBloodSugar.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood sugar'**
+  String get healthBloodSugar;
+
+  /// No description provided for @healthHeartRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate'**
+  String get healthHeartRate;
+
+  /// No description provided for @healthWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get healthWeight;
+
+  /// No description provided for @healthAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get healthAddButton;
+
+  /// No description provided for @healthNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No readings yet'**
+  String get healthNone;
+
+  /// No description provided for @healthSystolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Top number (systolic)'**
+  String get healthSystolic;
+
+  /// No description provided for @healthDiastolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom number (diastolic)'**
+  String get healthDiastolic;
+
+  /// No description provided for @healthSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading saved.'**
+  String get healthSaved;
+
+  /// No description provided for @healthFlagLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower than usual. Rest and measure again; call your doctor if you feel unwell.'**
+  String get healthFlagLow;
+
+  /// No description provided for @healthFlagHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher than usual. Rest and measure again; tell your doctor.'**
+  String get healthFlagHigh;
+
+  /// No description provided for @healthFlagUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Very high or very low. If you feel unwell, call your doctor or 999 now.'**
+  String get healthFlagUrgent;
 }
 
 class _AppLocalizationsDelegate

@@ -19,6 +19,8 @@ import 'package:smart_communication_app/Data_layer/service/Voice Assistance Serv
 import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Health ViewModel/health_viewmodel.dart';
+import 'package:smart_communication_app/Data_layer/repository/Wellbeing Repository/wellbeing_summary.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Medical Card ViewModel/medical_card_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Medicine Stock ViewModel/medicine_stock_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
@@ -333,6 +335,83 @@ void main() {
       expect(stock.isLow(pill), isFalse);
       await stock.setStock(pill, left: 4, perDose: 2);
       expect(stored(SafetyEventType.medicineRunningLow), hasLength(2));
+    });
+  });
+
+  group('Health readings', () {
+    HealthReading reading(HealthType type, double value, [double? value2]) =>
+        HealthReading(
+          readingId: 'r',
+          userId: 'elder-1',
+          type: type,
+          value: value,
+          value2: value2,
+          measuredAt: DateTime(2030),
+        );
+
+    test('usual ranges give normal, low, high or urgent', () {
+      expect(
+        reading(HealthType.bloodPressure, 120, 80).flag,
+        HealthFlag.normal,
+      );
+      expect(reading(HealthType.bloodPressure, 145, 85).flag, HealthFlag.high);
+      expect(reading(HealthType.bloodPressure, 130, 92).flag, HealthFlag.high);
+      expect(
+        reading(HealthType.bloodPressure, 185, 100).flag,
+        HealthFlag.urgent,
+      );
+      expect(reading(HealthType.bloodPressure, 85, 55).flag, HealthFlag.low);
+      expect(reading(HealthType.bloodSugar, 6.2).flag, HealthFlag.normal);
+      expect(reading(HealthType.bloodSugar, 3.5).flag, HealthFlag.low);
+      expect(reading(HealthType.bloodSugar, 12).flag, HealthFlag.high);
+      expect(reading(HealthType.bloodSugar, 22).flag, HealthFlag.urgent);
+      expect(reading(HealthType.heartRate, 72).flag, HealthFlag.normal);
+      expect(reading(HealthType.heartRate, 45).flag, HealthFlag.low);
+      expect(reading(HealthType.heartRate, 135).flag, HealthFlag.urgent);
+      expect(reading(HealthType.weight, 58.5).flag, HealthFlag.normal);
+      expect(reading(HealthType.bloodPressure, 130, 85).display, '130/85');
+      expect(reading(HealthType.bloodSugar, 6).display, '6');
+      expect(reading(HealthType.weight, 58.5).display, '58.5');
+    });
+
+    test('saved on the phone, newest first, and the last two weeks are '
+        'shared with caregivers', () async {
+      now = DateTime(2030, 1, 1, 8);
+      var shared = <HealthReading>[];
+      final health = HealthViewModel(
+        HealthRepository(db),
+        share: (recent) => shared = recent,
+        clock: () => now,
+      )..attachUser('elder-1');
+      await health.add(HealthType.bloodPressure, 150, value2: 95);
+      now = DateTime(2030, 1, 20, 8);
+      await health.add(HealthType.bloodPressure, 128, value2: 82);
+      await health.add(HealthType.weight, 60);
+      expect(health.latest(HealthType.bloodPressure)!.display, '128/82');
+      expect(
+        [for (final r in health.trend(HealthType.bloodPressure)) r.display],
+        ['150/95', '128/82'],
+      );
+      // The reading of 1 January is more than two weeks old.
+      expect(shared.map((r) => r.display), ['60', '128/82']);
+
+      // Kept on the phone.
+      final again = HealthViewModel(HealthRepository(db), share: (_) {})
+        ..attachUser('elder-1');
+      expect(again.readings, hasLength(3));
+      await again.delete(again.readings.first);
+      expect(again.readings, hasLength(2));
+
+      // In the caregiver's summary.
+      final summary = WellbeingSummary.fromMap(
+        WellbeingSummary(
+          elderlyUserId: 'elder-1',
+          updatedAt: now,
+          healthReadings: shared,
+        ).toMap(),
+      );
+      expect(summary.healthReadings.last.flag, HealthFlag.normal);
+      expect(summary.healthReadings.first.type, HealthType.weight);
     });
   });
 
