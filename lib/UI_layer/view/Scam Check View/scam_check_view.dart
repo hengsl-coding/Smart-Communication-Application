@@ -106,6 +106,29 @@ class _ScamCheckViewState extends State<ScamCheckView> {
             ),
             const SizedBox(height: 4),
             Text(l10n.scamChatSectionHint, style: textTheme.bodyLarge),
+            if (scam.aiAvailable) ...[
+              const SizedBox(height: 6),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 20,
+                    color: AppTheme.mutedText,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l10n.scamAiNotice,
+                      style: const TextStyle(
+                        color: AppTheme.mutedText,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 8),
             if (scam.conversations.isEmpty)
               Text(l10n.scamNoChats, style: textTheme.bodyLarge)
@@ -215,7 +238,12 @@ class _ResultCard extends StatelessWidget {
     final contact = scam.suggestedContact;
     final trustedName = analysis?.trustedSenderName;
 
-    final score = analysis?.riskPercent ?? record.riskScore;
+    final score =
+        analysis?.riskPercent ??
+        record.riskPercent ??
+        (record.riskScore * 100 / ScamDetector.fullScale).round().clamp(0, 100);
+    final byAi = analysis?.checkedByAi ?? record.checkedByAi;
+    final aiReasons = analysis?.aiReasons ?? record.aiReasons;
     return Card(
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
@@ -291,6 +319,29 @@ class _ResultCard extends StatelessWidget {
                         backgroundColor: Colors.white.withValues(alpha: 0.3),
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Icon(
+                        byAi
+                            ? Icons.auto_awesome_rounded
+                            : Icons.phone_android_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          byAi ? l10n.scamCheckedByAi : l10n.scamCheckedOnPhone,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -388,6 +439,29 @@ class _ResultCard extends StatelessWidget {
                     l10n.scamTrustedSender(trustedName),
                     style: textTheme.bodyLarge,
                   ),
+                ],
+                if (aiReasons.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(l10n.scamAiReasonsTitle, style: textTheme.titleMedium),
+                  for (final reason in aiReasons)
+                    Container(
+                      margin: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.auto_awesome_rounded, color: color),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(reason, style: textTheme.bodyLarge),
+                          ),
+                        ],
+                      ),
+                    ),
                 ],
                 if (record.indicators.isNotEmpty) ...[
                   const SizedBox(height: 12),

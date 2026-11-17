@@ -2695,4 +2695,17 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get scamWebFailed => 'Tidak dapat membuka laman web.';
+
+  @override
+  String get scamAiNotice =>
+      'Disemak dengan AI Google Gemini: mesej yang anda semak dihantar kepada Google untuk tujuan ini.';
+
+  @override
+  String get scamCheckedByAi => 'Disemak oleh AI Gemini';
+
+  @override
+  String get scamCheckedOnPhone => 'Disemak pada telefon ini';
+
+  @override
+  String get scamAiReasonsTitle => 'Apa yang AI perasan:';
 }

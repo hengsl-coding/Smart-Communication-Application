@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 
+import '../../service/AI Scam Service/ai_scam.dart';
 import '../../service/Local Database Service/local_database.dart';
 import 'scam_detector.dart';
 
@@ -36,6 +37,9 @@ class ScamDetectionRecord {
     this.scamType,
     this.flaggedMessages = const [],
     this.linkId,
+    this.riskPercent,
+    this.aiReasons = const [],
+    this.checkedByAi = false,
   });
 
   factory ScamDetectionRecord.fromMap(Map<String, dynamic> map) =>
@@ -74,6 +78,11 @@ class ScamDetectionRecord {
             m as String,
         ],
         linkId: map['linkId'] as String?,
+        riskPercent: (map['riskPercent'] as num?)?.toInt(),
+        aiReasons: [
+          for (final r in (map['aiReasons'] as List? ?? const [])) r as String,
+        ],
+        checkedByAi: map['checkedByAi'] as bool? ?? false,
       );
 
   final String detectionId;
@@ -100,6 +109,13 @@ class ScamDetectionRecord {
   /// Chats: the conversation that was checked.
   final String? linkId;
 
+  /// The scam chance shown (0 - 100).
+  final int? riskPercent;
+
+  /// Gemini's reasons, when Gemini checked it.
+  final List<String> aiReasons;
+  final bool checkedByAi;
+
   Map<String, dynamic> toMap() => {
     'detectionId': detectionId,
     'userId': userId,
@@ -116,22 +132,86 @@ class ScamDetectionRecord {
     'scamType': scamType?.code,
     'flaggedMessages': flaggedMessages,
     'linkId': linkId,
+    'riskPercent': riskPercent,
+    'aiReasons': aiReasons,
+    'checkedByAi': checkedByAi,
   };
 }
 
 /// Scam Inbox, Calling and Messaging Detection (Heng Siang Lun, UC-04):
-/// analyses content with [ScamDetector] and stores the result. Records stay
-/// on the phone and sync to `users/{uid}/scam_detection_records`.
+/// analyses content with [ScamDetector] (on the phone) and, when it is set
+/// up, Gemini ([withAi]); stores the result. Records stay on the phone and
+/// sync to `users/{uid}/scam_detection_records`.
 class ScamDetectionRepository {
   ScamDetectionRepository(
     this.localDatabaseService, {
     ScamDetector? detector,
+    this.ai,
     this._uuid = const Uuid(),
     this._clock = DateTime.now,
   }) : detector = detector ?? ScamDetector();
 
   final LocalDatabaseService localDatabaseService;
   final ScamDetector detector;
+
+  /// Gemini scam checking; `null` or unavailable means rules only.
+  final AiScamService? ai;
+
+  bool get aiAvailable => ai?.isAvailable ?? false;
+
+  /// [rules] improved with Gemini's verdict on [messages] (oldest first):
+  /// its chance, level, scam kind, reasons and flagged messages. The rules
+  /// still decide two things: a request for an OTP or password is never
+  /// Low, and without an answer from Gemini (no key, offline, busy) the
+  /// rules' result is kept as it is.
+  Future<ScamAnalysis> withAi(
+    ScamAnalysis rules, {
+    required List<String> messages,
+    String? sender,
+    required String languageCode,
+  }) async {
+    final service = ai;
+    if (service == null || !service.isAvailable) return rules;
+    final verdict = await service.check(
+      messages: messages,
+      sender: sender,
+      languageCode: languageCode,
+    );
+    if (verdict == null) return rules;
+    var level =
+        ScamRiskLevel.values
+            .where((l) => l.name.toUpperCase() == verdict.riskLevel)
+            .firstOrNull ??
+        ScamRiskLevel.low;
+    var probability = verdict.probability;
+    if (level == ScamRiskLevel.low &&
+        rules.indicators.contains(ScamIndicator.sensitiveDetails)) {
+      level = ScamRiskLevel.medium;
+      if (probability < 30) probability = 30;
+    }
+    final kind = ScamType.values
+        .where((t) => t.code == verdict.scamType)
+        .firstOrNull;
+    final texts = messages.where((m) => m.trim().isNotEmpty).toList();
+    final flagged = [
+      for (final n in verdict.flaggedMessages)
+        if (n >= 1 && n <= texts.length) texts[n - 1].trim(),
+    ];
+    return rules.withAi(
+      riskLevel: level,
+      probability: probability,
+      scamType: level == ScamRiskLevel.low ? null : kind ?? rules.scamType,
+      reasons: verdict.reasons,
+      flaggedMessages: level == ScamRiskLevel.low
+          ? const []
+          : flagged.isEmpty
+          ? rules.flaggedMessages
+          : flagged.length <= 3
+          ? flagged
+          : flagged.sublist(flagged.length - 3),
+    );
+  }
+
   final Uuid _uuid;
   final DateTime Function() _clock;
 
@@ -167,6 +247,9 @@ class ScamDetectionRepository {
       scamType: analysis.scamType,
       flaggedMessages: analysis.flaggedMessages,
       linkId: linkId,
+      riskPercent: analysis.riskPercent,
+      aiReasons: analysis.aiReasons,
+      checkedByAi: analysis.checkedByAi,
     );
     final all = localDatabaseService.getCollection(collection);
     final mine = all.where((r) => r['userId'] == userId).toList();

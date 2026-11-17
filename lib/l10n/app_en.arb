@@ -1582,5 +1582,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "scamAiNotice": "Checked with Google Gemini AI: the messages you check are sent to Google for this.",
+  "scamCheckedByAi": "Checked by Gemini AI",
+  "scamCheckedOnPhone": "Checked on this phone",
+  "scamAiReasonsTitle": "What the AI noticed:"
 }

@@ -110,6 +110,8 @@ class ScamAnalysis {
     this.scamType,
     this.flaggedMessages = const [],
     this.numbersToCheck = const [],
+    this.aiProbability,
+    this.aiReasons = const [],
   });
 
   final ScamSourceType sourceType;
@@ -133,10 +135,42 @@ class ScamAnalysis {
   /// on the police's Semak Mule list of numbers reported in scams.
   final List<String> numbersToCheck;
 
+  /// Gemini's scam chance (0 - 100) when it checked these messages.
+  final int? aiProbability;
+
+  /// Gemini's reasons, in the user's language.
+  final List<String> aiReasons;
+
+  /// Whether Gemini checked it (otherwise only the on-device rules).
+  bool get checkedByAi => aiProbability != null;
+
+  /// This analysis with Gemini's verdict applied.
+  ScamAnalysis withAi({
+    required ScamRiskLevel riskLevel,
+    required int probability,
+    required ScamType? scamType,
+    required List<String> reasons,
+    required List<String> flaggedMessages,
+  }) => ScamAnalysis(
+    sourceType: sourceType,
+    indicators: indicators,
+    matchedWords: matchedWords,
+    riskScore: riskScore,
+    riskLevel: riskLevel,
+    senderIsTrusted: senderIsTrusted,
+    trustedSenderName: trustedSenderName,
+    scamType: scamType,
+    flaggedMessages: flaggedMessages,
+    numbersToCheck: numbersToCheck,
+    aiProbability: probability,
+    aiReasons: reasons,
+  );
+
   /// The strongest sign, stored as `matchedCategory`.
   /// The risk score on a 0 – 100 scale for display (a score of
   /// [ScamDetector.fullScale] or more shows as 100).
   int get riskPercent =>
+      aiProbability ??
       (riskScore * 100 / ScamDetector.fullScale).round().clamp(0, 100);
 
   ScamIndicator? get mainIndicator => indicators.isEmpty

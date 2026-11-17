@@ -70,6 +70,11 @@ agreement, commits labelled `[Heng]`)
       (scam chance %, the kind of scam, the messages behind it, Semak Mule
       look-up of account numbers) and an automatic scam watch that checks
       every new chat message for 1 hour, 1 day, 7 days or always
+- [x] Gemini AI scam checking — chats are checked by Google Gemini
+      (`gemini-flash-latest`, then `gemini-flash-lite-latest` when busy) for
+      the scam chance, kind, reasons and flagged messages; the on-device
+      rules keep an OTP request from ever showing as Low and take over when
+      Gemini cannot be reached (no key, offline, busy)
 - [x] Modern, elderly-friendly UI design (see [UI design](#ui-design))
 - [x] Reminder countdown — a notification counting down to the next
       reminder from 15 minutes before, also when the app is closed

@@ -255,6 +255,23 @@ investment, job, love, prize and "family emergency".
 | Check a chat by hand; with the scam watch on (1 hour), a new scam message gives a notification "Possible scam from …", is listed on the page and opens with its account number for Semak Mule; once turned off, no more warnings | `messaging_test`: *check a chat; the scam watch warns about a new scam message* |
 | The scam page shows Check a chat and Automatic scam watch (no message box); a received message opened with "Check for scam" is checked straight away | `scam_detection_test`: *home tile → chats and the watch; a message → high risk* |
 
+### Gemini AI
+
+`External_services/Gemini/gemini.dart` calls the Gemini API with a JSON
+response schema; `AiScamService` writes the prompt (Malaysian scam kinds,
+plain reasons in English or Malay); `ScamDetectionRepository.withAi`
+combines it with the rules. Checked chats are sent to Google; the page says
+so.
+
+| Behaviour | Automated | Live |
+|---|---|---|
+| A busy model is skipped for the next one | `ai_scam_test`: *a busy model is skipped for the next one* | First model answered "high demand" during development |
+| No key, offline or an unexpected answer: no AI verdict | *no key, offline or nonsense: a GeminiException* | — |
+| Gemini decides the chance, level, kind, reasons (in the app's language) and flagged messages | *Gemini decides the chance, level, kind, reasons and messages* | Love-scam chat: 98 %, High, Love, message 4 flagged; Malay family chat: 1 %, Low, reasons in Malay (6-15 s) |
+| An OTP request is never Low, whatever Gemini says | *an OTP request is never Low, whatever Gemini says* | — |
+| Without Gemini the rules decide alone | *without Gemini the rules decide alone* | — |
+| The AI result is stored with the check | *the AI result is stored with the check* | — |
+
 ## Notifications (the Live Island was removed)
 
 The in-app Dynamic Island style pill was removed: it could not appear

@@ -1,0 +1,125 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+
+import 'gemini_config.dart';
+
+/// Gemini could not give an answer (no key, offline, busy, or an answer
+/// that was not the JSON asked for).
+class GeminiException implements Exception {
+  const GeminiException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'GeminiException($message)';
+}
+
+/// Gateway to the Gemini API (Google AI Studio, REST): one prompt in, one
+/// JSON object out, shaped by a response schema.
+///
+/// Models are tried in order: when one is busy (Google answers "high
+/// demand" now and then) or fails, the next one is asked, and each with
+/// every key in [GeminiConfig.apiKeys]. The `-latest` names always point
+/// at Google's newest stable model of that size.
+class GeminiExternal {
+  GeminiExternal({
+    http.Client? client,
+    List<String>? apiKeys,
+    this.models = const ['gemini-flash-latest', 'gemini-flash-lite-latest'],
+    this.timeout = const Duration(seconds: 15),
+  }) : _client = client ?? http.Client(),
+       _apiKeys = apiKeys ?? GeminiConfig.apiKeys;
+
+  final http.Client _client;
+  final List<String> _apiKeys;
+  final List<String> models;
+
+  /// Longest wait for one model's answer.
+  final Duration timeout;
+
+  static const String _endpoint =
+      'https://generativelanguage.googleapis.com/v1beta/models';
+
+  bool get isConfigured => _apiKeys.isNotEmpty;
+
+  /// Asks Gemini [prompt] with the [system] instruction and returns the
+  /// answer, which follows [schema] (an OpenAPI-style object schema).
+  /// Throws [GeminiException] when no model could answer.
+  Future<Map<String, dynamic>> generateJson({
+    required String system,
+    required String prompt,
+    required Map<String, Object?> schema,
+  }) async {
+    if (!isConfigured) throw const GeminiException('No API key');
+    final body = jsonEncode({
+      'systemInstruction': {
+        'parts': [
+          {'text': system},
+        ],
+      },
+      'contents': [
+        {
+          'role': 'user',
+          'parts': [
+            {'text': prompt},
+          ],
+        },
+      ],
+      'generationConfig': {
+        // The same messages should give the same answer.
+        'temperature': 0,
+        'responseMimeType': 'application/json',
+        'responseSchema': schema,
+      },
+    });
+    Object? lastError;
+    for (final model in models) {
+      for (final key in _apiKeys) {
+        try {
+          final response = await _client
+              .post(
+                Uri.parse('$_endpoint/$model:generateContent'),
+                headers: {
+                  'content-type': 'application/json',
+                  'x-goog-api-key': key,
+                },
+                body: body,
+              )
+              .timeout(timeout);
+          if (response.statusCode != 200) {
+            lastError = 'HTTP ${response.statusCode} from $model';
+            continue;
+          }
+          return _answer(utf8.decode(response.bodyBytes));
+        } on TimeoutException {
+          lastError = 'Timed out: $model';
+        } on GeminiException catch (e) {
+          lastError = e.message;
+        } on Exception catch (e) {
+          // Offline, DNS and similar: another model will not help.
+          throw GeminiException('$e');
+        }
+      }
+    }
+    debugPrint('Gemini unavailable: $lastError');
+    throw GeminiException('$lastError');
+  }
+
+  static Map<String, dynamic> _answer(String raw) {
+    try {
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      final text =
+          ((((json['candidates'] as List).first as Map)['content']
+                      as Map)['parts']
+                  as List)
+              .map((p) => (p as Map)['text'] as String? ?? '')
+              .join();
+      return jsonDecode(text) as Map<String, dynamic>;
+    } catch (_) {
+      throw const GeminiException('Unexpected answer');
+    }
+  }
+}

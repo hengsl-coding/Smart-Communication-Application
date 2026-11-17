@@ -160,12 +160,13 @@ class ScamCheckViewModel extends ChangeNotifier {
         .where((c) => c.link.linkId == message.linkId)
         .firstOrNull;
     if (conversation == null) return;
-    final ScamAnalysis analysis;
+    ScamAnalysis analysis;
     try {
       analysis = _analyseConversation(conversation, userId);
     } on InsufficientContentException {
       return;
     }
+    analysis = await _withAi(analysis, conversation: conversation);
     // Only when this new message is one of those that raised the risk, and
     // once per message.
     if (analysis.riskLevel == ScamRiskLevel.low ||
@@ -213,6 +214,29 @@ class ScamCheckViewModel extends ChangeNotifier {
   Future<ScamDetectionRecord?> checkConversation(Conversation conversation) =>
       _check(content: '', conversation: conversation);
 
+  /// Whether Gemini checks messages (an API key is set up); otherwise the
+  /// on-device rules alone.
+  bool get aiAvailable => _repository.aiAvailable;
+
+  /// The on-device result [rules] improved by Gemini, for a chat or for a
+  /// single message ([content]).
+  Future<ScamAnalysis> _withAi(
+    ScamAnalysis rules, {
+    Conversation? conversation,
+    String content = '',
+    String? sender,
+  }) => _repository.withAi(
+    rules,
+    messages: conversation == null
+        ? [content]
+        : [
+            for (final m in _messaging.receivedIn(conversation.link.linkId))
+              m.messageText,
+          ],
+    sender: conversation?.otherName ?? sender,
+    languageCode: _strings().localeName,
+  );
+
   ScamAnalysis _analyseConversation(Conversation conversation, String userId) =>
       _repository.detector.analyseConversation(
         lines: [
@@ -231,7 +255,6 @@ class ScamCheckViewModel extends ChangeNotifier {
   ScamAnalysis? get analysis => _analysis;
   ScamDetectionRecord? get result => _record;
   ScamCheckProblem? get problem => _problem;
-
 
   /// The primary trusted contact, offered after a High risk when the
   /// profile allows it (FR04_14).
@@ -437,7 +460,7 @@ class ScamCheckViewModel extends ChangeNotifier {
     if (userId == null || _isBusy) return null;
     _start();
 
-    final ScamAnalysis analysis;
+    ScamAnalysis analysis;
     try {
       analysis = conversation != null
           ? _analyseConversation(conversation, userId)
@@ -454,6 +477,13 @@ class ScamCheckViewModel extends ChangeNotifier {
       debugPrint('Scam analysis failed: $e');
       return _fail(ScamCheckProblem.unavailable);
     }
+    // A moment more for Gemini's verdict (the rules' result if it fails).
+    analysis = await _withAi(
+      analysis,
+      conversation: conversation,
+      content: content,
+      sender: sender,
+    );
 
     final warning = warningFor(analysis.riskLevel);
     final checked = conversation != null

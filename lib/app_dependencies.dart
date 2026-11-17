@@ -26,6 +26,7 @@ import 'External_services/Ringtone/rt.dart';
 import 'External_services/WebRTC/webrtc.dart';
 import 'External_services/Text To Speech/tts.dart';
 
+import 'Data_layer/service/AI Scam Service/ai_scam.dart';
 import 'Data_layer/service/Live Update Service/live_update.dart';
 import 'Data_layer/service/Local Database Service/local_database.dart';
 import 'Data_layer/service/Local Auth Service/local_auth.dart';
@@ -42,6 +43,7 @@ import 'UI_layer/viewmodel/Assistant ViewModel/assistant_viewmodel.dart';
 import 'UI_layer/viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
 import 'Data_layer/service/Wake Word Service/wake_word.dart';
 import 'External_services/Wake Word/ww.dart';
+import 'External_services/Gemini/gemini.dart';
 import 'External_services/Live Updates/live_updates.dart';
 import 'Data_layer/service/Picker Service/picker.dart';
 import 'Data_layer/service/Voice Message Service/voice_message.dart';
@@ -133,6 +135,7 @@ class AppDependencies {
     RingtoneExternal? ringtoneExternal,
     WakeWordExternal? wakeWordExternal,
     LiveUpdatesExternal? liveUpdatesExternal,
+    GeminiExternal? geminiExternal,
     this.firebaseExternal,
     Duration wellbeingPublishDelay = const Duration(seconds: 3),
   }) {
@@ -354,6 +357,7 @@ class AppDependencies {
       repository: ScamDetectionRepository(
         localDatabaseService,
         detector: ScamDetector(preprocessing: textPreprocessingService),
+        ai: AiScamService(geminiExternal ?? GeminiExternal()),
       ),
       contacts: contactListViewModel,
       voiceCommands: voiceCommandViewModel,

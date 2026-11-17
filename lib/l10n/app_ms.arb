@@ -772,5 +772,9 @@
   "scamSemakMuleTitle": "Semak nombor ini di Semak Mule (senarai polis nombor yang digunakan dalam penipuan):",
   "scamSemakMuleButton": "Salin {number} dan buka Semak Mule",
   "scamSemakMuleCopied": "Nombor disalin. Tampal dalam kotak carian Semak Mule.",
-  "scamWebFailed": "Tidak dapat membuka laman web."
+  "scamWebFailed": "Tidak dapat membuka laman web.",
+  "scamAiNotice": "Disemak dengan AI Google Gemini: mesej yang anda semak dihantar kepada Google untuk tujuan ini.",
+  "scamCheckedByAi": "Disemak oleh AI Gemini",
+  "scamCheckedOnPhone": "Disemak pada telefon ini",
+  "scamAiReasonsTitle": "Apa yang AI perasan:"
 }

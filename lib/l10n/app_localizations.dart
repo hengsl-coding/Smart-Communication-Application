@@ -4735,6 +4735,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the web page.'**
   String get scamWebFailed;
+
+  /// No description provided for @scamAiNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked with Google Gemini AI: the messages you check are sent to Google for this.'**
+  String get scamAiNotice;
+
+  /// No description provided for @scamCheckedByAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked by Gemini AI'**
+  String get scamCheckedByAi;
+
+  /// No description provided for @scamCheckedOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked on this phone'**
+  String get scamCheckedOnPhone;
+
+  /// No description provided for @scamAiReasonsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the AI noticed:'**
+  String get scamAiReasonsTitle;
 }
 
 class _AppLocalizationsDelegate
