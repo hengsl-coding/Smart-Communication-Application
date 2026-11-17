@@ -1,0 +1,9 @@
+# Copy to android/key.properties (never commit it) to sign release builds
+# with your own key. Create the key once with (Android Studio's JDK):
+#   keytool -genkey -v -keystore %USERPROFILE%\pulsechat-release.jks ^
+#     -keyalg RSA -keysize 2048 -validity 10000 -alias pulsechat
+# Keep the .jks file and its passwords safe: updates must use the same key.
+storeFile=C:/Users/<you>/pulsechat-release.jks
+storePassword=<the keystore password you chose>
+keyAlias=pulsechat
+keyPassword=<the key password you chose>

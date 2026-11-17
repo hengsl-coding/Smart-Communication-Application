@@ -2,9 +2,10 @@
 //
 //   flutter test tool/generate_icons_test.dart
 //
-// The icon is drawn in code (a white speech bubble with a heart on the
-// app's indigo-to-blue gradient: communication and care), so every size is
-// sharp and the design can be changed in one place.
+// The icon is drawn in code (a white speech bubble with a heart and a
+// heartbeat line on the app's indigo-to-blue gradient: PulseChat,
+// communication and care), so every size is sharp and the design can be
+// changed in one place.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -65,6 +66,21 @@ Path _heartPath(Offset centre, double size) {
     ..close();
 }
 
+/// A heartbeat (pulse) line across a heart centred at [centre], [size]
+/// wide.
+Path _pulsePath(Offset centre, double size) {
+  final h = size;
+  final c = centre.translate(0, -h * 0.02);
+  return Path()
+    ..moveTo(c.dx - h * 0.40, c.dy)
+    ..lineTo(c.dx - h * 0.16, c.dy)
+    ..lineTo(c.dx - h * 0.07, c.dy - h * 0.24)
+    ..lineTo(c.dx + h * 0.04, c.dy + h * 0.24)
+    ..lineTo(c.dx + h * 0.12, c.dy - h * 0.08)
+    ..lineTo(c.dx + h * 0.17, c.dy)
+    ..lineTo(c.dx + h * 0.40, c.dy);
+}
+
 /// Bubble and heart inside a square of [extent], using the middle
 /// [fraction] of it.
 void _paintMark(
@@ -77,19 +93,34 @@ void _paintMark(
   final size = extent * fraction;
   final offset = Offset((extent - size) / 2, (extent - size * 0.98) / 2);
   final bubblePath = _bubble(size, offset);
-  final heartPath = _heartPath(
-    Offset(offset.dx + size / 2, offset.dy + size * 0.38),
-    size * 0.42,
-  );
+  final heartCentre = Offset(offset.dx + size / 2, offset.dy + size * 0.38);
+  final heartPath = _heartPath(heartCentre, size * 0.42);
+  final pulse = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = size * 0.042
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
   if (heart == null) {
     // Silhouette: the heart is cut out of the bubble.
     canvas.drawPath(
       Path.combine(PathOperation.difference, bubblePath, heartPath),
       Paint()..color = bubble,
     );
+    // The pulse inside the cut-out heart, in the bubble's colour.
+    canvas.save();
+    canvas.clipPath(heartPath);
+    canvas.drawPath(
+      _pulsePath(heartCentre, size * 0.42),
+      pulse..color = bubble,
+    );
+    canvas.restore();
   } else {
     canvas.drawPath(bubblePath, Paint()..color = bubble);
     canvas.drawPath(heartPath, Paint()..color = heart);
+    canvas.drawPath(
+      _pulsePath(heartCentre, size * 0.42),
+      pulse..color = bubble,
+    );
   }
 }
 
