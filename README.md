@@ -109,6 +109,30 @@ agreement, commits labelled `[Heng]`)
       the scam chance, kind, reasons and flagged messages; the on-device
       rules keep an OTP request from ever showing as Low and take over when
       Gemini cannot be reached (no key, offline, busy)
+- [x] Privacy (Malaysia's PDPA) — a privacy notice agreed to when
+      registering (existing accounts agree once), and "Delete my account and
+      data", which removes the account, its cloud records and caregiver
+      links after the password is entered
+- [x] Phone checks — caregivers are alerted when the phone's battery is
+      low (15 %, once until charged) and, if switched on, when the phone has
+      not moved for 6 waking hours
+- [x] Backup caregivers — alerted only if nobody acknowledges an SOS or
+      fall within 3 minutes (or straight away when every caregiver is a
+      backup)
+- [x] Other safe places — up to five more places (a daughter's home, the
+      clinic) that count as inside the Safe Zone; an exit is alerted only
+      after leaving them all
+- [x] Morning briefing — the first time the app is opened each morning,
+      the day's medicines, appointments, tasks and low medicines are read
+      aloud; also shown on a home card and in Settings
+- [x] "Time to leave" — an appointment can remind the user to leave 15 to
+      90 minutes before it
+- [x] First-run tour — five large-text steps for a new elderly account,
+      each readable aloud; again from Settings
+- [x] PulseChat icon (speech bubble, heart and heartbeat line) and release
+      signing from `android/key.properties`
+- [x] Usability test kit — tasks, SUS questionnaire and results sheet in
+      [docs/USABILITY_TEST_KIT.md](docs/USABILITY_TEST_KIT.md)
 - [x] Modern, elderly-friendly UI design (see [UI design](#ui-design))
 - [x] Reminder countdown — a notification counting down to the next
       reminder from 15 minutes before, also when the app is closed
@@ -432,7 +456,17 @@ flutter build apk --release --split-per-abi
 ```
 
 `--split-per-abi` makes one smaller APK per CPU type; most phones use
-`app-arm64-v8a-release.apk`. `android/app/proguard-rules.pro` lets the
+`app-arm64-v8a-release.apk`. Add `--dart-define-from-file=secrets.json` for
+Gemini scam checking.
+
+Release signing: copy `android/key.properties.example` to
+`android/key.properties` and fill in your own keystore (the file and any
+`.jks` stay out of git). Without it, release builds are signed with the
+debug key, which is fine for a demo but cannot be published. Keep the
+keystore safe: every update must be signed with the same key.
+
+The launcher and notification icons are drawn by
+`tool/generate_icons_test.dart` (`flutter test tool/generate_icons_test.dart`). `android/app/proguard-rules.pro` lets the
 release shrinker leave out ML Kit's non-Latin text recognisers, which the
 app does not use. The release build connects to the live Firebase project.
 

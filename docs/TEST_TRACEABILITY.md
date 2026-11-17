@@ -314,6 +314,23 @@ medicine, the check-in time) is copied to each delivery.
 | Safe Zone watching times: no alert outside the hours or on other days; past midnight works | `safe_zone_viewmodel_test`: *outside the watching times, leaving raises no alert*; *a schedule can run past midnight* |
 | The whole suite passes (291 tests), also in CI on every push | `.github/workflows/ci.yml` |
 
+## Privacy, phone checks, backup caregivers, other safe places, briefing, time to leave, tour
+
+| Behaviour | Automated |
+|---|---|
+| Registering needs the privacy tick box; consent is recorded; an existing account agrees once | `privacy_test`; Flow: *new elderly user…* |
+| "Delete my account and data" needs the password and removes the account, its cloud records and links | `privacy_test`; `cloud_test`: account deletion; `firestore-tests`: *account deletion: only the elderly user deletes their safety alerts* |
+| Low battery: told once until charged again; caregivers alerted; can be switched off | `safety_followups_test`: *low battery: told once until charged again…* |
+| No movement: off by default; 6 still waking hours alert; moving resolves it; nights ignored | *no movement: off by default…* |
+| Backup caregiver: alerted only when nobody answers in time, or when every caregiver is a backup; never twice | `cloud_test`: *a backup caregiver is alerted only when nobody answers in time…* |
+| Only the elderly user marks a caregiver as backup | `firestore-tests`: *backup caregiver: only the elderly user decides who is a backup* |
+| Other safe places count as inside; a drifting fix near one does not count; an exit needs leaving them all | `safe_zone_monitor_test`: *other safe places count as inside…*; *other safe places are stored with the zone* |
+| A place is added where the user is (not from an unclear fix) and can be removed | `safe_zone_viewmodel_test`: *a place added where the user is keeps them safe there…* |
+| Morning briefing: date, medicines by time, appointments, low stock; EN and BM; once each morning, not in the afternoon, not when off | `morning_briefing_test` (3 tests) |
+| "Time to leave": scheduled before the appointment without Taken / Snooze; tapping only opens the app; off or deleting cancels it; never for medicines | `reminder_viewmodel_test`: *an appointment can remind the user when to leave…* |
+| First-run tour: once, only for new accounts; five steps with Back / Next / Skip | `tutorial_test`; Flow skips it after registering |
+| The whole suite passes (306 tests) and 20 security-rule tests | `flutter test`; `firestore-tests` |
+
 ## Notifications (the Live Island was removed)
 
 The in-app Dynamic Island style pill was removed: it could not appear
@@ -368,7 +385,8 @@ was already open.
 |---|---|
 | Accessibility | `accessibility_test.dart`: 19 screen states (sign-in, register, elderly and caregiver home, contacts, reminders, reminder form, Safe Zone, fall detection, calibration, voice assistant, settings, messages, chat, scam check and result, possible fall, emergency status) at 100 %, 150 % and 200 % text, checked for layout overflow, tap targets of at least 48 dp, TalkBack labels and WCAG text contrast, plus a check that home cards are separate TalkBack items. The redesigns were checked the same way; they caught a low-contrast chip label, a 3-pixel overflow at 200 % text and low-contrast hint text (all fixed) |
 | UI design | Follows the team's Figma prototype ("Demo version"): navy headers, teal actions, Nunito and DM Sans fonts, bottom navigation for the elderly home, and the Live Island at the top of every screen. Colours darkened where needed for WCAG AA contrast, high-contrast mode with strong colours and outlines, large pill buttons, grouped cards. Checked on the emulator screen by screen after each redesign step |
-| Security and privacy | `firestore-tests/rules.test.js` (11 tests): owner-only records, directory lookups only, link state changes, accepted-only caregiver access, caregiver-only acknowledgement, revocation, messages between linked people only |
+| Usability | To be measured with older adults using [USABILITY_TEST_KIT.md](USABILITY_TEST_KIT.md) (8 tasks, System Usability Scale) |
+| Security and privacy | `firestore-tests/rules.test.js` (11 tests at the time; 20 now): owner-only records, directory lookups only, link state changes, accepted-only caregiver access, caregiver-only acknowledgement, revocation, messages between linked people only |
 | Offline operation | Cloud: *without Firebase the emergency still works on the device*; events recorded offline are republished without duplicates |
 | Background operation | `background_monitoring_test.dart`, plus the background fall and Safe-Zone checks on the emulator. The app stops when it is swiped away from the recent-apps list. |
 | Fall-detection accuracy (≥ 90 % detection, ≤ 10 % false alarms) | **To be measured on a real phone** with Fall detection → Calibration trials (20 falls and 40 normal activities per set), then exported as CSV |
