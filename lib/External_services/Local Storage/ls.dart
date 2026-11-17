@@ -16,4 +16,7 @@ class LocalStorageExternal {
       preferences.setString(key, value);
 
   Future<void> remove(String key) => preferences.remove(key);
+
+  /// Every key stored by the app.
+  Set<String> keys() => preferences.getKeys();
 }

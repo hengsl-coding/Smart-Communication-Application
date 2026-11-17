@@ -5521,6 +5521,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not watching now: outside the chosen times.'**
   String get zonePausedNow;
+
+  /// No description provided for @privacyNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy notice'**
+  String get privacyNoticeTitle;
+
+  /// No description provided for @privacyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'PulseChat keeps some of your personal information so it can keep you safe and in touch. Here is what, why, and your rights under the Personal Data Protection Act 2010.'**
+  String get privacyIntro;
+
+  /// No description provided for @privacyWhatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is kept'**
+  String get privacyWhatTitle;
+
+  /// No description provided for @privacyWhatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, age, email and phone number; your trusted contacts; reminders and whether you took them; your Safe Zone and, during an SOS or after leaving it, your location; messages and calls with linked family; well-being chat moods (not what you typed), check-ins, health readings and your medical card; scam checks; and app settings.'**
+  String get privacyWhatBody;
+
+  /// No description provided for @privacyWhoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see it'**
+  String get privacyWhoTitle;
+
+  /// No description provided for @privacyWhoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you and the family or caregivers you link and approve. You choose what they get: SOS and Safe Zone alerts, and your well-being summary only if you switch it on. Scam checks may be sent to Google Gemini to look for scams. Nothing is sold or used for advertising.'**
+  String get privacyWhoBody;
+
+  /// No description provided for @privacyWhereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it is kept'**
+  String get privacyWhereTitle;
+
+  /// No description provided for @privacyWhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone, and in Google Firebase (Malaysia region, asia-southeast1) so your family can receive alerts and your data is kept when you change phone. Your medical card, health readings and check-ins stay on this phone (readings are shared only in your well-being summary).'**
+  String get privacyWhereBody;
+
+  /// No description provided for @privacyRightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rights'**
+  String get privacyRightsTitle;
+
+  /// No description provided for @privacyRightsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can see and correct your information in the app, turn sharing off at any time, unlink a caregiver, and delete your account and data in Settings → Delete my account and data. Messages you already sent stay with the person you sent them to.'**
+  String get privacyRightsBody;
+
+  /// No description provided for @privacyAgreeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get privacyAgreeButton;
+
+  /// No description provided for @privacyDisagreeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I do not agree: sign out'**
+  String get privacyDisagreeButton;
+
+  /// No description provided for @privacyAgreeCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and agree to the privacy notice'**
+  String get privacyAgreeCheckbox;
+
+  /// No description provided for @privacyAgreeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please agree to the privacy notice to create an account.'**
+  String get privacyAgreeRequired;
+
+  /// No description provided for @privacyReadButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the privacy notice'**
+  String get privacyReadButton;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account and data'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your account, your contacts, reminders, Safe Zone, health readings, medical card, scam checks, alerts and settings, from this phone and from the cloud. Your caregiver links end. This cannot be undone.'**
+  String get deleteAccountIntro;
+
+  /// No description provided for @deleteAccountKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages you already sent stay in the other person\'s chat.'**
+  String get deleteAccountKept;
+
+  /// No description provided for @deleteAccountButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything'**
+  String get deleteAccountButton;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything listed will be deleted and cannot be brought back.'**
+  String get deleteAccountConfirmBody;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and data have been deleted.'**
+  String get deleteAccountDone;
 }
 
 class _AppLocalizationsDelegate

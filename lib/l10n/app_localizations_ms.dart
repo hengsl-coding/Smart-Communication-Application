@@ -3181,4 +3181,80 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get zonePausedNow =>
       'Tidak dipantau sekarang: di luar masa yang dipilih.';
+
+  @override
+  String get privacyNoticeTitle => 'Notis privasi';
+
+  @override
+  String get privacyIntro =>
+      'PulseChat menyimpan sebahagian maklumat peribadi anda supaya anda kekal selamat dan berhubung. Berikut ialah apa, mengapa, dan hak anda di bawah Akta Perlindungan Data Peribadi 2010.';
+
+  @override
+  String get privacyWhatTitle => 'Apa yang disimpan';
+
+  @override
+  String get privacyWhatBody =>
+      'Nama, umur, e-mel dan nombor telefon anda; kenalan dipercayai; peringatan dan sama ada anda mengambilnya; Zon Selamat dan, semasa SOS atau selepas keluar darinya, lokasi anda; mesej dan panggilan dengan keluarga yang dipautkan; emosi sembang kesejahteraan (bukan apa yang anda taip), lapor diri, bacaan kesihatan dan kad perubatan; semakan penipuan; dan tetapan aplikasi.';
+
+  @override
+  String get privacyWhoTitle => 'Siapa boleh melihatnya';
+
+  @override
+  String get privacyWhoBody =>
+      'Hanya anda dan keluarga atau penjaga yang anda pautkan dan luluskan. Anda pilih apa yang mereka terima: amaran SOS dan Zon Selamat, dan ringkasan kesejahteraan hanya jika anda menghidupkannya. Semakan penipuan mungkin dihantar ke Google Gemini untuk mengesan penipuan. Tiada apa-apa dijual atau digunakan untuk iklan.';
+
+  @override
+  String get privacyWhereTitle => 'Di mana disimpan';
+
+  @override
+  String get privacyWhereBody =>
+      'Dalam telefon ini, dan dalam Google Firebase (rantau Malaysia, asia-southeast1) supaya keluarga anda menerima amaran dan data anda kekal apabila anda menukar telefon. Kad perubatan, bacaan kesihatan dan lapor diri kekal dalam telefon ini (bacaan dikongsi hanya dalam ringkasan kesejahteraan anda).';
+
+  @override
+  String get privacyRightsTitle => 'Hak anda';
+
+  @override
+  String get privacyRightsBody =>
+      'Anda boleh melihat dan membetulkan maklumat anda dalam aplikasi, mematikan perkongsian bila-bila masa, memutuskan pautan penjaga, dan memadam akaun serta data anda di Tetapan → Padam akaun dan data saya. Mesej yang telah dihantar kekal dengan penerimanya.';
+
+  @override
+  String get privacyAgreeButton => 'Saya setuju';
+
+  @override
+  String get privacyDisagreeButton => 'Saya tidak setuju: log keluar';
+
+  @override
+  String get privacyAgreeCheckbox =>
+      'Saya telah membaca dan bersetuju dengan notis privasi';
+
+  @override
+  String get privacyAgreeRequired =>
+      'Sila bersetuju dengan notis privasi untuk membuat akaun.';
+
+  @override
+  String get privacyReadButton => 'Baca notis privasi';
+
+  @override
+  String get deleteAccountTitle => 'Padam akaun dan data saya';
+
+  @override
+  String get deleteAccountIntro =>
+      'Ini memadam akaun, kenalan, peringatan, Zon Selamat, bacaan kesihatan, kad perubatan, semakan penipuan, amaran dan tetapan anda, daripada telefon ini dan daripada awan. Pautan penjaga anda tamat. Ini tidak boleh dibatalkan.';
+
+  @override
+  String get deleteAccountKept =>
+      'Mesej yang telah anda hantar kekal dalam sembang penerima.';
+
+  @override
+  String get deleteAccountButton => 'Padam semuanya';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Padam akaun anda?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Semua yang disenaraikan akan dipadam dan tidak boleh dikembalikan.';
+
+  @override
+  String get deleteAccountDone => 'Akaun dan data anda telah dipadam.';
 }

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../viewmodel/form_validators.dart';
 import '../Shared Widgets/phone_number_field.dart';
+import '../Privacy View/privacy_views.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../../Data_layer/repository/User Repository/user_account.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
@@ -36,8 +37,14 @@ class _RegisterViewState extends State<RegisterView> {
     super.dispose();
   }
 
+  /// Agreed to the privacy notice (required).
+  bool _agreed = false;
+  bool _showAgreeError = false;
+
   Future<void> _submit(AuthenticationViewModel viewModel) async {
-    if (!_formKey.currentState!.validate()) return;
+    final valid = _formKey.currentState!.validate();
+    setState(() => _showAgreeError = !_agreed);
+    if (!valid || !_agreed) return;
     final ok = await viewModel.register(
       name: _name.text,
       age: int.parse(_age.text.trim()),
@@ -149,6 +156,37 @@ class _RegisterViewState extends State<RegisterView> {
                     label: l10n.passwordLabel,
                     isNewPassword: true,
                     validator: (v) => FormValidators.password(v)?.message(l10n),
+                  ),
+                  const SizedBox(height: 12),
+                  // Its own Material, so the tap ripple shows on the panel.
+                  Material(
+                    type: MaterialType.transparency,
+                    child: CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _agreed,
+                      onChanged: (v) => setState(() {
+                        _agreed = v ?? false;
+                        if (_agreed) _showAgreeError = false;
+                      }),
+                      title: Text(l10n.privacyAgreeCheckbox),
+                      subtitle: _showAgreeError
+                          ? Text(
+                              l10n.privacyAgreeRequired,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            )
+                          : null,
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => openPrivacyNotice(Navigator.of(context)),
+                      icon: const Icon(Icons.privacy_tip_rounded),
+                      label: Text(l10n.privacyReadButton),
+                    ),
                   ),
                   if (errorText != null) ...[
                     const SizedBox(height: 16),

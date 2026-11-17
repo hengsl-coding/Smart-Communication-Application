@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../Health View/health_view.dart';
+import '../Privacy View/privacy_views.dart';
 import '../Medical Card View/medical_card_view.dart';
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../Shared Widgets/phone_number_field.dart';
@@ -278,6 +279,29 @@ class _SettingsViewState extends State<SettingsView> {
                       : l10n.cloudSyncOff,
                   style: textTheme.bodyMedium,
                 ),
+              ),
+            ],
+          ),
+          heading(l10n.privacyNoticeTitle, Icons.privacy_tip_rounded),
+          GroupCard(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.privacy_tip_rounded),
+                title: Text(l10n.privacyNoticeTitle),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => openPrivacyNotice(Navigator.of(context)),
+              ),
+              ListTile(
+                leading: Icon(
+                  Icons.delete_forever_rounded,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                title: Text(
+                  l10n.deleteAccountTitle,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => openDeleteAccount(Navigator.of(context)),
               ),
             ],
           ),

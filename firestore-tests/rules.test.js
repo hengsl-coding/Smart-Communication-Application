@@ -425,3 +425,15 @@ test('"Are you OK?": the linked caregiver asks, only the elderly user answers', 
   await assertFails(updateDoc(doc(db(ELDER), path), {answer: "ok", caregiverName: "x"}));
   await assertSucceeds(updateDoc(doc(db(ELDER), path), {answer: "ok", answeredAt: "2030-01-01T09:01:00.000"}));
 });
+
+test("account deletion: only the elderly user deletes their safety alerts", async () => {
+  await seed({
+    [`caregiver_links/${LINK}`]: link("accepted"),
+    "safety_events/e9": {elderlyUserId: ELDER, eventType: "manualEmergency"},
+    [`safety_events/e9/deliveries/${LINK}`]: delivery({eventId: "e9"}),
+  });
+  await assertFails(deleteDoc(doc(db(CARER), `safety_events/e9/deliveries/${LINK}`)));
+  await assertFails(deleteDoc(doc(db(CARER), "safety_events/e9")));
+  await assertSucceeds(deleteDoc(doc(db(ELDER), `safety_events/e9/deliveries/${LINK}`)));
+  await assertSucceeds(deleteDoc(doc(db(ELDER), "safety_events/e9")));
+});

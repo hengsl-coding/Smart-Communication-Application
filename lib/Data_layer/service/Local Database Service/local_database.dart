@@ -40,4 +40,12 @@ class LocalDatabaseService {
       localStorageExternal.setString(key, value);
 
   Future<void> removeValue(String key) => localStorageExternal.remove(key);
+
+  /// Removes everything stored on the phone except the [keep] keys (after
+  /// an account is deleted).
+  Future<void> clearAll({Set<String> keep = const {}}) async {
+    for (final key in localStorageExternal.keys().toList()) {
+      if (!keep.contains(key)) await localStorageExternal.remove(key);
+    }
+  }
 }

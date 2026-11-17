@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../Data_layer/repository/User Repository/account_deletion.dart';
 import '../../../Data_layer/repository/User Repository/user.dart';
 import '../../../Data_layer/repository/User Repository/user_account.dart';
 
@@ -8,7 +9,49 @@ import '../../../Data_layer/repository/User Repository/user_account.dart';
 class AuthenticationViewModel extends ChangeNotifier {
   final UserRepository _userRepository;
 
-  AuthenticationViewModel(this._userRepository);
+  AuthenticationViewModel(
+    this._userRepository, {
+    this.accountDeletion,
+    this.onRegistered,
+  });
+
+  /// A new account was registered (e.g. its privacy consent is recorded:
+  /// registering needs the tick box).
+  final Future<void> Function(String userId)? onRegistered;
+
+  /// "Delete my account and data".
+  final AccountDeletionRepository? accountDeletion;
+
+  /// Deletes the signed-in account and all its data after checking
+  /// [password]; `false` with [error] set when it could not.
+  Future<bool> deleteAccount(String password) async {
+    final user = _currentUser;
+    final deletion = accountDeletion;
+    if (user == null || deletion == null) return false;
+    _isLoading = true;
+    _error = null;
+    _hasUnexpectedError = false;
+    notifyListeners();
+    try {
+      await deletion.deleteEverything(
+        userId: user.userId,
+        email: user.email,
+        password: password,
+      );
+      _currentUser = null;
+      _emailVerified = true;
+      return true;
+    } on AuthException catch (e) {
+      _error = e.error;
+      return false;
+    } on Exception {
+      _hasUnexpectedError = true;
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 
   UserAccount? _currentUser;
   bool _isInitialising = true;
@@ -120,6 +163,8 @@ class AuthenticationViewModel extends ChangeNotifier {
         phoneNumber: phoneNumber,
       ),
     );
+    final newUser = _currentUser;
+    if (ok && newUser != null) await onRegistered?.call(newUser.userId);
     if (ok) await _sendFirstVerification();
     return ok;
   }

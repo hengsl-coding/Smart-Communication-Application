@@ -88,6 +88,12 @@ void main() {
       find.widgetWithText(FilledButton, 'Create account'),
     );
     await tester.pumpAndSettle();
+    // The privacy notice must be agreed to.
+    final agree = find.text('I have read and agree to the privacy notice');
+    await tester.ensureVisible(agree);
+    await tester.pumpAndSettle();
+    await tester.tap(agree);
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
     await tester.pumpAndSettle();
 

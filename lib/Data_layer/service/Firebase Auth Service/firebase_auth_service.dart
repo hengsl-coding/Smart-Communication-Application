@@ -121,6 +121,27 @@ class FirebaseAuthService implements AuthService {
       _guard(() => _auth.sendPasswordResetEmail(email: normaliseEmail(email)));
 
   @override
+  Future<void> verifyPassword(String password) => _guard(() async {
+    final user = _auth.currentUser;
+    final email = user?.email;
+    if (user == null || email == null) {
+      throw FirebaseAuthException(code: 'invalid-credential');
+    }
+    await user.reauthenticateWithCredential(
+      EmailAuthProvider.credential(email: email, password: password),
+    );
+  });
+
+  @override
+  Future<void> deleteAccount() => _guard(() async {
+    final uid = _auth.currentUser?.uid;
+    await _auth.currentUser?.delete();
+    if (uid != null) {
+      await localDatabaseService.removeValue('cloud_account_$uid');
+    }
+  });
+
+  @override
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,

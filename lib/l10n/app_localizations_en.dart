@@ -3174,4 +3174,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zonePausedNow => 'Not watching now: outside the chosen times.';
+
+  @override
+  String get privacyNoticeTitle => 'Privacy notice';
+
+  @override
+  String get privacyIntro =>
+      'PulseChat keeps some of your personal information so it can keep you safe and in touch. Here is what, why, and your rights under the Personal Data Protection Act 2010.';
+
+  @override
+  String get privacyWhatTitle => 'What is kept';
+
+  @override
+  String get privacyWhatBody =>
+      'Your name, age, email and phone number; your trusted contacts; reminders and whether you took them; your Safe Zone and, during an SOS or after leaving it, your location; messages and calls with linked family; well-being chat moods (not what you typed), check-ins, health readings and your medical card; scam checks; and app settings.';
+
+  @override
+  String get privacyWhoTitle => 'Who can see it';
+
+  @override
+  String get privacyWhoBody =>
+      'Only you and the family or caregivers you link and approve. You choose what they get: SOS and Safe Zone alerts, and your well-being summary only if you switch it on. Scam checks may be sent to Google Gemini to look for scams. Nothing is sold or used for advertising.';
+
+  @override
+  String get privacyWhereTitle => 'Where it is kept';
+
+  @override
+  String get privacyWhereBody =>
+      'On this phone, and in Google Firebase (Malaysia region, asia-southeast1) so your family can receive alerts and your data is kept when you change phone. Your medical card, health readings and check-ins stay on this phone (readings are shared only in your well-being summary).';
+
+  @override
+  String get privacyRightsTitle => 'Your rights';
+
+  @override
+  String get privacyRightsBody =>
+      'You can see and correct your information in the app, turn sharing off at any time, unlink a caregiver, and delete your account and data in Settings → Delete my account and data. Messages you already sent stay with the person you sent them to.';
+
+  @override
+  String get privacyAgreeButton => 'I agree';
+
+  @override
+  String get privacyDisagreeButton => 'I do not agree: sign out';
+
+  @override
+  String get privacyAgreeCheckbox =>
+      'I have read and agree to the privacy notice';
+
+  @override
+  String get privacyAgreeRequired =>
+      'Please agree to the privacy notice to create an account.';
+
+  @override
+  String get privacyReadButton => 'Read the privacy notice';
+
+  @override
+  String get deleteAccountTitle => 'Delete my account and data';
+
+  @override
+  String get deleteAccountIntro =>
+      'This deletes your account, your contacts, reminders, Safe Zone, health readings, medical card, scam checks, alerts and settings, from this phone and from the cloud. Your caregiver links end. This cannot be undone.';
+
+  @override
+  String get deleteAccountKept =>
+      'Messages you already sent stay in the other person\'s chat.';
+
+  @override
+  String get deleteAccountButton => 'Delete everything';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Everything listed will be deleted and cannot be brought back.';
+
+  @override
+  String get deleteAccountDone => 'Your account and data have been deleted.';
 }

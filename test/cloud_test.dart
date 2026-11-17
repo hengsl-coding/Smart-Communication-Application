@@ -422,6 +422,50 @@ void main() {
       expect(links.requests, hasLength(1));
     });
 
+    test(
+      'deleting the account removes the cloud data and revokes links',
+      () async {
+        await link();
+        final uid = elderly.uid;
+        final theLink =
+            caregiver.app.caregiverHomeViewModel.linkedElderly.single;
+        await elderly.app.emergencyViewModel.triggerManualSos();
+        await settle();
+        await elderly.app.emergencyViewModel.resolve();
+        await settle();
+        Future<bool> exists(String path) async =>
+            (await firestore.doc(path).get()).exists;
+        expect(await exists('users/$uid'), isTrue);
+        expect(await exists('user_directory/ahkow@example.com'), isTrue);
+        expect(
+          (await firestore.collection('safety_events').get()).docs,
+          isNotEmpty,
+        );
+
+        expect(
+          await elderly.app.authViewModel.deleteAccount('secret1'),
+          isTrue,
+        );
+        await settle();
+        expect(elderly.app.authViewModel.currentUser, isNull);
+        expect(await exists('users/$uid'), isFalse);
+        expect(await exists('user_directory/ahkow@example.com'), isFalse);
+        expect(
+          (await firestore.collection('users/$uid/trusted_contacts').get())
+              .docs,
+          isEmpty,
+        );
+        expect(
+          (await firestore.collection('safety_events').get()).docs,
+          isEmpty,
+        );
+        final linkDoc = await firestore
+            .doc('caregiver_links/${theLink.linkId}')
+            .get();
+        expect(linkDoc.data()!['status'], 'revoked');
+      },
+    );
+
     test('"Are you OK?": the caregiver asks, the elderly user answers; '
         '"I need help" sends an SOS', () async {
       await link();

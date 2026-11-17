@@ -20,6 +20,8 @@ import 'UI_layer/viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import 'UI_layer/view/Language Selection View/language_selection_view.dart';
 import 'UI_layer/view/Authentication Login View/login_view.dart';
 import 'UI_layer/view/Authentication Login View/verify_email_view.dart';
+import 'UI_layer/view/Privacy View/privacy_views.dart';
+import 'UI_layer/viewmodel/Privacy ViewModel/privacy_viewmodel.dart';
 import 'UI_layer/view/Contact Management View/safety_setup_view.dart';
 import 'UI_layer/view/Home View/elderly_home_view.dart';
 import 'UI_layer/view/Chatbot View/chatbot_view.dart';
@@ -81,6 +83,7 @@ class SmartCommunicationApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.contactListViewModel),
         ChangeNotifierProvider.value(value: dependencies.reminderViewModel),
         ChangeNotifierProvider.value(value: dependencies.checkInViewModel),
+        ChangeNotifierProvider.value(value: dependencies.privacyViewModel),
         ChangeNotifierProvider.value(value: dependencies.healthViewModel),
         ChangeNotifierProvider.value(value: dependencies.checkRequestViewModel),
         ChangeNotifierProvider.value(value: dependencies.medicalCardViewModel),
@@ -207,6 +210,10 @@ class AppGate extends StatelessWidget {
     if (user == null) return const LoginView();
     // The email link must be tapped before the app is used.
     if (auth.needsEmailVerification) return const VerifyEmailView();
+    // Agreement to the privacy notice, once per account (PDPA).
+    if (context.watch<PrivacyViewModel>().needsConsent(user.userId)) {
+      return const PrivacyConsentView();
+    }
     // The user's cloud records arrive first, so setup is not offered again.
     if (context.watch<CloudSyncViewModel>().isRestoring) {
       return const _LoadingView();

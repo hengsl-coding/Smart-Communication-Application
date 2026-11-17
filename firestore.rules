@@ -281,6 +281,8 @@ service cloud.firestore {
       allow create: if isUser(request.resource.data.elderlyUserId);
       allow update: if isUser(resource.data.elderlyUserId)
         && unchanged(['elderlyUserId', 'eventType', 'triggeredAt']);
+      // "Delete my account and data".
+      allow delete: if isUser(resource.data.elderlyUserId);
 
       // One delivery per accepted caregiver link (id = link id).
       match /deliveries/{caregiverLinkId} {
@@ -289,6 +291,7 @@ service cloud.firestore {
         }
 
         allow read: if signedIn() && event().elderlyUserId == request.auth.uid;
+        allow delete: if signedIn() && event().elderlyUserId == request.auth.uid;
 
         // The elderly user's app creates a pending delivery, and only for
         // an accepted link of their own.

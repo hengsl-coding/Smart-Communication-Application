@@ -61,6 +61,15 @@ abstract interface class AuthService {
   /// Re-reads the account from the server; returns [isEmailVerified].
   Future<bool> refreshEmailVerified();
 
+  /// Checks the signed-in user's [password]; with Firebase this also renews
+  /// the sign-in, which deleting the account needs. Throws
+  /// [AuthServiceException] ([AuthFailure.invalidCredentials]).
+  Future<void> verifyPassword(String password);
+
+  /// Deletes the signed-in account itself and signs out (call
+  /// [verifyPassword] first).
+  Future<void> deleteAccount();
+
   /// Changes the signed-in user's password after checking the current one.
   Future<void> changePassword({
     required String currentPassword,

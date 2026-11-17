@@ -39,6 +39,12 @@ class CloudDatabaseService {
     return [for (final doc in snapshot.docs) doc.data()];
   }
 
+  /// The ids of the documents in [path].
+  Future<List<String>> getCollectionWithIds(String path) async {
+    final snapshot = await _db.collection(path).get();
+    return [for (final doc in snapshot.docs) doc.id];
+  }
+
   /// Documents of [path] whose [field] equals [value].
   Future<List<Map<String, dynamic>>> getWhere(
     String path,

@@ -154,6 +154,30 @@ class LocalAuthService implements AuthService {
   @override
   Future<void> signOut() => localDatabaseService.removeValue(_sessionKey);
 
+  @override
+  Future<void> verifyPassword(String password) async {
+    final userId = currentUserId;
+    final record = _records()
+        .where(
+          (r) => (r['account'] as Map<String, dynamic>)['userId'] == userId,
+        )
+        .firstOrNull;
+    if (record == null ||
+        record['passwordHash'] != _hash(password, record['salt'] as String)) {
+      throw const AuthServiceException(AuthFailure.invalidCredentials);
+    }
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    final userId = currentUserId;
+    await localDatabaseService.setCollection(_accountsCollection, [
+      for (final r in _records())
+        if ((r['account'] as Map<String, dynamic>)['userId'] != userId) r,
+    ]);
+    await signOut();
+  }
+
   List<Map<String, dynamic>> _records() =>
       localDatabaseService.getCollection(_accountsCollection);
 

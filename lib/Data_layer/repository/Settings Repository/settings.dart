@@ -63,6 +63,17 @@ class SettingsRepository {
         enabled.toString(),
       );
 
+  /// When the user agreed to the privacy notice, if they did.
+  DateTime? privacyConsentAt(String userId) => DateTime.tryParse(
+    localDatabaseService.getValue('privacy_consent_$userId') ?? '',
+  );
+
+  Future<void> setPrivacyConsent(String userId, DateTime at) =>
+      localDatabaseService.setValue(
+        'privacy_consent_$userId',
+        at.toIso8601String(),
+      );
+
   /// Daily check-in: on unless the user turned it off.
   bool isCheckInEnabled(String userId) =>
       localDatabaseService.getValue('check_in_enabled_$userId') != 'false';

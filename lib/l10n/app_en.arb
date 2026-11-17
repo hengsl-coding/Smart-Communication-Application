@@ -1998,5 +1998,27 @@
         "type": "String"
       }
     }
-  }
+  },
+  "privacyNoticeTitle": "Privacy notice",
+  "privacyIntro": "PulseChat keeps some of your personal information so it can keep you safe and in touch. Here is what, why, and your rights under the Personal Data Protection Act 2010.",
+  "privacyWhatTitle": "What is kept",
+  "privacyWhatBody": "Your name, age, email and phone number; your trusted contacts; reminders and whether you took them; your Safe Zone and, during an SOS or after leaving it, your location; messages and calls with linked family; well-being chat moods (not what you typed), check-ins, health readings and your medical card; scam checks; and app settings.",
+  "privacyWhoTitle": "Who can see it",
+  "privacyWhoBody": "Only you and the family or caregivers you link and approve. You choose what they get: SOS and Safe Zone alerts, and your well-being summary only if you switch it on. Scam checks may be sent to Google Gemini to look for scams. Nothing is sold or used for advertising.",
+  "privacyWhereTitle": "Where it is kept",
+  "privacyWhereBody": "On this phone, and in Google Firebase (Malaysia region, asia-southeast1) so your family can receive alerts and your data is kept when you change phone. Your medical card, health readings and check-ins stay on this phone (readings are shared only in your well-being summary).",
+  "privacyRightsTitle": "Your rights",
+  "privacyRightsBody": "You can see and correct your information in the app, turn sharing off at any time, unlink a caregiver, and delete your account and data in Settings → Delete my account and data. Messages you already sent stay with the person you sent them to.",
+  "privacyAgreeButton": "I agree",
+  "privacyDisagreeButton": "I do not agree: sign out",
+  "privacyAgreeCheckbox": "I have read and agree to the privacy notice",
+  "privacyAgreeRequired": "Please agree to the privacy notice to create an account.",
+  "privacyReadButton": "Read the privacy notice",
+  "deleteAccountTitle": "Delete my account and data",
+  "deleteAccountIntro": "This deletes your account, your contacts, reminders, Safe Zone, health readings, medical card, scam checks, alerts and settings, from this phone and from the cloud. Your caregiver links end. This cannot be undone.",
+  "deleteAccountKept": "Messages you already sent stay in the other person's chat.",
+  "deleteAccountButton": "Delete everything",
+  "deleteAccountConfirmTitle": "Delete your account?",
+  "deleteAccountConfirmBody": "Everything listed will be deleted and cannot be brought back.",
+  "deleteAccountDone": "Your account and data have been deleted."
 }

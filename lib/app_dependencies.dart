@@ -62,6 +62,7 @@ import 'Data_layer/repository/Intent Repository/command_log.dart';
 import 'Data_layer/repository/Intent Repository/intent_recognizer.dart';
 import 'Data_layer/service/Voice Assistance Service/voice_assistance.dart';
 
+import 'Data_layer/repository/User Repository/account_deletion.dart';
 import 'Data_layer/repository/User Repository/user.dart';
 import 'Data_layer/repository/Settings Repository/settings.dart';
 import 'Data_layer/repository/Contact Repository/contact.dart';
@@ -93,6 +94,7 @@ import 'UI_layer/viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dar
 import 'UI_layer/viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import 'UI_layer/viewmodel/Check Request ViewModel/check_request_viewmodel.dart';
 import 'UI_layer/viewmodel/Health ViewModel/health_viewmodel.dart';
+import 'UI_layer/viewmodel/Privacy ViewModel/privacy_viewmodel.dart';
 import 'UI_layer/viewmodel/Medical Card ViewModel/medical_card_viewmodel.dart';
 import 'UI_layer/viewmodel/Medicine Stock ViewModel/medicine_stock_viewmodel.dart';
 import 'UI_layer/viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
@@ -226,7 +228,16 @@ class AppDependencies {
     );
 
     languageViewModel = LanguageViewModel(settingsRepository);
-    authViewModel = AuthenticationViewModel(userRepository);
+    authViewModel = AuthenticationViewModel(
+      userRepository,
+      accountDeletion: AccountDeletionRepository(
+        authService: authService,
+        localDatabaseService: localDatabaseService,
+        cloudDatabaseService: cloudDatabaseService,
+        caregiverLinkRepository: caregiverLinkRepository,
+      ),
+      onRegistered: (userId) => privacyViewModel.recordForNewAccount(userId),
+    );
     contactListViewModel = ContactListViewModel(
       _contactRepository,
       diallerService,
@@ -435,6 +446,7 @@ class AppDependencies {
           if (r.isActive && r.isMedication) r.title,
       ],
     );
+    privacyViewModel = PrivacyViewModel(settingsRepository);
     healthViewModel = HealthViewModel(
       HealthRepository(localDatabaseService),
       share: wellbeingSharingViewModel.updateHealth,
@@ -564,6 +576,9 @@ class AppDependencies {
 
   /// The elderly user's health readings.
   late final HealthViewModel healthViewModel;
+
+  /// Agreement to the privacy notice.
+  late final PrivacyViewModel privacyViewModel;
 
   /// The elderly user's emergency medical card.
   late final MedicalCardViewModel medicalCardViewModel;
