@@ -1756,5 +1756,24 @@
   "scamCallHidden": "Possible scam call: hidden number",
   "scamCallOverseas": "Possible scam call from overseas",
   "scamCallUnknown": "Unknown caller: be careful",
-  "scamCallBody": "Never share your OTP, PIN, password or bank details. If they say they are the police or your bank, hang up and call the official number yourself."
+  "scamCallBody": "Never share your OTP, PIN, password or bank details. If they say they are the police or your bank, hang up and call the official number yourself.",
+  "sosSmsButton": "Send SOS by SMS",
+  "sosSmsText": "SOS from {name} (PulseChat): I need help.",
+  "sosSmsSomeone": "your family member",
+  "sosSmsLocation": "My location: {link}",
+  "sosSmsFailed": "Could not open the SMS app.",
+  "@sosSmsText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@sosSmsLocation": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  }
 }

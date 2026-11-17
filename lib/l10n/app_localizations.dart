@@ -5137,6 +5137,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Never share your OTP, PIN, password or bank details. If they say they are the police or your bank, hang up and call the official number yourself.'**
   String get scamCallBody;
+
+  /// No description provided for @sosSmsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send SOS by SMS'**
+  String get sosSmsButton;
+
+  /// No description provided for @sosSmsText.
+  ///
+  /// In en, this message translates to:
+  /// **'SOS from {name} (PulseChat): I need help.'**
+  String sosSmsText(String name);
+
+  /// No description provided for @sosSmsSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'your family member'**
+  String get sosSmsSomeone;
+
+  /// No description provided for @sosSmsLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'My location: {link}'**
+  String sosSmsLocation(String link);
+
+  /// No description provided for @sosSmsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the SMS app.'**
+  String get sosSmsFailed;
 }
 
 class _AppLocalizationsDelegate

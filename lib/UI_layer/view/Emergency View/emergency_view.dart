@@ -452,6 +452,11 @@ class _EmergencyStatusScreen extends StatelessWidget {
                       const SizedBox(height: 16),
                       _EscalationCard(emergency),
                     ],
+                    // No internet needed: a text to every emergency contact.
+                    if (emergency.emergencyContacts.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      _SmsButton(emergency),
+                    ],
                     // For paramedics: allergies, medicines, blood type.
                     if (context
                         .watch<MedicalCardViewModel>()
@@ -732,6 +737,48 @@ class _EscalationCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "Send SOS by SMS": the SMS app opens with the message and location for
+/// every emergency contact. Filled in when the cloud alert cannot be sent.
+class _SmsButton extends StatelessWidget {
+  const _SmsButton(this.emergency);
+
+  final EmergencyViewModel emergency;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    Future<void> send() async {
+      final opened = await emergency.sendSmsToContacts();
+      if (!opened && context.mounted) {
+        showAppSnackBar(context, l10n.sosSmsFailed, isError: true);
+      }
+    }
+
+    final noCloud =
+        !emergency.cloudAlertsAvailable ||
+        (emergency.deliveryStatusKnown && emergency.deliveries.isEmpty);
+    const icon = Icon(Icons.sms_rounded);
+    final label = Text(l10n.sosSmsButton);
+    if (noCloud) {
+      return FilledButton.icon(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppTheme.navy,
+          minimumSize: const Size.fromHeight(64),
+        ),
+        onPressed: send,
+        icon: icon,
+        label: label,
+      );
+    }
+    return OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(64)),
+      onPressed: send,
+      icon: icon,
+      label: label,
     );
   }
 }

@@ -839,5 +839,10 @@
   "scamCallHidden": "Mungkin panggilan penipuan: nombor tersembunyi",
   "scamCallOverseas": "Mungkin panggilan penipuan dari luar negara",
   "scamCallUnknown": "Pemanggil tidak dikenali: berhati-hati",
-  "scamCallBody": "Jangan sekali-kali kongsi OTP, PIN, kata laluan atau butiran bank. Jika mereka mengaku polis atau bank anda, letak telefon dan hubungi nombor rasmi sendiri."
+  "scamCallBody": "Jangan sekali-kali kongsi OTP, PIN, kata laluan atau butiran bank. Jika mereka mengaku polis atau bank anda, letak telefon dan hubungi nombor rasmi sendiri.",
+  "sosSmsButton": "Hantar SOS melalui SMS",
+  "sosSmsText": "SOS daripada {name} (PulseChat): Saya perlukan bantuan.",
+  "sosSmsSomeone": "ahli keluarga anda",
+  "sosSmsLocation": "Lokasi saya: {link}",
+  "sosSmsFailed": "Tidak dapat membuka aplikasi SMS."
 }

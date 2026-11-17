@@ -284,6 +284,56 @@ void main() {
     });
   });
 
+  group('SOS by SMS', () {
+    test(
+      'the SMS app opens for every emergency contact, with the map link',
+      () async {
+        final contacts = ContactRepository(db);
+        await contacts.saveContact(
+          buildContact(id: 'a', phone: '+60111111111', isPrimary: true),
+        );
+        await contacts.saveContact(
+          buildContact(id: 'b', phone: '+60122222222'),
+        );
+        final opened = <Uri>[];
+        final emergency = EmergencyViewModel(
+          safetyEventRepository: SafetyEventRepository(
+            db,
+            elderlyName: () => 'Ah Kow',
+          ),
+          contactRepository: contacts,
+          settingsRepository: SettingsRepository(db),
+          locationService: LocationService(
+            FakeLocationExternal()..current = readingNear(),
+          ),
+          motionSensorService: MotionSensorService(FakeMotionSensorsExternal()),
+          alarmService: AlarmService(
+            NotificationService(FakeLocalNotificationsExternal()),
+          ),
+          voiceAssistanceService: VoiceAssistanceService(
+            FakeTextToSpeechExternal(autoComplete: true),
+          ),
+          strings: () => _en,
+          openUri: (uri) async {
+            opened.add(uri);
+            return true;
+          },
+        )..attachUser('elder-1');
+        await emergency.triggerManualSos();
+        await settle();
+        expect(await emergency.sendSmsToContacts(), isTrue);
+        final uri = opened.single;
+        expect(uri.scheme, 'sms');
+        expect(uri.path, contains('+60111111111'));
+        expect(uri.path, contains('+60122222222'));
+        final body = Uri.decodeComponent(uri.query.replaceFirst('body=', ''));
+        expect(body, startsWith('SOS from Ah Kow (PulseChat): I need help.'));
+        expect(body, contains('https://maps.google.com/?q=3.139'));
+        emergency.dispose();
+      },
+    );
+  });
+
   group('Live location during an emergency', () {
     test('shared at once and every 30 s until resolved; the Safe Zone '
         'keeps its own sharing', () async {

@@ -2933,4 +2933,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scamCallBody =>
       'Never share your OTP, PIN, password or bank details. If they say they are the police or your bank, hang up and call the official number yourself.';
+
+  @override
+  String get sosSmsButton => 'Send SOS by SMS';
+
+  @override
+  String sosSmsText(String name) {
+    return 'SOS from $name (PulseChat): I need help.';
+  }
+
+  @override
+  String get sosSmsSomeone => 'your family member';
+
+  @override
+  String sosSmsLocation(String link) {
+    return 'My location: $link';
+  }
+
+  @override
+  String get sosSmsFailed => 'Could not open the SMS app.';
 }

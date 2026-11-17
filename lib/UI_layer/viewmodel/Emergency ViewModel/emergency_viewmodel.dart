@@ -83,6 +83,7 @@ class EmergencyViewModel extends ChangeNotifier {
     this._liveLocations,
     this._dial,
     this._medicalSummary,
+    this._openUri,
     FallDetectionConfig fallDetectionConfig = const FallDetectionConfig(),
     this._uuid = const Uuid(),
     this._now = DateTime.now,
@@ -111,6 +112,9 @@ class EmergencyViewModel extends ChangeNotifier {
   /// The medical card in a few lines ('' when empty), shown on the lock
   /// screen during an emergency so paramedics can read it.
   final String Function()? _medicalSummary;
+
+  /// Opens a link outside the app (the SMS app for [sendSmsToContacts]).
+  final Future<bool> Function(Uri uri)? _openUri;
   final FallDetector _fallDetector;
   final Uuid _uuid;
   final DateTime Function() _now;
@@ -204,6 +208,36 @@ class EmergencyViewModel extends ChangeNotifier {
   /// other.
   TrustedContact? get nextContact =>
       _emergencyContacts.length > 1 ? _emergencyContacts[1] : primaryContact;
+
+  /// The SOS text message: who needs help and, when known, a map link.
+  String smsText() {
+    final l10n = _strings();
+    final event = _event;
+    final name = _safetyEventRepository.elderlyName();
+    final link = event != null && event.hasLocation
+        ? 'https://maps.google.com/?q=${event.latitude},${event.longitude}'
+        : null;
+    return [
+      l10n.sosSmsText(name.isEmpty ? l10n.sosSmsSomeone : name),
+      if (link != null) l10n.sosSmsLocation(link),
+    ].join(' ');
+  }
+
+  /// Opens the SMS app with [smsText] to every emergency contact; the user
+  /// presses Send (no internet needed, only phone signal).
+  Future<bool> sendSmsToContacts() async {
+    final numbers = [
+      for (final c in _emergencyContacts)
+        if (c.phoneNumber.trim().isNotEmpty) c.phoneNumber.trim(),
+    ];
+    final open = _openUri;
+    if (numbers.isEmpty || open == null) return false;
+    return open(
+      Uri.parse(
+        'sms:${numbers.join(';')}?body=${Uri.encodeComponent(smsText())}',
+      ),
+    );
+  }
 
   /// Opens the dialler at [emergencyNumber] (the user still presses Call).
   Future<bool> callEmergencyServices() async =>

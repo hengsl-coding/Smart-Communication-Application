@@ -300,6 +300,7 @@ class AppDependencies {
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
       liveLocations: liveLocations,
       dial: diallerService.openDialler,
+      openUri: mapLauncherExternal.openUrl,
       medicalSummary: () => medicalCardViewModel.lockScreenSummary(
         lookupAppLocalizations(languageViewModel.locale),
       ),
