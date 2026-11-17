@@ -153,12 +153,14 @@ class CaregiverLinkViewModel extends ChangeNotifier {
     bool? emergencyAlerts,
     bool? safeZoneAlerts,
     bool? wellbeingSharing,
+    bool? backup,
   }) => _run(
     () => _repository!.setAlertPreferences(
       link,
       emergencyAlerts: emergencyAlerts,
       safeZoneAlerts: safeZoneAlerts,
       wellbeingSharing: wellbeingSharing,
+      backup: backup,
     ),
   );
 

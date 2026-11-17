@@ -86,12 +86,14 @@ class ContactListView extends StatelessWidget {
                           emergencyAlerts,
                           safeZoneAlerts,
                           wellbeingSharing,
+                          backup,
                         }) async {
                           final error = await links.setAlertPreferences(
                             link,
                             emergencyAlerts: emergencyAlerts,
                             safeZoneAlerts: safeZoneAlerts,
                             wellbeingSharing: wellbeingSharing,
+                            backup: backup,
                           );
                           if (error != null && context.mounted) {
                             showAppSnackBar(

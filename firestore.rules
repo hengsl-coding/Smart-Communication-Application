@@ -131,7 +131,7 @@ service cloud.firestore {
       allow update: if isUser(resource.data.elderlyUserId)
         && resource.data.status == 'accepted'
         && request.resource.data.status == 'accepted'
-        && changesOnly(['emergencyAlertEnabled', 'safeZoneAlertEnabled', 'wellbeingSharingEnabled', 'elderlyPhone'])
+        && changesOnly(['emergencyAlertEnabled', 'safeZoneAlertEnabled', 'wellbeingSharingEnabled', 'elderlyPhone', 'isBackup'])
         && (!('elderlyPhone' in request.resource.data)
             || (request.resource.data.elderlyPhone is string
                 && request.resource.data.elderlyPhone.size() <= 20));

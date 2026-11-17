@@ -3287,4 +3287,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noMovementSwitchHint =>
       'Between 8:00 and 21:00. Only useful if you keep the phone with you.';
+
+  @override
+  String get backupCaregiverSwitch => 'Backup caregiver';
+
+  @override
+  String get backupCaregiverDetail =>
+      'Only alerted if nobody answers an SOS or fall within 3 minutes.';
+
+  @override
+  String get backupCaregiverNote =>
+      'You are a backup caregiver: you are alerted if nobody else answers within 3 minutes.';
 }

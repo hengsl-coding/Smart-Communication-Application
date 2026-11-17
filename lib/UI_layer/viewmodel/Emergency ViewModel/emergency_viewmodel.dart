@@ -490,6 +490,11 @@ class EmergencyViewModel extends ChangeNotifier {
     }
     final l10n = _strings();
     final next = nextContact;
+    // First step: backup caregivers are brought in as well.
+    final event = _event;
+    if (_escalation == EmergencyEscalation.none && event != null) {
+      unawaited(_safetyEventRepository.alertBackups(event));
+    }
     if (_escalation == EmergencyEscalation.none && next != null) {
       _escalation = EmergencyEscalation.callNextContact;
       notifyListeners();

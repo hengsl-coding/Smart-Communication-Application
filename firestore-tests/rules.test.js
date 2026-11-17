@@ -437,3 +437,11 @@ test("account deletion: only the elderly user deletes their safety alerts", asyn
   await assertSucceeds(deleteDoc(doc(db(ELDER), `safety_events/e9/deliveries/${LINK}`)));
   await assertSucceeds(deleteDoc(doc(db(ELDER), "safety_events/e9")));
 });
+
+test("backup caregiver: only the elderly user decides who is a backup", async () => {
+  await seed({[`caregiver_links/${LINK}`]: link("accepted")});
+  await assertFails(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {isBackup: true}));
+  await assertSucceeds(updateDoc(doc(db(ELDER), `caregiver_links/${LINK}`), {isBackup: true}));
+  // The caregiver can still change their own alert switches afterwards.
+  await assertSucceeds(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {safeZoneAlertEnabled: false}));
+});

@@ -5707,6 +5707,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Between 8:00 and 21:00. Only useful if you keep the phone with you.'**
   String get noMovementSwitchHint;
+
+  /// No description provided for @backupCaregiverSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup caregiver'**
+  String get backupCaregiverSwitch;
+
+  /// No description provided for @backupCaregiverDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Only alerted if nobody answers an SOS or fall within 3 minutes.'**
+  String get backupCaregiverDetail;
+
+  /// No description provided for @backupCaregiverNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You are a backup caregiver: you are alerted if nobody else answers within 3 minutes.'**
+  String get backupCaregiverNote;
 }
 
 class _AppLocalizationsDelegate

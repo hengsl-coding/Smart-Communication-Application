@@ -38,6 +38,7 @@ class ContactCard extends StatelessWidget {
     bool? emergencyAlerts,
     bool? safeZoneAlerts,
     bool? wellbeingSharing,
+    bool? backup,
   })?
   onAlertPreferencesChanged;
 
@@ -163,6 +164,13 @@ class ContactCard extends StatelessWidget {
                 value: link.wellbeingSharingEnabled,
                 onChanged: (value) =>
                     onAlertPreferencesChanged!(wellbeingSharing: value),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.backupCaregiverSwitch),
+                subtitle: Text(l10n.backupCaregiverDetail),
+                value: link.isBackup,
+                onChanged: (value) => onAlertPreferencesChanged!(backup: value),
               ),
             ],
             const SizedBox(height: 14),

@@ -36,9 +36,14 @@ class AlertDeliveryRepository {
   /// Stores [event] in `safety_events` and creates a pending delivery for
   /// each eligible caregiver. Existing deliveries are left as they are, so
   /// calling this again never duplicates or re-sends an alert.
+  ///
+  /// Backup caregivers are left out unless [includeBackups] is set (the
+  /// alert was not acknowledged in time) or every eligible caregiver is a
+  /// backup, so nobody is left without an alert.
   Future<List<AlertDelivery>> publish(
     SafetyEvent event, {
     required String elderlyName,
+    bool includeBackups = false,
   }) async {
     await cloudDatabaseService.setDocument(_eventPath(event.eventId), {
       ...event.toMap(),
@@ -47,11 +52,14 @@ class AlertDeliveryRepository {
     final links = await caregiverLinkRepository.acceptedLinks(
       event.elderlyUserId,
     );
-    final eligible = links.where(
+    final allEligible = links.where(
       (l) => event.eventType == SafetyEventType.safeZoneExit
           ? l.safeZoneAlertEnabled
           : l.emergencyAlertEnabled,
     );
+    final eligible = includeBackups || allEligible.every((l) => l.isBackup)
+        ? allEligible
+        : allEligible.where((l) => !l.isBackup);
     final existing = {
       for (final d in await cloudDatabaseService.getCollection(
         _deliveriesPath(event.eventId),

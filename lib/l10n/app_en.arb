@@ -2056,5 +2056,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "backupCaregiverSwitch": "Backup caregiver",
+  "backupCaregiverDetail": "Only alerted if nobody answers an SOS or fall within 3 minutes.",
+  "backupCaregiverNote": "You are a backup caregiver: you are alerted if nobody else answers within 3 minutes."
 }

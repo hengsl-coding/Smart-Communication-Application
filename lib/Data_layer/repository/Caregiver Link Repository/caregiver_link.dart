@@ -147,11 +147,13 @@ class CaregiverLinkRepository {
     bool? emergencyAlerts,
     bool? safeZoneAlerts,
     bool? wellbeingSharing,
+    bool? backup,
   }) => _save(
     link.copyWith(
       emergencyAlertEnabled: emergencyAlerts,
       safeZoneAlertEnabled: safeZoneAlerts,
       wellbeingSharingEnabled: wellbeingSharing,
+      isBackup: backup,
     ),
   );
 

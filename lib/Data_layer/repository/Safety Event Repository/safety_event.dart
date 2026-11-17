@@ -78,6 +78,22 @@ class SafetyEventRepository {
     }
   }
 
+  /// Nobody acknowledged [event] in time: backup caregivers are alerted
+  /// too (those already alerted are not alerted again).
+  Future<void> alertBackups(SafetyEvent event) async {
+    final alerts = alertDeliveryRepository;
+    if (alerts == null) return;
+    try {
+      await alerts.publish(
+        event,
+        elderlyName: elderlyName(),
+        includeBackups: true,
+      );
+    } catch (e) {
+      debugPrint('Backup caregivers not alerted yet: $e');
+    }
+  }
+
   /// The event recorded with [idempotencyKey], if any.
   SafetyEvent? eventWithKey(String idempotencyKey) =>
       _readAll().where((e) => e.idempotencyKey == idempotencyKey).firstOrNull;

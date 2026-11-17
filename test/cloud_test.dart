@@ -683,6 +683,76 @@ void main() {
         expect(deliveries.docs, hasLength(1));
       },
     );
+
+    test('a backup caregiver is alerted only when nobody answers in time, '
+        'or when every caregiver is a backup', () async {
+      await link();
+      final links = elderly.app.caregiverLinkViewModel;
+      final meiLing = links.links.single;
+      expect(await links.setAlertPreferences(meiLing, backup: true), isNull);
+      await settle();
+      expect(links.links.single.isBackup, isTrue);
+      expect(
+        caregiver.app.caregiverHomeViewModel.linkedElderly.single.isBackup,
+        isTrue,
+      );
+
+      final cloud = CloudDatabaseService(
+        FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore),
+      );
+      final repo = AlertDeliveryRepository(
+        cloud,
+        CaregiverLinkRepository(cloud),
+      );
+      SafetyEvent sos(String id) => SafetyEvent(
+        eventId: id,
+        elderlyUserId: elderly.uid,
+        eventType: SafetyEventType.manualEmergency,
+        triggerSource: 'manual_sos',
+        triggeredAt: DateTime(2030, 1, 1, 9),
+        idempotencyKey: id,
+      );
+      // Only a backup is linked: they are alerted at once.
+      expect(
+        await repo.publish(sos('sos-a'), elderlyName: 'Ah Kow'),
+        hasLength(1),
+      );
+
+      // A second, main caregiver.
+      final son = _Phone(firestore);
+      await son.start();
+      await son.register('Ah Seng', 'ahseng@example.com', UserRole.caregiver);
+      expect(
+        await son.app.caregiverHomeViewModel.requestLink(
+          elderlyEmail: 'ahkow@example.com',
+          phone: '+60129998888',
+          relationship: 'Son',
+        ),
+        isNull,
+      );
+      await settle();
+      expect(await links.approve(links.requests.single), isNull);
+      await settle();
+
+      final first = await repo.publish(sos('sos-b'), elderlyName: 'Ah Kow');
+      expect(first.single.caregiverUserId, son.uid);
+      final later = await repo.publish(
+        sos('sos-b'),
+        elderlyName: 'Ah Kow',
+        includeBackups: true,
+      );
+      expect(later.single.caregiverUserId, caregiver.uid);
+      expect(
+        await repo.publish(
+          sos('sos-b'),
+          elderlyName: 'Ah Kow',
+          includeBackups: true,
+        ),
+        isEmpty,
+        reason: 'nobody alerted twice',
+      );
+      await son.app.authViewModel.logout();
+    });
   });
 
   test('without Firebase the emergency still works on the device', () async {

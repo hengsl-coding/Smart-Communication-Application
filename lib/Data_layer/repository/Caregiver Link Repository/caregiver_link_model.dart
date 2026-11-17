@@ -29,6 +29,7 @@ class CaregiverLink {
     this.emergencyAlertEnabled = true,
     this.safeZoneAlertEnabled = true,
     this.wellbeingSharingEnabled = false,
+    this.isBackup = false,
     this.acceptedAt,
     this.revokedAt,
   });
@@ -57,6 +58,11 @@ class CaregiverLink {
   /// The elderly user lets this caregiver see their well-being summary
   /// (moods without text, reminders, last app use). Off until they agree.
   final bool wellbeingSharingEnabled;
+
+  /// A backup caregiver is not alerted straight away: only when nobody
+  /// has acknowledged an SOS or fall within the escalation time (or when
+  /// every linked caregiver is a backup).
+  final bool isBackup;
   final DateTime createdAt;
   final DateTime? acceptedAt;
   final DateTime? revokedAt;
@@ -70,6 +76,7 @@ class CaregiverLink {
     bool? emergencyAlertEnabled,
     bool? safeZoneAlertEnabled,
     bool? wellbeingSharingEnabled,
+    bool? isBackup,
     String? trustedContactId,
     String? relationshipType,
     String? elderlyPhone,
@@ -91,6 +98,7 @@ class CaregiverLink {
     safeZoneAlertEnabled: safeZoneAlertEnabled ?? this.safeZoneAlertEnabled,
     wellbeingSharingEnabled:
         wellbeingSharingEnabled ?? this.wellbeingSharingEnabled,
+    isBackup: isBackup ?? this.isBackup,
     createdAt: createdAt ?? this.createdAt,
     acceptedAt: acceptedAt ?? this.acceptedAt,
     revokedAt: revokedAt ?? this.revokedAt,
@@ -111,6 +119,8 @@ class CaregiverLink {
     'emergencyAlertEnabled': emergencyAlertEnabled,
     'safeZoneAlertEnabled': safeZoneAlertEnabled,
     'wellbeingSharingEnabled': wellbeingSharingEnabled,
+    // Written only when set, so older links stay unchanged.
+    if (isBackup) 'isBackup': true,
     'createdAt': createdAt.toIso8601String(),
     'acceptedAt': acceptedAt?.toIso8601String(),
     'revokedAt': revokedAt?.toIso8601String(),
@@ -130,6 +140,7 @@ class CaregiverLink {
     emergencyAlertEnabled: map['emergencyAlertEnabled'] as bool? ?? true,
     safeZoneAlertEnabled: map['safeZoneAlertEnabled'] as bool? ?? true,
     wellbeingSharingEnabled: map['wellbeingSharingEnabled'] as bool? ?? false,
+    isBackup: map['isBackup'] as bool? ?? false,
     createdAt: DateTime.parse(map['createdAt'] as String),
     acceptedAt: _date(map['acceptedAt']),
     revokedAt: _date(map['revokedAt']),

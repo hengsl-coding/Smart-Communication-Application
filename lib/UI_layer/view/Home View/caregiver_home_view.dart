@@ -513,6 +513,21 @@ class _LinkedElderlyCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (link.isBackup) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  const Icon(Icons.shield_outlined, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.backupCaregiverNote,
+                      style: const TextStyle(fontSize: 15),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             // What they share: activity at a glance, the rest one tap away.
             if (link.wellbeingSharingEnabled) ...[
               const SizedBox(height: 10),

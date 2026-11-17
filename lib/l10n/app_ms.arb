@@ -934,5 +934,8 @@
   "lowBatterySwitch": "Beritahu penjaga apabila bateri saya lemah",
   "lowBatterySwitchHint": "Pada 15%, supaya SOS dan amaran keselamatan terus berfungsi.",
   "noMovementSwitch": "Beritahu penjaga jika telefon saya tidak bergerak selama 6 jam",
-  "noMovementSwitchHint": "Antara 8:00 dan 21:00. Hanya berguna jika anda sentiasa membawa telefon."
+  "noMovementSwitchHint": "Antara 8:00 dan 21:00. Hanya berguna jika anda sentiasa membawa telefon.",
+  "backupCaregiverSwitch": "Penjaga simpanan",
+  "backupCaregiverDetail": "Hanya dimaklumkan jika tiada sesiapa menjawab SOS atau jatuh dalam 3 minit.",
+  "backupCaregiverNote": "Anda penjaga simpanan: anda dimaklumkan jika tiada orang lain menjawab dalam 3 minit."
 }
