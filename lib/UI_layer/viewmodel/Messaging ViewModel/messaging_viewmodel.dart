@@ -128,6 +128,15 @@ class MessagingViewModel extends ChangeNotifier {
 
   int get unreadCount => conversations.fold(0, (sum, c) => sum + c.unread);
 
+  /// The messages received in [linkId]'s conversation, oldest first.
+  List<ChatMessage> receivedIn(String linkId) =>
+      List.unmodifiable(_incoming[linkId] ?? const []);
+
+  /// Each genuinely new received message (never history), as it arrives;
+  /// the automatic scam watch listens to it.
+  Stream<ChatMessage> get newMessages => _newMessages.stream;
+  final _newMessages = StreamController<ChatMessage>.broadcast();
+
   String _otherName(CaregiverLink link) =>
       _isElderly ? link.caregiverName : link.elderlyName;
 
@@ -238,6 +247,7 @@ class MessagingViewModel extends ChangeNotifier {
   /// A genuinely new message (never history): a notification and, when
   /// automatic reading is on, the voice.
   void _announce(ChatMessage message) {
+    _newMessages.add(message);
     final l10n = _strings();
     final spoken = l10n.newMessageSpoken(
       message.senderName,
@@ -279,6 +289,7 @@ class MessagingViewModel extends ChangeNotifier {
     _tapSubscription.cancel();
     _linkSubscription?.cancel();
     _stopConversations();
+    _newMessages.close();
     super.dispose();
   }
 }

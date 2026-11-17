@@ -85,6 +85,9 @@ class NotificationService {
   /// above the ids reminders use in practice.
   static const int possibleFallAlertId = 99990;
 
+  /// The automatic scam watch's warning about a chat message.
+  static const int scamWatchAlertId = 99980;
+
   Future<void> showSafetyAlert({
     required int id,
     required String title,

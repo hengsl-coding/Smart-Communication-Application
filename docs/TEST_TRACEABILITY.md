@@ -236,6 +236,25 @@ Constraint C5 (no automatic contact with a caregiver) holds: the chat only offer
 | On-device mode: Messages explains that an online account is needed | *messaging is unavailable in on-device mode* |
 | Only the two people of an accepted link can send; both can read; only the receiver marks read; text never changes | `firestore-tests`: *messages: only the two people of an accepted link*; *a revoked link can still be read but not written to* |
 
+## Scam check of chats and the automatic scam watch
+
+Modelled on the scam detection in today's phone messaging apps (Google
+Messages reads a conversation as a whole, because many scams start friendly
+and ask for money later) and on Malaysia's own tools (PDRM Semak Mule for
+account and phone numbers, NSRC 997). Scam kinds follow the NSRC / PDRM
+categories: fake officer ("Macau scam"), bank or e-wallet, parcel,
+investment, job, love, prize and "family emergency".
+
+| Behaviour | Automated |
+|---|---|
+| A chat is checked as one conversation: scam chance (%), the kind of scam, the messages that raised the risk (at most three), numbers for Semak Mule | `scam_detection_test`: *friendly first, then money: trust-then-ask, kind and messages* |
+| Friendly messages first and a request for money, a code or a click later adds "trust then ask"; asking more than once adds "repeated pressure" | Same test |
+| An everyday family chat stays Low and names no scam kind | *an everyday family chat stays low* |
+| A fake police / warrant / safe-account chat is named a "Macau scam" | *a Macau scam is named as a fake officer* |
+| Only the 30 newest messages count; an empty chat is not checked | *only the newest messages count, and empty chats are not checked* |
+| Check a chat by hand; with the scam watch on (1 hour), a new scam message gives a notification "Possible scam from …", is listed on the page and opens with its account number for Semak Mule; once turned off, no more warnings | `messaging_test`: *check a chat; the scam watch warns about a new scam message* |
+| The scam page shows Check a chat and Automatic scam watch above the message, caller and screenshot check | `scam_detection_test`: *home tile → paste message → high risk with reasons* |
+
 ## Notifications (the Live Island was removed)
 
 The in-app Dynamic Island style pill was removed: it could not appear

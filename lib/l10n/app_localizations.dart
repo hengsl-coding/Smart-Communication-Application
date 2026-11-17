@@ -2855,7 +2855,7 @@ abstract class AppLocalizations {
   /// No description provided for @scamCheckIntro.
   ///
   /// In en, this message translates to:
-  /// **'Not sure about a message or a call? Paste the message, enter who sent it or who called, or choose a screenshot. The app only gives advice: it never replies, blocks or pays for you.'**
+  /// **'Check a chat for scams, let the app watch your chats for you, or check a message, caller or screenshot. The app only gives advice: it never replies, blocks or pays for you.'**
   String get scamCheckIntro;
 
   /// No description provided for @scamMessageLabel.
@@ -4585,6 +4585,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not send the email. Please try again later.'**
   String get verifyEmailSendFailed;
+
+  /// No description provided for @scamChatSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check a chat'**
+  String get scamChatSectionTitle;
+
+  /// No description provided for @scamChatSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who you are chatting with. The app reads their recent messages together and tells you the chance it is a scam.'**
+  String get scamChatSectionHint;
+
+  /// No description provided for @scamNoChats.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no chats yet. Link a family member or caregiver first.'**
+  String get scamNoChats;
+
+  /// No description provided for @scamNoMessagesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages received yet'**
+  String get scamNoMessagesYet;
+
+  /// No description provided for @scamWatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic scam watch'**
+  String get scamWatchTitle;
+
+  /// No description provided for @scamWatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks every new chat message for you and warns you straight away.'**
+  String get scamWatchHint;
+
+  /// No description provided for @scamWatchOnUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'On until {time}'**
+  String scamWatchOnUntil(String time);
+
+  /// No description provided for @scamWatchOnAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'On, always'**
+  String get scamWatchOnAlways;
+
+  /// No description provided for @scamWatchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. Choose how long to watch:'**
+  String get scamWatchOff;
+
+  /// No description provided for @scamWatchHour.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get scamWatchHour;
+
+  /// No description provided for @scamWatchDay.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day'**
+  String get scamWatchDay;
+
+  /// No description provided for @scamWatchWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get scamWatchWeek;
+
+  /// No description provided for @scamWatchAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get scamWatchAlways;
+
+  /// No description provided for @scamWatchStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get scamWatchStop;
+
+  /// No description provided for @scamWatchAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible scam from {name}'**
+  String scamWatchAlertTitle(String name);
+
+  /// No description provided for @scamWatchAlertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings from the scam watch'**
+  String get scamWatchAlertsTitle;
+
+  /// No description provided for @scamOtherSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check a message, caller or screenshot'**
+  String get scamOtherSectionTitle;
+
+  /// No description provided for @scamChance.
+  ///
+  /// In en, this message translates to:
+  /// **'Scam chance: {percent}%'**
+  String scamChance(int percent);
+
+  /// No description provided for @scamLooksLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like: {type}'**
+  String scamLooksLike(String type);
+
+  /// No description provided for @scamTypeOfficer.
+  ///
+  /// In en, this message translates to:
+  /// **'a fake police, court or LHDN officer (\"Macau scam\")'**
+  String get scamTypeOfficer;
+
+  /// No description provided for @scamTypeBank.
+  ///
+  /// In en, this message translates to:
+  /// **'a fake bank or e-wallet warning'**
+  String get scamTypeBank;
+
+  /// No description provided for @scamTypeParcel.
+  ///
+  /// In en, this message translates to:
+  /// **'a parcel or delivery scam'**
+  String get scamTypeParcel;
+
+  /// No description provided for @scamTypeInvestment.
+  ///
+  /// In en, this message translates to:
+  /// **'an investment scam'**
+  String get scamTypeInvestment;
+
+  /// No description provided for @scamTypeJob.
+  ///
+  /// In en, this message translates to:
+  /// **'a job scam'**
+  String get scamTypeJob;
+
+  /// No description provided for @scamTypeLove.
+  ///
+  /// In en, this message translates to:
+  /// **'a love scam'**
+  String get scamTypeLove;
+
+  /// No description provided for @scamTypePrize.
+  ///
+  /// In en, this message translates to:
+  /// **'a prize scam'**
+  String get scamTypePrize;
+
+  /// No description provided for @scamTypeFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'a \"family emergency\" scam'**
+  String get scamTypeFamily;
+
+  /// No description provided for @scamFlaggedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages that raised the risk:'**
+  String get scamFlaggedTitle;
+
+  /// No description provided for @scamReasonTrustThenAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'The chat started friendly, then asked for money, a code or a click.'**
+  String get scamReasonTrustThenAsk;
+
+  /// No description provided for @scamReasonRepeated.
+  ///
+  /// In en, this message translates to:
+  /// **'Money, codes or pressure came up more than once.'**
+  String get scamReasonRepeated;
+
+  /// No description provided for @scamTipTrustThenAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Scammers often chat kindly for days before asking for money. Call the person on a number you already know to check it is really them.'**
+  String get scamTipTrustThenAsk;
+
+  /// No description provided for @scamSemakMuleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check these numbers on Semak Mule (police list of numbers used in scams):'**
+  String get scamSemakMuleTitle;
+
+  /// No description provided for @scamSemakMuleButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {number} and open Semak Mule'**
+  String scamSemakMuleButton(String number);
+
+  /// No description provided for @scamSemakMuleCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Number copied. Paste it into the Semak Mule search box.'**
+  String get scamSemakMuleCopied;
+
+  /// No description provided for @scamWebFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the web page.'**
+  String get scamWebFailed;
 }
 
 class _AppLocalizationsDelegate

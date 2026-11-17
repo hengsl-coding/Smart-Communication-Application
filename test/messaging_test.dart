@@ -597,6 +597,72 @@ void main() {
     });
   });
 
+  group('Scam check of chats', () {
+    test(
+      'check a chat; the scam watch warns about a new scam message',
+      () async {
+        final (elderly, caregiver) = await _linkedPair(firestore);
+        final sender = ConversationViewModel(
+          conversation: caregiver.app.messagingViewModel.conversations.single,
+          messaging: caregiver.app.messagingViewModel,
+          voice: caregiver.app.voiceAssistanceViewModel,
+        );
+        final scam = elderly.app.scamCheckViewModel;
+        await settle();
+        for (final text in [
+          'Good morning, how are you today?',
+          'Did you sleep well last night?',
+          'Have you eaten your breakfast yet?',
+        ]) {
+          await sender.send(text);
+          await settle();
+        }
+
+        // Checked by hand: an everyday chat is low risk.
+        final chat = scam.conversations.single;
+        final everyday = await scam.checkConversation(chat);
+        expect(everyday!.riskLevel, ScamRiskLevel.low);
+        expect(everyday.sourceType, ScamSourceType.chat);
+        expect(scam.isWatching, isFalse);
+
+        // With the watch on, a scam message warns straight away.
+        await scam.startWatch(const Duration(hours: 1));
+        expect(scam.isWatching, isTrue);
+        expect(scam.watchingAlways, isFalse);
+        await sender.send(
+          'Urgent, I lost my phone. Please transfer RM900 to account '
+          '1234567890 now and send me the OTP',
+        );
+        await settle();
+        await settle();
+        final alert = scam.watchAlerts.single;
+        expect(alert.riskLevel, ScamRiskLevel.high);
+        expect(alert.sourceType, ScamSourceType.chat);
+        expect(alert.indicators, contains(ScamIndicator.trustThenAsk));
+        expect(alert.flaggedMessages.single, contains('OTP'));
+        expect(
+          elderly.notifications.safetyAlerts.last.title,
+          'Possible scam from ${chat.otherName}',
+        );
+        // Opened from the list: the account number can be looked up.
+        scam.openAlert(alert);
+        expect(scam.result, alert);
+        expect(scam.numbersToCheck, contains('1234567890'));
+
+        // Turned off: no more warnings.
+        await scam.stopWatch();
+        await sender.send('Please send the OTP now, it is urgent');
+        await settle();
+        await settle();
+        expect(scam.watchAlerts, hasLength(1));
+
+        sender.dispose();
+        await elderly.app.authViewModel.logout();
+        await caregiver.app.authViewModel.logout();
+      },
+    );
+  });
+
   group('Photos and files', () {
     test('a photo and a file reach the other person and open', () async {
       final (elderly, caregiver) = await _linkedPair(firestore);

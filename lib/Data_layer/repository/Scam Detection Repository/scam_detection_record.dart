@@ -33,6 +33,9 @@ class ScamDetectionRecord {
     this.senderContact,
     this.matchedCategory,
     this.userActions = const [],
+    this.scamType,
+    this.flaggedMessages = const [],
+    this.linkId,
   });
 
   factory ScamDetectionRecord.fromMap(Map<String, dynamic> map) =>
@@ -63,6 +66,14 @@ class ScamDetectionRecord {
         createdAt:
             DateTime.tryParse(map['createdAt'] as String? ?? '') ??
             DateTime(2000),
+        scamType: ScamType.values
+            .where((t) => t.code == map['scamType'])
+            .firstOrNull,
+        flaggedMessages: [
+          for (final m in (map['flaggedMessages'] as List? ?? const []))
+            m as String,
+        ],
+        linkId: map['linkId'] as String?,
       );
 
   final String detectionId;
@@ -80,6 +91,15 @@ class ScamDetectionRecord {
   /// What the user chose to do about it (Figure 4.5.8).
   final List<ScamUserAction> userActions;
 
+  /// The kind of scam it looked like, if any.
+  final ScamType? scamType;
+
+  /// Chats: the messages that raised the risk, oldest first.
+  final List<String> flaggedMessages;
+
+  /// Chats: the conversation that was checked.
+  final String? linkId;
+
   Map<String, dynamic> toMap() => {
     'detectionId': detectionId,
     'userId': userId,
@@ -93,6 +113,9 @@ class ScamDetectionRecord {
     'warningText': warningText,
     'userActions': [for (final a in userActions) a.code],
     'createdAt': createdAt.toIso8601String(),
+    'scamType': scamType?.code,
+    'flaggedMessages': flaggedMessages,
+    'linkId': linkId,
   };
 }
 
@@ -125,6 +148,7 @@ class ScamDetectionRepository {
     required String content,
     required String? sender,
     required String warningText,
+    String? linkId,
   }) async {
     final record = ScamDetectionRecord(
       detectionId: _uuid.v4(),
@@ -140,6 +164,9 @@ class ScamDetectionRepository {
       indicators: analysis.indicators,
       warningText: warningText,
       createdAt: _clock(),
+      scamType: analysis.scamType,
+      flaggedMessages: analysis.flaggedMessages,
+      linkId: linkId,
     );
     final all = localDatabaseService.getCollection(collection);
     final mine = all.where((r) => r['userId'] == userId).toList();
@@ -200,6 +227,20 @@ class ScamDetectionRepository {
         if (b['userId'] != userId || b['senderKey'] != key) b,
     ]);
   }
+
+  /// Until when the automatic scam watch checks every new chat message
+  /// (`null`: off). Kept on this phone only.
+  DateTime? watchUntil(String userId) {
+    final raw = localDatabaseService.getValue('scam_watch_until_$userId');
+    return raw == null ? null : DateTime.tryParse(raw);
+  }
+
+  Future<void> setWatchUntil(String userId, DateTime? until) => until == null
+      ? localDatabaseService.removeValue('scam_watch_until_$userId')
+      : localDatabaseService.setValue(
+          'scam_watch_until_$userId',
+          until.toIso8601String(),
+        );
 
   /// The user's checks, newest first.
   List<ScamDetectionRecord> historyFor(String userId) => [

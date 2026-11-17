@@ -370,6 +370,12 @@ class AppDependencies {
       voice: voiceAssistanceViewModel,
       messaging: messagingViewModel,
       dial: diallerService.openDialler,
+      notify: (title, body) => notificationService.showSafetyAlert(
+        id: NotificationService.scamWatchAlertId,
+        title: title,
+        body: body,
+      ),
+      openWeb: mapLauncherExternal.openUrl,
     );
     caregiverLinkViewModel = CaregiverLinkViewModel(
       caregiverLinkRepository,

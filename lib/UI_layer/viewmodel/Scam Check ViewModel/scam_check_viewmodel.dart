@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Command Repository/action_request.dart';
@@ -35,8 +37,15 @@ enum ScamCheckProblem {
 ///
 /// The warning page's safety actions (Figure 4.5.8) happen only when the
 /// user chooses them: explain the warning aloud, notify linked caregivers
-/// by message, block the sender (later checks from it are High risk), and
-/// report the scam to the National Scam Response Centre (997).
+/// by message, block the sender (later checks from it are High risk),
+/// report the scam to the National Scam Response Centre (997), and look up
+/// account or phone numbers on the police's Semak Mule list.
+///
+/// Like the scam detection in phone messaging apps, a chat can be checked
+/// as a whole conversation ([checkConversation]), and the automatic scam
+/// watch ([startWatch]) checks every new chat message for a chosen time,
+/// with a notification (and a spoken warning for High risk) when one
+/// looks like a scam.
 class ScamCheckViewModel extends ChangeNotifier {
   ScamCheckViewModel({
     required this._repository,
@@ -49,10 +58,22 @@ class ScamCheckViewModel extends ChangeNotifier {
     required this._voice,
     required this._messaging,
     required this._dial,
-  });
+    this._notify,
+    this._openWeb,
+    this._clock = DateTime.now,
+  }) {
+    _messageSubscription = _messaging.newMessages.listen(_onNewMessage);
+  }
 
   /// National Scam Response Centre (Malaysia).
   static const String scamHotline = '997';
+
+  /// The Royal Malaysia Police's Semak Mule: bank accounts, phone numbers
+  /// and companies reported in scam cases.
+  static final Uri semakMule = Uri.parse('https://semakmule.rmp.gov.my/');
+
+  /// "Always on" for the automatic scam watch.
+  static final DateTime watchForever = DateTime(9999);
 
   final ScamDetectionRepository _repository;
   final ScreenshotTextService _screenshots;
@@ -65,6 +86,21 @@ class ScamCheckViewModel extends ChangeNotifier {
   final MessagingViewModel _messaging;
   final Future<bool> Function(String phoneNumber) _dial;
 
+  /// Shows a phone notification (automatic scam watch).
+  final Future<void> Function(String title, String body)? _notify;
+
+  /// Opens a web page in the phone's browser.
+  final Future<bool> Function(Uri uri)? _openWeb;
+  final DateTime Function() _clock;
+
+  late final StreamSubscription<ChatMessage> _messageSubscription;
+  Timer? _watchEnd;
+
+  /// Warnings raised by the automatic scam watch, newest first.
+  final List<ScamDetectionRecord> _watchAlerts = [];
+  final Map<String, ScamAnalysis> _alertAnalyses = {};
+  final Set<String> _warnedMessages = {};
+
   bool _isBusy = false;
   ScamAnalysis? _analysis;
   ScamDetectionRecord? _record;
@@ -73,6 +109,133 @@ class ScamCheckViewModel extends ChangeNotifier {
   int _warnings = 0;
 
   bool get isBusy => _isBusy;
+
+  /// The chats that can be checked (linked caregivers or family).
+  List<Conversation> get conversations =>
+      _messaging.isAvailable ? _messaging.conversations : const [];
+
+  /// Until when the automatic scam watch runs, or `null` when it is off.
+  DateTime? get watchUntil {
+    final userId = _userId();
+    final until = userId == null ? null : _repository.watchUntil(userId);
+    return until != null && until.isAfter(_clock()) ? until : null;
+  }
+
+  bool get isWatching => watchUntil != null;
+  bool get watchingAlways => watchUntil == watchForever;
+
+  /// Warnings raised by the automatic scam watch, newest first.
+  List<ScamDetectionRecord> get watchAlerts => List.unmodifiable(_watchAlerts);
+
+  /// Bank account and phone numbers in the last result, for Semak Mule.
+  List<String> get numbersToCheck => _analysis?.numbersToCheck ?? const [];
+
+  /// Turns the automatic scam watch on for [duration] (`null`: always).
+  Future<void> startWatch(Duration? duration) async {
+    final userId = _userId();
+    if (userId == null) return;
+    await _repository.setWatchUntil(
+      userId,
+      duration == null ? watchForever : _clock().add(duration),
+    );
+    _scheduleWatchEnd();
+    notifyListeners();
+  }
+
+  Future<void> stopWatch() async {
+    final userId = _userId();
+    if (userId == null) return;
+    await _repository.setWatchUntil(userId, null);
+    _scheduleWatchEnd();
+    notifyListeners();
+  }
+
+  /// Refreshes the screen when the watch time is over.
+  void _scheduleWatchEnd() {
+    _watchEnd?.cancel();
+    final until = watchUntil;
+    if (until == null || until == watchForever) return;
+    _watchEnd = Timer(until.difference(_clock()), notifyListeners);
+  }
+
+  /// Checks a new chat message, with the conversation it belongs to, while
+  /// the automatic scam watch is on.
+  Future<void> _onNewMessage(ChatMessage message) async {
+    final userId = _userId();
+    if (userId == null || !isWatching) return;
+    final conversation = _messaging.conversations
+        .where((c) => c.link.linkId == message.linkId)
+        .firstOrNull;
+    if (conversation == null) return;
+    final ScamAnalysis analysis;
+    try {
+      analysis = _analyseConversation(conversation, userId);
+    } on InsufficientContentException {
+      return;
+    }
+    // Only when this new message is one of those that raised the risk, and
+    // once per message.
+    if (analysis.riskLevel == ScamRiskLevel.low ||
+        !analysis.flaggedMessages.contains(message.messageText.trim()) ||
+        !_warnedMessages.add(message.messageId)) {
+      return;
+    }
+    final warning = warningFor(analysis.riskLevel);
+    final record = await _repository.save(
+      userId: userId,
+      analysis: analysis,
+      content: analysis.flaggedMessages.join('\n'),
+      sender: conversation.otherName,
+      warningText: warning,
+      linkId: conversation.link.linkId,
+    );
+    _watchAlerts.insert(0, record);
+    _alertAnalyses[record.detectionId] = analysis;
+    notifyListeners();
+    final l10n = _strings();
+    try {
+      await _notify?.call(
+        l10n.scamWatchAlertTitle(conversation.otherName),
+        warning,
+      );
+    } catch (e) {
+      debugPrint('Scam watch notification failed: $e');
+    }
+    await _warnAloud(record, analysis.flaggedMessages.join(' '));
+  }
+
+  /// Shows a watch alert's result on the screen.
+  void openAlert(ScamDetectionRecord record) {
+    _record = record;
+    _analysis = _alertAnalyses[record.detectionId];
+    _problem = null;
+    _screenshotText = null;
+    notifyListeners();
+  }
+
+  /// Opens Semak Mule in the browser (the user pastes the number there).
+  Future<bool> openSemakMule() async =>
+      await _openWeb?.call(semakMule) ?? false;
+
+  /// Checks one chat's received messages together.
+  Future<ScamDetectionRecord?> checkConversation(Conversation conversation) =>
+      _check(content: '', conversation: conversation);
+
+  ScamAnalysis _analyseConversation(Conversation conversation, String userId) =>
+      _repository.detector.analyseConversation(
+        lines: [
+          for (final m in _messaging.receivedIn(conversation.link.linkId))
+            (text: m.messageText, sentAt: m.sentAt),
+        ],
+        sender: conversation.otherName,
+        blocked: _repository.blockedFor(userId),
+        trusted: _trusted,
+      );
+
+  List<TrustedSender> get _trusted => [
+    for (final c in _contacts.contacts)
+      (name: c.name, phoneNumber: c.phoneNumber),
+  ];
   ScamAnalysis? get analysis => _analysis;
   ScamDetectionRecord? get result => _record;
   ScamCheckProblem? get problem => _problem;
@@ -143,6 +306,8 @@ class ScamCheckViewModel extends ChangeNotifier {
           ScamIndicator.foreignNumber ||
           ScamIndicator.hiddenNumber => l10n.scamTipUnknown,
           ScamIndicator.blockedSender => l10n.scamTipBlocked,
+          ScamIndicator.trustThenAsk ||
+          ScamIndicator.repeatedPressure => l10n.scamTipTrustThenAsk,
         },
     };
     return tips.isEmpty ? [l10n.scamTipNone] : tips.toList();
@@ -302,6 +467,7 @@ class ScamCheckViewModel extends ChangeNotifier {
     required String content,
     String? sender,
     ScamSourceType? sourceType,
+    Conversation? conversation,
   }) async {
     final userId = _userId();
     if (userId == null || _isBusy) return null;
@@ -310,16 +476,15 @@ class ScamCheckViewModel extends ChangeNotifier {
 
     final ScamAnalysis analysis;
     try {
-      analysis = _repository.detector.analyse(
-        content: content,
-        sender: sender,
-        sourceType: sourceType,
-        blocked: _repository.blockedFor(userId),
-        trusted: [
-          for (final c in _contacts.contacts)
-            (name: c.name, phoneNumber: c.phoneNumber),
-        ],
-      );
+      analysis = conversation != null
+          ? _analyseConversation(conversation, userId)
+          : _repository.detector.analyse(
+              content: content,
+              sender: sender,
+              sourceType: sourceType,
+              blocked: _repository.blockedFor(userId),
+              trusted: _trusted,
+            );
     } on InsufficientContentException {
       return _fail(ScamCheckProblem.insufficient);
     } catch (e) {
@@ -328,34 +493,51 @@ class ScamCheckViewModel extends ChangeNotifier {
     }
 
     final warning = warningFor(analysis.riskLevel);
+    final checked = conversation != null
+        ? analysis.flaggedMessages.join('\n')
+        : content;
     final record = await _repository.save(
       userId: userId,
       analysis: analysis,
-      content: content,
-      sender: sender,
+      content: checked,
+      sender: conversation?.otherName ?? sender,
       warningText: warning,
+      linkId: conversation?.link.linkId,
     );
     _analysis = analysis;
     _record = record;
     _isBusy = false;
     notifyListeners();
-
-    if (analysis.riskLevel == ScamRiskLevel.high &&
-        (_profile()?.scamWarningsAloud ?? true)) {
-      await _voiceCommands.execute(
-        ActionRequest(
-          requestId: 'scam-${record.detectionId}-${++_warnings}',
-          actionName: ActionCode.scamWarning.wireName,
-          parameters: {
-            ActionParameter.warningText: warning,
-            ActionParameter.riskLevel: 'high',
-            if (content.trim().isNotEmpty)
-              ActionParameter.suspiciousContent: content.trim(),
-          },
-        ),
-      );
-    }
+    await _warnAloud(record, checked);
     return record;
+  }
+
+  /// A High risk is spoken as a SCAM_WARNING when voice warnings are on
+  /// (FR04_13).
+  Future<void> _warnAloud(ScamDetectionRecord record, String content) async {
+    if (record.riskLevel != ScamRiskLevel.high ||
+        !(_profile()?.scamWarningsAloud ?? true)) {
+      return;
+    }
+    await _voiceCommands.execute(
+      ActionRequest(
+        requestId: 'scam-${record.detectionId}-${++_warnings}',
+        actionName: ActionCode.scamWarning.wireName,
+        parameters: {
+          ActionParameter.warningText: record.warningText,
+          ActionParameter.riskLevel: 'high',
+          if (content.trim().isNotEmpty)
+            ActionParameter.suspiciousContent: content.trim(),
+        },
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _messageSubscription.cancel();
+    _watchEnd?.cancel();
+    super.dispose();
   }
 
   void _start({bool keepScreenshot = false}) {

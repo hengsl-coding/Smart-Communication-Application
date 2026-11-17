@@ -947,7 +947,7 @@
   },
   "tileScamCheck": "Scam check",
   "scamCheckTitle": "Check for scams",
-  "scamCheckIntro": "Not sure about a message or a call? Paste the message, enter who sent it or who called, or choose a screenshot. The app only gives advice: it never replies, blocks or pays for you.",
+  "scamCheckIntro": "Check a chat for scams, let the app watch your chats for you, or check a message, caller or screenshot. The app only gives advice: it never replies, blocks or pays for you.",
   "scamMessageLabel": "Message",
   "scamMessageHint": "Paste or type the message here",
   "pasteButton": "Paste",
@@ -1520,6 +1520,76 @@
     "placeholders": {
       "seconds": {
         "type": "int"
+      }
+    }
+  },
+  "scamChatSectionTitle": "Check a chat",
+  "scamChatSectionHint": "Choose who you are chatting with. The app reads their recent messages together and tells you the chance it is a scam.",
+  "scamNoChats": "You have no chats yet. Link a family member or caregiver first.",
+  "scamNoMessagesYet": "No messages received yet",
+  "scamWatchTitle": "Automatic scam watch",
+  "scamWatchHint": "Checks every new chat message for you and warns you straight away.",
+  "scamWatchOnUntil": "On until {time}",
+  "scamWatchOnAlways": "On, always",
+  "scamWatchOff": "Off. Choose how long to watch:",
+  "scamWatchHour": "1 hour",
+  "scamWatchDay": "1 day",
+  "scamWatchWeek": "7 days",
+  "scamWatchAlways": "Always",
+  "scamWatchStop": "Turn off",
+  "scamWatchAlertTitle": "Possible scam from {name}",
+  "scamWatchAlertsTitle": "Warnings from the scam watch",
+  "scamOtherSectionTitle": "Check a message, caller or screenshot",
+  "scamChance": "Scam chance: {percent}%",
+  "scamLooksLike": "Looks like: {type}",
+  "scamTypeOfficer": "a fake police, court or LHDN officer (\"Macau scam\")",
+  "scamTypeBank": "a fake bank or e-wallet warning",
+  "scamTypeParcel": "a parcel or delivery scam",
+  "scamTypeInvestment": "an investment scam",
+  "scamTypeJob": "a job scam",
+  "scamTypeLove": "a love scam",
+  "scamTypePrize": "a prize scam",
+  "scamTypeFamily": "a \"family emergency\" scam",
+  "scamFlaggedTitle": "Messages that raised the risk:",
+  "scamReasonTrustThenAsk": "The chat started friendly, then asked for money, a code or a click.",
+  "scamReasonRepeated": "Money, codes or pressure came up more than once.",
+  "scamTipTrustThenAsk": "Scammers often chat kindly for days before asking for money. Call the person on a number you already know to check it is really them.",
+  "scamSemakMuleTitle": "Check these numbers on Semak Mule (police list of numbers used in scams):",
+  "scamSemakMuleButton": "Copy {number} and open Semak Mule",
+  "scamSemakMuleCopied": "Number copied. Paste it into the Semak Mule search box.",
+  "scamWebFailed": "Could not open the web page.",
+  "@scamWatchOnUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@scamWatchAlertTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@scamChance": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@scamLooksLike": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "@scamSemakMuleButton": {
+    "placeholders": {
+      "number": {
+        "type": "String"
       }
     }
   }

@@ -4,7 +4,10 @@ import '../../service/Text Preprocessing Service/text_preprocessing.dart';
 enum ScamSourceType {
   message('MESSAGE'),
   caller('CALLER'),
-  screenshot('SCREENSHOT');
+  screenshot('SCREENSHOT'),
+
+  /// A whole conversation in the app's chats, checked as one.
+  chat('CHAT');
 
   const ScamSourceType(this.code);
 
@@ -42,13 +45,57 @@ enum ScamIndicator {
   hiddenNumber('HIDDEN_NUMBER', 2),
 
   /// The user blocked this sender after an earlier check.
-  blockedSender('BLOCKED_SENDER', 6);
+  blockedSender('BLOCKED_SENDER', 6),
+
+  /// Conversations: harmless messages first, then a request for money,
+  /// codes or a link (how many scams build trust before they ask).
+  trustThenAsk('TRUST_THEN_ASK', 2),
+
+  /// Conversations: money, codes or pressure asked for more than once.
+  repeatedPressure('REPEATED_PRESSURE', 1);
 
   const ScamIndicator(this.code, this.weight);
 
   final String code;
   final int weight;
 }
+
+/// The kinds of scam reported most in Malaysia (NSRC / PDRM categories),
+/// recognised from their typical words in English and Bahasa Melayu.
+enum ScamType {
+  /// "Macau scam": a caller posing as the police, court, LHDN or Bank
+  /// Negara says the user is in trouble and must move money.
+  officerImpersonation('OFFICER_IMPERSONATION'),
+
+  /// The bank or an e-wallet "blocks" the account until it is verified.
+  bankAccount('BANK_ACCOUNT'),
+
+  /// A parcel held by the courier or customs until a fee is paid.
+  parcel('PARCEL'),
+
+  /// Guaranteed profits: shares, crypto, forex, gold.
+  investment('INVESTMENT'),
+
+  /// Easy part-time work that later needs a deposit.
+  job('JOB'),
+
+  /// A new online friend or lover who soon needs money.
+  love('LOVE'),
+
+  /// A prize or lucky draw that needs a fee to claim.
+  prize('PRIZE'),
+
+  /// "It's me, I have a new number / I'm in trouble, send money".
+  familyEmergency('FAMILY_EMERGENCY');
+
+  const ScamType(this.code);
+
+  final String code;
+}
+
+/// One received message of a conversation, for
+/// [ScamDetector.analyseConversation].
+typedef ConversationLine = ({String text, DateTime sentAt});
 
 /// The result of one check.
 class ScamAnalysis {
@@ -60,6 +107,9 @@ class ScamAnalysis {
     required this.riskLevel,
     required this.senderIsTrusted,
     this.trustedSenderName,
+    this.scamType,
+    this.flaggedMessages = const [],
+    this.numbersToCheck = const [],
   });
 
   final ScamSourceType sourceType;
@@ -71,6 +121,17 @@ class ScamAnalysis {
   final ScamRiskLevel riskLevel;
   final bool senderIsTrusted;
   final String? trustedSenderName;
+
+  /// The kind of scam it looks like (only when the risk is not Low).
+  final ScamType? scamType;
+
+  /// Conversations: the messages that raised the risk, oldest first (at
+  /// most three).
+  final List<String> flaggedMessages;
+
+  /// Bank account and phone numbers in the text, digits only, to look up
+  /// on the police's Semak Mule list of numbers reported in scams.
+  final List<String> numbersToCheck;
 
   /// The strongest sign, stored as `matchedCategory`.
   /// The risk score on a 0 – 100 scale for display (a score of
@@ -290,6 +351,145 @@ class ScamDetector {
     ],
   };
 
+  /// Typical words of each [ScamType].
+  static const Map<ScamType, List<String>> scamTypeKeywords = {
+    ScamType.officerImpersonation: [
+      'police',
+      'polis',
+      'court',
+      'mahkamah',
+      'warrant',
+      'waran',
+      'arrest',
+      'tangkap',
+      'money laundering',
+      'pengubahan wang haram',
+      'lhdn',
+      'bank negara',
+      'bnm',
+      'inspector',
+      'inspektor',
+      'officer',
+      'drug',
+      'dadah',
+      'safe account',
+      'akaun selamat',
+    ],
+    ScamType.bankAccount: [
+      'account blocked',
+      'account suspended',
+      'account frozen',
+      'akaun disekat',
+      'akaun digantung',
+      'akaun dibekukan',
+      'maybank',
+      'cimb',
+      'public bank',
+      'rhb',
+      'bank islam',
+      'touch n go',
+      'tng',
+      'ewallet',
+      'e wallet',
+      'tac',
+      'otp',
+      'secure2u',
+    ],
+    ScamType.parcel: [
+      'parcel',
+      'package',
+      'bungkusan',
+      'pos laju',
+      'poslaju',
+      'courier',
+      'kurier',
+      'customs',
+      'kastam',
+      'delivery',
+      'penghantaran',
+      'dhl',
+    ],
+    ScamType.investment: [
+      'investment',
+      'invest',
+      'pelaburan',
+      'crypto',
+      'bitcoin',
+      'usdt',
+      'forex',
+      'gold',
+      'emas',
+      'shares',
+      'saham',
+      'guaranteed return',
+      'high return',
+      'pulangan',
+      'profit',
+      'keuntungan',
+    ],
+    ScamType.job: [
+      'part time job',
+      'part time',
+      'kerja sambilan',
+      'work from home',
+      'kerja dari rumah',
+      'commission',
+      'komisen',
+      'like and earn',
+      'task',
+      'tugasan',
+      'salary',
+      'gaji',
+    ],
+    ScamType.love: [
+      'my love',
+      'sayang',
+      'darling',
+      'honey',
+      'miss you',
+      'rindu',
+      'marry',
+      'kahwin',
+      'visit you',
+      'jumpa awak',
+      'gift for you',
+      'hadiah untuk awak',
+    ],
+    ScamType.prize: [
+      'prize',
+      'winner',
+      'you won',
+      'you have won',
+      'lucky draw',
+      'cabutan bertuah',
+      'hadiah',
+      'menang',
+      'claim',
+      'tuntut',
+    ],
+    ScamType.familyEmergency: [
+      'new number',
+      'nombor baru',
+      'nombor baharu',
+      'lost my phone',
+      'accident',
+      'kemalangan',
+      'hospital',
+      'in trouble',
+      'dalam masalah',
+      'emergency',
+      'kecemasan',
+      'dont tell',
+      'jangan beritahu',
+    ],
+  };
+
+  /// Digits that look like a bank account number: 10 - 16 digits, allowing
+  /// spaces or dashes between groups.
+  static final RegExp _accountNumber = RegExp(
+    r'(?<![\d+])\d(?:[ -]?\d){9,15}(?!\d)',
+  );
+
   /// Asking for something to be passed on.
   static const List<String> _handOver = [
     'send me',
@@ -420,17 +620,7 @@ class ScamDetector {
     if (trustedSender != null) score -= 3;
     if (score < 0) score = 0;
 
-    var level = score >= highThreshold
-        ? ScamRiskLevel.high
-        : score >= mediumThreshold
-        ? ScamRiskLevel.medium
-        : ScamRiskLevel.low;
-    // Never "Low" when someone asks for an OTP or password.
-    if (indicators.contains(ScamIndicator.sensitiveDetails) &&
-        level == ScamRiskLevel.low) {
-      level = ScamRiskLevel.medium;
-    }
-
+    final level = levelFor(score, indicators);
     return ScamAnalysis(
       sourceType: type,
       indicators: indicators,
@@ -439,8 +629,151 @@ class ScamDetector {
       riskLevel: level,
       senderIsTrusted: trustedSender != null,
       trustedSenderName: trustedSender?.name,
+      scamType: level == ScamRiskLevel.low ? null : scamTypeOf(text),
+      numbersToCheck: numbersIn(content, text.phoneNumbers),
     );
   }
+
+  /// Low / Medium / High for [score] (FR04_7); never Low when someone asks
+  /// for an OTP or password.
+  static ScamRiskLevel levelFor(int score, List<ScamIndicator> indicators) {
+    final level = score >= highThreshold
+        ? ScamRiskLevel.high
+        : score >= mediumThreshold
+        ? ScamRiskLevel.medium
+        : ScamRiskLevel.low;
+    if (indicators.contains(ScamIndicator.sensitiveDetails) &&
+        level == ScamRiskLevel.low) {
+      return ScamRiskLevel.medium;
+    }
+    return level;
+  }
+
+  /// The [ScamType] with the most typical words in [text], if any.
+  static ScamType? scamTypeOf(PreprocessedText text) {
+    ScamType? best;
+    var bestCount = 0;
+    for (final entry in scamTypeKeywords.entries) {
+      final count = text.matching(entry.value).length;
+      if (count > bestCount) {
+        best = entry.key;
+        bestCount = count;
+      }
+    }
+    return best;
+  }
+
+  /// Bank account numbers in [content] and the [phoneNumbers] found in it,
+  /// digits only and without repeats.
+  static List<String> numbersIn(String content, List<String> phoneNumbers) {
+    final numbers = <String>{};
+    for (final match in _accountNumber.allMatches(content)) {
+      final digits = match.group(0)!.replaceAll(RegExp(r'\D'), '');
+      // Malaysian mobile numbers are phone numbers, not accounts.
+      final isPhone = RegExp(r'^(01|601)\d{8,9}$').hasMatch(digits);
+      if (!isPhone) numbers.add(digits);
+    }
+    numbers.addAll(phoneNumbers.map((n) => n.replaceAll(RegExp(r'\D'), '')));
+    return numbers.where((n) => n.length >= 8).toList();
+  }
+
+  /// Checks the received messages of one conversation together, as scam
+  /// detection in phone messaging apps does: many scams begin friendly and
+  /// only later ask for money, a code or a click, so the conversation as a
+  /// whole says more than any single message.
+  ///
+  /// The whole text is scored like one message, then:
+  /// - harmless messages first and a request later adds
+  ///   [ScamIndicator.trustThenAsk];
+  /// - money, codes or pressure asked for in more than one message adds
+  ///   [ScamIndicator.repeatedPressure];
+  /// - a recognisable kind of scam ([ScamType]) adds 1.
+  ///
+  /// Uses the [recentLimit] newest messages. Throws
+  /// [InsufficientContentException] when there is nothing to analyse.
+  ScamAnalysis analyseConversation({
+    required List<ConversationLine> lines,
+    String? sender,
+    List<TrustedSender> trusted = const [],
+    List<String> blocked = const [],
+  }) {
+    final recent = lines.where((l) => l.text.trim().isNotEmpty).toList()
+      ..sort((a, b) => a.sentAt.compareTo(b.sentAt));
+    if (recent.length > recentLimit) {
+      recent.removeRange(0, recent.length - recentLimit);
+    }
+    if (recent.isEmpty) throw const InsufficientContentException();
+
+    final whole = analyse(
+      content: recent.map((l) => l.text).join('\n'),
+      sender: sender,
+      sourceType: ScamSourceType.chat,
+      trusted: trusted,
+      blocked: blocked,
+    );
+
+    const asking = {
+      ScamIndicator.sensitiveDetails,
+      ScamIndicator.moneyRequest,
+      ScamIndicator.link,
+      ScamIndicator.verifyOrClick,
+    };
+    const pressing = {
+      ScamIndicator.sensitiveDetails,
+      ScamIndicator.moneyRequest,
+      ScamIndicator.urgencyOrThreat,
+    };
+    final flagged = <String>[];
+    int? firstAsk;
+    var pressure = 0;
+    for (final (index, line) in recent.indexed) {
+      final ScamAnalysis single;
+      try {
+        single = analyse(content: line.text, trusted: trusted);
+      } on InsufficientContentException {
+        continue;
+      }
+      final asks = single.indicators.any(asking.contains);
+      if (asks) firstAsk ??= index;
+      if (single.indicators.any(pressing.contains)) pressure++;
+      if (asks || single.riskLevel != ScamRiskLevel.low) {
+        flagged.add(line.text.trim());
+      }
+    }
+
+    final indicators = [...whole.indicators];
+    var score = whole.riskScore;
+    if (firstAsk != null && firstAsk >= 2) {
+      indicators.add(ScamIndicator.trustThenAsk);
+      score += ScamIndicator.trustThenAsk.weight;
+    }
+    if (pressure >= 2) {
+      indicators.add(ScamIndicator.repeatedPressure);
+      score += ScamIndicator.repeatedPressure.weight;
+    }
+    final type = scamTypeOf(
+      _preprocessing.preprocess(recent.map((l) => l.text).join('\n')),
+    );
+    if (type != null && score > 0) score += 1;
+    final level = levelFor(score, indicators);
+    return ScamAnalysis(
+      sourceType: ScamSourceType.chat,
+      indicators: indicators,
+      matchedWords: whole.matchedWords,
+      riskScore: score,
+      riskLevel: level,
+      senderIsTrusted: whole.senderIsTrusted,
+      trustedSenderName: whole.trustedSenderName,
+      scamType: level == ScamRiskLevel.low ? null : type,
+      flaggedMessages: flagged.length <= 3
+          ? flagged
+          : flagged.sublist(flagged.length - 3),
+      numbersToCheck: whole.numbersToCheck,
+    );
+  }
+
+  /// How many of the newest messages [analyseConversation] reads.
+  static const int recentLimit = 30;
 
   /// The trusted contact whose number (last 9 digits) or name is [value].
   /// A score at which the 0 – 100 risk scale is full.

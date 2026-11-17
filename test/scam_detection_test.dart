@@ -222,6 +222,80 @@ void main() {
         throwsA(isA<InsufficientContentException>()),
       );
     });
+
+    group('conversations', () {
+      List<ConversationLine> chat(List<String> texts) => [
+        for (final (i, t) in texts.indexed)
+          (text: t, sentAt: DateTime(2030, 1, 1, 9, i)),
+      ];
+
+      test('friendly first, then money: trust-then-ask, kind and messages', () {
+        final result = detector.analyseConversation(
+          sender: 'Daniel',
+          lines: chat([
+            'Good morning dear, how are you today?',
+            'I miss you so much, I will visit you soon my love',
+            'Did you sleep well last night?',
+            'Darling my gift for you is stuck at customs, please transfer RM800 fee to 7612345678 urgently',
+            'Please bank in today, I need it now',
+          ]),
+        );
+        expect(result.sourceType, ScamSourceType.chat);
+        expect(result.indicators, contains(ScamIndicator.trustThenAsk));
+        expect(result.indicators, contains(ScamIndicator.repeatedPressure));
+        expect(result.riskLevel, ScamRiskLevel.high);
+        expect(result.scamType, ScamType.love);
+        // Only the messages that raised the risk, oldest first.
+        expect(result.flaggedMessages, hasLength(2));
+        expect(result.flaggedMessages.first, contains('customs'));
+        expect(result.numbersToCheck, ['7612345678']);
+      });
+
+      test('an everyday family chat stays low', () {
+        final result = detector.analyseConversation(
+          sender: 'Mei Ling',
+          trusted: trusted,
+          lines: chat([
+            'Ma, have you eaten lunch?',
+            'I will come home on Saturday with the kids',
+            'Remember to take your blood pressure pill',
+          ]),
+        );
+        expect(result.riskLevel, ScamRiskLevel.low);
+        expect(result.scamType, isNull);
+        expect(result.flaggedMessages, isEmpty);
+      });
+
+      test('a Macau scam is named as a fake officer', () {
+        final result = detector.analyseConversation(
+          lines: chat([
+            'This is Inspector Lim from Bukit Aman police.',
+            'Your IC is linked to a money laundering case and a warrant of arrest.',
+            'Transfer your savings to the safe account now or you will be arrested today.',
+          ]),
+        );
+        expect(result.riskLevel, ScamRiskLevel.high);
+        expect(result.scamType, ScamType.officerImpersonation);
+      });
+
+      test(
+        'only the newest messages count, and empty chats are not checked',
+        () {
+          expect(
+            () => detector.analyseConversation(lines: chat(['', '  '])),
+            throwsA(isA<InsufficientContentException>()),
+          );
+          final old = [
+            for (var i = 0; i < ScamDetector.recentLimit; i++)
+              'See you at dinner tonight at seven',
+          ];
+          final result = detector.analyseConversation(
+            lines: chat(['Send me your OTP number now, urgent', ...old]),
+          );
+          expect(result.riskLevel, ScamRiskLevel.low);
+        },
+      );
+    });
   });
 
   group('ScamCheckViewModel', () {
@@ -409,6 +483,19 @@ void main() {
       await tester.tap(find.text('Scam check'));
       await tester.pumpAndSettle();
       expect(find.byType(ScamCheckView), findsOneWidget);
+      // Chats and the scam watch come first; the message box is below.
+      expect(find.text('Check a chat'), findsOneWidget);
+      expect(find.text('Automatic scam watch'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.widgetWithText(TextField, 'Message'),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(ScamCheckView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
 
       await tester.enterText(
         find.widgetWithText(TextField, 'Message'),

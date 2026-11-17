@@ -1591,7 +1591,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get scamCheckIntro =>
-      'Tidak pasti tentang mesej atau panggilan? Tampal mesej, masukkan pengirim atau pemanggil, atau pilih tangkapan skrin. Aplikasi hanya memberi nasihat: ia tidak membalas, menyekat atau membayar untuk anda.';
+      'Semak sembang untuk penipuan, biar aplikasi memantau sembang anda, atau semak mesej, pemanggil atau tangkapan skrin. Aplikasi hanya memberi nasihat: ia tidak membalas, menyekat atau membayar bagi pihak anda.';
 
   @override
   String get scamMessageLabel => 'Mesej';
@@ -2603,4 +2603,129 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get verifyEmailSendFailed =>
       'E-mel tidak dapat dihantar. Sila cuba lagi kemudian.';
+
+  @override
+  String get scamChatSectionTitle => 'Semak sembang';
+
+  @override
+  String get scamChatSectionHint =>
+      'Pilih orang yang anda bersembang. Aplikasi membaca mesej terbaru mereka bersama-sama dan memberitahu peluang ia penipuan.';
+
+  @override
+  String get scamNoChats =>
+      'Anda belum ada sembang. Pautkan ahli keluarga atau penjaga dahulu.';
+
+  @override
+  String get scamNoMessagesYet => 'Belum ada mesej diterima';
+
+  @override
+  String get scamWatchTitle => 'Pemantauan penipuan automatik';
+
+  @override
+  String get scamWatchHint =>
+      'Menyemak setiap mesej sembang baharu untuk anda dan memberi amaran serta-merta.';
+
+  @override
+  String scamWatchOnUntil(String time) {
+    return 'Hidup hingga $time';
+  }
+
+  @override
+  String get scamWatchOnAlways => 'Hidup, sentiasa';
+
+  @override
+  String get scamWatchOff => 'Mati. Pilih berapa lama untuk memantau:';
+
+  @override
+  String get scamWatchHour => '1 jam';
+
+  @override
+  String get scamWatchDay => '1 hari';
+
+  @override
+  String get scamWatchWeek => '7 hari';
+
+  @override
+  String get scamWatchAlways => 'Sentiasa';
+
+  @override
+  String get scamWatchStop => 'Matikan';
+
+  @override
+  String scamWatchAlertTitle(String name) {
+    return 'Mungkin penipuan daripada $name';
+  }
+
+  @override
+  String get scamWatchAlertsTitle => 'Amaran daripada pemantauan penipuan';
+
+  @override
+  String get scamOtherSectionTitle =>
+      'Semak mesej, pemanggil atau tangkapan skrin';
+
+  @override
+  String scamChance(int percent) {
+    return 'Peluang penipuan: $percent%';
+  }
+
+  @override
+  String scamLooksLike(String type) {
+    return 'Kelihatan seperti: $type';
+  }
+
+  @override
+  String get scamTypeOfficer =>
+      'pegawai polis, mahkamah atau LHDN palsu (\"Macau scam\")';
+
+  @override
+  String get scamTypeBank => 'amaran bank atau e-dompet palsu';
+
+  @override
+  String get scamTypeParcel => 'penipuan bungkusan atau penghantaran';
+
+  @override
+  String get scamTypeInvestment => 'penipuan pelaburan';
+
+  @override
+  String get scamTypeJob => 'penipuan kerja';
+
+  @override
+  String get scamTypeLove => 'penipuan cinta';
+
+  @override
+  String get scamTypePrize => 'penipuan hadiah';
+
+  @override
+  String get scamTypeFamily => 'penipuan \"kecemasan keluarga\"';
+
+  @override
+  String get scamFlaggedTitle => 'Mesej yang menaikkan risiko:';
+
+  @override
+  String get scamReasonTrustThenAsk =>
+      'Sembang bermula mesra, kemudian meminta wang, kod atau klik.';
+
+  @override
+  String get scamReasonRepeated =>
+      'Wang, kod atau desakan disebut lebih daripada sekali.';
+
+  @override
+  String get scamTipTrustThenAsk =>
+      'Penipu sering bersembang dengan baik berhari-hari sebelum meminta wang. Telefon orang itu di nombor yang anda sudah tahu untuk memastikan ia benar-benar mereka.';
+
+  @override
+  String get scamSemakMuleTitle =>
+      'Semak nombor ini di Semak Mule (senarai polis nombor yang digunakan dalam penipuan):';
+
+  @override
+  String scamSemakMuleButton(String number) {
+    return 'Salin $number dan buka Semak Mule';
+  }
+
+  @override
+  String get scamSemakMuleCopied =>
+      'Nombor disalin. Tampal dalam kotak carian Semak Mule.';
+
+  @override
+  String get scamWebFailed => 'Tidak dapat membuka laman web.';
 }

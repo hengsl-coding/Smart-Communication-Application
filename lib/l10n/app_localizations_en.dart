@@ -1590,7 +1590,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scamCheckIntro =>
-      'Not sure about a message or a call? Paste the message, enter who sent it or who called, or choose a screenshot. The app only gives advice: it never replies, blocks or pays for you.';
+      'Check a chat for scams, let the app watch your chats for you, or check a message, caller or screenshot. The app only gives advice: it never replies, blocks or pays for you.';
 
   @override
   String get scamMessageLabel => 'Message';
@@ -2597,4 +2597,128 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get verifyEmailSendFailed =>
       'Could not send the email. Please try again later.';
+
+  @override
+  String get scamChatSectionTitle => 'Check a chat';
+
+  @override
+  String get scamChatSectionHint =>
+      'Choose who you are chatting with. The app reads their recent messages together and tells you the chance it is a scam.';
+
+  @override
+  String get scamNoChats =>
+      'You have no chats yet. Link a family member or caregiver first.';
+
+  @override
+  String get scamNoMessagesYet => 'No messages received yet';
+
+  @override
+  String get scamWatchTitle => 'Automatic scam watch';
+
+  @override
+  String get scamWatchHint =>
+      'Checks every new chat message for you and warns you straight away.';
+
+  @override
+  String scamWatchOnUntil(String time) {
+    return 'On until $time';
+  }
+
+  @override
+  String get scamWatchOnAlways => 'On, always';
+
+  @override
+  String get scamWatchOff => 'Off. Choose how long to watch:';
+
+  @override
+  String get scamWatchHour => '1 hour';
+
+  @override
+  String get scamWatchDay => '1 day';
+
+  @override
+  String get scamWatchWeek => '7 days';
+
+  @override
+  String get scamWatchAlways => 'Always';
+
+  @override
+  String get scamWatchStop => 'Turn off';
+
+  @override
+  String scamWatchAlertTitle(String name) {
+    return 'Possible scam from $name';
+  }
+
+  @override
+  String get scamWatchAlertsTitle => 'Warnings from the scam watch';
+
+  @override
+  String get scamOtherSectionTitle => 'Check a message, caller or screenshot';
+
+  @override
+  String scamChance(int percent) {
+    return 'Scam chance: $percent%';
+  }
+
+  @override
+  String scamLooksLike(String type) {
+    return 'Looks like: $type';
+  }
+
+  @override
+  String get scamTypeOfficer =>
+      'a fake police, court or LHDN officer (\"Macau scam\")';
+
+  @override
+  String get scamTypeBank => 'a fake bank or e-wallet warning';
+
+  @override
+  String get scamTypeParcel => 'a parcel or delivery scam';
+
+  @override
+  String get scamTypeInvestment => 'an investment scam';
+
+  @override
+  String get scamTypeJob => 'a job scam';
+
+  @override
+  String get scamTypeLove => 'a love scam';
+
+  @override
+  String get scamTypePrize => 'a prize scam';
+
+  @override
+  String get scamTypeFamily => 'a \"family emergency\" scam';
+
+  @override
+  String get scamFlaggedTitle => 'Messages that raised the risk:';
+
+  @override
+  String get scamReasonTrustThenAsk =>
+      'The chat started friendly, then asked for money, a code or a click.';
+
+  @override
+  String get scamReasonRepeated =>
+      'Money, codes or pressure came up more than once.';
+
+  @override
+  String get scamTipTrustThenAsk =>
+      'Scammers often chat kindly for days before asking for money. Call the person on a number you already know to check it is really them.';
+
+  @override
+  String get scamSemakMuleTitle =>
+      'Check these numbers on Semak Mule (police list of numbers used in scams):';
+
+  @override
+  String scamSemakMuleButton(String number) {
+    return 'Copy $number and open Semak Mule';
+  }
+
+  @override
+  String get scamSemakMuleCopied =>
+      'Number copied. Paste it into the Semak Mule search box.';
+
+  @override
+  String get scamWebFailed => 'Could not open the web page.';
 }
