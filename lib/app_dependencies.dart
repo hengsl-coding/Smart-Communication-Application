@@ -14,7 +14,6 @@ import 'External_services/Speech Recognition/stt.dart';
 import 'External_services/Image Picker/ip.dart';
 import 'External_services/File Picker/fp.dart';
 import 'External_services/Contact Picker/cp.dart';
-import 'External_services/Text Recognition/tr.dart';
 import 'External_services/Local Storage/ls.dart';
 import 'External_services/Local Notifications/ln.dart';
 import 'External_services/Location Services/gl.dart';
@@ -55,7 +54,6 @@ import 'Data_layer/service/Alarm Service/alarm.dart';
 import 'Data_layer/service/Background Monitoring Service/background_monitoring.dart';
 import 'Data_layer/service/Permission Service/permission.dart';
 import 'Data_layer/service/Speech To Text Service/speech_to_text.dart';
-import 'Data_layer/service/Screenshot Text Service/screenshot_text.dart';
 import 'Data_layer/service/Text Preprocessing Service/text_preprocessing.dart';
 import 'Data_layer/repository/Intent Repository/command_log.dart';
 import 'Data_layer/repository/Intent Repository/intent_recognizer.dart';
@@ -127,7 +125,6 @@ class AppDependencies {
     ImagePickerExternal? imagePickerExternal,
     FilesExternal? filesExternal,
     ContactPickerExternal? contactPickerExternal,
-    TextRecognitionExternal? textRecognitionExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
     MapLauncherExternal mapLauncherExternal = const MapLauncherExternal(),
     AudioRecorderExternal? audioRecorderExternal,
@@ -358,10 +355,6 @@ class AppDependencies {
         localDatabaseService,
         detector: ScamDetector(preprocessing: textPreprocessingService),
       ),
-      screenshots: ScreenshotTextService(
-        imagePicker,
-        textRecognitionExternal ?? TextRecognitionExternal(),
-      ),
       contacts: contactListViewModel,
       voiceCommands: voiceCommandViewModel,
       userId: () => authViewModel.currentUser?.userId,
@@ -434,7 +427,6 @@ class AppDependencies {
     ImagePickerExternal? imagePickerExternal,
     FilesExternal? filesExternal,
     ContactPickerExternal? contactPickerExternal,
-    TextRecognitionExternal? textRecognitionExternal,
     PhoneDiallerExternal phoneDiallerExternal = const PhoneDiallerExternal(),
     MapLauncherExternal mapLauncherExternal = const MapLauncherExternal(),
     AudioRecorderExternal? audioRecorderExternal,
@@ -468,7 +460,6 @@ class AppDependencies {
       imagePickerExternal: imagePickerExternal,
       filesExternal: filesExternal,
       contactPickerExternal: contactPickerExternal,
-      textRecognitionExternal: textRecognitionExternal,
       firebaseExternal: firebase,
     );
     try {

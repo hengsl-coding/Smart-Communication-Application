@@ -6,7 +6,6 @@ import '../../../Data_layer/repository/Command Repository/action_request.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../../../Data_layer/repository/Scam Detection Repository/scam_detection_record.dart';
-import '../../../Data_layer/service/Screenshot Text Service/screenshot_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../Contact Management ViewModel/contact_list_viewmodel.dart';
 import '../Messaging ViewModel/messaging_viewmodel.dart';
@@ -17,10 +16,7 @@ export '../../../Data_layer/repository/Scam Detection Repository/scam_detection_
 
 /// Why a check gave no risk result.
 enum ScamCheckProblem {
-  /// M2: no readable text in the screenshot.
-  screenshotUnreadable,
-
-  /// M5: the analysis or the screenshot reader failed.
+  /// M5: the analysis failed.
   unavailable,
 
   /// M6: not enough to analyse.
@@ -49,7 +45,6 @@ enum ScamCheckProblem {
 class ScamCheckViewModel extends ChangeNotifier {
   ScamCheckViewModel({
     required this._repository,
-    required this._screenshots,
     required this._contacts,
     required this._voiceCommands,
     required this._userId,
@@ -76,7 +71,6 @@ class ScamCheckViewModel extends ChangeNotifier {
   static final DateTime watchForever = DateTime(9999);
 
   final ScamDetectionRepository _repository;
-  final ScreenshotTextService _screenshots;
   final ContactListViewModel _contacts;
   final VoiceCommandViewModel _voiceCommands;
   final String? Function() _userId;
@@ -105,7 +99,6 @@ class ScamCheckViewModel extends ChangeNotifier {
   ScamAnalysis? _analysis;
   ScamDetectionRecord? _record;
   ScamCheckProblem? _problem;
-  String? _screenshotText;
   int _warnings = 0;
 
   bool get isBusy => _isBusy;
@@ -209,7 +202,6 @@ class ScamCheckViewModel extends ChangeNotifier {
     _record = record;
     _analysis = _alertAnalyses[record.detectionId];
     _problem = null;
-    _screenshotText = null;
     notifyListeners();
   }
 
@@ -240,8 +232,6 @@ class ScamCheckViewModel extends ChangeNotifier {
   ScamDetectionRecord? get result => _record;
   ScamCheckProblem? get problem => _problem;
 
-  /// Text read from the last screenshot, shown so the user can check it.
-  String? get screenshotText => _screenshotText;
 
   /// The primary trusted contact, offered after a High risk when the
   /// profile allows it (FR04_14).
@@ -414,7 +404,6 @@ class ScamCheckViewModel extends ChangeNotifier {
     _analysis = null;
     _record = null;
     _problem = null;
-    _screenshotText = null;
   }
 
   /// Checks a typed or pasted message and / or a sender or caller.
@@ -422,31 +411,6 @@ class ScamCheckViewModel extends ChangeNotifier {
     required String content,
     String? sender,
   }) => _check(content: content, sender: sender);
-
-  /// Lets the user pick a screenshot, reads its text and checks it (A1).
-  Future<ScamDetectionRecord?> checkScreenshot({String? sender}) async {
-    if (_isBusy) return null;
-    _start();
-    final screenshot = await _screenshots.pickAndRead();
-    switch (screenshot.status) {
-      case ScreenshotTextStatus.cancelled:
-        _isBusy = false;
-        notifyListeners();
-        return null;
-      case ScreenshotTextStatus.unreadable:
-        return _fail(ScamCheckProblem.screenshotUnreadable);
-      case ScreenshotTextStatus.unavailable:
-        return _fail(ScamCheckProblem.unavailable);
-      case ScreenshotTextStatus.read:
-        _screenshotText = screenshot.text;
-        _isBusy = false;
-        return _check(
-          content: screenshot.text,
-          sender: sender,
-          sourceType: ScamSourceType.screenshot,
-        );
-    }
-  }
 
   Future<bool> callSuggestedContact() async {
     final contact = suggestedContact;
@@ -471,8 +435,7 @@ class ScamCheckViewModel extends ChangeNotifier {
   }) async {
     final userId = _userId();
     if (userId == null || _isBusy) return null;
-    final keepScreenshot = sourceType == ScamSourceType.screenshot;
-    _start(keepScreenshot: keepScreenshot);
+    _start();
 
     final ScamAnalysis analysis;
     try {
@@ -540,12 +503,11 @@ class ScamCheckViewModel extends ChangeNotifier {
     super.dispose();
   }
 
-  void _start({bool keepScreenshot = false}) {
+  void _start() {
     _isBusy = true;
     _analysis = null;
     _record = null;
     _problem = null;
-    if (!keepScreenshot) _screenshotText = null;
     notifyListeners();
   }
 

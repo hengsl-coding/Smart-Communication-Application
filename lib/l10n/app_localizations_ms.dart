@@ -1591,28 +1591,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get scamCheckIntro =>
-      'Semak sembang untuk penipuan, biar aplikasi memantau sembang anda, atau semak mesej, pemanggil atau tangkapan skrin. Aplikasi hanya memberi nasihat: ia tidak membalas, menyekat atau membayar bagi pihak anda.';
-
-  @override
-  String get scamMessageLabel => 'Mesej';
-
-  @override
-  String get scamMessageHint => 'Tampal atau taip mesej di sini';
-
-  @override
-  String get pasteButton => 'Tampal';
-
-  @override
-  String get scamSenderLabel => 'Pengirim atau pemanggil (pilihan)';
-
-  @override
-  String get scamSenderHint => 'Nombor telefon atau nama';
-
-  @override
-  String get scamCheckButton => 'Semak sekarang';
-
-  @override
-  String get scamScreenshotButton => 'Semak tangkapan skrin';
+      'Semak sembang untuk penipuan, atau biar aplikasi memantau sembang anda. Aplikasi hanya memberi nasihat: ia tidak membalas, menyekat atau membayar bagi pihak anda.';
 
   @override
   String get scamAnalysisCompleted =>
@@ -1704,14 +1683,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String scamAskContact(String name) {
     return 'Minta bantuan $name';
   }
-
-  @override
-  String get scamScreenshotTextTitle =>
-      'Teks yang dibaca daripada tangkapan skrin';
-
-  @override
-  String get scamScreenshotUnreadable =>
-      'Tidak dapat mengekstrak teks yang mencukupi daripada tangkapan skrin ini. Sila cuba imej lain atau masukkan kandungan secara manual.';
 
   @override
   String get scamUnavailable =>
@@ -2658,10 +2629,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get scamWatchAlertsTitle => 'Amaran daripada pemantauan penipuan';
-
-  @override
-  String get scamOtherSectionTitle =>
-      'Semak mesej, pemanggil atau tangkapan skrin';
 
   @override
   String scamChance(int percent) {

@@ -301,16 +301,12 @@ void main() {
   group('ScamCheckViewModel', () {
     late AppDependencies app;
     late FakeTextToSpeechExternal tts;
-    late FakeImagePickerExternal picker;
-    late FakeTextRecognitionExternal ocr;
     late FakePhoneDiallerExternal dialler;
     late ScamCheckViewModel scam;
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({'preferred_language': 'en'});
       tts = FakeTextToSpeechExternal(autoComplete: true);
-      picker = FakeImagePickerExternal();
-      ocr = FakeTextRecognitionExternal();
       dialler = FakePhoneDiallerExternal();
       app = await AppDependencies.initialise(
         connectFirebase: false,
@@ -320,8 +316,6 @@ void main() {
         motionSensorsExternal: FakeMotionSensorsExternal(),
         foregroundServiceExternal: FakeForegroundServiceExternal(),
         speechRecognitionExternal: FakeSpeechRecognitionExternal(),
-        imagePickerExternal: picker,
-        textRecognitionExternal: ocr,
         phoneDiallerExternal: dialler,
       );
       await _registerWithContact(app);
@@ -427,26 +421,6 @@ void main() {
       expect(scam.problem, ScamCheckProblem.insufficient);
       expect(scam.history, isEmpty);
     });
-
-    test('screenshot text is read and analysed (A1)', () async {
-      ocr.text = scamText;
-      final record = await scam.checkScreenshot();
-      expect(record!.sourceType, ScamSourceType.screenshot);
-      expect(scam.screenshotText, scamText);
-    });
-
-    test('unreadable screenshot (M2), failure (M5), cancel', () async {
-      ocr.text = 'ok';
-      await scam.checkScreenshot();
-      expect(scam.problem, ScamCheckProblem.screenshotUnreadable);
-      ocr.fail = true;
-      await scam.checkScreenshot();
-      expect(scam.problem, ScamCheckProblem.unavailable);
-      picker.nextPath = null;
-      expect(await scam.checkScreenshot(), isNull);
-      expect(scam.problem, isNull);
-      expect(scam.isBusy, isFalse);
-    });
   });
 
   group('Scam check screen', () {
@@ -464,7 +438,6 @@ void main() {
         foregroundServiceExternal: FakeForegroundServiceExternal(),
         speechRecognitionExternal: FakeSpeechRecognitionExternal(),
         imagePickerExternal: FakeImagePickerExternal(),
-        textRecognitionExternal: FakeTextRecognitionExternal(),
         phoneDiallerExternal: FakePhoneDiallerExternal(),
       );
       await _registerWithContact(app);
@@ -473,7 +446,7 @@ void main() {
       return app;
     }
 
-    testWidgets('home tile → paste message → high risk with reasons', (
+    testWidgets('home tile → chats and the watch; a message → high risk', (
       tester,
     ) async {
       final app = await pumpApp(tester);
@@ -483,25 +456,19 @@ void main() {
       await tester.tap(find.text('Scam check'));
       await tester.pumpAndSettle();
       expect(find.byType(ScamCheckView), findsOneWidget);
-      // Chats and the scam watch come first; the message box is below.
+      // Checking a chat and the scam watch; no box to type a message.
       expect(find.text('Check a chat'), findsOneWidget);
       expect(find.text('Automatic scam watch'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.widgetWithText(TextField, 'Message'),
-        300,
-        scrollable: find
-            .descendant(
-              of: find.byType(ScamCheckView),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
+      expect(find.byType(TextField), findsNothing);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
 
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Message'),
-        'Congratulations! You won a prize. Pay the fee and send your OTP.',
+      // A received message ("Check for scam") is checked straight away.
+      openScamCheckView(
+        tester.state<NavigatorState>(find.byType(Navigator).first),
+        message:
+            'Congratulations! You won a prize. Pay the fee and send your OTP.',
       );
-      await tester.tap(find.text('Check now'));
       await tester.pumpAndSettle();
       expect(app.scamCheckViewModel.result?.riskLevel, ScamRiskLevel.high);
       final list = find

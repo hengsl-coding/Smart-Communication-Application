@@ -253,7 +253,7 @@ investment, job, love, prize and "family emergency".
 | A fake police / warrant / safe-account chat is named a "Macau scam" | *a Macau scam is named as a fake officer* |
 | Only the 30 newest messages count; an empty chat is not checked | *only the newest messages count, and empty chats are not checked* |
 | Check a chat by hand; with the scam watch on (1 hour), a new scam message gives a notification "Possible scam from …", is listed on the page and opens with its account number for Semak Mule; once turned off, no more warnings | `messaging_test`: *check a chat; the scam watch warns about a new scam message* |
-| The scam page shows Check a chat and Automatic scam watch above the message, caller and screenshot check | `scam_detection_test`: *home tile → paste message → high risk with reasons* |
+| The scam page shows Check a chat and Automatic scam watch (no message box); a received message opened with "Check for scam" is checked straight away | `scam_detection_test`: *home tile → chats and the watch; a message → high risk* |
 
 ## Notifications (the Live Island was removed)
 

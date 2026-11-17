@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'dart:async';
+
 import 'package:smart_communication_app/External_services/Live Updates/live_updates.dart';
 
 import 'package:smart_communication_app/External_services/Foreground Service/fs.dart';
@@ -14,7 +15,6 @@ import 'package:smart_communication_app/External_services/Speech Recognition/stt
 import 'package:smart_communication_app/External_services/Image Picker/ip.dart';
 import 'package:smart_communication_app/External_services/File Picker/fp.dart';
 import 'package:smart_communication_app/External_services/Contact Picker/cp.dart';
-import 'package:smart_communication_app/External_services/Text Recognition/tr.dart';
 import 'package:smart_communication_app/External_services/Text To Speech/tts.dart';
 import 'package:smart_communication_app/External_services/Permissions/permissions.dart';
 import 'package:smart_communication_app/External_services/Ringtone/rt.dart';
@@ -308,21 +308,6 @@ class FakeImagePickerExternal implements ImagePickerExternal {
   }
 }
 
-/// Simulated on-device text recognition returning [text].
-class FakeTextRecognitionExternal implements TextRecognitionExternal {
-  String text = '';
-  bool fail = false;
-
-  @override
-  Future<String> recogniseImage(String path) async {
-    if (fail) throw Exception('recogniser failed');
-    return text;
-  }
-
-  @override
-  Future<void> close() async {}
-}
-
 /// Simulated speech recognition: tests decide what was "said".
 class FakeSpeechRecognitionExternal extends SpeechRecognitionExternal {
   bool available = true;
@@ -571,12 +556,18 @@ class FakeCallMediaExternal implements CallMediaExternal {
     _onCandidate = onCandidate;
     _onState = onState;
     // A route is found straight away, as on a real phone.
-    onCandidate({'candidate': 'route-$video', 'sdpMid': '0', 'sdpMLineIndex': 0});
+    onCandidate({
+      'candidate': 'route-$video',
+      'sdpMid': '0',
+      'sdpMLineIndex': 0,
+    });
   }
 
   @override
-  Future<Map<String, dynamic>> createOffer() async =>
-      {'sdp': 'offer-sdp', 'type': 'offer'};
+  Future<Map<String, dynamic>> createOffer() async => {
+    'sdp': 'offer-sdp',
+    'type': 'offer',
+  };
 
   @override
   Future<Map<String, dynamic>> answer(Map<String, dynamic> offer) async {
@@ -623,7 +614,8 @@ class FakeCallMediaExternal implements CallMediaExternal {
   void connect() => _onState?.call(CallLinkState.connected);
   void drop() => _onState?.call(CallLinkState.interrupted);
   void fail() => _onState?.call(CallLinkState.failed);
-  void findRoute(Map<String, dynamic> candidate) => _onCandidate?.call(candidate);
+  void findRoute(Map<String, dynamic> candidate) =>
+      _onCandidate?.call(candidate);
 }
 
 /// Records the countdown notification instead of calling Android.

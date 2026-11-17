@@ -2855,50 +2855,8 @@ abstract class AppLocalizations {
   /// No description provided for @scamCheckIntro.
   ///
   /// In en, this message translates to:
-  /// **'Check a chat for scams, let the app watch your chats for you, or check a message, caller or screenshot. The app only gives advice: it never replies, blocks or pays for you.'**
+  /// **'Check a chat for scams, or let the app watch your chats for you. The app only gives advice: it never replies, blocks or pays for you.'**
   String get scamCheckIntro;
-
-  /// No description provided for @scamMessageLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Message'**
-  String get scamMessageLabel;
-
-  /// No description provided for @scamMessageHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Paste or type the message here'**
-  String get scamMessageHint;
-
-  /// No description provided for @pasteButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Paste'**
-  String get pasteButton;
-
-  /// No description provided for @scamSenderLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Sender or caller (optional)'**
-  String get scamSenderLabel;
-
-  /// No description provided for @scamSenderHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone number or name'**
-  String get scamSenderHint;
-
-  /// No description provided for @scamCheckButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Check now'**
-  String get scamCheckButton;
-
-  /// No description provided for @scamScreenshotButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Check a screenshot'**
-  String get scamScreenshotButton;
 
   /// No description provided for @scamAnalysisCompleted.
   ///
@@ -3043,18 +3001,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask {name} for help'**
   String scamAskContact(String name);
-
-  /// No description provided for @scamScreenshotTextTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Text read from the screenshot'**
-  String get scamScreenshotTextTitle;
-
-  /// No description provided for @scamScreenshotUnreadable.
-  ///
-  /// In en, this message translates to:
-  /// **'Unable to extract sufficient text from this screenshot. Please try another image or enter the content manually.'**
-  String get scamScreenshotUnreadable;
 
   /// No description provided for @scamUnavailable.
   ///
@@ -4681,12 +4627,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Warnings from the scam watch'**
   String get scamWatchAlertsTitle;
-
-  /// No description provided for @scamOtherSectionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Check a message, caller or screenshot'**
-  String get scamOtherSectionTitle;
 
   /// No description provided for @scamChance.
   ///

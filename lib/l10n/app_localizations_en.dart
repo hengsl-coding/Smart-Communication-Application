@@ -1590,28 +1590,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scamCheckIntro =>
-      'Check a chat for scams, let the app watch your chats for you, or check a message, caller or screenshot. The app only gives advice: it never replies, blocks or pays for you.';
-
-  @override
-  String get scamMessageLabel => 'Message';
-
-  @override
-  String get scamMessageHint => 'Paste or type the message here';
-
-  @override
-  String get pasteButton => 'Paste';
-
-  @override
-  String get scamSenderLabel => 'Sender or caller (optional)';
-
-  @override
-  String get scamSenderHint => 'Phone number or name';
-
-  @override
-  String get scamCheckButton => 'Check now';
-
-  @override
-  String get scamScreenshotButton => 'Check a screenshot';
+      'Check a chat for scams, or let the app watch your chats for you. The app only gives advice: it never replies, blocks or pays for you.';
 
   @override
   String get scamAnalysisCompleted =>
@@ -1700,13 +1679,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String scamAskContact(String name) {
     return 'Ask $name for help';
   }
-
-  @override
-  String get scamScreenshotTextTitle => 'Text read from the screenshot';
-
-  @override
-  String get scamScreenshotUnreadable =>
-      'Unable to extract sufficient text from this screenshot. Please try another image or enter the content manually.';
 
   @override
   String get scamUnavailable =>
@@ -2652,9 +2624,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scamWatchAlertsTitle => 'Warnings from the scam watch';
-
-  @override
-  String get scamOtherSectionTitle => 'Check a message, caller or screenshot';
 
   @override
   String scamChance(int percent) {

@@ -28,8 +28,8 @@ Future<void> openScamCheckView(
 ///   chance of a scam, its kind and the messages behind it are shown;
 /// - the automatic scam watch checks every new chat message for a chosen
 ///   time and warns straight away;
-/// - or paste or type a message, enter who sent it or who called, or pick a
-///   screenshot.
+/// - a single received message opened from a chat ("Check for scam") or
+///   the AI Assistant is checked straight away.
 /// Then the risk, the reasons and what to do.
 class ScamCheckView extends StatefulWidget {
   const ScamCheckView({super.key, this.message, this.sender});
@@ -42,9 +42,6 @@ class ScamCheckView extends StatefulWidget {
 }
 
 class _ScamCheckViewState extends State<ScamCheckView> {
-  final _message = TextEditingController();
-  final _sender = TextEditingController();
-
   /// Brings a new result into view, so it is not missed below the form.
   final _resultKey = GlobalKey();
   Object? _shownResult;
@@ -68,34 +65,19 @@ class _ScamCheckViewState extends State<ScamCheckView> {
   void initState() {
     super.initState();
     context.read<ScamCheckViewModel>().reset();
-    _message.text = widget.message ?? '';
-    _sender.text = widget.sender ?? '';
-    if (widget.message != null) {
+    // Opened from a received message ("Check for scam") or the AI
+    // Assistant: that message is checked straight away.
+    final message = widget.message;
+    if (message != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _check();
+        if (mounted) {
+          context.read<ScamCheckViewModel>().check(
+            content: message,
+            sender: widget.sender,
+          );
+        }
       });
     }
-  }
-
-  @override
-  void dispose() {
-    _message.dispose();
-    _sender.dispose();
-    super.dispose();
-  }
-
-  Future<void> _paste() async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final text = data?.text;
-    if (text != null && text.isNotEmpty) _message.text = text;
-  }
-
-  void _check() {
-    FocusScope.of(context).unfocus();
-    context.read<ScamCheckViewModel>().check(
-      content: _message.text,
-      sender: _sender.text,
-    );
   }
 
   @override
@@ -146,58 +128,6 @@ class _ScamCheckViewState extends State<ScamCheckView> {
               ),
             const SizedBox(height: 20),
             const _WatchCard(),
-            const SizedBox(height: 24),
-            _SectionTitle(
-              icon: Icons.manage_search_rounded,
-              title: l10n.scamOtherSectionTitle,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _message,
-              minLines: 3,
-              maxLines: 8,
-              decoration: InputDecoration(
-                labelText: l10n.scamMessageLabel,
-                hintText: l10n.scamMessageHint,
-                alignLabelWithHint: true,
-                border: const OutlineInputBorder(),
-                suffixIcon: IconButton(
-                  tooltip: l10n.pasteButton,
-                  icon: const Icon(Icons.content_paste),
-                  onPressed: _paste,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _sender,
-              decoration: InputDecoration(
-                labelText: l10n.scamSenderLabel,
-                hintText: l10n.scamSenderHint,
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.person_search),
-              ),
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(64),
-              ),
-              onPressed: scam.isBusy ? null : _check,
-              icon: const Icon(Icons.shield, size: 28),
-              label: Text(l10n.scamCheckButton),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(64),
-              ),
-              onPressed: scam.isBusy
-                  ? null
-                  : () => scam.checkScreenshot(sender: _sender.text),
-              icon: const Icon(Icons.image_search, size: 28),
-              label: Text(l10n.scamScreenshotButton),
-            ),
             if (scam.blockedSenders.isNotEmpty) ...[
               const SizedBox(height: 24),
               Text(l10n.scamBlockedTitle, style: textTheme.titleMedium),
@@ -283,7 +213,6 @@ class _ResultCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final (color, icon) = levelStyle(record.riskLevel);
     final contact = scam.suggestedContact;
-    final screenshotText = scam.screenshotText;
     final trustedName = analysis?.trustedSenderName;
 
     final score = analysis?.riskPercent ?? record.riskScore;
@@ -523,14 +452,6 @@ class _ResultCard extends StatelessWidget {
                       ),
                     ),
                 ],
-                if (screenshotText != null) ...[
-                  const SizedBox(height: 12),
-                  ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    title: Text(l10n.scamScreenshotTextTitle),
-                    children: [SelectableText(screenshotText)],
-                  ),
-                ],
                 if (contact != null) ...[
                   const SizedBox(height: 12),
                   FilledButton.icon(
@@ -692,8 +613,6 @@ class _ProblemCard extends StatelessWidget {
               child: Semantics(
                 liveRegion: true,
                 child: Text(switch (problem) {
-                  ScamCheckProblem.screenshotUnreadable =>
-                    l10n.scamScreenshotUnreadable,
                   ScamCheckProblem.unavailable => l10n.scamUnavailable,
                   ScamCheckProblem.insufficient => l10n.scamInsufficient,
                 }, style: Theme.of(context).textTheme.titleMedium),
