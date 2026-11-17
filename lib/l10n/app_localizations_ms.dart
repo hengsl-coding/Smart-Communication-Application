@@ -3257,4 +3257,41 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get deleteAccountDone => 'Akaun dan data anda telah dipadam.';
+
+  @override
+  String caregiverAlertLowBattery(String name, String level) {
+    return 'Bateri telefon $name lemah ($level)';
+  }
+
+  @override
+  String caregiverAlertNoMovement(String name, String hours) {
+    return 'Telefon $name tidak bergerak selama $hours jam';
+  }
+
+  @override
+  String lowBatteryTitle(int level) {
+    return 'Bateri lemah: $level%';
+  }
+
+  @override
+  String get lowBatteryBody =>
+      'Sila cas telefon anda supaya SOS dan amaran keselamatan terus berfungsi.';
+
+  @override
+  String get phoneWatchTitle => 'Semakan telefon';
+
+  @override
+  String get lowBatterySwitch => 'Beritahu penjaga apabila bateri saya lemah';
+
+  @override
+  String get lowBatterySwitchHint =>
+      'Pada 15%, supaya SOS dan amaran keselamatan terus berfungsi.';
+
+  @override
+  String get noMovementSwitch =>
+      'Beritahu penjaga jika telefon saya tidak bergerak selama 6 jam';
+
+  @override
+  String get noMovementSwitchHint =>
+      'Antara 8:00 dan 21:00. Hanya berguna jika anda sentiasa membawa telefon.';
 }

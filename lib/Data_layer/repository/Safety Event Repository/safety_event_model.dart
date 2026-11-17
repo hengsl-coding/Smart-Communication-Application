@@ -14,6 +14,12 @@ enum SafetyEventType {
   /// A medicine is running low ([SafetyEvent.detail]: the reminder's
   /// title).
   medicineRunningLow,
+
+  /// The phone's battery is low ([SafetyEvent.detail]: e.g. "14%").
+  lowBattery,
+
+  /// The phone has not moved for hours ([SafetyEvent.detail]: hours).
+  noMovement,
 }
 
 enum SafetyEventStatus { recorded, resolved }

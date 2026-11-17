@@ -35,6 +35,10 @@ const TITLES = {
     `${name} has not taken their medicine${detail ? ` (${detail})` : ""}`,
   medicineRunningLow: (name, detail) =>
     `${name} is running low on medicine${detail ? `: ${detail}` : ""}`,
+  lowBattery: (name, detail) =>
+    `${name}'s phone battery is low${detail ? ` (${detail})` : ""}`,
+  noMovement: (name, detail) =>
+    `${name}'s phone has not moved for ${detail || "several"} hours`,
   noCheckIn: (name, detail) =>
     `${name} has not checked in today${detail ? ` (by ${detail})` : ""}`,
 };

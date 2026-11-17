@@ -2020,5 +2020,41 @@
   "deleteAccountButton": "Delete everything",
   "deleteAccountConfirmTitle": "Delete your account?",
   "deleteAccountConfirmBody": "Everything listed will be deleted and cannot be brought back.",
-  "deleteAccountDone": "Your account and data have been deleted."
+  "deleteAccountDone": "Your account and data have been deleted.",
+  "caregiverAlertLowBattery": "{name}'s phone battery is low ({level})",
+  "caregiverAlertNoMovement": "{name}'s phone has not moved for {hours} hours",
+  "lowBatteryTitle": "Battery low: {level}%",
+  "lowBatteryBody": "Please charge your phone so SOS and your safety alerts keep working.",
+  "phoneWatchTitle": "Phone checks",
+  "lowBatterySwitch": "Tell my caregivers when my battery is low",
+  "lowBatterySwitchHint": "At 15%, so SOS and the safety alerts keep working.",
+  "noMovementSwitch": "Tell my caregivers if my phone does not move for 6 hours",
+  "noMovementSwitchHint": "Between 8:00 and 21:00. Only useful if you keep the phone with you.",
+  "@caregiverAlertLowBattery": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "@caregiverAlertNoMovement": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "@lowBatteryTitle": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  }
 }

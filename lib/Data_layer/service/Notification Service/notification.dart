@@ -88,6 +88,9 @@ class NotificationService {
   /// "Are you OK?" when the daily check-in time has passed.
   static const int checkInPromptId = 99985;
 
+  /// "Please charge your phone".
+  static const int lowBatteryId = 99965;
+
   /// A caregiver asks "Are you OK?".
   static const int checkRequestId = 99970;
 

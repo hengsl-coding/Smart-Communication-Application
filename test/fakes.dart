@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 import 'dart:async';
 
+import 'package:smart_communication_app/External_services/Battery/battery.dart';
+
 import 'package:smart_communication_app/External_services/Call Screening/call_screening.dart';
 
 import 'package:smart_communication_app/External_services/Live Updates/live_updates.dart';
@@ -700,4 +702,16 @@ class FakeCallScreeningExternal implements CallScreeningExternal {
 
   @override
   Future<void> clearRecent() async => calls = [];
+}
+
+/// A battery the tests set.
+class FakeBatteryExternal implements BatteryExternal {
+  int? percent = 80;
+  bool charging = false;
+
+  @override
+  Future<int?> level() async => percent;
+
+  @override
+  Future<bool> isCharging() async => charging;
 }

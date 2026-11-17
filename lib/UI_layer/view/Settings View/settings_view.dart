@@ -7,6 +7,7 @@ import '../Medical Card View/medical_card_view.dart';
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../Shared Widgets/phone_number_field.dart';
 import '../../viewmodel/Check In ViewModel/check_in_viewmodel.dart';
+import '../../viewmodel/Phone Watch ViewModel/phone_watch_viewmodel.dart';
 import '../../viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
 import '../../viewmodel/form_validators.dart';
 import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
@@ -218,6 +219,8 @@ class _SettingsViewState extends State<SettingsView> {
             ),
             heading(l10n.checkInSettingsTitle, Icons.waving_hand_rounded),
             const GroupCard(children: [_CheckInSettings()]),
+            heading(l10n.phoneWatchTitle, Icons.phonelink_ring_rounded),
+            const GroupCard(children: [_PhoneWatchSettings()]),
             heading(l10n.scamSettingsTitle, Icons.gpp_maybe_rounded),
             GroupCard(
               children: [
@@ -622,6 +625,33 @@ class _CheckInSettings extends StatelessWidget {
               ],
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// Low battery and no-movement alerts to caregivers.
+class _PhoneWatchSettings extends StatelessWidget {
+  const _PhoneWatchSettings();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final watch = context.watch<PhoneWatchViewModel>();
+    return Column(
+      children: [
+        SwitchListTile(
+          title: Text(l10n.lowBatterySwitch),
+          subtitle: Text(l10n.lowBatterySwitchHint),
+          value: watch.lowBatteryAlertOn,
+          onChanged: watch.setLowBatteryAlert,
+        ),
+        SwitchListTile(
+          title: Text(l10n.noMovementSwitch),
+          subtitle: Text(l10n.noMovementSwitchHint),
+          value: watch.noMovementAlertOn,
+          onChanged: watch.setNoMovementAlert,
+        ),
       ],
     );
   }

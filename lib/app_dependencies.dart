@@ -27,6 +27,7 @@ import 'External_services/WebRTC/webrtc.dart';
 import 'External_services/Text To Speech/tts.dart';
 
 import 'Data_layer/service/AI Scam Service/ai_scam.dart';
+import 'Data_layer/service/Battery Service/battery.dart';
 import 'Data_layer/service/Live Update Service/live_update.dart';
 import 'Data_layer/service/Local Database Service/local_database.dart';
 import 'Data_layer/service/Local Auth Service/local_auth.dart';
@@ -44,6 +45,7 @@ import 'UI_layer/viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
 import 'Data_layer/service/Wake Word Service/wake_word.dart';
 import 'External_services/Wake Word/ww.dart';
 import 'External_services/Call Screening/call_screening.dart';
+import 'External_services/Battery/battery.dart';
 import 'External_services/Gemini/gemini.dart';
 import 'External_services/Live Updates/live_updates.dart';
 import 'Data_layer/service/Picker Service/picker.dart';
@@ -95,6 +97,7 @@ import 'UI_layer/viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import 'UI_layer/viewmodel/Check Request ViewModel/check_request_viewmodel.dart';
 import 'UI_layer/viewmodel/Health ViewModel/health_viewmodel.dart';
 import 'UI_layer/viewmodel/Privacy ViewModel/privacy_viewmodel.dart';
+import 'UI_layer/viewmodel/Phone Watch ViewModel/phone_watch_viewmodel.dart';
 import 'UI_layer/viewmodel/Medical Card ViewModel/medical_card_viewmodel.dart';
 import 'UI_layer/viewmodel/Medicine Stock ViewModel/medicine_stock_viewmodel.dart';
 import 'UI_layer/viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
@@ -145,6 +148,7 @@ class AppDependencies {
     LiveUpdatesExternal? liveUpdatesExternal,
     GeminiExternal? geminiExternal,
     CallScreeningExternal? callScreeningExternal,
+    BatteryExternal? batteryExternal,
     this.firebaseExternal,
     Duration wellbeingPublishDelay = const Duration(seconds: 3),
   }) {
@@ -447,6 +451,14 @@ class AppDependencies {
       ],
     );
     privacyViewModel = PrivacyViewModel(settingsRepository);
+    phoneWatchViewModel = PhoneWatchViewModel(
+      settings: settingsRepository,
+      safetyEvents: safetyEventRepository,
+      strings: () => lookupAppLocalizations(languageViewModel.locale),
+      battery: BatteryService(batteryExternal ?? BatteryExternal()),
+      motion: motionSensorService,
+      notifications: notificationService,
+    );
     healthViewModel = HealthViewModel(
       HealthRepository(localDatabaseService),
       share: wellbeingSharingViewModel.updateHealth,
@@ -579,6 +591,9 @@ class AppDependencies {
 
   /// Agreement to the privacy notice.
   late final PrivacyViewModel privacyViewModel;
+
+  /// Low battery and no-movement alerts.
+  late final PhoneWatchViewModel phoneWatchViewModel;
 
   /// The elderly user's emergency medical card.
   late final MedicalCardViewModel medicalCardViewModel;
@@ -720,6 +735,7 @@ class AppDependencies {
     reminderViewModel.attachUser(elderlyUserId);
     wellbeingSharingViewModel.attachUser(elderlyUserId);
     checkInViewModel.attachUser(elderlyUserId);
+    phoneWatchViewModel.attachUser(elderlyUserId);
     healthViewModel.attachUser(elderlyUserId);
     checkRequestViewModel.attachUser(
       user?.userId,

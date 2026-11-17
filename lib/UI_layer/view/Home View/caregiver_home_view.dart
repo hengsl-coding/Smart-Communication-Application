@@ -308,6 +308,14 @@ class _AlertCard extends StatelessWidget {
         AppTheme.reminders,
         Icons.medication_liquid_rounded,
       ),
+      SafetyEventType.lowBattery => (
+        AppTheme.reminders,
+        Icons.battery_alert_rounded,
+      ),
+      SafetyEventType.noMovement => (
+        AppTheme.reminders,
+        Icons.airline_seat_flat_rounded,
+      ),
     };
 
     return Card(

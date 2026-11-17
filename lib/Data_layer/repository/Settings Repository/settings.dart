@@ -74,6 +74,48 @@ class SettingsRepository {
         at.toIso8601String(),
       );
 
+  /// Low battery alert to caregivers: on unless switched off.
+  bool isLowBatteryAlertEnabled(String userId) =>
+      localDatabaseService.getValue('low_battery_alert_$userId') != 'false';
+
+  Future<void> setLowBatteryAlertEnabled(String userId, bool on) =>
+      localDatabaseService.setValue('low_battery_alert_$userId', '$on');
+
+  /// Already warned for this discharge.
+  bool lowBatteryWarned(String userId) =>
+      localDatabaseService.getValue('low_battery_warned_$userId') == 'true';
+
+  Future<void> setLowBatteryWarned(String userId, bool warned) =>
+      localDatabaseService.setValue('low_battery_warned_$userId', '$warned');
+
+  /// The idempotency key of the last low-battery alert.
+  String? lowBatteryKey(String userId) =>
+      localDatabaseService.getValue('low_battery_key_$userId');
+
+  Future<void> setLowBatteryKey(String userId, String key) =>
+      localDatabaseService.setValue('low_battery_key_$userId', key);
+
+  /// No-movement alert to caregivers: off unless switched on.
+  bool isNoMovementAlertEnabled(String userId) =>
+      localDatabaseService.getValue('no_movement_alert_$userId') == 'true';
+
+  Future<void> setNoMovementAlertEnabled(String userId, bool on) =>
+      localDatabaseService.setValue('no_movement_alert_$userId', '$on');
+
+  /// Idempotency keys of recent no-movement alerts (to resolve them).
+  List<String> noMovementKeys(String userId) {
+    final raw = localDatabaseService.getValue('no_movement_keys_$userId');
+    return raw == null || raw.isEmpty ? const [] : raw.split('\n');
+  }
+
+  Future<void> addNoMovementKey(String userId, String key) {
+    final keys = [...noMovementKeys(userId), key];
+    return localDatabaseService.setValue(
+      'no_movement_keys_$userId',
+      keys.skip(keys.length > 5 ? keys.length - 5 : 0).join('\n'),
+    );
+  }
+
   /// Daily check-in: on unless the user turned it off.
   bool isCheckInEnabled(String userId) =>
       localDatabaseService.getValue('check_in_enabled_$userId') != 'false';

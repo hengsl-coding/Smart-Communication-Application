@@ -3250,4 +3250,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountDone => 'Your account and data have been deleted.';
+
+  @override
+  String caregiverAlertLowBattery(String name, String level) {
+    return '$name\'s phone battery is low ($level)';
+  }
+
+  @override
+  String caregiverAlertNoMovement(String name, String hours) {
+    return '$name\'s phone has not moved for $hours hours';
+  }
+
+  @override
+  String lowBatteryTitle(int level) {
+    return 'Battery low: $level%';
+  }
+
+  @override
+  String get lowBatteryBody =>
+      'Please charge your phone so SOS and your safety alerts keep working.';
+
+  @override
+  String get phoneWatchTitle => 'Phone checks';
+
+  @override
+  String get lowBatterySwitch => 'Tell my caregivers when my battery is low';
+
+  @override
+  String get lowBatterySwitchHint =>
+      'At 15%, so SOS and the safety alerts keep working.';
+
+  @override
+  String get noMovementSwitch =>
+      'Tell my caregivers if my phone does not move for 6 hours';
+
+  @override
+  String get noMovementSwitchHint =>
+      'Between 8:00 and 21:00. Only useful if you keep the phone with you.';
 }

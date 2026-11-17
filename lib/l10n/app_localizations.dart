@@ -5653,6 +5653,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account and data have been deleted.'**
   String get deleteAccountDone;
+
+  /// No description provided for @caregiverAlertLowBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s phone battery is low ({level})'**
+  String caregiverAlertLowBattery(String name, String level);
+
+  /// No description provided for @caregiverAlertNoMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s phone has not moved for {hours} hours'**
+  String caregiverAlertNoMovement(String name, String hours);
+
+  /// No description provided for @lowBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery low: {level}%'**
+  String lowBatteryTitle(int level);
+
+  /// No description provided for @lowBatteryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please charge your phone so SOS and your safety alerts keep working.'**
+  String get lowBatteryBody;
+
+  /// No description provided for @phoneWatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone checks'**
+  String get phoneWatchTitle;
+
+  /// No description provided for @lowBatterySwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell my caregivers when my battery is low'**
+  String get lowBatterySwitch;
+
+  /// No description provided for @lowBatterySwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At 15%, so SOS and the safety alerts keep working.'**
+  String get lowBatterySwitchHint;
+
+  /// No description provided for @noMovementSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell my caregivers if my phone does not move for 6 hours'**
+  String get noMovementSwitch;
+
+  /// No description provided for @noMovementSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Between 8:00 and 21:00. Only useful if you keep the phone with you.'**
+  String get noMovementSwitchHint;
 }
 
 class _AppLocalizationsDelegate

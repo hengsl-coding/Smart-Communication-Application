@@ -925,5 +925,14 @@
   "deleteAccountButton": "Padam semuanya",
   "deleteAccountConfirmTitle": "Padam akaun anda?",
   "deleteAccountConfirmBody": "Semua yang disenaraikan akan dipadam dan tidak boleh dikembalikan.",
-  "deleteAccountDone": "Akaun dan data anda telah dipadam."
+  "deleteAccountDone": "Akaun dan data anda telah dipadam.",
+  "caregiverAlertLowBattery": "Bateri telefon {name} lemah ({level})",
+  "caregiverAlertNoMovement": "Telefon {name} tidak bergerak selama {hours} jam",
+  "lowBatteryTitle": "Bateri lemah: {level}%",
+  "lowBatteryBody": "Sila cas telefon anda supaya SOS dan amaran keselamatan terus berfungsi.",
+  "phoneWatchTitle": "Semakan telefon",
+  "lowBatterySwitch": "Beritahu penjaga apabila bateri saya lemah",
+  "lowBatterySwitchHint": "Pada 15%, supaya SOS dan amaran keselamatan terus berfungsi.",
+  "noMovementSwitch": "Beritahu penjaga jika telefon saya tidak bergerak selama 6 jam",
+  "noMovementSwitchHint": "Antara 8:00 dan 21:00. Hanya berguna jika anda sentiasa membawa telefon."
 }

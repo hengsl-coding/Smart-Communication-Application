@@ -20,6 +20,8 @@ import 'package:smart_communication_app/Data_layer/service/Voice Assistance Serv
 import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Phone Watch ViewModel/phone_watch_viewmodel.dart';
+import 'package:smart_communication_app/Data_layer/service/Battery Service/battery.dart';
 import 'package:smart_communication_app/UI_layer/view/Wellbeing View/weekly_report.dart';
 import 'package:smart_communication_app/External_services/Report/report_pdf.dart';
 import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
@@ -491,6 +493,103 @@ void main() {
         footer: 'Made with PulseChat',
       );
       expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
+    });
+  });
+
+  group('Phone checks', () {
+    late FakeBatteryExternal battery;
+    late FakeLocalNotificationsExternal notifications;
+    late PhoneWatchViewModel watch;
+
+    setUp(() {
+      battery = FakeBatteryExternal();
+      notifications = FakeLocalNotificationsExternal();
+      watch = PhoneWatchViewModel(
+        settings: SettingsRepository(db),
+        safetyEvents: events,
+        strings: () => _en,
+        battery: BatteryService(battery),
+        notifications: NotificationService(notifications),
+        clock: () => now,
+      );
+    });
+
+    tearDown(() => watch.dispose());
+
+    test(
+      'low battery: told once until charged again; can be switched off',
+      () async {
+        now = DateTime(2030, 1, 10, 9);
+        battery.percent = 40;
+        watch.attachUser('elder-1');
+        await settle();
+        expect(watch.lowBatteryAlertOn, isTrue);
+        expect(stored(SafetyEventType.lowBattery), isEmpty);
+
+        battery.percent = 14;
+        await watch.checkNow();
+        await watch.checkNow();
+        expect(notifications.safetyAlerts.single.title, 'Battery low: 14%');
+        final alert = stored(SafetyEventType.lowBattery).single;
+        expect(alert.detail, '14%');
+
+        // Charging: resolved, and a later low battery warns again.
+        battery.charging = true;
+        await watch.checkNow();
+        expect(
+          stored(SafetyEventType.lowBattery).single.eventStatus,
+          SafetyEventStatus.resolved,
+        );
+        battery
+          ..charging = false
+          ..percent = 12;
+        now = DateTime(2030, 1, 11, 9);
+        await watch.checkNow();
+        expect(stored(SafetyEventType.lowBattery), hasLength(2));
+
+        // Switched off: no more alerts.
+        battery.charging = true;
+        await watch.checkNow();
+        await watch.setLowBatteryAlert(false);
+        battery
+          ..charging = false
+          ..percent = 10;
+        await watch.checkNow();
+        expect(stored(SafetyEventType.lowBattery), hasLength(2));
+      },
+    );
+
+    test('no movement: off by default; when on, 6 still waking hours alert, '
+        'moving again resolves it, nights are ignored', () async {
+      now = DateTime(2030, 1, 10, 8);
+      watch.attachUser('elder-1');
+      await settle();
+      expect(watch.noMovementAlertOn, isFalse);
+      now = DateTime(2030, 1, 10, 15);
+      await watch.checkNow();
+      expect(stored(SafetyEventType.noMovement), isEmpty);
+
+      // Switched on at 10:00 (counts as just moved).
+      now = DateTime(2030, 1, 11, 10);
+      await watch.setNoMovementAlert(true);
+      // Lying still on a table: tiny changes only.
+      watch.recordSample([9.80, 9.81, 9.80]);
+      now = DateTime(2030, 1, 11, 16, 30);
+      await watch.checkNow();
+      final alert = stored(SafetyEventType.noMovement).single;
+      expect(alert.detail, '6');
+
+      // Picked up: moved, and the alert is resolved.
+      watch.recordSample([9.8, 11.5, 8.2]);
+      await watch.checkNow();
+      expect(
+        stored(SafetyEventType.noMovement).single.eventStatus,
+        SafetyEventStatus.resolved,
+      );
+      // Still all night: not alerted at night.
+      now = DateTime(2030, 1, 12, 3);
+      await watch.checkNow();
+      expect(stored(SafetyEventType.noMovement), hasLength(1));
     });
   });
 

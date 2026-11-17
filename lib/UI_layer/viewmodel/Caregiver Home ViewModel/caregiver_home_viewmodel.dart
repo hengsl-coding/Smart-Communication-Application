@@ -428,6 +428,14 @@ class CaregiverHomeViewModel extends ChangeNotifier {
           alert.elderlyName,
           alert.detail ?? '',
         ),
+        SafetyEventType.lowBattery => l10n.caregiverAlertLowBattery(
+          alert.elderlyName,
+          alert.detail ?? '',
+        ),
+        SafetyEventType.noMovement => l10n.caregiverAlertNoMovement(
+          alert.elderlyName,
+          alert.detail ?? '',
+        ),
       };
 
   @override
