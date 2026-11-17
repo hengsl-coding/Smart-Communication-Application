@@ -89,6 +89,21 @@ agreement, commits labelled `[Heng]`)
 - [x] Scam call warnings — Android call screening warns while the phone
       rings about hidden, overseas, unknown or blocked numbers (calls are
       never blocked); warned calls are listed with a Semak Mule look-up
+- [x] SOS by SMS — the SMS app opens with the message and a map link for
+      every emergency contact (works with phone signal only)
+- [x] Medicine refill reminder — tablets left per medication reminder,
+      counted down with each Taken; at 5 days left the user and caregivers
+      are told once per refill
+- [x] Caregiver "Are you OK?" — asked with one tap; answered with "I'm OK"
+      (also today's check-in) or "I need help" (starts an SOS)
+- [x] Health readings — blood pressure, blood sugar, heart rate and weight
+      with trend lines and warnings outside common ranges; shared in the
+      caregiver's well-being summary
+- [x] Weekly caregiver report — a one-page PDF of the last 7 days to share
+      or print for doctor visits
+- [x] Safe Zone watching times — all the time, or chosen hours and days
+- [x] Continuous integration — GitHub Actions run analysis, all Flutter
+      tests and the Firestore rules tests on every push
 - [x] Gemini AI scam checking — chats are checked by Google Gemini
       (`gemini-flash-latest`, then `gemini-flash-lite-latest` when busy) for
       the scam chance, kind, reasons and flagged messages; the on-device

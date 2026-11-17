@@ -301,6 +301,19 @@ medicine, the check-in time) is copied to each delivery.
 | Warned calls listed and cleared | *warned calls are listed and can be cleared* |
 | While ringing: blocked, hidden, overseas or unknown numbers get a heads-up warning; the call always rings | `ScamCallScreeningService.kt` (needs a real phone call; not covered by the Flutter tests) |
 
+## SMS, refills, "Are you OK?", health, weekly report, watching times
+
+| Behaviour | Automated |
+|---|---|
+| SOS by SMS: the SMS app opens for every emergency contact with the message and map link | `safety_followups_test`: *the SMS app opens for every emergency contact, with the map link* |
+| Medicine refill: counted down with each Taken; at 5 days left the user and caregivers are told once; a refill starts again | *counts down with each Taken; at 5 days left …* |
+| "Are you OK?": the caregiver asks, the elderly user answers; "I'm OK" is today's check-in; "I need help" starts an SOS | `cloud_test`: *"Are you OK?": the caregiver asks, the elderly user answers* |
+| Only the linked caregiver asks; only the elderly user answers, with "ok" or "help" | `firestore-tests`: *"Are you OK?": the linked caregiver asks, only the elderly user answers* |
+| Health readings: normal / low / high / urgent ranges; saved, newest first; the last two weeks shared with caregivers | `safety_followups_test`: *Health readings* |
+| Weekly report: sections from the summary and alerts; a real PDF is made | *sections from the summary and alerts; a real PDF is made* |
+| Safe Zone watching times: no alert outside the hours or on other days; past midnight works | `safe_zone_viewmodel_test`: *outside the watching times, leaving raises no alert*; *a schedule can run past midnight* |
+| The whole suite passes (291 tests), also in CI on every push | `.github/workflows/ci.yml` |
+
 ## Notifications (the Live Island was removed)
 
 The in-app Dynamic Island style pill was removed: it could not appear
