@@ -3407,4 +3407,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String leaveNowBody(Object time) {
     return 'Your appointment is at $time. Take your IC and medicines.';
   }
+
+  @override
+  String tourStep(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get tourSkip => 'Skip';
+
+  @override
+  String get tourNext => 'Next';
+
+  @override
+  String get tourBack => 'Back';
+
+  @override
+  String get tourDone => 'Start using PulseChat';
+
+  @override
+  String get tourReadAloud => 'Read aloud';
+
+  @override
+  String get tourOpen => 'How to use PulseChat';
+
+  @override
+  String get tourWelcomeTitle => 'Welcome to PulseChat';
+
+  @override
+  String get tourWelcomeBody =>
+      'A quick tour of what this app does for you. It takes about one minute.';
+
+  @override
+  String get tourSosTitle => 'Help with one button';
+
+  @override
+  String get tourSosBody =>
+      'If you need help, press and hold the red SOS button for 2 seconds. Your family is alerted at once and can see where you are.';
+
+  @override
+  String get tourRemindersTitle => 'Medicines and appointments';
+
+  @override
+  String get tourRemindersBody =>
+      'Your reminders ring at the right time and can be read aloud. Tap Taken or Done when you have finished.';
+
+  @override
+  String get tourVoiceTitle => 'Just say it';
+
+  @override
+  String get tourVoiceBody =>
+      'Tap the microphone, or say \"Hi Po\", then say what you need, like \"call my daughter\" or \"remind me to take my medicine at 8\".';
+
+  @override
+  String get tourSafetyTitle => 'Staying safe';
+
+  @override
+  String get tourSafetyBody =>
+      'Safe Zone, fall detection and scam check are on the home screen. You can change all of them, and this tour, in Settings.';
 }

@@ -3414,4 +3414,62 @@ class AppLocalizationsMs extends AppLocalizations {
   String leaveNowBody(Object time) {
     return 'Temu janji anda pada $time. Bawa IC dan ubat anda.';
   }
+
+  @override
+  String tourStep(int step, int total) {
+    return 'Langkah $step daripada $total';
+  }
+
+  @override
+  String get tourSkip => 'Langkau';
+
+  @override
+  String get tourNext => 'Seterusnya';
+
+  @override
+  String get tourBack => 'Kembali';
+
+  @override
+  String get tourDone => 'Mula menggunakan PulseChat';
+
+  @override
+  String get tourReadAloud => 'Bacakan';
+
+  @override
+  String get tourOpen => 'Cara menggunakan PulseChat';
+
+  @override
+  String get tourWelcomeTitle => 'Selamat datang ke PulseChat';
+
+  @override
+  String get tourWelcomeBody =>
+      'Lawatan ringkas tentang apa yang aplikasi ini lakukan untuk anda. Ia mengambil kira-kira satu minit.';
+
+  @override
+  String get tourSosTitle => 'Bantuan dengan satu butang';
+
+  @override
+  String get tourSosBody =>
+      'Jika anda perlukan bantuan, tekan dan tahan butang SOS merah selama 2 saat. Keluarga anda dimaklumkan serta-merta dan boleh melihat lokasi anda.';
+
+  @override
+  String get tourRemindersTitle => 'Ubat dan temu janji';
+
+  @override
+  String get tourRemindersBody =>
+      'Peringatan anda berbunyi pada masa yang betul dan boleh dibacakan. Tekan Sudah Diambil atau Selesai apabila sudah.';
+
+  @override
+  String get tourVoiceTitle => 'Cakap sahaja';
+
+  @override
+  String get tourVoiceBody =>
+      'Tekan mikrofon, atau sebut \"Hi Po\", kemudian sebut apa yang anda perlukan, seperti \"telefon anak perempuan saya\".';
+
+  @override
+  String get tourSafetyTitle => 'Kekal selamat';
+
+  @override
+  String get tourSafetyBody =>
+      'Zon Selamat, pengesanan jatuh dan semakan penipuan ada di skrin utama. Anda boleh menukar semuanya, dan lawatan ini, dalam Tetapan.';
 }

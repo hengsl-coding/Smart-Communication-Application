@@ -22,6 +22,8 @@ import 'UI_layer/view/Authentication Login View/login_view.dart';
 import 'UI_layer/view/Authentication Login View/verify_email_view.dart';
 import 'UI_layer/view/Privacy View/privacy_views.dart';
 import 'UI_layer/viewmodel/Privacy ViewModel/privacy_viewmodel.dart';
+import 'UI_layer/viewmodel/Tutorial ViewModel/tutorial_viewmodel.dart';
+import 'UI_layer/view/Tutorial View/tutorial_view.dart';
 import 'UI_layer/view/Contact Management View/safety_setup_view.dart';
 import 'UI_layer/view/Home View/elderly_home_view.dart';
 import 'UI_layer/view/Chatbot View/chatbot_view.dart';
@@ -86,6 +88,7 @@ class SmartCommunicationApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.reminderViewModel),
         ChangeNotifierProvider.value(value: dependencies.checkInViewModel),
         ChangeNotifierProvider.value(value: dependencies.privacyViewModel),
+        ChangeNotifierProvider.value(value: dependencies.tutorialViewModel),
         ChangeNotifierProvider.value(value: dependencies.phoneWatchViewModel),
         ChangeNotifierProvider.value(
           value: dependencies.morningBriefingViewModel,
@@ -233,6 +236,11 @@ class AppGate extends StatelessWidget {
     }
     if (context.watch<SafeZoneViewModel>().needsSetupOffer) {
       return SafeZoneIntroView(elderlyUserId: user.userId);
+    }
+    // A new account: a short tour of the home screen, once.
+    final tutorial = context.watch<TutorialViewModel>();
+    if (tutorial.needsTutorial(user.userId)) {
+      return TutorialView(onDone: () => tutorial.finish(user.userId));
     }
     return const ElderlyHomeView();
   }

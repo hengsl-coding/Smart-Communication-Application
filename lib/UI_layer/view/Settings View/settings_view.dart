@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../Health View/health_view.dart';
 import '../Privacy View/privacy_views.dart';
+import '../Tutorial View/tutorial_view.dart';
 import '../Medical Card View/medical_card_view.dart';
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../Shared Widgets/phone_number_field.dart';
@@ -291,6 +292,12 @@ class _SettingsViewState extends State<SettingsView> {
           heading(l10n.privacyNoticeTitle, Icons.privacy_tip_rounded),
           GroupCard(
             children: [
+              ListTile(
+                leading: const Icon(Icons.school_rounded),
+                title: Text(l10n.tourOpen),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => openTutorial(context),
+              ),
               ListTile(
                 leading: const Icon(Icons.privacy_tip_rounded),
                 title: Text(l10n.privacyNoticeTitle),

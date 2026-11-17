@@ -8,6 +8,7 @@ import '../Privacy View/privacy_views.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../../Data_layer/repository/User Repository/user_account.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
+import '../../viewmodel/Tutorial ViewModel/tutorial_viewmodel.dart';
 import '../Shared Widgets/password_field.dart';
 import '../Shared Widgets/brand_header.dart';
 
@@ -45,6 +46,7 @@ class _RegisterViewState extends State<RegisterView> {
     final valid = _formKey.currentState!.validate();
     setState(() => _showAgreeError = !_agreed);
     if (!valid || !_agreed) return;
+    final tutorial = context.read<TutorialViewModel>();
     final ok = await viewModel.register(
       name: _name.text,
       age: int.parse(_age.text.trim()),
@@ -53,6 +55,9 @@ class _RegisterViewState extends State<RegisterView> {
       password: _password.text,
       phoneNumber: _phone.text,
     );
+    // A new account gets the short tour once, after its safety setup.
+    final userId = viewModel.currentUser?.userId;
+    if (ok && userId != null) await tutorial.markPendingForNewAccount(userId);
     // AppGate now shows the signed-in user's next screen underneath.
     if (ok && mounted) Navigator.of(context).popUntil((r) => r.isFirst);
   }

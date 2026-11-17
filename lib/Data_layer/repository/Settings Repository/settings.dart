@@ -63,6 +63,13 @@ class SettingsRepository {
         enabled.toString(),
       );
 
+  /// The first-run tour is still to be shown (set for new accounts).
+  bool isTutorialPending(String userId) =>
+      localDatabaseService.getValue('tutorial_pending_$userId') == 'true';
+
+  Future<void> setTutorialPending(String userId, bool pending) =>
+      localDatabaseService.setValue('tutorial_pending_$userId', '$pending');
+
   /// When the user agreed to the privacy notice, if they did.
   DateTime? privacyConsentAt(String userId) => DateTime.tryParse(
     localDatabaseService.getValue('privacy_consent_$userId') ?? '',

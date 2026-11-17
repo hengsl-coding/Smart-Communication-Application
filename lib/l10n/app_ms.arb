@@ -965,5 +965,22 @@
   "leaveLabel": "Ingatkan saya untuk bertolak",
   "leaveOff": "Tidak",
   "leaveNowTitle": "Masa untuk bertolak ke {title}",
-  "leaveNowBody": "Temu janji anda pada {time}. Bawa IC dan ubat anda."
+  "leaveNowBody": "Temu janji anda pada {time}. Bawa IC dan ubat anda.",
+  "tourStep": "Langkah {step} daripada {total}",
+  "tourSkip": "Langkau",
+  "tourNext": "Seterusnya",
+  "tourBack": "Kembali",
+  "tourDone": "Mula menggunakan PulseChat",
+  "tourReadAloud": "Bacakan",
+  "tourOpen": "Cara menggunakan PulseChat",
+  "tourWelcomeTitle": "Selamat datang ke PulseChat",
+  "tourWelcomeBody": "Lawatan ringkas tentang apa yang aplikasi ini lakukan untuk anda. Ia mengambil kira-kira satu minit.",
+  "tourSosTitle": "Bantuan dengan satu butang",
+  "tourSosBody": "Jika anda perlukan bantuan, tekan dan tahan butang SOS merah selama 2 saat. Keluarga anda dimaklumkan serta-merta dan boleh melihat lokasi anda.",
+  "tourRemindersTitle": "Ubat dan temu janji",
+  "tourRemindersBody": "Peringatan anda berbunyi pada masa yang betul dan boleh dibacakan. Tekan Sudah Diambil atau Selesai apabila sudah.",
+  "tourVoiceTitle": "Cakap sahaja",
+  "tourVoiceBody": "Tekan mikrofon, atau sebut \"Hi Po\", kemudian sebut apa yang anda perlukan, seperti \"telefon anak perempuan saya\".",
+  "tourSafetyTitle": "Kekal selamat",
+  "tourSafetyBody": "Zon Selamat, pengesanan jatuh dan semakan penipuan ada di skrin utama. Anda boleh menukar semuanya, dan lawatan ini, dalam Tetapan."
 }

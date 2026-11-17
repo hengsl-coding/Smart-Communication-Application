@@ -97,6 +97,7 @@ import 'UI_layer/viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import 'UI_layer/viewmodel/Check Request ViewModel/check_request_viewmodel.dart';
 import 'UI_layer/viewmodel/Health ViewModel/health_viewmodel.dart';
 import 'UI_layer/viewmodel/Privacy ViewModel/privacy_viewmodel.dart';
+import 'UI_layer/viewmodel/Tutorial ViewModel/tutorial_viewmodel.dart';
 import 'UI_layer/viewmodel/Phone Watch ViewModel/phone_watch_viewmodel.dart';
 import 'UI_layer/viewmodel/Morning Briefing ViewModel/morning_briefing_viewmodel.dart';
 import 'UI_layer/viewmodel/Medical Card ViewModel/medical_card_viewmodel.dart';
@@ -452,6 +453,7 @@ class AppDependencies {
       ],
     );
     privacyViewModel = PrivacyViewModel(settingsRepository);
+    tutorialViewModel = TutorialViewModel(settingsRepository);
     phoneWatchViewModel = PhoneWatchViewModel(
       settings: settingsRepository,
       safetyEvents: safetyEventRepository,
@@ -603,6 +605,7 @@ class AppDependencies {
 
   /// Agreement to the privacy notice.
   late final PrivacyViewModel privacyViewModel;
+  late final TutorialViewModel tutorialViewModel;
 
   /// Low battery and no-movement alerts.
   late final PhoneWatchViewModel phoneWatchViewModel;

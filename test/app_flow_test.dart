@@ -111,6 +111,10 @@ void main() {
   Future<void> registerElderlyWithContact(WidgetTester tester) async {
     await registerUntilSafeZoneStep(tester);
     await tapInForm(tester, 'Skip for now');
+    // A new account: the tour once (skipped here; see its own test).
+    expect(find.text('Welcome to PulseChat'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
   }
 
   testWidgets('new elderly user: language → register → safety setup → home', (
@@ -208,6 +212,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Set to your location'), findsOneWidget);
     await tapInForm(tester, 'Save');
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
 
     // Home now shows the Safe Zone tile with its live status.
     expect(find.byType(ElderlyHomeView), findsOneWidget);

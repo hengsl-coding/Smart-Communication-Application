@@ -5893,6 +5893,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your appointment is at {time}. Take your IC and medicines.'**
   String leaveNowBody(Object time);
+
+  /// No description provided for @tourStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String tourStep(int step, int total);
+
+  /// No description provided for @tourSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get tourSkip;
+
+  /// No description provided for @tourNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get tourNext;
+
+  /// No description provided for @tourBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get tourBack;
+
+  /// No description provided for @tourDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Start using PulseChat'**
+  String get tourDone;
+
+  /// No description provided for @tourReadAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get tourReadAloud;
+
+  /// No description provided for @tourOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'How to use PulseChat'**
+  String get tourOpen;
+
+  /// No description provided for @tourWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to PulseChat'**
+  String get tourWelcomeTitle;
+
+  /// No description provided for @tourWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick tour of what this app does for you. It takes about one minute.'**
+  String get tourWelcomeBody;
+
+  /// No description provided for @tourSosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help with one button'**
+  String get tourSosTitle;
+
+  /// No description provided for @tourSosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you need help, press and hold the red SOS button for 2 seconds. Your family is alerted at once and can see where you are.'**
+  String get tourSosBody;
+
+  /// No description provided for @tourRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines and appointments'**
+  String get tourRemindersTitle;
+
+  /// No description provided for @tourRemindersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reminders ring at the right time and can be read aloud. Tap Taken or Done when you have finished.'**
+  String get tourRemindersBody;
+
+  /// No description provided for @tourVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Just say it'**
+  String get tourVoiceTitle;
+
+  /// No description provided for @tourVoiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the microphone, or say \"Hi Po\", then say what you need, like \"call my daughter\" or \"remind me to take my medicine at 8\".'**
+  String get tourVoiceBody;
+
+  /// No description provided for @tourSafetyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Staying safe'**
+  String get tourSafetyTitle;
+
+  /// No description provided for @tourSafetyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe Zone, fall detection and scam check are on the home screen. You can change all of them, and this tour, in Settings.'**
+  String get tourSafetyBody;
 }
 
 class _AppLocalizationsDelegate
