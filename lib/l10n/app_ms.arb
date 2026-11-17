@@ -856,5 +856,15 @@
   "medicineStopTracking": "Berhenti mengira",
   "medicineLowTitle": "Hampir habis: {medicine}",
   "medicineLowBodyDays": "Tinggal kira-kira {days} hari. Minta doktor atau farmasi untuk tambah stok.",
-  "medicineLowBodyDoses": "Tinggal {count}. Minta doktor atau farmasi untuk tambah stok."
+  "medicineLowBodyDoses": "Tinggal {count}. Minta doktor atau farmasi untuk tambah stok.",
+  "checkRequestTitle": "{name} bertanya: Anda OK?",
+  "checkRequestBody": "Buka PulseChat dan jawab dengan satu ketikan.",
+  "checkRequestSpoken": "{name} bertanya sama ada anda OK. Ketik Saya OK, atau Saya perlukan bantuan.",
+  "checkAnswerOk": "Saya OK",
+  "checkAnswerHelp": "Saya perlukan bantuan",
+  "checkAskButton": "Tanya: Anda OK?",
+  "checkAskSent": "Telah bertanya kepada {name}. Jawapan akan dipaparkan di sini.",
+  "checkWaiting": "Ditanya pada {time}, menunggu jawapan",
+  "checkAnsweredOk": "{name} kata mereka OK ({time})",
+  "checkAnsweredHelp": "{name} kata mereka perlukan bantuan: SOS telah dihantar"
 }

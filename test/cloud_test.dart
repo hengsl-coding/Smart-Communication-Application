@@ -24,6 +24,7 @@ import 'package:smart_communication_app/Data_layer/service/Notification Service/
 import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Check Request ViewModel/check_request_viewmodel.dart';
 import 'package:smart_communication_app/l10n/app_localizations.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
 
@@ -419,6 +420,42 @@ void main() {
       expect(await request(), isNull);
       await settle();
       expect(links.requests, hasLength(1));
+    });
+
+    test('"Are you OK?": the caregiver asks, the elderly user answers; '
+        '"I need help" sends an SOS', () async {
+      await link();
+      final asks = caregiver.app.checkRequestViewModel;
+      final answers = elderly.app.checkRequestViewModel;
+      final theLink = caregiver.app.caregiverHomeViewModel.linkedElderly.single;
+      expect(answers.pending, isEmpty);
+
+      expect(await asks.ask(theLink), isTrue);
+      await settle();
+      final question = answers.pending.single;
+      expect(question.caregiverName, 'Mei Ling');
+      expect(
+        elderly.notifications.safetyAlerts.last.title,
+        'Mei Ling asks: Are you OK?',
+      );
+      expect(asks.requestFor(theLink.linkId)!.isAnswered, isFalse);
+
+      // "I'm OK": answered, and it counts as today's check-in.
+      await answers.answer(question, CheckAnswer.ok);
+      await settle();
+      expect(answers.pending, isEmpty);
+      expect(asks.requestFor(theLink.linkId)!.answer, CheckAnswer.ok);
+      expect(elderly.app.checkInViewModel.checkedInToday, isTrue);
+
+      // Asked again: "I need help" starts an SOS.
+      await asks.ask(theLink);
+      await settle();
+      await answers.answer(answers.pending.single, CheckAnswer.help);
+      await settle();
+      expect(asks.requestFor(theLink.linkId)!.answer, CheckAnswer.help);
+      expect(elderly.app.emergencyViewModel.phase, EmergencyPhase.active);
+      await elderly.app.emergencyViewModel.resolve();
+      await settle();
     });
 
     test('an SOS reaches the caregiver, who acknowledges it (M1)', () async {

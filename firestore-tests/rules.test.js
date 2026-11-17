@@ -399,3 +399,29 @@ test("live location: only accepted caregivers with Safe-Zone alerts on", async (
   await assertSucceeds(updateDoc(doc(db(ELDER), `caregiver_links/${LINK}`), {status: "revoked"}));
   await assertFails(getDoc(doc(db(CARER), live)));
 });
+
+test('"Are you OK?": the linked caregiver asks, only the elderly user answers', async () => {
+  const path = `check_requests/${LINK}`;
+  const ask = {
+    linkId: LINK,
+    elderlyUserId: ELDER,
+    caregiverUserId: CARER,
+    caregiverName: "Mei Ling",
+    requestedAt: "2030-01-01T09:00:00.000",
+    answer: null,
+    answeredAt: null,
+  };
+  // Not before the link is accepted, and not by a stranger.
+  await seed({[`caregiver_links/${LINK}`]: link("pending")});
+  await assertFails(setDoc(doc(db(CARER), path), ask));
+  await seed({[`caregiver_links/${LINK}`]: link("accepted")});
+  await assertFails(setDoc(doc(db(STRANGER), path), {...ask, caregiverUserId: STRANGER}));
+  await assertSucceeds(setDoc(doc(db(CARER), path), ask));
+  await assertSucceeds(getDoc(doc(db(ELDER), path)));
+  await assertFails(getDoc(doc(db(STRANGER), path)));
+  // The caregiver cannot answer for them; the elderly user answers only.
+  await assertFails(updateDoc(doc(db(CARER), path), {answer: "ok", answeredAt: "x"}));
+  await assertFails(updateDoc(doc(db(ELDER), path), {answer: "maybe", answeredAt: "x"}));
+  await assertFails(updateDoc(doc(db(ELDER), path), {answer: "ok", caregiverName: "x"}));
+  await assertSucceeds(updateDoc(doc(db(ELDER), path), {answer: "ok", answeredAt: "2030-01-01T09:01:00.000"}));
+});

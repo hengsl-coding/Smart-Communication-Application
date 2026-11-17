@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../Check In View/check_request_card.dart';
 import '../../../app_theme.dart';
 import '../Wellbeing View/wellbeing_summary_view.dart';
 import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
@@ -513,6 +514,8 @@ class _LinkedElderlyCard extends StatelessWidget {
               const SizedBox(height: 12),
               CallElderlyButton(link: link),
             ],
+            const SizedBox(height: 12),
+            AskAreYouOkButton(link: link),
             if (conversation != null) ...[
               const SizedBox(height: 12),
               FilledButton.icon(

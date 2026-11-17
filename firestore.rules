@@ -140,6 +140,24 @@ service cloud.firestore {
     // Live location while outside the Safe Zone after an exit alert:
     // written only by its elderly user; read by them and by an accepted
     // caregiver who receives their Safe-Zone alerts.
+    // "Are you OK?" (one per link): the caregiver of an accepted link asks,
+    // only the elderly user answers, both can read it.
+    match /check_requests/{linkId} {
+      allow read: if signedIn() && (
+        resource == null
+        || resource.data.elderlyUserId == request.auth.uid
+        || resource.data.caregiverUserId == request.auth.uid);
+      allow create, update: if signedIn()
+        && get(linkPath(linkId)).data.status == 'accepted'
+        && get(linkPath(linkId)).data.caregiverUserId == request.auth.uid
+        && request.resource.data.caregiverUserId == request.auth.uid
+        && request.resource.data.elderlyUserId == get(linkPath(linkId)).data.elderlyUserId
+        && request.resource.data.answer == null;
+      allow update: if isUser(resource.data.elderlyUserId)
+        && changesOnly(['answer', 'answeredAt'])
+        && request.resource.data.answer in ['ok', 'help'];
+    }
+
     match /live_locations/{uid} {
       // Shared after a Safe-Zone exit or during an emergency, so read by a
       // caregiver who receives either kind of alert.

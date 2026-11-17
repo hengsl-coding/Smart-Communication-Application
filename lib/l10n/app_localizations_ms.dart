@@ -3007,4 +3007,47 @@ class AppLocalizationsMs extends AppLocalizations {
   String medicineLowBodyDoses(int count) {
     return 'Tinggal $count. Minta doktor atau farmasi untuk tambah stok.';
   }
+
+  @override
+  String checkRequestTitle(String name) {
+    return '$name bertanya: Anda OK?';
+  }
+
+  @override
+  String get checkRequestBody =>
+      'Buka PulseChat dan jawab dengan satu ketikan.';
+
+  @override
+  String checkRequestSpoken(String name) {
+    return '$name bertanya sama ada anda OK. Ketik Saya OK, atau Saya perlukan bantuan.';
+  }
+
+  @override
+  String get checkAnswerOk => 'Saya OK';
+
+  @override
+  String get checkAnswerHelp => 'Saya perlukan bantuan';
+
+  @override
+  String get checkAskButton => 'Tanya: Anda OK?';
+
+  @override
+  String checkAskSent(String name) {
+    return 'Telah bertanya kepada $name. Jawapan akan dipaparkan di sini.';
+  }
+
+  @override
+  String checkWaiting(String time) {
+    return 'Ditanya pada $time, menunggu jawapan';
+  }
+
+  @override
+  String checkAnsweredOk(String name, String time) {
+    return '$name kata mereka OK ($time)';
+  }
+
+  @override
+  String checkAnsweredHelp(String name) {
+    return '$name kata mereka perlukan bantuan: SOS telah dihantar';
+  }
 }

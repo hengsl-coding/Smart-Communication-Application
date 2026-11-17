@@ -1839,5 +1839,60 @@
         "type": "int"
       }
     }
+  },
+  "checkRequestTitle": "{name} asks: Are you OK?",
+  "checkRequestBody": "Open PulseChat and answer with one tap.",
+  "checkRequestSpoken": "{name} is asking if you are OK. Tap I am OK, or I need help.",
+  "checkAnswerOk": "I'm OK",
+  "checkAnswerHelp": "I need help",
+  "checkAskButton": "Ask: Are you OK?",
+  "checkAskSent": "Asked {name}. Their answer will show here.",
+  "checkWaiting": "Asked at {time}, waiting for an answer",
+  "checkAnsweredOk": "{name} said they are OK ({time})",
+  "checkAnsweredHelp": "{name} said they need help: an SOS has been sent",
+  "@checkRequestTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@checkRequestSpoken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@checkAskSent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@checkWaiting": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@checkAnsweredOk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@checkAnsweredHelp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

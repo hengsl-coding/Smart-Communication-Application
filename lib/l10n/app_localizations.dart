@@ -5239,6 +5239,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} left. Ask your doctor or pharmacy for a refill.'**
   String medicineLowBodyDoses(int count);
+
+  /// No description provided for @checkRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} asks: Are you OK?'**
+  String checkRequestTitle(String name);
+
+  /// No description provided for @checkRequestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open PulseChat and answer with one tap.'**
+  String get checkRequestBody;
+
+  /// No description provided for @checkRequestSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is asking if you are OK. Tap I am OK, or I need help.'**
+  String checkRequestSpoken(String name);
+
+  /// No description provided for @checkAnswerOk.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m OK'**
+  String get checkAnswerOk;
+
+  /// No description provided for @checkAnswerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'I need help'**
+  String get checkAnswerHelp;
+
+  /// No description provided for @checkAskButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask: Are you OK?'**
+  String get checkAskButton;
+
+  /// No description provided for @checkAskSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked {name}. Their answer will show here.'**
+  String checkAskSent(String name);
+
+  /// No description provided for @checkWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked at {time}, waiting for an answer'**
+  String checkWaiting(String time);
+
+  /// No description provided for @checkAnsweredOk.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} said they are OK ({time})'**
+  String checkAnsweredOk(String name, String time);
+
+  /// No description provided for @checkAnsweredHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} said they need help: an SOS has been sent'**
+  String checkAnsweredHelp(String name);
 }
 
 class _AppLocalizationsDelegate
