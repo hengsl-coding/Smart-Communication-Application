@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../app_theme.dart';
+import '../../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
 import '../../Home View/widgets/alert_location_map.dart';
 
 /// The Safe Zone on a street map (OpenStreetMap, no API key): the zone
@@ -19,6 +20,7 @@ class SafeZoneMap extends StatelessWidget {
     this.longitude,
     required this.outside,
     required this.semanticLabel,
+    this.extraPlaces = const [],
   });
 
   final double centreLatitude;
@@ -34,6 +36,9 @@ class SafeZoneMap extends StatelessWidget {
   /// What the map shows, for screen readers.
   final String semanticLabel;
 
+  /// The zone's other safe places, drawn as smaller circles.
+  final List<SafePlace> extraPlaces;
+
   @override
   Widget build(BuildContext context) {
     final centre = LatLng(centreLatitude, centreLongitude);
@@ -45,6 +50,7 @@ class SafeZoneMap extends StatelessWidget {
     final points = [
       for (final bearing in const [0, 90, 180, 270])
         distance.offset(centre, radiusMetres, bearing),
+      for (final p in extraPlaces) LatLng(p.latitude, p.longitude),
       ?here,
     ];
     final positionColour = outside ? AppTheme.sosRed : AppTheme.safeGreen;
@@ -62,7 +68,10 @@ class SafeZoneMap extends StatelessWidget {
             children: [
               FlutterMap(
                 // A new position or zone moves the map to fit it again.
-                key: ValueKey('$centre $radiusMetres ${outside ? here : ''}'),
+                key: ValueKey(
+                  '$centre $radiusMetres ${extraPlaces.length} '
+                  '${outside ? here : ''}',
+                ),
                 options: MapOptions(
                   initialCameraFit: CameraFit.coordinates(
                     coordinates: points,
@@ -93,6 +102,15 @@ class SafeZoneMap extends StatelessWidget {
                         borderColor: AppTheme.teal,
                         borderStrokeWidth: 3,
                       ),
+                      for (final p in extraPlaces)
+                        CircleMarker(
+                          point: LatLng(p.latitude, p.longitude),
+                          radius: p.radiusMetres.toDouble(),
+                          useRadiusInMeter: true,
+                          color: AppTheme.safeGreen.withValues(alpha: 0.14),
+                          borderColor: AppTheme.safeGreen,
+                          borderStrokeWidth: 2,
+                        ),
                     ],
                   ),
                   MarkerLayer(
@@ -106,6 +124,16 @@ class SafeZoneMap extends StatelessWidget {
                           colour: AppTheme.navy,
                         ),
                       ),
+                      for (final p in extraPlaces)
+                        Marker(
+                          point: LatLng(p.latitude, p.longitude),
+                          width: 34,
+                          height: 34,
+                          child: const _Pin(
+                            icon: Icons.place_rounded,
+                            colour: AppTheme.safeGreen,
+                          ),
+                        ),
                       if (here != null)
                         Marker(
                           point: here,

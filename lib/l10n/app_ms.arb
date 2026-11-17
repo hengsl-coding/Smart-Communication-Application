@@ -937,5 +937,12 @@
   "noMovementSwitchHint": "Antara 8:00 dan 21:00. Hanya berguna jika anda sentiasa membawa telefon.",
   "backupCaregiverSwitch": "Penjaga simpanan",
   "backupCaregiverDetail": "Hanya dimaklumkan jika tiada sesiapa menjawab SOS atau jatuh dalam 3 minit.",
-  "backupCaregiverNote": "Anda penjaga simpanan: anda dimaklumkan jika tiada orang lain menjawab dalam 3 minit."
+  "backupCaregiverNote": "Anda penjaga simpanan: anda dimaklumkan jika tiada orang lain menjawab dalam 3 minit.",
+  "otherPlacesTitle": "Tempat selamat lain",
+  "otherPlacesHint": "Seperti rumah anak perempuan anda atau klinik. Anda selamat di mana-mana tempat ini; penjaga dimaklumkan hanya selepas anda meninggalkan semuanya.",
+  "addPlaceHereButton": "Tambah tempat saya berada sekarang",
+  "placeNameLabel": "Nama tempat ini",
+  "removePlaceTooltip": "Buang {name}",
+  "placeAdded": "{name} ditambah sebagai tempat selamat",
+  "placeAddFailed": "Tidak dapat mengesan lokasi anda dengan jelas. Cuba lagi dekat tingkap atau di luar."
 }

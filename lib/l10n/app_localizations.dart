@@ -5725,6 +5725,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are a backup caregiver: you are alerted if nobody else answers within 3 minutes.'**
   String get backupCaregiverNote;
+
+  /// No description provided for @otherPlacesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other safe places'**
+  String get otherPlacesTitle;
+
+  /// No description provided for @otherPlacesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Like your daughter\'s home or the clinic. You are safe in any of them; caregivers are alerted only after you leave them all.'**
+  String get otherPlacesHint;
+
+  /// No description provided for @addPlaceHereButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the place where I am now'**
+  String get addPlaceHereButton;
+
+  /// No description provided for @placeNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of this place'**
+  String get placeNameLabel;
+
+  /// No description provided for @removePlaceTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String removePlaceTooltip(Object name);
+
+  /// No description provided for @placeAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added as a safe place'**
+  String placeAdded(Object name);
+
+  /// No description provided for @placeAddFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not find where you are clearly enough. Try again near a window or outside.'**
+  String get placeAddFailed;
 }
 
 class _AppLocalizationsDelegate

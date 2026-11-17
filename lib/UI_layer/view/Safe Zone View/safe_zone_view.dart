@@ -121,7 +121,13 @@ class SafeZoneView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          SafeZoneText.status(context, zone, viewModel.status),
+                          viewModel.insidePlaceName != null && enabled
+                              ? l10n.statusInside(viewModel.insidePlaceName!)
+                              : SafeZoneText.status(
+                                  context,
+                                  zone,
+                                  viewModel.status,
+                                ),
                           style: TextStyle(
                             fontFamily: AppTheme.displayFont,
                             color: color,
@@ -159,6 +165,7 @@ class SafeZoneView extends StatelessWidget {
               latitude: viewModel.latitude,
               longitude: viewModel.longitude,
               outside: outside,
+              extraPlaces: zone.extraPlaces,
               semanticLabel: [
                 SafeZoneText.status(context, zone, viewModel.status),
                 if (distance != null)
@@ -262,6 +269,42 @@ class SafeZoneView extends StatelessWidget {
               label: Text(l10n.checkNowButton),
             ),
           ],
+          SectionHeader(
+            l10n.otherPlacesTitle,
+            icon: Icons.add_location_alt_rounded,
+          ),
+          GroupCard(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: Text(l10n.otherPlacesHint, style: textTheme.bodyLarge),
+              ),
+              for (final place in zone.extraPlaces)
+                ListTile(
+                  leading: const Icon(
+                    Icons.place_rounded,
+                    color: AppTheme.safeGreen,
+                    size: 30,
+                  ),
+                  title: Text(place.name),
+                  subtitle: Text(SafeZoneText.distance(place.radiusMetres)),
+                  trailing: IconButton(
+                    tooltip: l10n.removePlaceTooltip(place.name),
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    onPressed: () => viewModel.removePlace(place.placeId),
+                  ),
+                ),
+              if (zone.extraPlaces.length < SafeZone.maxExtraPlaces)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: OutlinedButton.icon(
+                    onPressed: () => _addPlace(context, viewModel),
+                    icon: const Icon(Icons.my_location),
+                    label: Text(l10n.addPlaceHereButton),
+                  ),
+                ),
+            ],
+          ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () => openSafeZoneForm(
@@ -373,6 +416,74 @@ String zoneScheduleText(BuildContext context, SafeZoneSchedule? schedule) {
     hour(schedule.fromHour),
     hour(schedule.toHour),
     days,
+  );
+}
+
+/// Asks for a name and size, then adds where the user is now.
+Future<void> _addPlace(
+  BuildContext context,
+  SafeZoneViewModel viewModel,
+) async {
+  final l10n = context.l10n;
+  final name = TextEditingController();
+  var radius = 200;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: Text(l10n.addPlaceHereButton),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: name,
+                autofocus: true,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(labelText: l10n.placeNameLabel),
+              ),
+              const SizedBox(height: 16),
+              Text(l10n.detailSizeLabel),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final size in const [100, 200, 500])
+                    ChoiceChip(
+                      label: Text(SafeZoneText.distance(size)),
+                      selected: radius == size,
+                      onSelected: (_) => setState(() => radius = size),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancelButton),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (name.text.trim().isEmpty) return;
+              Navigator.pop(dialogContext, true);
+            },
+            child: Text(l10n.saveButton),
+          ),
+        ],
+      ),
+    ),
+  );
+  final placeName = name.text.trim();
+  name.dispose();
+  if (ok != true || !context.mounted) return;
+  final added = await viewModel.addPlaceHere(placeName, radius);
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(added ? l10n.placeAdded(placeName) : l10n.placeAddFailed),
+    ),
   );
 }
 

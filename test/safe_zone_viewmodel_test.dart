@@ -145,6 +145,40 @@ void main() {
     },
   );
 
+  test('a place added where the user is keeps them safe there; it can be '
+      'removed again', () async {
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    // At the daughter's home, 1 km away.
+    gps.current = readingNear(metresNorth: 1000, accuracy: 8);
+    expect(await viewModel.addPlaceHere(' Mei Ling ', 200), isTrue);
+    await settle();
+    final place = viewModel.zone!.extraPlaces.single;
+    expect(place.name, 'Mei Ling');
+    expect(place.radiusMetres, 200);
+
+    for (var i = 0; i < 5; i++) {
+      gps.emit(readingNear(metresNorth: 1000, at: DateTime(2030, 1, 1, 9, i)));
+      await settle();
+    }
+    expect(viewModel.status, SafeZoneStatus.inside);
+    expect(viewModel.insidePlaceName, 'Mei Ling');
+    expect(notifications.safetyAlerts, isEmpty);
+
+    // An unclear fix is not saved as a place.
+    gps.current = readingNear(metresNorth: 3000, accuracy: 300);
+    expect(await viewModel.addPlaceHere('Clinic', 200), isFalse);
+
+    await viewModel.removePlace(place.placeId);
+    await settle();
+    expect(viewModel.zone!.extraPlaces, isEmpty);
+    for (var i = 0; i < 5; i++) {
+      gps.emit(readingNear(metresNorth: 1000, at: DateTime(2030, 1, 1, 10, i)));
+      await settle();
+    }
+    expect(notifications.safetyAlerts, hasLength(1));
+  });
+
   test('a confirmed exit records one event, speaks and notifies', () async {
     await createHome();
     expect(await viewModel.setMonitoringEnabled(true), isTrue);

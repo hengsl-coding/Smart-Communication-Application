@@ -70,6 +70,67 @@ class SafeZoneViewModel extends ChangeNotifier {
 
   SafeZone? get zone => _zone;
 
+  String? _placeName;
+
+  /// Inside one of the other safe places (not the zone itself): its name.
+  String? get insidePlaceName =>
+      _status == SafeZoneStatus.inside ? _placeName : null;
+
+  /// Adds the place where the user is now as another safe place. Returns
+  /// `false` when the location could not be read well enough.
+  Future<bool> addPlaceHere(String name, int radiusMetres) async {
+    final zone = _zone;
+    if (zone == null || zone.extraPlaces.length >= SafeZone.maxExtraPlaces) {
+      return false;
+    }
+    try {
+      final access = await _locationService.requestAccess();
+      final problem = SafeZoneProblem.fromAccess(access);
+      if (problem != null) {
+        _problem = problem;
+        notifyListeners();
+        return false;
+      }
+      final reading = await _locationService.currentReading();
+      if (reading.accuracyMetres > SafeZoneMonitor.maxAccuracyMetres) {
+        return false;
+      }
+      final latest = _zone ?? zone;
+      await _safeZoneRepository.saveSafeZone(
+        latest.copyWith(
+          extraPlaces: [
+            ...latest.extraPlaces,
+            SafePlace(
+              placeId: _uuid.v4(),
+              name: name.trim(),
+              latitude: reading.latitude,
+              longitude: reading.longitude,
+              radiusMetres: radiusMetres,
+            ),
+          ],
+          updatedAt: DateTime.now(),
+        ),
+      );
+      return true;
+    } on Exception {
+      return false;
+    }
+  }
+
+  Future<void> removePlace(String placeId) async {
+    final zone = _zone;
+    if (zone == null) return;
+    await _safeZoneRepository.saveSafeZone(
+      zone.copyWith(
+        extraPlaces: [
+          for (final p in zone.extraPlaces)
+            if (p.placeId != placeId) p,
+        ],
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
   /// Monitoring is on, but now is outside the zone's watching times.
   bool get pausedBySchedule {
     final zone = _zone;
@@ -351,6 +412,7 @@ class SafeZoneViewModel extends ChangeNotifier {
     final previousStatus = zone.lastKnownState;
     _problem = null;
     _status = check.status;
+    _placeName = check.placeName;
     _distanceMetres = check.distanceMetres;
     _latitude = reading.latitude;
     _longitude = reading.longitude;

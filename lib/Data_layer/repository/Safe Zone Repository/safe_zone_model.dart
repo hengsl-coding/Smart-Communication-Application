@@ -57,6 +57,46 @@ class SafeZoneSchedule {
   };
 }
 
+/// Another place where the user is safe (e.g. a daughter's home or the
+/// clinic): a circle like the zone itself.
+class SafePlace {
+  const SafePlace({
+    required this.placeId,
+    required this.name,
+    required this.latitude,
+    required this.longitude,
+    required this.radiusMetres,
+  });
+
+  factory SafePlace.fromMap(Map<String, dynamic> map) => SafePlace(
+    placeId: map['placeId'] as String,
+    name: map['name'] as String,
+    latitude: (map['latitude'] as num).toDouble(),
+    longitude: (map['longitude'] as num).toDouble(),
+    radiusMetres: (map['radiusMetres'] as num).toInt(),
+  );
+
+  final String placeId;
+  final String name;
+  final double latitude;
+  final double longitude;
+  final int radiusMetres;
+
+  bool hasSameAreaAs(SafePlace other) =>
+      placeId == other.placeId &&
+      latitude == other.latitude &&
+      longitude == other.longitude &&
+      radiusMetres == other.radiusMetres;
+
+  Map<String, dynamic> toMap() => {
+    'placeId': placeId,
+    'name': name,
+    'latitude': latitude,
+    'longitude': longitude,
+    'radiusMetres': radiusMetres,
+  };
+}
+
 /// `SafeZone` entity (Chapter 4, Table 4.2.2.1): a circular area defined by a
 /// centre and a radius. The prototype keeps one Safe Zone per elderly user.
 class SafeZone {
@@ -74,7 +114,11 @@ class SafeZone {
     this.lastCheckedAt,
     this.isActive = true,
     this.schedule,
+    this.extraPlaces = const [],
   });
+
+  /// At most this many other safe places.
+  static const int maxExtraPlaces = 5;
 
   final String safeZoneId;
   final String elderlyUserId;
@@ -92,6 +136,10 @@ class SafeZone {
   /// When it is watched; `null`: all the time.
   final SafeZoneSchedule? schedule;
 
+  /// Other places where the user is also safe: an exit is raised only
+  /// after leaving the zone and all of them.
+  final List<SafePlace> extraPlaces;
+
   /// Whether exits are watched at [time] (always without a [schedule]).
   bool isWatchedAt(DateTime time) => schedule?.covers(time) ?? true;
 
@@ -100,7 +148,12 @@ class SafeZone {
       safeZoneId == other.safeZoneId &&
       centreLatitude == other.centreLatitude &&
       centreLongitude == other.centreLongitude &&
-      radiusMetres == other.radiusMetres;
+      radiusMetres == other.radiusMetres &&
+      extraPlaces.length == other.extraPlaces.length &&
+      [
+        for (var i = 0; i < extraPlaces.length; i++)
+          extraPlaces[i].hasSameAreaAs(other.extraPlaces[i]),
+      ].every((same) => same);
 
   SafeZone copyWith({
     String? name,
@@ -113,6 +166,7 @@ class SafeZone {
     DateTime? updatedAt,
     SafeZoneSchedule? schedule,
     bool clearSchedule = false,
+    List<SafePlace>? extraPlaces,
   }) => SafeZone(
     safeZoneId: safeZoneId,
     elderlyUserId: elderlyUserId,
@@ -127,6 +181,7 @@ class SafeZone {
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     schedule: clearSchedule ? null : schedule ?? this.schedule,
+    extraPlaces: extraPlaces ?? this.extraPlaces,
   );
 
   Map<String, dynamic> toMap() => {
@@ -143,6 +198,7 @@ class SafeZone {
     'createdAt': createdAt.toIso8601String(),
     'updatedAt': updatedAt.toIso8601String(),
     'schedule': schedule?.toMap(),
+    'extraPlaces': [for (final p in extraPlaces) p.toMap()],
   };
 
   factory SafeZone.fromMap(Map<String, dynamic> map) => SafeZone(
@@ -167,5 +223,9 @@ class SafeZone {
         : SafeZoneSchedule.fromMap(
             Map<String, dynamic>.from(map['schedule'] as Map),
           ),
+    extraPlaces: [
+      for (final p in (map['extraPlaces'] as List? ?? const []))
+        SafePlace.fromMap(Map<String, dynamic>.from(p as Map)),
+    ],
   );
 }

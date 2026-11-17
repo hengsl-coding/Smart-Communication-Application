@@ -3298,4 +3298,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupCaregiverNote =>
       'You are a backup caregiver: you are alerted if nobody else answers within 3 minutes.';
+
+  @override
+  String get otherPlacesTitle => 'Other safe places';
+
+  @override
+  String get otherPlacesHint =>
+      'Like your daughter\'s home or the clinic. You are safe in any of them; caregivers are alerted only after you leave them all.';
+
+  @override
+  String get addPlaceHereButton => 'Add the place where I am now';
+
+  @override
+  String get placeNameLabel => 'Name of this place';
+
+  @override
+  String removePlaceTooltip(Object name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String placeAdded(Object name) {
+    return '$name added as a safe place';
+  }
+
+  @override
+  String get placeAddFailed =>
+      'Could not find where you are clearly enough. Try again near a window or outside.';
 }

@@ -3305,4 +3305,31 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get backupCaregiverNote =>
       'Anda penjaga simpanan: anda dimaklumkan jika tiada orang lain menjawab dalam 3 minit.';
+
+  @override
+  String get otherPlacesTitle => 'Tempat selamat lain';
+
+  @override
+  String get otherPlacesHint =>
+      'Seperti rumah anak perempuan anda atau klinik. Anda selamat di mana-mana tempat ini; penjaga dimaklumkan hanya selepas anda meninggalkan semuanya.';
+
+  @override
+  String get addPlaceHereButton => 'Tambah tempat saya berada sekarang';
+
+  @override
+  String get placeNameLabel => 'Nama tempat ini';
+
+  @override
+  String removePlaceTooltip(Object name) {
+    return 'Buang $name';
+  }
+
+  @override
+  String placeAdded(Object name) {
+    return '$name ditambah sebagai tempat selamat';
+  }
+
+  @override
+  String get placeAddFailed =>
+      'Tidak dapat mengesan lokasi anda dengan jelas. Cuba lagi dekat tingkap atau di luar.';
 }

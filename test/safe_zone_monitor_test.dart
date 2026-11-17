@@ -124,4 +124,65 @@ void main() {
     expect(monitor.evaluate(next(400)).exitConfirmed, isFalse);
     expect(monitor.evaluate(next(400)).exitConfirmed, isTrue);
   });
+
+  test('other safe places count as inside; an exit needs leaving them all', () {
+    // Home (200 m), and the clinic 1 km north (150 m).
+    final clinicReading = readingNear(metresNorth: 1000);
+    final zone = buildZone().copyWith(
+      extraPlaces: [
+        SafePlace(
+          placeId: 'p1',
+          name: 'Clinic',
+          latitude: clinicReading.latitude,
+          longitude: clinicReading.longitude,
+          radiusMetres: 150,
+        ),
+      ],
+    );
+    final monitor = SafeZoneMonitor(zone);
+
+    // On the way: leaving, then safe again at the clinic.
+    expect(monitor.evaluate(next(500)).status, SafeZoneStatus.leaving);
+    expect(monitor.evaluate(next(700)).status, SafeZoneStatus.leaving);
+    final atClinic = monitor.evaluate(next(1050));
+    expect(atClinic.status, SafeZoneStatus.inside);
+    expect(atClinic.placeName, 'Clinic');
+    expect(atClinic.exitConfirmed, isFalse);
+
+    // A drifting fix that could still be in the clinic does not count.
+    for (var i = 0; i < 4; i++) {
+      expect(monitor.evaluate(next(1200, accuracy: 60)).exitConfirmed, isFalse);
+    }
+
+    // Leaving the clinic too: three clear readings alert.
+    monitor.evaluate(next(1400));
+    monitor.evaluate(next(1450));
+    expect(monitor.evaluate(next(1500)).exitConfirmed, isTrue);
+
+    // Back home: inside, not at a place.
+    final home = monitor.evaluate(next(20));
+    expect(home.status, SafeZoneStatus.inside);
+    expect(home.placeName, isNull);
+  });
+
+  test('other safe places are stored with the zone', () {
+    final zone = buildZone().copyWith(
+      extraPlaces: const [
+        SafePlace(
+          placeId: 'p1',
+          name: 'Mei Ling',
+          latitude: 3.2,
+          longitude: 101.7,
+          radiusMetres: 100,
+        ),
+      ],
+    );
+    final back = SafeZone.fromMap(zone.toMap());
+    expect(back.extraPlaces.single.name, 'Mei Ling');
+    expect(back.hasSameAreaAs(zone), isTrue);
+    expect(back.hasSameAreaAs(buildZone()), isFalse);
+    // Older zones without places still load.
+    final old = buildZone().toMap()..remove('extraPlaces');
+    expect(SafeZone.fromMap(old).extraPlaces, isEmpty);
+  });
 }

@@ -11,6 +11,7 @@ class SafeZoneCheck {
     this.distanceMetres,
     this.exitConfirmed = false,
     this.exitStartedAt,
+    this.placeName,
   });
 
   /// `false` for readings that are too inaccurate to use (constraint C7).
@@ -24,6 +25,9 @@ class SafeZoneCheck {
   /// Time of the first outside reading of the confirmed exit; used as the
   /// event's idempotency key so a retry never creates a duplicate alert.
   final DateTime? exitStartedAt;
+
+  /// Inside one of the zone's other safe places: its name.
+  final String? placeName;
 }
 
 /// Decides inside / outside from successive location readings
@@ -40,7 +44,9 @@ class SafeZoneCheck {
 ///   counts towards nor resets the sequence;
 /// - the same fix delivered again (same place and time) is counted once;
 /// - after an exit is alerted, no new alert is raised until a valid reading
-///   confirms the user is back inside.
+///   confirms the user is back inside;
+/// - the zone's other safe places count as inside too: an exit needs the
+///   reading to be clearly outside all of them.
 class SafeZoneMonitor {
   SafeZoneMonitor(this.zone)
     : _status = zone.lastKnownState == SafeZoneStatus.outsideAlerted
@@ -72,7 +78,22 @@ class SafeZoneMonitor {
       zone.centreLongitude,
     );
 
-    if (distance <= zone.radiusMetres) {
+    SafePlace? place;
+    var clearlyOutsidePlaces = true;
+    for (final p in zone.extraPlaces) {
+      final d = distanceMetres(
+        reading.latitude,
+        reading.longitude,
+        p.latitude,
+        p.longitude,
+      );
+      if (d <= p.radiusMetres) place ??= p;
+      if (d - reading.accuracyMetres <= p.radiusMetres) {
+        clearlyOutsidePlaces = false;
+      }
+    }
+
+    if (distance <= zone.radiusMetres || place != null) {
       _status = SafeZoneStatus.inside;
       _outsideCount = 0;
       _firstOutsideAt = null;
@@ -81,11 +102,13 @@ class SafeZoneMonitor {
         isValid: true,
         status: _status,
         distanceMetres: distance,
+        placeName: distance <= zone.radiusMetres ? null : place?.name,
       );
     }
 
     final clearlyOutside =
-        distance - reading.accuracyMetres > zone.radiusMetres;
+        distance - reading.accuracyMetres > zone.radiusMetres &&
+        clearlyOutsidePlaces;
     final last = _lastOutside;
     final repeated =
         last != null &&
