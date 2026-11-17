@@ -31,7 +31,19 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     this._wellbeingRepository,
     this._liveLocations,
     required this._strings,
+    this._clock = DateTime.now,
   });
+
+  final DateTime Function() _clock;
+
+  /// An SOS or fall alert not acknowledged is notified again this often...
+  static const Duration repeatEvery = Duration(minutes: 3);
+
+  /// ...this many more times at most, and only within [repeatFor] of it.
+  static const int maxRepeats = 5;
+  static const Duration repeatFor = Duration(hours: 1);
+  Timer? _repeatTimer;
+  final Map<String, int> _repeats = {};
 
   final CaregiverLinkRepository? _linkRepository;
   final AlertDeliveryRepository? _deliveryRepository;
@@ -217,6 +229,9 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     final previous = _caregiverUserId;
     _linksSubscription?.cancel();
     _alertsSubscription?.cancel();
+    _repeatTimer?.cancel();
+    _repeatTimer = null;
+    _repeats.clear();
     _stopWellbeing();
     if (previous != null) unawaited(_deviceRepository?.unregister(previous));
     _caregiverUserId = caregiverUserId;
@@ -241,6 +256,10 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     _alertsSubscription = deliveries
         .watchForCaregiver(caregiverUserId)
         .listen(_onAlerts, onError: (Object e) => debugPrint('Alerts: $e'));
+    _repeatTimer = Timer.periodic(
+      repeatEvery,
+      (_) => unawaited(remindUnacknowledged()),
+    );
     unawaited(_registerDevice(caregiverUserId));
   }
 
@@ -321,14 +340,37 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> _notify(AlertDelivery alert, String key) async {
+  /// Notifies again about each SOS or fall alert nobody has acknowledged
+  /// yet, so a missed first notification is not the end of it.
+  @visibleForTesting
+  Future<void> remindUnacknowledged() async {
+    final now = _clock();
+    for (final alert in openAlerts) {
+      if (alert.eventType != SafetyEventType.manualEmergency &&
+          alert.eventType != SafetyEventType.fallEmergency) {
+        continue;
+      }
+      if (now.difference(alert.triggeredAt) > repeatFor) continue;
+      final key = '${alert.eventId}/${alert.deliveryId}';
+      final count = _repeats[key] ?? 0;
+      if (count >= maxRepeats) continue;
+      _repeats[key] = count + 1;
+      await _notify(alert, key, repeat: true);
+    }
+  }
+
+  Future<void> _notify(
+    AlertDelivery alert,
+    String key, {
+    bool repeat = false,
+  }) async {
     final l10n = _strings();
     try {
       await _notificationService.showSafetyAlert(
         // Reminder ids stay far below this range.
         id: 100000 + key.hashCode.abs() % 800000,
         title: alertTitle(l10n, alert),
-        body: l10n.caregiverAlertBody,
+        body: repeat ? l10n.caregiverAlertRepeatBody : l10n.caregiverAlertBody,
       );
     } on Exception catch (e) {
       debugPrint('Alert notification failed: $e');
@@ -360,6 +402,7 @@ class CaregiverHomeViewModel extends ChangeNotifier {
   void dispose() {
     _linksSubscription?.cancel();
     _alertsSubscription?.cancel();
+    _repeatTimer?.cancel();
     _stopWellbeing();
     super.dispose();
   }

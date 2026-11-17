@@ -224,84 +224,96 @@ void main() {
       await settle();
     }
 
-    test('a shared well-being summary reaches the caregiver, without chat text', () async {
-      expect(
-        await caregiver.app.caregiverHomeViewModel.requestLink(
-          elderlyEmail: 'ahkow@example.com',
-          phone: '+60123456789',
-          relationship: 'Daughter',
-        ),
-        isNull,
-      );
-      await settle();
-      final links = elderly.app.caregiverLinkViewModel;
-      expect(
-        await links.approve(links.requests.single, shareWellbeing: true),
-        isNull,
-      );
-      await settle();
-      expect(links.isSharingWellbeing, isTrue);
+    test(
+      'a shared well-being summary reaches the caregiver, without chat text',
+      () async {
+        expect(
+          await caregiver.app.caregiverHomeViewModel.requestLink(
+            elderlyEmail: 'ahkow@example.com',
+            phone: '+60123456789',
+            relationship: 'Daughter',
+          ),
+          isNull,
+        );
+        await settle();
+        final links = elderly.app.caregiverLinkViewModel;
+        expect(
+          await links.approve(links.requests.single, shareWellbeing: true),
+          isNull,
+        );
+        await settle();
+        expect(links.isSharingWellbeing, isTrue);
 
-      await elderly.app.chatbotViewModel.send('I feel lonely today');
-      await settle();
-      await settle();
+        await elderly.app.chatbotViewModel.send('I feel lonely today');
+        await settle();
+        await settle();
 
-      final home = caregiver.app.caregiverHomeViewModel;
-      final link = home.linkedElderly.single;
-      final summary = home.wellbeingOf(link);
-      expect(summary, isNotNull);
-      expect(summary!.moods.first.emotion, ChatbotEmotion.lonely);
-      expect(summary.lastActiveAt, isNotNull);
-      final stored = await firestore.doc('wellbeing_summaries/${elderly.uid}').get();
-      expect(stored.data().toString(), isNot(contains('lonely today')));
+        final home = caregiver.app.caregiverHomeViewModel;
+        final link = home.linkedElderly.single;
+        final summary = home.wellbeingOf(link);
+        expect(summary, isNotNull);
+        expect(summary!.moods.first.emotion, ChatbotEmotion.lonely);
+        expect(summary.lastActiveAt, isNotNull);
+        final stored = await firestore
+            .doc('wellbeing_summaries/${elderly.uid}')
+            .get();
+        expect(stored.data().toString(), isNot(contains('lonely today')));
 
-      // Switched off: the summary is removed and no longer shown.
-      expect(
-        await links.setAlertPreferences(
-          links.links.single,
-          wellbeingSharing: false,
-        ),
-        isNull,
-      );
-      await settle();
-      await settle();
-      expect(
-        (await firestore.doc('wellbeing_summaries/${elderly.uid}').get()).exists,
-        isFalse,
-      );
-      expect(home.wellbeingOf(home.linkedElderly.single), isNull);
-    });
+        // Switched off: the summary is removed and no longer shown.
+        expect(
+          await links.setAlertPreferences(
+            links.links.single,
+            wellbeingSharing: false,
+          ),
+          isNull,
+        );
+        await settle();
+        await settle();
+        expect(
+          (await firestore.doc('wellbeing_summaries/${elderly.uid}').get())
+              .exists,
+          isFalse,
+        );
+        expect(home.wellbeingOf(home.linkedElderly.single), isNull);
+      },
+    );
 
-    test('the caregiver can call the elderly user who shared a number', () async {
-      expect(
-        await caregiver.app.caregiverHomeViewModel.requestLink(
-          elderlyEmail: 'ahkow@example.com',
-          phone: '+60123456789',
-          relationship: 'Daughter',
-        ),
-        isNull,
-      );
-      await settle();
-      final links = elderly.app.caregiverLinkViewModel;
-      // The number comes from Ah Kow's account; approving shares it.
-      expect(links.myPhone, '+60127778888');
-      expect(await links.approve(links.requests.single), isNull);
-      await settle();
+    test(
+      'the caregiver can call the elderly user who shared a number',
+      () async {
+        expect(
+          await caregiver.app.caregiverHomeViewModel.requestLink(
+            elderlyEmail: 'ahkow@example.com',
+            phone: '+60123456789',
+            relationship: 'Daughter',
+          ),
+          isNull,
+        );
+        await settle();
+        final links = elderly.app.caregiverLinkViewModel;
+        // The number comes from Ah Kow's account; approving shares it.
+        expect(links.myPhone, '+60127778888');
+        expect(await links.approve(links.requests.single), isNull);
+        await settle();
 
-      final home = caregiver.app.caregiverHomeViewModel;
-      final link = home.linkedElderly.single;
-      expect(link.elderlyPhone, '+60127778888');
-      expect(home.linkById(link.linkId), isNotNull);
-      expect(await home.callElderly(link), isTrue);
-      expect(caregiver.dialler.dialled, ['+60127778888']);
-      // Without a shared number there is nothing to call.
-      expect(await home.callElderly(link.copyWith(elderlyPhone: '')), isFalse);
+        final home = caregiver.app.caregiverHomeViewModel;
+        final link = home.linkedElderly.single;
+        expect(link.elderlyPhone, '+60127778888');
+        expect(home.linkById(link.linkId), isNotNull);
+        expect(await home.callElderly(link), isTrue);
+        expect(caregiver.dialler.dialled, ['+60127778888']);
+        // Without a shared number there is nothing to call.
+        expect(
+          await home.callElderly(link.copyWith(elderlyPhone: '')),
+          isFalse,
+        );
 
-      // A new number in Ah Kow's profile reaches Mei Ling too.
-      await links.updateMyPhone('013-555 0000');
-      await settle();
-      expect(home.linkedElderly.single.elderlyPhone, '+60135550000');
-    });
+        // A new number in Ah Kow's profile reaches Mei Ling too.
+        await links.updateMyPhone('013-555 0000');
+        await settle();
+        expect(home.linkedElderly.single.elderlyPhone, '+60135550000');
+      },
+    );
 
     test('link request errors are reported, not guessed', () async {
       final home = caregiver.app.caregiverHomeViewModel;
@@ -381,7 +393,9 @@ void main() {
       await settle();
       final contacts = elderly.app.contactListViewModel.contacts;
       expect(contacts, hasLength(2));
-      final added = contacts.singleWhere((c) => c.phoneNumber == '+60198765432');
+      final added = contacts.singleWhere(
+        (c) => c.phoneNumber == '+60198765432',
+      );
       expect(added.name, 'Mei Ling');
       expect(added.relationshipLabel, 'Son');
       expect(added.isEmergencyContact, isTrue);
@@ -446,9 +460,32 @@ void main() {
         'Ah Kow needs help (SOS)',
       );
 
+      // Not acknowledged yet: the caregiver is notified again, and the
+      // elderly user is told to call the next contact, then 999.
+      final before = caregiver.notifications.safetyAlerts.length;
+      await home.remindUnacknowledged();
+      expect(caregiver.notifications.safetyAlerts, hasLength(before + 1));
+      expect(
+        caregiver.notifications.safetyAlerts.last.body,
+        'Still not acknowledged. Please check on them now.',
+      );
+      emergency.escalateNow();
+      expect(emergency.escalation, EmergencyEscalation.callNextContact);
+      expect(emergency.nextContact, isNotNull);
+      emergency.escalateNow();
+      expect(emergency.escalation, EmergencyEscalation.callEmergencyServices);
+      expect(await emergency.callEmergencyServices(), isTrue);
+      expect(elderly.dialler.dialled.last, '999');
+
       await home.acknowledge(home.openAlerts.single);
       await settle();
       expect(emergency.deliveries.single.isAcknowledged, isTrue);
+      // Acknowledged: no more reminders or escalation.
+      expect(emergency.escalation, EmergencyEscalation.none);
+      await reopen();
+      final after = caregiver.notifications.safetyAlerts.length;
+      await home.remindUnacknowledged();
+      expect(caregiver.notifications.safetyAlerts, hasLength(after));
       expect(
         elderly.tts.spoken,
         contains('Emergency alert acknowledged by Mei Ling.'),

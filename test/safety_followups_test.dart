@@ -19,6 +19,7 @@ import 'package:smart_communication_app/Data_layer/service/Voice Assistance Serv
 import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Medical Card ViewModel/medical_card_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
 import 'package:smart_communication_app/l10n/app_localizations.dart';
 
@@ -218,6 +219,68 @@ void main() {
       now = DateTime(2030, 1, 11, 8, 31);
       await checkIn.evaluateNow();
       expect(stored(SafetyEventType.noCheckIn).single.detail, '08:00');
+    });
+  });
+
+  group('Medical card', () {
+    test('saved per user; medicines come from reminders when none typed; '
+        'shown on the lock screen during an SOS and removed after', () async {
+      var reminderMedicines = <String>['Amlodipine'];
+      final medical = MedicalCardViewModel(
+        MedicalCardRepository(db),
+        reminderMedicines: () => reminderMedicines,
+      )..attachUser('elder-1');
+      expect(medical.hasInformation, isTrue);
+      expect(medical.medicines, 'Amlodipine');
+
+      await medical.save(
+        const MedicalCard(bloodType: 'O+', allergies: 'Penicillin'),
+      );
+      // Read back on another "start" of the app.
+      final again = MedicalCardViewModel(
+        MedicalCardRepository(db),
+        reminderMedicines: () => reminderMedicines,
+      )..attachUser('elder-1');
+      expect(again.card.bloodType, 'O+');
+      expect(
+        again.lockScreenSummary(_en),
+        'Blood type: O+\nAllergies: Penicillin\nMedicines: Amlodipine',
+      );
+      reminderMedicines = [];
+      await again.save(const MedicalCard(medicines: 'Metformin 500 mg'));
+      expect(again.medicines, 'Metformin 500 mg');
+
+      // During an SOS: on the lock screen, with the primary contact.
+      final notifications = FakeLocalNotificationsExternal();
+      final contacts = ContactRepository(db);
+      await contacts.saveContact(
+        buildContact(id: 'a', name: 'Mei Ling', isPrimary: true),
+      );
+      final emergency = EmergencyViewModel(
+        safetyEventRepository: events,
+        contactRepository: contacts,
+        settingsRepository: SettingsRepository(db),
+        locationService: LocationService(FakeLocationExternal()),
+        motionSensorService: MotionSensorService(FakeMotionSensorsExternal()),
+        alarmService: AlarmService(NotificationService(notifications)),
+        voiceAssistanceService: VoiceAssistanceService(
+          FakeTextToSpeechExternal(autoComplete: true),
+        ),
+        strings: () => _en,
+        notificationService: NotificationService(notifications),
+        medicalSummary: () => again.lockScreenSummary(_en),
+      )..attachUser('elder-1');
+      await emergency.triggerManualSos();
+      await settle();
+      final shown =
+          notifications.lockScreen[NotificationService.medicalCardId]!;
+      expect(shown.title, _en.medicalLockScreenTitle);
+      expect(shown.body, contains('Medicines: Metformin 500 mg'));
+      expect(shown.body, contains('Emergency contact: Mei Ling'));
+
+      await emergency.resolve();
+      expect(notifications.lockScreen, isEmpty);
+      emergency.dispose();
     });
   });
 

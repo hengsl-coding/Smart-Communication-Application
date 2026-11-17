@@ -64,7 +64,9 @@ class _ScamCheckViewState extends State<ScamCheckView> {
   @override
   void initState() {
     super.initState();
-    context.read<ScamCheckViewModel>().reset();
+    context.read<ScamCheckViewModel>()
+      ..reset()
+      ..refreshCallWarnings();
     // Opened from a received message ("Check for scam") or the AI
     // Assistant: that message is checked straight away.
     final message = widget.message;
@@ -151,6 +153,10 @@ class _ScamCheckViewState extends State<ScamCheckView> {
               ),
             const SizedBox(height: 20),
             const _WatchCard(),
+            if (scam.callWarningsSupported) ...[
+              const SizedBox(height: 20),
+              const _CallWarningsCard(),
+            ],
             if (scam.blockedSenders.isNotEmpty) ...[
               const SizedBox(height: 24),
               Text(l10n.scamBlockedTitle, style: textTheme.titleMedium),
@@ -940,6 +946,121 @@ class _WatchCard extends StatelessWidget {
               Text(l10n.scamWatchAlertsTitle, style: textTheme.titleMedium),
               for (final record in scam.watchAlerts.take(5))
                 _HistoryTile(record, onTap: () => scam.openAlert(record)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Scam call warnings: on or off, and the calls warned about.
+class _CallWarningsCard extends StatelessWidget {
+  const _CallWarningsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scam = context.watch<ScamCheckViewModel>();
+    final textTheme = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).languageCode;
+    String kind(String code) => switch (code) {
+      'blocked' => l10n.scamCallKindBlocked,
+      'hidden' => l10n.scamCallKindHidden,
+      'overseas' => l10n.scamCallKindOverseas,
+      _ => l10n.scamCallKindUnknown,
+    };
+    return Card(
+      shape: RoundedRectangleBorder(
+        side: BorderSide(
+          color: scam.callWarningsOn
+              ? AppTheme.safeGreen
+              : Theme.of(context).colorScheme.outline,
+          width: 2,
+        ),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _SectionTitle(
+              icon: Icons.phone_callback_rounded,
+              title: l10n.scamCallTitle,
+            ),
+            const SizedBox(height: 4),
+            Text(l10n.scamCallHint, style: textTheme.bodyLarge),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                l10n.scamCallSwitch,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              value: scam.callWarningsOn,
+              onChanged: scam.setCallWarnings,
+            ),
+            if (scam.callRoleRefused)
+              Text(
+                l10n.scamCallRefused,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 16,
+                ),
+              ),
+            if (scam.warnedCalls.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(l10n.scamCallRecentTitle, style: textTheme.titleMedium),
+              for (final call in scam.warnedCalls.take(5))
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.phone_missed_rounded,
+                    color: AppTheme.sosRed,
+                  ),
+                  title: Text(
+                    call.number.isEmpty ? kind(call.kind) : call.number,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    '${kind(call.kind)} · '
+                    '${DateFormat.MMMd(locale).add_jm().format(call.at)}',
+                  ),
+                  // Reported in scams? The police's Semak Mule list.
+                  trailing: call.number.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: l10n.scamSemakMuleButton(call.number),
+                          icon: const Icon(Icons.travel_explore_rounded),
+                          onPressed: () async {
+                            await Clipboard.setData(
+                              ClipboardData(text: call.number),
+                            );
+                            final opened = await scam.openSemakMule();
+                            if (!context.mounted) return;
+                            showAppSnackBar(
+                              context,
+                              opened
+                                  ? l10n.scamSemakMuleCopied
+                                  : l10n.scamWebFailed,
+                              isError: !opened,
+                            );
+                          },
+                        ),
+                ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: scam.clearWarnedCalls,
+                  child: Text(l10n.scamCallClear),
+                ),
+              ),
             ],
           ],
         ),

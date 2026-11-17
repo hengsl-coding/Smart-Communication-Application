@@ -1658,5 +1658,103 @@
         "type": "String"
       }
     }
-  }
+  },
+  "escalationTitle": "No one has answered yet",
+  "escalationCall999Button": "Call 999 (police and ambulance)",
+  "escalationCallContactSpoken": "No caregiver has answered yet. Please call {name} now.",
+  "escalationCall999Spoken": "Still no answer. If you need urgent help, call 999 now.",
+  "caregiverAlertRepeatBody": "Still not acknowledged. Please check on them now.",
+  "@escalationCallContactSpoken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "medicalCardTitle": "Medical card",
+  "medicalSettingsHint": "Blood type, allergies, illnesses and medicines, for paramedics",
+  "medicalEditButton": "Edit",
+  "medicalEmpty": "No medical information yet. Add it so paramedics know about your allergies and medicines in an emergency.",
+  "medicalBloodType": "Blood type",
+  "medicalAllergies": "Allergies",
+  "medicalConditions": "Illnesses and conditions",
+  "medicalMedicines": "Medicines",
+  "medicalNotes": "Notes for paramedics",
+  "medicalNotGiven": "Not given",
+  "medicalNotKnown": "Not known",
+  "medicalEditTitle": "Edit medical card",
+  "medicalEditIntro": "Shown to paramedics from the SOS screen, and on the lock screen during an emergency. Kept on this phone.",
+  "medicalAllergiesHint": "For example: penicillin, seafood",
+  "medicalConditionsHint": "For example: diabetes, high blood pressure",
+  "medicalMedicinesHint": "For example: Amlodipine 5 mg every morning",
+  "medicalNotesHint": "For example: uses a pacemaker",
+  "medicalUseReminders": "Use my medicine reminders: {list}",
+  "medicalSaved": "Medical card saved.",
+  "medicalBloodTypeLine": "Blood type: {type}",
+  "medicalAllergiesLine": "Allergies: {text}",
+  "medicalConditionsLine": "Conditions: {text}",
+  "medicalMedicinesLine": "Medicines: {text}",
+  "medicalContactLine": "Emergency contact: {name} {phone}",
+  "medicalLockScreenTitle": "SOS: medical information",
+  "medicalShowButton": "Show my medical card",
+  "@medicalUseReminders": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "@medicalBloodTypeLine": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "@medicalAllergiesLine": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "@medicalConditionsLine": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "@medicalMedicinesLine": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "@medicalContactLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "scamCallTitle": "Scam call warnings",
+  "scamCallHint": "While your phone rings, PulseChat warns you about hidden, overseas and unknown numbers, and numbers you blocked. Calls are never blocked.",
+  "scamCallSwitch": "Warn me about possible scam calls",
+  "scamCallRefused": "PulseChat was not allowed to check calls. Turn the switch on again and choose PulseChat when Android asks.",
+  "scamCallRecentTitle": "Calls you were warned about",
+  "scamCallKindBlocked": "A number you blocked",
+  "scamCallKindHidden": "Hidden number",
+  "scamCallKindOverseas": "Overseas number",
+  "scamCallKindUnknown": "Not in your contacts",
+  "scamCallClear": "Clear list",
+  "scamCallBlocked": "Warning: a number you blocked is calling",
+  "scamCallHidden": "Possible scam call: hidden number",
+  "scamCallOverseas": "Possible scam call from overseas",
+  "scamCallUnknown": "Unknown caller: be careful",
+  "scamCallBody": "Never share your OTP, PIN, password or bank details. If they say they are the police or your bank, hang up and call the official number yourself."
 }

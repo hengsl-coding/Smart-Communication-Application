@@ -2776,4 +2776,166 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get liveLocationSosEnded =>
       'Mereka kata mereka selamat: perkongsian telah berhenti';
+
+  @override
+  String get escalationTitle => 'Belum ada yang menjawab';
+
+  @override
+  String get escalationCall999Button => 'Telefon 999 (polis dan ambulans)';
+
+  @override
+  String escalationCallContactSpoken(String name) {
+    return 'Belum ada penjaga yang menjawab. Sila telefon $name sekarang.';
+  }
+
+  @override
+  String get escalationCall999Spoken =>
+      'Masih tiada jawapan. Jika anda perlukan bantuan segera, telefon 999 sekarang.';
+
+  @override
+  String get caregiverAlertRepeatBody =>
+      'Masih belum diakui. Sila periksa keadaan mereka sekarang.';
+
+  @override
+  String get medicalCardTitle => 'Kad perubatan';
+
+  @override
+  String get medicalSettingsHint =>
+      'Jenis darah, alahan, penyakit dan ubat, untuk paramedik';
+
+  @override
+  String get medicalEditButton => 'Ubah';
+
+  @override
+  String get medicalEmpty =>
+      'Belum ada maklumat perubatan. Tambah supaya paramedik tahu tentang alahan dan ubat anda semasa kecemasan.';
+
+  @override
+  String get medicalBloodType => 'Jenis darah';
+
+  @override
+  String get medicalAllergies => 'Alahan';
+
+  @override
+  String get medicalConditions => 'Penyakit dan keadaan';
+
+  @override
+  String get medicalMedicines => 'Ubat';
+
+  @override
+  String get medicalNotes => 'Nota untuk paramedik';
+
+  @override
+  String get medicalNotGiven => 'Tidak dinyatakan';
+
+  @override
+  String get medicalNotKnown => 'Tidak diketahui';
+
+  @override
+  String get medicalEditTitle => 'Ubah kad perubatan';
+
+  @override
+  String get medicalEditIntro =>
+      'Ditunjukkan kepada paramedik dari skrin SOS, dan pada skrin kunci semasa kecemasan. Disimpan dalam telefon ini.';
+
+  @override
+  String get medicalAllergiesHint => 'Contoh: penisilin, makanan laut';
+
+  @override
+  String get medicalConditionsHint => 'Contoh: kencing manis, darah tinggi';
+
+  @override
+  String get medicalMedicinesHint => 'Contoh: Amlodipine 5 mg setiap pagi';
+
+  @override
+  String get medicalNotesHint => 'Contoh: memakai perentak jantung';
+
+  @override
+  String medicalUseReminders(String list) {
+    return 'Guna peringatan ubat saya: $list';
+  }
+
+  @override
+  String get medicalSaved => 'Kad perubatan disimpan.';
+
+  @override
+  String medicalBloodTypeLine(String type) {
+    return 'Jenis darah: $type';
+  }
+
+  @override
+  String medicalAllergiesLine(String text) {
+    return 'Alahan: $text';
+  }
+
+  @override
+  String medicalConditionsLine(String text) {
+    return 'Penyakit: $text';
+  }
+
+  @override
+  String medicalMedicinesLine(String text) {
+    return 'Ubat: $text';
+  }
+
+  @override
+  String medicalContactLine(String name, String phone) {
+    return 'Kenalan kecemasan: $name $phone';
+  }
+
+  @override
+  String get medicalLockScreenTitle => 'SOS: maklumat perubatan';
+
+  @override
+  String get medicalShowButton => 'Tunjuk kad perubatan saya';
+
+  @override
+  String get scamCallTitle => 'Amaran panggilan penipuan';
+
+  @override
+  String get scamCallHint =>
+      'Semasa telefon berdering, PulseChat memberi amaran tentang nombor tersembunyi, luar negara dan tidak dikenali, serta nombor yang anda sekat. Panggilan tidak pernah disekat.';
+
+  @override
+  String get scamCallSwitch =>
+      'Beri amaran tentang panggilan yang mungkin penipuan';
+
+  @override
+  String get scamCallRefused =>
+      'PulseChat tidak dibenarkan menyemak panggilan. Hidupkan semula suis dan pilih PulseChat apabila Android bertanya.';
+
+  @override
+  String get scamCallRecentTitle => 'Panggilan yang telah diberi amaran';
+
+  @override
+  String get scamCallKindBlocked => 'Nombor yang anda sekat';
+
+  @override
+  String get scamCallKindHidden => 'Nombor tersembunyi';
+
+  @override
+  String get scamCallKindOverseas => 'Nombor luar negara';
+
+  @override
+  String get scamCallKindUnknown => 'Bukan dalam kenalan anda';
+
+  @override
+  String get scamCallClear => 'Kosongkan senarai';
+
+  @override
+  String get scamCallBlocked =>
+      'Amaran: nombor yang anda sekat sedang memanggil';
+
+  @override
+  String get scamCallHidden => 'Mungkin panggilan penipuan: nombor tersembunyi';
+
+  @override
+  String get scamCallOverseas => 'Mungkin panggilan penipuan dari luar negara';
+
+  @override
+  String get scamCallUnknown => 'Pemanggil tidak dikenali: berhati-hati';
+
+  @override
+  String get scamCallBody =>
+      'Jangan sekali-kali kongsi OTP, PIN, kata laluan atau butiran bank. Jika mereka mengaku polis atau bank anda, letak telefon dan hubungi nombor rasmi sendiri.';
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Command Repository/action_request.dart';
+import '../../../External_services/Call Screening/call_screening.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../../../Data_layer/repository/Scam Detection Repository/scam_detection_record.dart';
@@ -55,9 +56,11 @@ class ScamCheckViewModel extends ChangeNotifier {
     required this._dial,
     this._notify,
     this._openWeb,
+    this._calls,
     this._clock = DateTime.now,
   }) {
     _messageSubscription = _messaging.newMessages.listen(_onNewMessage);
+    unawaited(refreshCallWarnings());
   }
 
   /// National Scam Response Centre (Malaysia).
@@ -85,6 +88,16 @@ class ScamCheckViewModel extends ChangeNotifier {
 
   /// Opens a web page in the phone's browser.
   final Future<bool> Function(Uri uri)? _openWeb;
+
+  /// Scam call warnings (Android call screening); `null` where unsupported.
+  final CallScreeningExternal? _calls;
+  CallScreeningStatus _callStatus = (
+    supported: false,
+    hasRole: false,
+    enabled: false,
+  );
+  List<WarnedCall> _warnedCalls = const [];
+  bool _callRoleRefused = false;
   final DateTime Function() _clock;
 
   late final StreamSubscription<ChatMessage> _messageSubscription;
@@ -102,6 +115,74 @@ class ScamCheckViewModel extends ChangeNotifier {
   int _warnings = 0;
 
   bool get isBusy => _isBusy;
+
+  /// Whether this phone can warn about scam calls.
+  bool get callWarningsSupported => _callStatus.supported;
+
+  /// On: the app is the phone's call screening app and warnings are on.
+  bool get callWarningsOn => _callStatus.hasRole && _callStatus.enabled;
+
+  /// The user said no to Android's prompt last time.
+  bool get callRoleRefused => _callRoleRefused;
+
+  /// Calls the phone warned about, newest first.
+  List<WarnedCall> get warnedCalls => _warnedCalls;
+
+  /// Reads the phone's state and the warned calls (when the page opens).
+  Future<void> refreshCallWarnings() async {
+    final calls = _calls;
+    if (calls == null) return;
+    _callStatus = await calls.status();
+    _warnedCalls = await calls.recent();
+    notifyListeners();
+  }
+
+  /// Turns scam call warnings on (asking Android for the call screening
+  /// role first) or off. Calls are never blocked.
+  Future<void> setCallWarnings(bool on) async {
+    final calls = _calls;
+    if (calls == null) return;
+    _callRoleRefused = false;
+    if (on && !(await calls.status()).hasRole) {
+      if (!await calls.requestRole()) {
+        _callRoleRefused = true;
+        await refreshCallWarnings();
+        return;
+      }
+    }
+    await _configureCalls(enabled: on);
+    await refreshCallWarnings();
+  }
+
+  /// Sends the current trusted contacts, blocked senders and texts to the
+  /// phone, e.g. after a contact is added (only while warnings are on).
+  Future<void> syncCallWarnings() async {
+    if (_calls == null || !_callStatus.enabled) return;
+    await _configureCalls(enabled: true);
+  }
+
+  Future<void> clearWarnedCalls() async {
+    await _calls?.clearRecent();
+    _warnedCalls = const [];
+    notifyListeners();
+  }
+
+  Future<void> _configureCalls({required bool enabled}) async {
+    final l10n = _strings();
+    final userId = _userId();
+    await _calls?.configure(
+      enabled: enabled,
+      trusted: [for (final c in _contacts.contacts) c.phoneNumber],
+      blocked: userId == null ? const [] : _repository.blockedFor(userId),
+      texts: {
+        'title_blocked': l10n.scamCallBlocked,
+        'title_hidden': l10n.scamCallHidden,
+        'title_overseas': l10n.scamCallOverseas,
+        'title_unknown': l10n.scamCallUnknown,
+        'body': l10n.scamCallBody,
+      },
+    );
+  }
 
   /// The chats that can be checked (linked caregivers or family).
   List<Conversation> get conversations =>
@@ -369,6 +450,7 @@ class ScamCheckViewModel extends ChangeNotifier {
     if (userId == null || sender == null) return;
     await _repository.block(userId, sender);
     await _recordAction(ScamUserAction.blocked);
+    await syncCallWarnings();
   }
 
   Future<void> unblock(String sender) async {
@@ -376,6 +458,7 @@ class ScamCheckViewModel extends ChangeNotifier {
     if (userId == null) return;
     await _repository.unblock(userId, sender);
     notifyListeners();
+    await syncCallWarnings();
   }
 
   /// Records the report and opens the dialler at 997 (the user still

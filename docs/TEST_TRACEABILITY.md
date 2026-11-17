@@ -290,6 +290,17 @@ medicine, the check-in time) is copied to each delivery.
 | During an SOS the location is shared at once and every 30 s, stops when resolved, and does not stop the Safe Zone's own sharing | *shared at once and every 30 s until resolved; the Safe Zone keeps its own sharing* |
 | A caregiver with Safe-Zone or emergency alerts on can read the live location; with both off, not | `firestore-tests`: *live_locations* |
 
+## SOS escalation, medical card, scam call warnings
+
+| Behaviour | Automated |
+|---|---|
+| Not acknowledged: the caregiver's phone notifies again ("Still not acknowledged…"); the elderly user is told to call the next contact, then 999 (dialler opens at 999); once acknowledged, both stop | `cloud_test`: *an SOS reaches the caregiver, who acknowledges it (M1)* |
+| Medical card saved per user; medicines from medication reminders when none typed; during an SOS it is on the lock screen with the primary contact, and removed when resolved | `safety_followups_test`: *Medical card* |
+| Scam call warnings: Android asked once for the call screening role; trusted contacts, blocked senders and the texts (app language) sent to the phone; turned off and on without asking again | `scam_detection_test`: *turning on asks Android once, then sends contacts, blocked numbers and texts* |
+| Refused by the user: stays off and says so | *refused by the user: stays off and says so* |
+| Warned calls listed and cleared | *warned calls are listed and can be cleared* |
+| While ringing: blocked, hidden, overseas or unknown numbers get a heads-up warning; the call always rings | `ScamCallScreeningService.kt` (needs a real phone call; not covered by the Flutter tests) |
+
 ## Notifications (the Live Island was removed)
 
 The in-app Dynamic Island style pill was removed: it could not appear

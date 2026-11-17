@@ -88,6 +88,17 @@ class NotificationService {
   /// "Are you OK?" when the daily check-in time has passed.
   static const int checkInPromptId = 99985;
 
+  /// The medical card on the lock screen during an emergency.
+  static const int medicalCardId = 99975;
+
+  /// Shows the medical card on the lock screen until it is cancelled.
+  Future<void> showMedicalCard({required String title, required String body}) =>
+      localNotificationsExternal.showLockScreenInfo(
+        id: medicalCardId,
+        title: title,
+        body: body,
+      );
+
   /// The automatic scam watch's warning about a chat message.
   static const int scamWatchAlertId = 99980;
 

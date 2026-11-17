@@ -2771,4 +2771,166 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get liveLocationSosEnded =>
       'They said they are safe: sharing has stopped';
+
+  @override
+  String get escalationTitle => 'No one has answered yet';
+
+  @override
+  String get escalationCall999Button => 'Call 999 (police and ambulance)';
+
+  @override
+  String escalationCallContactSpoken(String name) {
+    return 'No caregiver has answered yet. Please call $name now.';
+  }
+
+  @override
+  String get escalationCall999Spoken =>
+      'Still no answer. If you need urgent help, call 999 now.';
+
+  @override
+  String get caregiverAlertRepeatBody =>
+      'Still not acknowledged. Please check on them now.';
+
+  @override
+  String get medicalCardTitle => 'Medical card';
+
+  @override
+  String get medicalSettingsHint =>
+      'Blood type, allergies, illnesses and medicines, for paramedics';
+
+  @override
+  String get medicalEditButton => 'Edit';
+
+  @override
+  String get medicalEmpty =>
+      'No medical information yet. Add it so paramedics know about your allergies and medicines in an emergency.';
+
+  @override
+  String get medicalBloodType => 'Blood type';
+
+  @override
+  String get medicalAllergies => 'Allergies';
+
+  @override
+  String get medicalConditions => 'Illnesses and conditions';
+
+  @override
+  String get medicalMedicines => 'Medicines';
+
+  @override
+  String get medicalNotes => 'Notes for paramedics';
+
+  @override
+  String get medicalNotGiven => 'Not given';
+
+  @override
+  String get medicalNotKnown => 'Not known';
+
+  @override
+  String get medicalEditTitle => 'Edit medical card';
+
+  @override
+  String get medicalEditIntro =>
+      'Shown to paramedics from the SOS screen, and on the lock screen during an emergency. Kept on this phone.';
+
+  @override
+  String get medicalAllergiesHint => 'For example: penicillin, seafood';
+
+  @override
+  String get medicalConditionsHint =>
+      'For example: diabetes, high blood pressure';
+
+  @override
+  String get medicalMedicinesHint =>
+      'For example: Amlodipine 5 mg every morning';
+
+  @override
+  String get medicalNotesHint => 'For example: uses a pacemaker';
+
+  @override
+  String medicalUseReminders(String list) {
+    return 'Use my medicine reminders: $list';
+  }
+
+  @override
+  String get medicalSaved => 'Medical card saved.';
+
+  @override
+  String medicalBloodTypeLine(String type) {
+    return 'Blood type: $type';
+  }
+
+  @override
+  String medicalAllergiesLine(String text) {
+    return 'Allergies: $text';
+  }
+
+  @override
+  String medicalConditionsLine(String text) {
+    return 'Conditions: $text';
+  }
+
+  @override
+  String medicalMedicinesLine(String text) {
+    return 'Medicines: $text';
+  }
+
+  @override
+  String medicalContactLine(String name, String phone) {
+    return 'Emergency contact: $name $phone';
+  }
+
+  @override
+  String get medicalLockScreenTitle => 'SOS: medical information';
+
+  @override
+  String get medicalShowButton => 'Show my medical card';
+
+  @override
+  String get scamCallTitle => 'Scam call warnings';
+
+  @override
+  String get scamCallHint =>
+      'While your phone rings, PulseChat warns you about hidden, overseas and unknown numbers, and numbers you blocked. Calls are never blocked.';
+
+  @override
+  String get scamCallSwitch => 'Warn me about possible scam calls';
+
+  @override
+  String get scamCallRefused =>
+      'PulseChat was not allowed to check calls. Turn the switch on again and choose PulseChat when Android asks.';
+
+  @override
+  String get scamCallRecentTitle => 'Calls you were warned about';
+
+  @override
+  String get scamCallKindBlocked => 'A number you blocked';
+
+  @override
+  String get scamCallKindHidden => 'Hidden number';
+
+  @override
+  String get scamCallKindOverseas => 'Overseas number';
+
+  @override
+  String get scamCallKindUnknown => 'Not in your contacts';
+
+  @override
+  String get scamCallClear => 'Clear list';
+
+  @override
+  String get scamCallBlocked => 'Warning: a number you blocked is calling';
+
+  @override
+  String get scamCallHidden => 'Possible scam call: hidden number';
+
+  @override
+  String get scamCallOverseas => 'Possible scam call from overseas';
+
+  @override
+  String get scamCallUnknown => 'Unknown caller: be careful';
+
+  @override
+  String get scamCallBody =>
+      'Never share your OTP, PIN, password or bank details. If they say they are the police or your bank, hang up and call the official number yourself.';
 }

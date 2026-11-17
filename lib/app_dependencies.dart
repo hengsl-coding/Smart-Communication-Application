@@ -43,6 +43,7 @@ import 'UI_layer/viewmodel/Assistant ViewModel/assistant_viewmodel.dart';
 import 'UI_layer/viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
 import 'Data_layer/service/Wake Word Service/wake_word.dart';
 import 'External_services/Wake Word/ww.dart';
+import 'External_services/Call Screening/call_screening.dart';
 import 'External_services/Gemini/gemini.dart';
 import 'External_services/Live Updates/live_updates.dart';
 import 'Data_layer/service/Picker Service/picker.dart';
@@ -90,6 +91,7 @@ import 'UI_layer/viewmodel/Emergency ViewModel/calibration_viewmodel.dart';
 import 'UI_layer/viewmodel/Voice Command ViewModel/voice_command_viewmodel.dart';
 import 'UI_layer/viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import 'UI_layer/viewmodel/Check In ViewModel/check_in_viewmodel.dart';
+import 'UI_layer/viewmodel/Medical Card ViewModel/medical_card_viewmodel.dart';
 import 'UI_layer/viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
 import 'UI_layer/viewmodel/Cloud Sync ViewModel/cloud_sync_viewmodel.dart';
 import 'UI_layer/viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
@@ -137,6 +139,7 @@ class AppDependencies {
     WakeWordExternal? wakeWordExternal,
     LiveUpdatesExternal? liveUpdatesExternal,
     GeminiExternal? geminiExternal,
+    CallScreeningExternal? callScreeningExternal,
     this.firebaseExternal,
     Duration wellbeingPublishDelay = const Duration(seconds: 3),
   }) {
@@ -296,6 +299,10 @@ class AppDependencies {
       isAppInForeground: () =>
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
       liveLocations: liveLocations,
+      dial: diallerService.openDialler,
+      medicalSummary: () => medicalCardViewModel.lockScreenSummary(
+        lookupAppLocalizations(languageViewModel.locale),
+      ),
     );
     voiceCommandViewModel = VoiceCommandViewModel(
       intents: intentRepository,
@@ -376,6 +383,11 @@ class AppDependencies {
         body: body,
       ),
       openWeb: mapLauncherExternal.openUrl,
+      calls: callScreeningExternal ?? CallScreeningExternal(),
+    );
+    // New or changed trusted contacts: no warning when they call.
+    contactListViewModel.addListener(
+      () => unawaited(scamCheckViewModel.syncCallWarnings()),
     );
     caregiverLinkViewModel = CaregiverLinkViewModel(
       caregiverLinkRepository,
@@ -404,6 +416,13 @@ class AppDependencies {
     );
     caregiverLinkViewModel.addListener(
       wellbeingSharingViewModel.sharingChanged,
+    );
+    medicalCardViewModel = MedicalCardViewModel(
+      MedicalCardRepository(localDatabaseService),
+      reminderMedicines: () => [
+        for (final r in reminderViewModel.reminders)
+          if (r.isActive && r.isMedication) r.title,
+      ],
     );
     checkInViewModel = CheckInViewModel(
       settings: settingsRepository,
@@ -452,6 +471,7 @@ class AppDependencies {
     RingtoneExternal? ringtoneExternal,
     WakeWordExternal? wakeWordExternal,
     PermissionsExternal? permissionsExternal,
+    CallScreeningExternal? callScreeningExternal,
     bool connectFirebase = true,
   }) async {
     await initializeDateFormatting();
@@ -477,6 +497,7 @@ class AppDependencies {
       imagePickerExternal: imagePickerExternal,
       filesExternal: filesExternal,
       contactPickerExternal: contactPickerExternal,
+      callScreeningExternal: callScreeningExternal,
       firebaseExternal: firebase,
     );
     try {
@@ -509,6 +530,9 @@ class AppDependencies {
   /// The elderly user's daily "I'm OK" check-in; told when the app is
   /// opened again (see `main.dart`).
   late final CheckInViewModel checkInViewModel;
+
+  /// The elderly user's emergency medical card.
+  late final MedicalCardViewModel medicalCardViewModel;
   late final CloudSyncViewModel cloudSyncViewModel;
   late final UserProfileViewModel userProfileViewModel;
   late final ProfilePhotoViewModel profilePhotoViewModel;
@@ -644,6 +668,7 @@ class AppDependencies {
     reminderViewModel.attachUser(elderlyUserId);
     wellbeingSharingViewModel.attachUser(elderlyUserId);
     checkInViewModel.attachUser(elderlyUserId);
+    medicalCardViewModel.attachUser(elderlyUserId);
     wakeWordViewModel.userChanged();
     safeZoneViewModel.attachUser(elderlyUserId);
     emergencyViewModel.attachUser(elderlyUserId);

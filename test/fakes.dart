@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 import 'dart:async';
 
+import 'package:smart_communication_app/External_services/Call Screening/call_screening.dart';
+
 import 'package:smart_communication_app/External_services/Live Updates/live_updates.dart';
 
 import 'package:smart_communication_app/External_services/Foreground Service/fs.dart';
@@ -31,6 +33,16 @@ typedef ScheduledNotification = ({
 
 /// Records notifications instead of calling the Android plugin.
 class FakeLocalNotificationsExternal extends LocalNotificationsExternal {
+  /// Lock-screen information shown, by id (removed when cancelled).
+  final Map<int, ({String title, String body})> lockScreen = {};
+
+  @override
+  Future<void> showLockScreenInfo({
+    required int id,
+    required String title,
+    required String body,
+  }) async => lockScreen[id] = (title: title, body: body);
+
   final Map<int, ScheduledNotification> scheduled = {};
   final List<int> cancelled = [];
   final List<({int id, String title, String body})> safetyAlerts = [];
@@ -113,6 +125,7 @@ class FakeLocalNotificationsExternal extends LocalNotificationsExternal {
   Future<void> cancel(int id) async {
     scheduled.remove(id);
     cancelled.add(id);
+    lockScreen.remove(id);
     if (id == 0) isAlarmShowing = false;
   }
 }
@@ -634,4 +647,57 @@ class FakeLiveUpdatesExternal implements LiveUpdatesExternal {
 
   @override
   Future<void> cancel() async => cancels++;
+}
+
+/// Android call screening as the tests decide: whether the user allows it,
+/// what was configured, and the calls warned about.
+class FakeCallScreeningExternal implements CallScreeningExternal {
+  bool supported = true;
+  bool hasRole = false;
+  bool enabled = false;
+
+  /// What the user answers to Android's prompt.
+  bool allow = true;
+  int roleRequests = 0;
+  ({
+    bool enabled,
+    List<String> trusted,
+    List<String> blocked,
+    Map<String, String> texts,
+  })?
+  configured;
+  List<WarnedCall> calls = [];
+
+  @override
+  Future<CallScreeningStatus> status() async =>
+      (supported: supported, hasRole: hasRole, enabled: enabled);
+
+  @override
+  Future<bool> requestRole() async {
+    roleRequests++;
+    hasRole = allow;
+    return allow;
+  }
+
+  @override
+  Future<void> configure({
+    required bool enabled,
+    required List<String> trusted,
+    required List<String> blocked,
+    required Map<String, String> texts,
+  }) async {
+    this.enabled = enabled;
+    configured = (
+      enabled: enabled,
+      trusted: trusted,
+      blocked: blocked,
+      texts: texts,
+    );
+  }
+
+  @override
+  Future<List<WarnedCall>> recent() async => calls;
+
+  @override
+  Future<void> clearRecent() async => calls = [];
 }

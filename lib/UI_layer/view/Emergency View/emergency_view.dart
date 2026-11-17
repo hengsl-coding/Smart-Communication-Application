@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../Medical Card View/medical_card_view.dart';
 import '../../../app_theme.dart';
 import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
 import '../../../l10n/l10n_extensions.dart';
+import '../../viewmodel/Medical Card ViewModel/medical_card_viewmodel.dart';
 import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
 import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
@@ -446,6 +448,30 @@ class _EmergencyStatusScreen extends StatelessWidget {
                         ..._alertLines(context, emergency),
                       ],
                     ),
+                    if (emergency.escalation != EmergencyEscalation.none) ...[
+                      const SizedBox(height: 16),
+                      _EscalationCard(emergency),
+                    ],
+                    // For paramedics: allergies, medicines, blood type.
+                    if (context
+                        .watch<MedicalCardViewModel>()
+                        .hasInformation) ...[
+                      const SizedBox(height: 16),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppTheme.sosRed,
+                          side: const BorderSide(
+                            color: AppTheme.sosRed,
+                            width: 2,
+                          ),
+                          minimumSize: const Size.fromHeight(64),
+                        ),
+                        onPressed: () =>
+                            openMedicalCardView(Navigator.of(context)),
+                        icon: const Icon(Icons.medical_information_rounded),
+                        label: Text(context.l10n.medicalShowButton),
+                      ),
+                    ],
                     if (primary == null) ...[
                       const SizedBox(height: 16),
                       Text(
@@ -627,6 +653,85 @@ class _CallButton extends StatelessWidget {
       onPressed: call,
       icon: const Icon(Icons.call, size: 32),
       label: label,
+    );
+  }
+}
+
+/// Nobody has acknowledged the emergency: the next step, shown first and
+/// in red (calling the next contact, then 999).
+class _EscalationCard extends StatelessWidget {
+  const _EscalationCard(this.emergency);
+
+  final EmergencyViewModel emergency;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final next = emergency.nextContact;
+    final call999 =
+        emergency.escalation == EmergencyEscalation.callEmergencyServices;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppTheme.sosRed.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+          border: Border.all(color: AppTheme.sosRed, width: 2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.notification_important_rounded,
+                  color: AppTheme.sosRed,
+                  size: 32,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.escalationTitle,
+                    style: const TextStyle(
+                      fontFamily: AppTheme.displayFont,
+                      color: AppTheme.sosRed,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (call999)
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppTheme.sosRed,
+                  minimumSize: const Size.fromHeight(80),
+                  textStyle: const TextStyle(
+                    fontFamily: AppTheme.displayFont,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                onPressed: () async {
+                  final opened = await emergency.callEmergencyServices();
+                  if (!opened && context.mounted) {
+                    showAppSnackBar(context, l10n.dialFailed, isError: true);
+                  }
+                },
+                icon: const Icon(Icons.local_hospital_rounded, size: 32),
+                label: Text(l10n.escalationCall999Button),
+              ),
+            if (next != null) ...[
+              if (call999) const SizedBox(height: 10),
+              _CallButton(contact: next, isPrimary: !call999),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

@@ -67,6 +67,16 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="safety_alerts"/>
+        <!-- Warns about possible scam calls while the phone rings; never
+             blocks a call (ScamCallScreeningService.kt). -->
+        <service
+            android:name=".ScamCallScreeningService"
+            android:permission="android.permission.BIND_SCREENING_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService"/>
+            </intent-filter>
+        </service>
         <!-- Posts the scheduled reminder countdown (LiveUpdates.kt). -->
         <receiver
             android:name=".LiveUpdateReceiver"

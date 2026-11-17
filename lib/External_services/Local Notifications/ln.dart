@@ -230,5 +230,34 @@ class LocalNotificationsExternal {
     );
   }
 
+  /// Shows medical information that can be read on the lock screen
+  /// (public visibility), silently, until it is cancelled.
+  Future<void> showLockScreenInfo({
+    required int id,
+    required String title,
+    required String body,
+  }) {
+    return _plugin.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'medical_card',
+          'Medical card',
+          channelDescription: 'Medical information shown on the lock screen during an emergency',
+          importance: Importance.high,
+          priority: Priority.high,
+          visibility: NotificationVisibility.public,
+          ongoing: true,
+          autoCancel: false,
+          playSound: false,
+          enableVibration: false,
+          styleInformation: BigTextStyleInformation(body),
+        ),
+      ),
+    );
+  }
+
   Future<void> cancel(int id) => _plugin.cancel(id: id);
 }

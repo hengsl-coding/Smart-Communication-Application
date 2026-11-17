@@ -49,6 +49,17 @@ class TrialCapture {
   bool detected = false;
 }
 
+/// The next step suggested when nobody has acknowledged an emergency.
+enum EmergencyEscalation {
+  none,
+
+  /// Call the next emergency contact.
+  callNextContact,
+
+  /// Call the emergency number (999).
+  callEmergencyServices,
+}
+
 /// Emergency and Fall Response for the signed-in elderly user (UC-01,
 /// FR1.1 – FR1.17).
 ///
@@ -70,6 +81,8 @@ class EmergencyViewModel extends ChangeNotifier {
     this._notificationService,
     this._isAppInForeground,
     this._liveLocations,
+    this._dial,
+    this._medicalSummary,
     FallDetectionConfig fallDetectionConfig = const FallDetectionConfig(),
     this._uuid = const Uuid(),
     this._now = DateTime.now,
@@ -91,6 +104,13 @@ class EmergencyViewModel extends ChangeNotifier {
   /// Shares where the user is with caregivers until the emergency is
   /// resolved; `null` without Firebase.
   final LiveLocationRepository? _liveLocations;
+
+  /// Opens the phone's dialler (999 when escalating).
+  final Future<bool> Function(String phoneNumber)? _dial;
+
+  /// The medical card in a few lines ('' when empty), shown on the lock
+  /// screen during an emergency so paramedics can read it.
+  final String Function()? _medicalSummary;
   final FallDetector _fallDetector;
   final Uuid _uuid;
   final DateTime Function() _now;
@@ -105,6 +125,15 @@ class EmergencyViewModel extends ChangeNotifier {
   /// can find the user even if they move (or are moved).
   static const Duration liveInterval = Duration(seconds: 30);
   Timer? _liveTimer;
+
+  /// No caregiver has acknowledged the emergency this long after it began:
+  /// the next step is suggested (see [escalation]).
+  static const Duration escalateAfter = Duration(minutes: 3);
+
+  /// Malaysia's emergency number (police and ambulance).
+  static const String emergencyNumber = '999';
+  Timer? _escalationTimer;
+  EmergencyEscalation _escalation = EmergencyEscalation.none;
 
   StreamSubscription<MotionSample>? _accelerometerSubscription;
   StreamSubscription<MotionSample>? _gyroscopeSubscription;
@@ -163,6 +192,22 @@ class EmergencyViewModel extends ChangeNotifier {
       _emergencyContacts.isEmpty ? null : _emergencyContacts.first;
   EmergencyLocationProblem? get locationProblem => _locationProblem;
   bool get isAlarmPlaying => _alarmService.isPlaying;
+
+  /// What to do next when nobody has acknowledged the emergency yet.
+  EmergencyEscalation get escalation => _escalation;
+
+  /// Whether a caregiver has acknowledged the emergency.
+  bool get isAcknowledged => _deliveries.any((d) => d.isAcknowledged);
+
+  /// The contact to call when nobody has answered: the next emergency
+  /// contact after the primary one, or the primary one if there is no
+  /// other.
+  TrustedContact? get nextContact =>
+      _emergencyContacts.length > 1 ? _emergencyContacts[1] : primaryContact;
+
+  /// Opens the dialler at [emergencyNumber] (the user still presses Call).
+  Future<bool> callEmergencyServices() async =>
+      await _dial?.call(emergencyNumber) ?? false;
 
   bool get fallDetectionEnabled => _fallDetectionEnabled;
   bool get isMonitoringFalls => _accelerometerSubscription != null;
@@ -341,6 +386,8 @@ class EmergencyViewModel extends ChangeNotifier {
       _event = event;
       _watchDeliveries(event.eventId);
       _startLiveSharing(userId, reading);
+      _startEscalation();
+      _showMedicalCard();
     } finally {
       _isProcessing = false;
       notifyListeners();
@@ -375,6 +422,63 @@ class EmergencyViewModel extends ChangeNotifier {
       return null;
     }
   }
+
+  /// The medical card and the primary contact on the lock screen until
+  /// the emergency is resolved.
+  void _showMedicalCard() {
+    final l10n = _strings();
+    final primary = primaryContact;
+    final body = [
+      _medicalSummary?.call() ?? '',
+      if (primary != null)
+        l10n.medicalContactLine(primary.name, primary.phoneNumber),
+    ].where((line) => line.trim().isNotEmpty).join('\n');
+    if (body.isEmpty) return;
+    unawaited(
+      _notificationService
+          ?.showMedicalCard(title: l10n.medicalLockScreenTitle, body: body)
+          .catchError((Object e) => debugPrint('Medical card: $e')),
+    );
+  }
+
+  /// Every [escalateAfter] without an acknowledgement, the next step:
+  /// first calling the next contact, then the emergency number. Each step
+  /// is shown and spoken; calling is always the user's choice.
+  void _startEscalation() {
+    _escalationTimer?.cancel();
+    _escalationTimer = Timer.periodic(escalateAfter, (_) => _escalate());
+  }
+
+  void _escalate() {
+    if (_phase != EmergencyPhase.active || isAcknowledged) {
+      _escalationTimer?.cancel();
+      return;
+    }
+    final l10n = _strings();
+    final next = nextContact;
+    if (_escalation == EmergencyEscalation.none && next != null) {
+      _escalation = EmergencyEscalation.callNextContact;
+      notifyListeners();
+      _voiceAssistanceService.speak(
+        l10n.escalationCallContactSpoken(next.name),
+        priority: SpeechPriority.emergency,
+      );
+      return;
+    }
+    if (_escalation != EmergencyEscalation.callEmergencyServices) {
+      _escalation = EmergencyEscalation.callEmergencyServices;
+      _escalationTimer?.cancel();
+      notifyListeners();
+      _voiceAssistanceService.speak(
+        l10n.escalationCall999Spoken,
+        priority: SpeechPriority.emergency,
+      );
+    }
+  }
+
+  /// Runs the next escalation check now (tests).
+  @visibleForTesting
+  void escalateNow() => _escalate();
 
   /// Shares [first] now and a new position every [liveInterval] until the
   /// emergency is resolved (only with location access).
@@ -458,6 +562,11 @@ class EmergencyViewModel extends ChangeNotifier {
             if (_event?.eventId != eventId) return;
             _deliveries = deliveries;
             _deliveryStatusKnown = true;
+            if (isAcknowledged) {
+              // Someone is on it: no more escalation.
+              _escalationTimer?.cancel();
+              _escalation = EmergencyEscalation.none;
+            }
             notifyListeners();
             for (final delivery in deliveries) {
               if (delivery.isAcknowledged &&
@@ -492,6 +601,16 @@ class EmergencyViewModel extends ChangeNotifier {
   }
 
   void _resetEmergency() {
+    if (_phase != EmergencyPhase.idle) {
+      unawaited(
+        _notificationService
+            ?.cancel(NotificationService.medicalCardId)
+            .catchError((Object e) => debugPrint('Medical card: $e')),
+      );
+    }
+    _escalationTimer?.cancel();
+    _escalationTimer = null;
+    _escalation = EmergencyEscalation.none;
     _deliveriesSubscription?.cancel();
     _deliveriesSubscription = null;
     _deliveryRetry?.cancel();
@@ -599,6 +718,7 @@ class EmergencyViewModel extends ChangeNotifier {
   void dispose() {
     _deliveriesSubscription?.cancel();
     _liveTimer?.cancel();
+    _escalationTimer?.cancel();
     _deliveryRetry?.cancel();
     _stopMonitoring();
     _countdown?.cancel();

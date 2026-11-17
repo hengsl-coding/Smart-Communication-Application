@@ -4861,6 +4861,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'They said they are safe: sharing has stopped'**
   String get liveLocationSosEnded;
+
+  /// No description provided for @escalationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No one has answered yet'**
+  String get escalationTitle;
+
+  /// No description provided for @escalationCall999Button.
+  ///
+  /// In en, this message translates to:
+  /// **'Call 999 (police and ambulance)'**
+  String get escalationCall999Button;
+
+  /// No description provided for @escalationCallContactSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'No caregiver has answered yet. Please call {name} now.'**
+  String escalationCallContactSpoken(String name);
+
+  /// No description provided for @escalationCall999Spoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Still no answer. If you need urgent help, call 999 now.'**
+  String get escalationCall999Spoken;
+
+  /// No description provided for @caregiverAlertRepeatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Still not acknowledged. Please check on them now.'**
+  String get caregiverAlertRepeatBody;
+
+  /// No description provided for @medicalCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical card'**
+  String get medicalCardTitle;
+
+  /// No description provided for @medicalSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood type, allergies, illnesses and medicines, for paramedics'**
+  String get medicalSettingsHint;
+
+  /// No description provided for @medicalEditButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get medicalEditButton;
+
+  /// No description provided for @medicalEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No medical information yet. Add it so paramedics know about your allergies and medicines in an emergency.'**
+  String get medicalEmpty;
+
+  /// No description provided for @medicalBloodType.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood type'**
+  String get medicalBloodType;
+
+  /// No description provided for @medicalAllergies.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies'**
+  String get medicalAllergies;
+
+  /// No description provided for @medicalConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Illnesses and conditions'**
+  String get medicalConditions;
+
+  /// No description provided for @medicalMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines'**
+  String get medicalMedicines;
+
+  /// No description provided for @medicalNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes for paramedics'**
+  String get medicalNotes;
+
+  /// No description provided for @medicalNotGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Not given'**
+  String get medicalNotGiven;
+
+  /// No description provided for @medicalNotKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not known'**
+  String get medicalNotKnown;
+
+  /// No description provided for @medicalEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit medical card'**
+  String get medicalEditTitle;
+
+  /// No description provided for @medicalEditIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to paramedics from the SOS screen, and on the lock screen during an emergency. Kept on this phone.'**
+  String get medicalEditIntro;
+
+  /// No description provided for @medicalAllergiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: penicillin, seafood'**
+  String get medicalAllergiesHint;
+
+  /// No description provided for @medicalConditionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: diabetes, high blood pressure'**
+  String get medicalConditionsHint;
+
+  /// No description provided for @medicalMedicinesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Amlodipine 5 mg every morning'**
+  String get medicalMedicinesHint;
+
+  /// No description provided for @medicalNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: uses a pacemaker'**
+  String get medicalNotesHint;
+
+  /// No description provided for @medicalUseReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my medicine reminders: {list}'**
+  String medicalUseReminders(String list);
+
+  /// No description provided for @medicalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical card saved.'**
+  String get medicalSaved;
+
+  /// No description provided for @medicalBloodTypeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood type: {type}'**
+  String medicalBloodTypeLine(String type);
+
+  /// No description provided for @medicalAllergiesLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies: {text}'**
+  String medicalAllergiesLine(String text);
+
+  /// No description provided for @medicalConditionsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Conditions: {text}'**
+  String medicalConditionsLine(String text);
+
+  /// No description provided for @medicalMedicinesLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines: {text}'**
+  String medicalMedicinesLine(String text);
+
+  /// No description provided for @medicalContactLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact: {name} {phone}'**
+  String medicalContactLine(String name, String phone);
+
+  /// No description provided for @medicalLockScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SOS: medical information'**
+  String get medicalLockScreenTitle;
+
+  /// No description provided for @medicalShowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my medical card'**
+  String get medicalShowButton;
+
+  /// No description provided for @scamCallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scam call warnings'**
+  String get scamCallTitle;
+
+  /// No description provided for @scamCallHint.
+  ///
+  /// In en, this message translates to:
+  /// **'While your phone rings, PulseChat warns you about hidden, overseas and unknown numbers, and numbers you blocked. Calls are never blocked.'**
+  String get scamCallHint;
+
+  /// No description provided for @scamCallSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn me about possible scam calls'**
+  String get scamCallSwitch;
+
+  /// No description provided for @scamCallRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'PulseChat was not allowed to check calls. Turn the switch on again and choose PulseChat when Android asks.'**
+  String get scamCallRefused;
+
+  /// No description provided for @scamCallRecentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls you were warned about'**
+  String get scamCallRecentTitle;
+
+  /// No description provided for @scamCallKindBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'A number you blocked'**
+  String get scamCallKindBlocked;
+
+  /// No description provided for @scamCallKindHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden number'**
+  String get scamCallKindHidden;
+
+  /// No description provided for @scamCallKindOverseas.
+  ///
+  /// In en, this message translates to:
+  /// **'Overseas number'**
+  String get scamCallKindOverseas;
+
+  /// No description provided for @scamCallKindUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your contacts'**
+  String get scamCallKindUnknown;
+
+  /// No description provided for @scamCallClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear list'**
+  String get scamCallClear;
+
+  /// No description provided for @scamCallBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning: a number you blocked is calling'**
+  String get scamCallBlocked;
+
+  /// No description provided for @scamCallHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible scam call: hidden number'**
+  String get scamCallHidden;
+
+  /// No description provided for @scamCallOverseas.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible scam call from overseas'**
+  String get scamCallOverseas;
+
+  /// No description provided for @scamCallUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown caller: be careful'**
+  String get scamCallUnknown;
+
+  /// No description provided for @scamCallBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Never share your OTP, PIN, password or bank details. If they say they are the police or your bank, hang up and call the official number yourself.'**
+  String get scamCallBody;
 }
 
 class _AppLocalizationsDelegate

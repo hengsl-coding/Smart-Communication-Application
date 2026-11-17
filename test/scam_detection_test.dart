@@ -12,6 +12,8 @@ import 'fakes.dart';
 /// Scam Inbox, Calling and Messaging Detection (Heng Siang Lun, UC-04,
 /// FR04_1 – FR04_14).
 void main() {
+  _callWarningTests();
+
   const trusted = <TrustedSender>[
     (name: 'Mei Ling', phoneNumber: '+60123456789'),
   ];
@@ -514,6 +516,84 @@ void main() {
       expect(find.byType(ScamCheckView), findsOneWidget);
       await app.authViewModel.logout();
       await tester.pumpAndSettle();
+    });
+  });
+}
+
+/// Scam call warnings (Android call screening): asked for, configured with
+/// the trusted contacts, blocked senders and texts; calls never blocked.
+void _callWarningTests() {
+  group('Scam call warnings', () {
+    late AppDependencies app;
+    late FakeCallScreeningExternal calls;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({'preferred_language': 'en'});
+      calls = FakeCallScreeningExternal();
+      app = await AppDependencies.initialise(
+        connectFirebase: false,
+        localNotificationsExternal: FakeLocalNotificationsExternal(),
+        textToSpeechExternal: FakeTextToSpeechExternal(autoComplete: true),
+        locationExternal: FakeLocationExternal(),
+        motionSensorsExternal: FakeMotionSensorsExternal(),
+        foregroundServiceExternal: FakeForegroundServiceExternal(),
+        speechRecognitionExternal: FakeSpeechRecognitionExternal(),
+        phoneDiallerExternal: FakePhoneDiallerExternal(),
+        callScreeningExternal: calls,
+      );
+      await _registerWithContact(app);
+      await settle();
+    });
+
+    test('turning on asks Android once, then sends contacts, blocked '
+        'numbers and texts', () async {
+      final scam = app.scamCheckViewModel;
+      await scam.refreshCallWarnings();
+      expect(scam.callWarningsSupported, isTrue);
+      expect(scam.callWarningsOn, isFalse);
+
+      await scam.setCallWarnings(true);
+      expect(calls.roleRequests, 1);
+      expect(scam.callWarningsOn, isTrue);
+      final sent = calls.configured!;
+      expect(sent.enabled, isTrue);
+      expect(sent.trusted.single, contains('123456789'));
+      expect(sent.texts['title_overseas'], 'Possible scam call from overseas');
+      expect(sent.texts['body'], contains('OTP'));
+
+      // A sender blocked after a check is sent too.
+      await scam.check(
+        content: 'Congratulations, you won a prize. Pay the fee now.',
+        sender: '+60178889999',
+      );
+      await scam.blockSender();
+      expect(calls.configured!.blocked.single, '+60178889999');
+
+      // Off: the phone stops warning, and is not asked again later.
+      await scam.setCallWarnings(false);
+      expect(calls.configured!.enabled, isFalse);
+      await scam.setCallWarnings(true);
+      expect(calls.roleRequests, 1);
+    });
+
+    test('refused by the user: stays off and says so', () async {
+      calls.allow = false;
+      final scam = app.scamCheckViewModel;
+      await scam.setCallWarnings(true);
+      expect(scam.callWarningsOn, isFalse);
+      expect(scam.callRoleRefused, isTrue);
+      expect(calls.configured, isNull);
+    });
+
+    test('warned calls are listed and can be cleared', () async {
+      calls.calls = [
+        (number: '+447700900123', kind: 'overseas', at: DateTime(2030)),
+      ];
+      final scam = app.scamCheckViewModel;
+      await scam.refreshCallWarnings();
+      expect(scam.warnedCalls.single.kind, 'overseas');
+      await scam.clearWarnedCalls();
+      expect(scam.warnedCalls, isEmpty);
     });
   });
 }

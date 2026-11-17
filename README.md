@@ -80,6 +80,15 @@ agreement, commits labelled `[Heng]`)
 - [x] Live location during an SOS or fall — shared every 30 s until the
       emergency is resolved; the caregiver's alert map follows it and "Open
       location" opens where they are now
+- [x] SOS escalation — no caregiver acknowledgement after 3 minutes: call
+      the next contact (shown and spoken), after 6 minutes: call 999; the
+      caregiver's phone notifies again every 3 minutes until acknowledged
+- [x] Emergency medical card — blood type, allergies, conditions, medicines
+      (filled from medication reminders) and notes; opened from the SOS
+      screen, and on the lock screen during an emergency for paramedics
+- [x] Scam call warnings — Android call screening warns while the phone
+      rings about hidden, overseas, unknown or blocked numbers (calls are
+      never blocked); warned calls are listed with a Semak Mule look-up
 - [x] Gemini AI scam checking — chats are checked by Google Gemini
       (`gemini-flash-latest`, then `gemini-flash-lite-latest` when busy) for
       the scam chance, kind, reasons and flagged messages; the on-device

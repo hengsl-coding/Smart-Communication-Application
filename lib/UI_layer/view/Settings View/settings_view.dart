@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../Medical Card View/medical_card_view.dart';
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../Shared Widgets/phone_number_field.dart';
 import '../../viewmodel/Check In ViewModel/check_in_viewmodel.dart';
@@ -192,6 +193,18 @@ class _SettingsViewState extends State<SettingsView> {
                   onChanged: profile.setChatbotRepliesAloud,
                 ),
                 const WakeWordSwitch(),
+              ],
+            ),
+            heading(l10n.medicalCardTitle, Icons.medical_information_rounded),
+            GroupCard(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.medical_information_rounded),
+                  title: Text(l10n.medicalCardTitle),
+                  subtitle: Text(l10n.medicalSettingsHint),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => openMedicalCardView(Navigator.of(context)),
+                ),
               ],
             ),
             heading(l10n.checkInSettingsTitle, Icons.waving_hand_rounded),

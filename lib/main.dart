@@ -81,6 +81,7 @@ class SmartCommunicationApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.contactListViewModel),
         ChangeNotifierProvider.value(value: dependencies.reminderViewModel),
         ChangeNotifierProvider.value(value: dependencies.checkInViewModel),
+        ChangeNotifierProvider.value(value: dependencies.medicalCardViewModel),
         ChangeNotifierProvider.value(value: dependencies.safeZoneViewModel),
         ChangeNotifierProvider.value(value: dependencies.emergencyViewModel),
         ChangeNotifierProvider.value(value: dependencies.voiceCommandViewModel),
