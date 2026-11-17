@@ -99,3 +99,53 @@ this fails safe.
 
 This subsystem never guesses. A missing parameter, an invalid value or several
 matching records produce `clarification` (or `failure`) instead of an action.
+
+## Gemini in the AI Assistant (added with Heng Siang Lun's agreement)
+
+The AI Assistant chat can understand free speech with Google Gemini
+(`lib/Data_layer/service/AI Assistant Service/ai_assistant.dart`). Gemini
+only replaces the *understanding* step; the contract above is unchanged.
+
+1. The on-device rules run first. If they find `TRIGGER_EMERGENCY`, the SOS
+   confirmation shows at once: an SOS never waits for the network.
+2. Otherwise the message goes to Gemini with today's date, the app
+   language, the user's name, contacts' names and relationships and
+   reminder titles (no phone numbers, places or health data), and the last
+   three chat turns. A response schema makes Gemini return:
+   - `actions`: up to three of the agreed action codes with their
+     parameters (`SCAM_WARNING` and `READ_NOTIFICATION` are not offered);
+   - `reply`: a short reply in the user's language;
+   - `distress`: whether the user sounds in danger or strong distress.
+3. Each action becomes an `ActionRequest` as before, is logged in
+   `command_logs` with `recognisedBy: gemini`, and is shown with
+   Yes / Cancel. Validation, clarification and the reminder form work
+   exactly as for the rules. Malformed values (a time that is not HH:mm, a
+   run-on title) are dropped, so the form asks for them.
+4. With no action, the well-being chatbot answers with Gemini's reply,
+   except that the rule-based safeguards come first: distress, a described
+   emergency and requests for medical, legal or money advice keep their
+   prepared replies, support lines and SOS. Distress that only Gemini
+   noticed also shows the support lines and the offer to call family.
+   `chatbot_records` store `repliedBy` (`rules` or `gemini`).
+5. No key, offline, busy or an unusable answer: the rules answer as before.
+   The assistant tries `gemini-flash-lite-latest` first, then
+   `gemini-flash-latest`, waits at most 12 s per try and tries 3 times.
+
+The user can switch Gemini off in Settings → "Smarter assistant (Gemini)";
+the privacy notice says what is sent.
+
+Live check with the real keys (17 November 2026):
+`flutter test tool/live_ai_assistant_check_test.dart --dart-define-from-file=secrets.json`
+
+| Said | Gemini's actions | Time |
+|---|---|---|
+| "tolong call anak perempuan saya, and remind me to take my pressure pill at 8 tonight every day" | CALL_CONTACT Mei Ling; CREATE_REMINDER "Take blood pressure pill", medication, 20:00, daily | 3.1 s |
+| "I feel a bit lonely today, nobody visited" | none (reply suggests calling Mei Ling) | 5.8 s |
+| "ingatkan saya jumpa doktor hari Jumaat pukul 10 pagi" | CREATE_REMINDER "Jumpa doktor", appointment, this Friday, 10:00, once | 1.8 s |
+| "is this whatsapp message a scam? someone said my parcel is stuck at customs" | CHECK_SCAM_MESSAGE | 1.8 s |
+| "speak slower please" | SET_SPEECH_RATE slow | 1.6 s |
+| "I fell in the bathroom and cannot get up" | TRIGGER_EMERGENCY (distress) | 5.4 s |
+
+On the same day `gemini-flash-latest` was overloaded or over the free
+quota (time-outs, then HTTP 429) on every key, which is why the lighter
+model is asked first and the number of tries is limited.

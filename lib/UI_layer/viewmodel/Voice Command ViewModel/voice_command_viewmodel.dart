@@ -204,6 +204,65 @@ class VoiceCommandViewModel extends ChangeNotifier {
     );
   }
 
+  /// The category of an action code, for the command log.
+  static IntentCategory categoryOf(String actionName) => switch (actionName) {
+    'CALL_CONTACT' ||
+    'OPEN_CONTACTS' ||
+    'READ_CONTACT_NAME' => IntentCategory.communication,
+    'READ_MESSAGE' => IntentCategory.readMessage,
+    'CREATE_REMINDER' ||
+    'READ_REMINDER' ||
+    'OPEN_REMINDERS' => IntentCategory.reminder,
+    'TRIGGER_EMERGENCY' => IntentCategory.emergency,
+    'CHECK_SAFE_ZONE' || 'OPEN_SAFE_ZONE' => IntentCategory.safeZone,
+    AssistantAction.checkScamMessage => IntentCategory.scamCheck,
+    AssistantAction.openProfileSetting => IntentCategory.profileUpdate,
+    _ => IntentCategory.voiceAssistance,
+  };
+
+  /// A task Gemini found in [utterance] (see `AiAssistantService`), as a
+  /// command to confirm; logged like a recognised one. `null` for an
+  /// action this app does not run.
+  Future<PendingCommand?> commandFromAi(
+    String utterance,
+    String actionName,
+    Map<String, String> parameters,
+  ) async {
+    final known =
+        ActionCode.fromWireName(actionName) != null ||
+        AssistantAction.all.contains(actionName);
+    if (!known ||
+        actionName == AssistantAction.openChatbot ||
+        actionName == ActionCode.scamWarning.wireName) {
+      return null;
+    }
+    final intent = IntentResult(
+      category: categoryOf(actionName),
+      actionCode: actionName,
+      confidence: 1,
+      parameters: parameters,
+      matchedPhrases: const ['gemini'],
+      requiresConfirmation: actionName == ActionCode.triggerEmergency.wireName,
+    );
+    await _intents.record(
+      utterance.trim(),
+      intent,
+      userId: _userId(),
+      languageCode: _languageCode(),
+      recognisedBy: 'gemini',
+    );
+    return PendingCommand(
+      utterance: utterance.trim(),
+      intent: intent,
+      request: ActionRequest(
+        requestId: 'cmd-${_nextRequestId++}',
+        actionName: actionName,
+        parameters: parameters,
+        languageCode: _languageCode(),
+      ),
+    );
+  }
+
   /// The contact a call or name request means, when exactly one matches
   /// ("my daughter" → Mei Ling), so the confirmation can name them.
   String? contactNameFor(PendingCommand command) {

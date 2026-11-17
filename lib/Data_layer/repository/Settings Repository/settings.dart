@@ -81,6 +81,13 @@ class SettingsRepository {
         at.toIso8601String(),
       );
 
+  /// The AI Assistant uses Gemini (when set up): on unless switched off.
+  bool isAiAssistantEnabled(String userId) =>
+      localDatabaseService.getValue('ai_assistant_$userId') != 'false';
+
+  Future<void> setAiAssistantEnabled(String userId, bool on) =>
+      localDatabaseService.setValue('ai_assistant_$userId', '$on');
+
   /// The spoken morning briefing: on unless switched off.
   bool isMorningBriefingEnabled(String userId) =>
       localDatabaseService.getValue('morning_briefing_$userId') != 'false';

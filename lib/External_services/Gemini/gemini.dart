@@ -30,6 +30,7 @@ class GeminiExternal {
     List<String>? apiKeys,
     this.models = const ['gemini-flash-latest', 'gemini-flash-lite-latest'],
     this.timeout = const Duration(seconds: 15),
+    this.maxAttempts,
   }) : _client = client ?? http.Client(),
        _apiKeys = apiKeys ?? GeminiConfig.apiKeys;
 
@@ -39,6 +40,10 @@ class GeminiExternal {
 
   /// Longest wait for one model's answer.
   final Duration timeout;
+
+  /// At most this many requests per question (`null`: every model with
+  /// every key). Keeps a voice assistant from waiting too long.
+  final int? maxAttempts;
 
   static const String _endpoint =
       'https://generativelanguage.googleapis.com/v1beta/models';
@@ -76,8 +81,11 @@ class GeminiExternal {
       },
     });
     Object? lastError;
+    var attempts = 0;
     for (final model in models) {
       for (final key in _apiKeys) {
+        if (maxAttempts != null && attempts >= maxAttempts!) break;
+        attempts++;
         try {
           final response = await _client
               .post(

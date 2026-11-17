@@ -133,6 +133,13 @@ agreement, commits labelled `[Heng]`)
       signing from `android/key.properties`
 - [x] Usability test kit — tasks, SUS questionnaire and results sheet in
       [docs/USABILITY_TEST_KIT.md](docs/USABILITY_TEST_KIT.md)
+- [x] Gemini AI Assistant (with Heng Siang Lun's agreement) — free speech
+      in English, Malay or a mix is understood by Google Gemini, several
+      tasks in one sentence ("call my daughter and remind me my pill at 8")
+      each wait for Yes, and chat replies come from Gemini behind the
+      chatbot's safeguards; the on-device rules answer an SOS at once and
+      take over offline or when Gemini is busy (see
+      [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md))
 - [x] Modern, elderly-friendly UI design (see [UI design](#ui-design))
 - [x] Reminder countdown — a notification counting down to the next
       reminder from 15 minutes before, also when the app is closed

@@ -1,5 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../Data_layer/repository/Settings Repository/settings.dart';
+import '../../../Data_layer/service/AI Assistant Service/ai_assistant.dart';
+import '../../../External_services/Gemini/gemini.dart';
+
 import '../../../Data_layer/repository/Command Repository/action_request.dart';
 import '../../../Data_layer/repository/Command Repository/action_result.dart';
 import '../../../Data_layer/repository/Intent Repository/intent_rules.dart';
@@ -25,17 +29,21 @@ class CommandTurn {
 
   /// Choices to pick from (several matching contacts or reminders).
   List<String> get options =>
-      result?.status == ActionStatus.clarification
-          ? result!.options
-          : const [];
+      result?.status == ActionStatus.clarification ? result!.options : const [];
 }
 
 /// The AI Assistant: one chat for both talking and asking for tasks.
 ///
-/// Every message is first checked for a task (intent recognition, as the
-/// voice assistant did). A task is shown with Yes / Cancel and runs only
-/// after Yes, so a feeling is never acted on as a command; anything else
-/// goes to the well-being chatbot (FR3.x) with its safeguards.
+/// Every message is first checked for a task. With Gemini (when set up
+/// and switched on) free speech is understood, several tasks in one
+/// sentence become several tasks, and conversation gets Gemini's reply;
+/// without it, or when Gemini cannot be reached, the on-device intent
+/// rules and response templates answer as before. An SOS found by the
+/// rules never waits for Gemini.
+///
+/// A task is shown with Yes / Cancel and runs only after Yes, so a feeling
+/// is never acted on as a command; anything else goes to the well-being
+/// chatbot (FR3.x), whose safeguards come before Gemini's reply.
 class AssistantViewModel extends ChangeNotifier {
   AssistantViewModel({
     required this._chatbot,
@@ -43,6 +51,10 @@ class AssistantViewModel extends ChangeNotifier {
     required this._voice,
     required this._strings,
     this._clock = DateTime.now,
+    this._ai,
+    this._aiContext,
+    this._settings,
+    this._userId,
   }) {
     _chatbot.addListener(notifyListeners);
     _commands.addListener(notifyListeners);
@@ -53,6 +65,41 @@ class AssistantViewModel extends ChangeNotifier {
   final VoiceAssistanceViewModel _voice;
   final AppLocalizations Function() _strings;
   final DateTime Function() _clock;
+
+  /// Gemini; `null` or not configured: the on-device rules only.
+  final AiAssistantService? _ai;
+
+  /// Keeps the user's "Smarter assistant (Gemini)" choice.
+  final SettingsRepository? _settings;
+  final String? Function()? _userId;
+
+  /// What Gemini is told about the user (names, reminder titles).
+  final AiAssistantContext Function()? _aiContext;
+
+  /// Whether the last message was understood by Gemini (for testing).
+  bool _lastByAi = false;
+  bool get lastByAi => _lastByAi;
+
+  /// Gemini is set up in this build (a key was given).
+  bool get aiAvailable => (_ai?.isAvailable ?? false) && _aiContext != null;
+
+  /// The user's choice: on unless switched off.
+  bool get aiEnabled {
+    final userId = _userId?.call();
+    final settings = _settings;
+    return userId == null ||
+        settings == null ||
+        settings.isAiAssistantEnabled(userId);
+  }
+
+  Future<void> setAiEnabled(bool on) async {
+    final userId = _userId?.call();
+    if (userId == null) return;
+    await _settings?.setAiAssistantEnabled(userId, on);
+    notifyListeners();
+  }
+
+  bool get usesAi => aiAvailable && aiEnabled;
 
   final List<CommandTurn> _turns = [];
   bool _recognising = false;
@@ -71,10 +118,49 @@ class AssistantViewModel extends ChangeNotifier {
     _recognising = true;
     notifyListeners();
     final PendingCommand? command;
+    AiAssistantTurn? ai;
+    var aiCommands = const <PendingCommand>[];
     try {
       command = await _commands.recognise(message);
+      // An SOS never waits for the network.
+      if (usesAi && command?.action != ActionCode.triggerEmergency) {
+        try {
+          ai = await _ai!.interpret(message, _contextWith(_aiContext!()));
+          aiCommands = [
+            for (final a in ai.actions)
+              ?await _commands.commandFromAi(message, a.action, a.parameters),
+          ];
+        } on GeminiException catch (e) {
+          debugPrint('Assistant falls back to the rules: $e');
+          ai = null;
+        }
+      }
     } finally {
       _recognising = false;
+    }
+    _lastByAi = ai != null;
+    if (ai != null) {
+      if (aiCommands.isEmpty) {
+        notifyListeners();
+        await _chatbot.send(
+          message,
+          aiReply: ai.reply,
+          aiDistress: ai.distress,
+        );
+        return;
+      }
+      final newTurns = [
+        for (final c in aiCommands)
+          CommandTurn(
+            command: c,
+            at: _clock(),
+            contactName: _commands.contactNameFor(c),
+          ),
+      ];
+      _turns.addAll(newTurns);
+      notifyListeners();
+      _voice.speak(newTurns.map(questionFor).join(' '));
+      return;
     }
     if (command == null) {
       notifyListeners();
@@ -89,6 +175,26 @@ class AssistantViewModel extends ChangeNotifier {
     _turns.add(turn);
     notifyListeners();
     _voice.speak(questionFor(turn));
+  }
+
+  /// [base] with the latest chat turns added, so Gemini can follow the
+  /// conversation ("call her" after talking about Mei Ling).
+  AiAssistantContext _contextWith(AiAssistantContext base) {
+    final recent = _chatbot.messages.reversed.take(3).toList().reversed;
+    return AiAssistantContext(
+      now: base.now,
+      languageCode: base.languageCode,
+      name: base.name,
+      contacts: base.contacts,
+      reminders: base.reminders,
+      history: [
+        ...base.history,
+        for (final r in recent) ...[
+          ('user', r.userMessage),
+          ('assistant', r.reply.text),
+        ],
+      ],
+    );
   }
 
   /// Runs a task after Yes. Returns the screen to open, if any.

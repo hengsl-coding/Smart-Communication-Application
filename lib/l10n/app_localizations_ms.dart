@@ -3201,7 +3201,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get privacyWhoBody =>
-      'Hanya anda dan keluarga atau penjaga yang anda pautkan dan luluskan. Anda pilih apa yang mereka terima: amaran SOS dan Zon Selamat, dan ringkasan kesejahteraan hanya jika anda menghidupkannya. Semakan penipuan mungkin dihantar ke Google Gemini untuk mengesan penipuan. Tiada apa-apa dijual atau digunakan untuk iklan.';
+      'Hanya anda dan keluarga atau penjaga yang anda pautkan dan luluskan. Anda pilih apa yang mereka terima: amaran SOS dan Zon Selamat, dan ringkasan kesejahteraan hanya jika anda menghidupkannya. Semakan penipuan, dan apa yang anda katakan kepada Pembantu AI (bersama nama kenalan dan tajuk peringatan anda), mungkin dihantar ke Google Gemini untuk memahaminya; anda boleh mematikan penggunaan pembantu dalam Tetapan. Tiada apa-apa dijual atau digunakan untuk iklan.';
 
   @override
   String get privacyWhereTitle => 'Di mana disimpan';
@@ -3472,4 +3472,11 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get tourSafetyBody =>
       'Zon Selamat, pengesanan jatuh dan semakan penipuan ada di skrin utama. Anda boleh menukar semuanya, dan lawatan ini, dalam Tetapan.';
+
+  @override
+  String get aiAssistantSwitch => 'Pembantu lebih pintar (Gemini)';
+
+  @override
+  String get aiAssistantSwitchHint =>
+      'Memahami percakapan harian dan beberapa tugasan sekali gus. Apa yang anda katakan, bersama nama kenalan dan tajuk peringatan anda, dihantar ke Google Gemini. Mati: semuanya kekal dalam telefon ini.';
 }

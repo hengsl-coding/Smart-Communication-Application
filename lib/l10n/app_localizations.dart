@@ -5555,7 +5555,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyWhoBody.
   ///
   /// In en, this message translates to:
-  /// **'Only you and the family or caregivers you link and approve. You choose what they get: SOS and Safe Zone alerts, and your well-being summary only if you switch it on. Scam checks may be sent to Google Gemini to look for scams. Nothing is sold or used for advertising.'**
+  /// **'Only you and the family or caregivers you link and approve. You choose what they get: SOS and Safe Zone alerts, and your well-being summary only if you switch it on. Scam checks, and what you say to the AI Assistant (with your contacts\' names and reminder titles), may be sent to Google Gemini to understand them; you can switch the assistant\'s use off in Settings. Nothing is sold or used for advertising.'**
   String get privacyWhoBody;
 
   /// No description provided for @privacyWhereTitle.
@@ -5995,6 +5995,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Safe Zone, fall detection and scam check are on the home screen. You can change all of them, and this tour, in Settings.'**
   String get tourSafetyBody;
+
+  /// No description provided for @aiAssistantSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Smarter assistant (Gemini)'**
+  String get aiAssistantSwitch;
+
+  /// No description provided for @aiAssistantSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Understands everyday speech and several tasks at once. What you say, with your contacts\' names and reminder titles, is sent to Google Gemini. Off: everything stays on this phone.'**
+  String get aiAssistantSwitchHint;
 }
 
 class _AppLocalizationsDelegate

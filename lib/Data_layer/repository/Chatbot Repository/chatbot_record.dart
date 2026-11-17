@@ -14,6 +14,7 @@ class ChatbotRecord {
     required this.reply,
     required this.languageCode,
     required this.createdAt,
+    this.repliedBy = 'rules',
   });
 
   factory ChatbotRecord.fromMap(Map<String, dynamic> map) => ChatbotRecord(
@@ -37,6 +38,7 @@ class ChatbotRecord {
     languageCode: map['languageCode'] as String? ?? 'en',
     createdAt:
         DateTime.tryParse(map['createdAt'] as String? ?? '') ?? DateTime(2000),
+    repliedBy: map['repliedBy'] as String? ?? 'rules',
   );
 
   final String recordId;
@@ -45,6 +47,9 @@ class ChatbotRecord {
   final ChatbotReply reply;
   final String languageCode;
   final DateTime createdAt;
+
+  /// `rules` (the response templates) or `gemini`.
+  final String repliedBy;
 
   Map<String, dynamic> toMap() => {
     'recordId': recordId,
@@ -59,6 +64,7 @@ class ChatbotRecord {
     'suggestSos': reply.suggestSos,
     'languageCode': languageCode,
     'createdAt': createdAt.toIso8601String(),
+    'repliedBy': repliedBy,
   };
 }
 
@@ -90,23 +96,28 @@ class ChatbotRepository {
     required String userId,
     required String languageCode,
     String? name,
+    String? aiReply,
+    bool aiDistress = false,
   }) async {
     final turn = localDatabaseService
         .getCollection(collection)
         .where((r) => r['userId'] == userId)
         .length;
+    final rules = engine.reply(
+      message,
+      languageCode: languageCode,
+      name: name,
+      turn: turn,
+    );
+    final reply = withAiReply(rules, aiReply, aiDistress: aiDistress);
     final record = ChatbotRecord(
       recordId: _uuid.v4(),
       userId: userId,
       userMessage: message.trim(),
-      reply: engine.reply(
-        message,
-        languageCode: languageCode,
-        name: name,
-        turn: turn,
-      ),
+      reply: reply,
       languageCode: languageCode,
       createdAt: _clock(),
+      repliedBy: identical(reply, rules) ? 'rules' : 'gemini',
     );
     final all = localDatabaseService.getCollection(collection);
     final mine = all.where((r) => r['userId'] == userId).toList();
@@ -122,6 +133,42 @@ class ChatbotRepository {
       record.toMap(),
     ]);
     return record;
+  }
+
+  /// The reply to give when Gemini wrote [aiReply]. The rule-based
+  /// safeguards come first: distress, a described emergency and requests
+  /// for medical, legal or money advice keep their prepared replies (with
+  /// the support lines and SOS). When only Gemini noticed distress
+  /// ([aiDistress]), its reply is shown with the support lines and the
+  /// offer to call a trusted person.
+  static ChatbotReply withAiReply(
+    ChatbotReply rules,
+    String? aiReply, {
+    bool aiDistress = false,
+  }) {
+    final text = aiReply?.trim() ?? '';
+    if (text.isEmpty ||
+        rules.distressDetected ||
+        rules.category == ChatbotCategory.unsupportedRequest) {
+      return rules;
+    }
+    if (aiDistress) {
+      return ChatbotReply(
+        category: ChatbotCategory.caregiverContactSuggestion,
+        emotion: ChatbotEmotion.distressed,
+        text: text,
+        suggestContact: true,
+        showSupportLines: true,
+      );
+    }
+    return ChatbotReply(
+      category: rules.category,
+      emotion: rules.emotion,
+      text: text,
+      suggestContact: rules.suggestContact,
+      showSupportLines: rules.showSupportLines,
+      suggestSos: rules.suggestSos,
+    );
   }
 
   /// The user's conversation, oldest first.

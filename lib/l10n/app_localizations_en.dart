@@ -3194,7 +3194,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyWhoBody =>
-      'Only you and the family or caregivers you link and approve. You choose what they get: SOS and Safe Zone alerts, and your well-being summary only if you switch it on. Scam checks may be sent to Google Gemini to look for scams. Nothing is sold or used for advertising.';
+      'Only you and the family or caregivers you link and approve. You choose what they get: SOS and Safe Zone alerts, and your well-being summary only if you switch it on. Scam checks, and what you say to the AI Assistant (with your contacts\' names and reminder titles), may be sent to Google Gemini to understand them; you can switch the assistant\'s use off in Settings. Nothing is sold or used for advertising.';
 
   @override
   String get privacyWhereTitle => 'Where it is kept';
@@ -3465,4 +3465,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourSafetyBody =>
       'Safe Zone, fall detection and scam check are on the home screen. You can change all of them, and this tour, in Settings.';
+
+  @override
+  String get aiAssistantSwitch => 'Smarter assistant (Gemini)';
+
+  @override
+  String get aiAssistantSwitchHint =>
+      'Understands everyday speech and several tasks at once. What you say, with your contacts\' names and reminder titles, is sent to Google Gemini. Off: everything stays on this phone.';
 }

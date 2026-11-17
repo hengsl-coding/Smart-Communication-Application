@@ -39,6 +39,19 @@ class IntentRepository {
     List<String> contactNames = const [],
   }) async {
     final result = _recognizer.recognise(command, contactNames: contactNames);
+    await record(command, result, userId: userId, languageCode: languageCode);
+    return result;
+  }
+
+  /// Records [result] for [command]; [recognisedBy] is `rules` (the
+  /// on-device recogniser) or `gemini`.
+  Future<void> record(
+    String command,
+    IntentResult result, {
+    required String? userId,
+    required String languageCode,
+    String recognisedBy = 'rules',
+  }) async {
     if (userId != null) {
       await _append(commandLogs, userId, {
         'logId': _uuid.v4(),
@@ -50,10 +63,10 @@ class IntentRepository {
         'parameters': result.parameters,
         'confidence': result.confidence,
         'recognitionStatus': result.isUnknown ? 'unknown' : 'recognised',
+        'recognisedBy': recognisedBy,
         'createdAt': _clock().toIso8601String(),
       });
     }
-    return result;
   }
 
   /// Records an action sent to the Voice-Assisted Communication and

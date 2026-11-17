@@ -10,6 +10,7 @@ import '../Shared Widgets/phone_number_field.dart';
 import '../../viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import '../../viewmodel/Phone Watch ViewModel/phone_watch_viewmodel.dart';
 import '../../viewmodel/Morning Briefing ViewModel/morning_briefing_viewmodel.dart';
+import '../../viewmodel/Assistant ViewModel/assistant_viewmodel.dart';
 import '../../viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
 import '../../viewmodel/form_validators.dart';
 import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
@@ -197,6 +198,7 @@ class _SettingsViewState extends State<SettingsView> {
                   value: profile.profile?.chatbotRepliesAloud ?? true,
                   onChanged: profile.setChatbotRepliesAloud,
                 ),
+                const _AiAssistantSwitch(),
                 const WakeWordSwitch(),
               ],
             ),
@@ -641,6 +643,24 @@ class _CheckInSettings extends StatelessWidget {
 }
 
 /// Low battery and no-movement alerts to caregivers.
+/// "Smarter assistant (Gemini)": shown only when Gemini is set up.
+class _AiAssistantSwitch extends StatelessWidget {
+  const _AiAssistantSwitch();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final assistant = context.watch<AssistantViewModel>();
+    if (!assistant.aiAvailable) return const SizedBox.shrink();
+    return SwitchListTile(
+      title: Text(l10n.aiAssistantSwitch),
+      subtitle: Text(l10n.aiAssistantSwitchHint),
+      value: assistant.aiEnabled,
+      onChanged: assistant.setAiEnabled,
+    );
+  }
+}
+
 class _MorningBriefingSettings extends StatelessWidget {
   const _MorningBriefingSettings();
 

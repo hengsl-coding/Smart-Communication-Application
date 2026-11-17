@@ -909,7 +909,7 @@
   "privacyWhatTitle": "Apa yang disimpan",
   "privacyWhatBody": "Nama, umur, e-mel dan nombor telefon anda; kenalan dipercayai; peringatan dan sama ada anda mengambilnya; Zon Selamat dan, semasa SOS atau selepas keluar darinya, lokasi anda; mesej dan panggilan dengan keluarga yang dipautkan; emosi sembang kesejahteraan (bukan apa yang anda taip), lapor diri, bacaan kesihatan dan kad perubatan; semakan penipuan; dan tetapan aplikasi.",
   "privacyWhoTitle": "Siapa boleh melihatnya",
-  "privacyWhoBody": "Hanya anda dan keluarga atau penjaga yang anda pautkan dan luluskan. Anda pilih apa yang mereka terima: amaran SOS dan Zon Selamat, dan ringkasan kesejahteraan hanya jika anda menghidupkannya. Semakan penipuan mungkin dihantar ke Google Gemini untuk mengesan penipuan. Tiada apa-apa dijual atau digunakan untuk iklan.",
+  "privacyWhoBody": "Hanya anda dan keluarga atau penjaga yang anda pautkan dan luluskan. Anda pilih apa yang mereka terima: amaran SOS dan Zon Selamat, dan ringkasan kesejahteraan hanya jika anda menghidupkannya. Semakan penipuan, dan apa yang anda katakan kepada Pembantu AI (bersama nama kenalan dan tajuk peringatan anda), mungkin dihantar ke Google Gemini untuk memahaminya; anda boleh mematikan penggunaan pembantu dalam Tetapan. Tiada apa-apa dijual atau digunakan untuk iklan.",
   "privacyWhereTitle": "Di mana disimpan",
   "privacyWhereBody": "Dalam telefon ini, dan dalam Google Firebase (rantau Malaysia, asia-southeast1) supaya keluarga anda menerima amaran dan data anda kekal apabila anda menukar telefon. Kad perubatan, bacaan kesihatan dan lapor diri kekal dalam telefon ini (bacaan dikongsi hanya dalam ringkasan kesejahteraan anda).",
   "privacyRightsTitle": "Hak anda",
@@ -982,5 +982,7 @@
   "tourVoiceTitle": "Cakap sahaja",
   "tourVoiceBody": "Tekan mikrofon, atau sebut \"Hi Po\", kemudian sebut apa yang anda perlukan, seperti \"telefon anak perempuan saya\".",
   "tourSafetyTitle": "Kekal selamat",
-  "tourSafetyBody": "Zon Selamat, pengesanan jatuh dan semakan penipuan ada di skrin utama. Anda boleh menukar semuanya, dan lawatan ini, dalam Tetapan."
+  "tourSafetyBody": "Zon Selamat, pengesanan jatuh dan semakan penipuan ada di skrin utama. Anda boleh menukar semuanya, dan lawatan ini, dalam Tetapan.",
+  "aiAssistantSwitch": "Pembantu lebih pintar (Gemini)",
+  "aiAssistantSwitchHint": "Memahami percakapan harian dan beberapa tugasan sekali gus. Apa yang anda katakan, bersama nama kenalan dan tajuk peringatan anda, dihantar ke Google Gemini. Mati: semuanya kekal dalam telefon ini."
 }

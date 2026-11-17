@@ -2004,7 +2004,7 @@
   "privacyWhatTitle": "What is kept",
   "privacyWhatBody": "Your name, age, email and phone number; your trusted contacts; reminders and whether you took them; your Safe Zone and, during an SOS or after leaving it, your location; messages and calls with linked family; well-being chat moods (not what you typed), check-ins, health readings and your medical card; scam checks; and app settings.",
   "privacyWhoTitle": "Who can see it",
-  "privacyWhoBody": "Only you and the family or caregivers you link and approve. You choose what they get: SOS and Safe Zone alerts, and your well-being summary only if you switch it on. Scam checks may be sent to Google Gemini to look for scams. Nothing is sold or used for advertising.",
+  "privacyWhoBody": "Only you and the family or caregivers you link and approve. You choose what they get: SOS and Safe Zone alerts, and your well-being summary only if you switch it on. Scam checks, and what you say to the AI Assistant (with your contacts' names and reminder titles), may be sent to Google Gemini to understand them; you can switch the assistant's use off in Settings. Nothing is sold or used for advertising.",
   "privacyWhereTitle": "Where it is kept",
   "privacyWhereBody": "On this phone, and in Google Firebase (Malaysia region, asia-southeast1) so your family can receive alerts and your data is kept when you change phone. Your medical card, health readings and check-ins stay on this phone (readings are shared only in your well-being summary).",
   "privacyRightsTitle": "Your rights",
@@ -2106,5 +2106,7 @@
   "tourVoiceTitle": "Just say it",
   "tourVoiceBody": "Tap the microphone, or say \"Hi Po\", then say what you need, like \"call my daughter\" or \"remind me to take my medicine at 8\".",
   "tourSafetyTitle": "Staying safe",
-  "tourSafetyBody": "Safe Zone, fall detection and scam check are on the home screen. You can change all of them, and this tour, in Settings."
+  "tourSafetyBody": "Safe Zone, fall detection and scam check are on the home screen. You can change all of them, and this tour, in Settings.",
+  "aiAssistantSwitch": "Smarter assistant (Gemini)",
+  "aiAssistantSwitchHint": "Understands everyday speech and several tasks at once. What you say, with your contacts' names and reminder titles, is sent to Google Gemini. Off: everything stays on this phone."
 }

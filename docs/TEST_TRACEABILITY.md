@@ -331,6 +331,22 @@ medicine, the check-in time) is copied to each delivery.
 | First-run tour: once, only for new accounts; five steps with Back / Next / Skip | `tutorial_test`; Flow skips it after registering |
 | The whole suite passes (306 tests) and 20 security-rule tests | `flutter test`; `firestore-tests` |
 
+## Gemini AI Assistant
+
+| Behaviour | Automated |
+|---|---|
+| Known actions only, non-empty parameters, at most 3; an empty answer falls back | `ai_assistant_test`: *keeps known actions…*; *an empty answer is an error…* |
+| Malformed reminder details are dropped for the form to ask | *malformed reminder details are left for the form to ask* |
+| Only names, relationships and reminder titles are sent (no numbers) | *only names, relationships and reminder titles are shared* |
+| Two tasks in one sentence both wait for Yes; Yes calls the daughter and opens the reminder prefilled; logged as Gemini | *free speech with two tasks…* |
+| Conversation gets Gemini's reply; distress keeps the prepared reply and support lines | *conversation gets Gemini's reply; the rules still guard distress* |
+| Distress only Gemini noticed shows the support lines | *distress only Gemini noticed shows the support lines* |
+| An SOS never waits for Gemini | *an SOS never waits for Gemini* |
+| Busy or switched off: the rules answer | *Gemini busy or switched off: the on-device rules answer* |
+| The last turns go with the next message ("call her") | *the conversation so far goes with the next message* |
+| Advice refusals are kept | *ChatbotRepository.withAiReply keeps refusals of advice* |
+| Real Gemini: six sentences in EN / BM understood correctly in 1.6–5.8 s | `tool/live_ai_assistant_check_test.dart` (manual, needs the keys) |
+
 ## Notifications (the Live Island was removed)
 
 The in-app Dynamic Island style pill was removed: it could not appear

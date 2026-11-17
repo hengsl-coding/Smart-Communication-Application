@@ -27,6 +27,7 @@ import 'External_services/WebRTC/webrtc.dart';
 import 'External_services/Text To Speech/tts.dart';
 
 import 'Data_layer/service/AI Scam Service/ai_scam.dart';
+import 'Data_layer/service/AI Assistant Service/ai_assistant.dart';
 import 'Data_layer/service/Battery Service/battery.dart';
 import 'Data_layer/service/Live Update Service/live_update.dart';
 import 'Data_layer/service/Local Database Service/local_database.dart';
@@ -385,17 +386,41 @@ class AppDependencies {
       repliesAloud: () =>
           userProfileViewModel.profile?.chatbotRepliesAloud ?? true,
     );
+    final gemini = geminiExternal ?? GeminiExternal();
     assistantViewModel = AssistantViewModel(
       chatbot: chatbotViewModel,
       commands: voiceCommandViewModel,
       voice: voiceAssistanceViewModel,
       strings: () => lookupAppLocalizations(languageViewModel.locale),
+      ai: geminiExternal == null
+          ? AiAssistantService.forAssistant()
+          : AiAssistantService(geminiExternal),
+      settings: settingsRepository,
+      userId: () => authViewModel.currentUser?.userId,
+      // Names, relationships and reminder titles only.
+      aiContext: () => AiAssistantContext(
+        now: DateTime.now(),
+        languageCode: languageViewModel.language.code,
+        name:
+            userProfileViewModel.preferredName ??
+            authViewModel.currentUser?.name,
+        contacts: [
+          for (final c in contactListViewModel.contacts)
+            c.relationshipLabel.trim().isEmpty
+                ? c.name
+                : '${c.name} (${c.relationshipLabel})',
+        ],
+        reminders: [
+          for (final r in reminderViewModel.reminders)
+            if (r.isActive) r.title,
+        ],
+      ),
     );
     scamCheckViewModel = ScamCheckViewModel(
       repository: ScamDetectionRepository(
         localDatabaseService,
         detector: ScamDetector(preprocessing: textPreprocessingService),
-        ai: AiScamService(geminiExternal ?? GeminiExternal()),
+        ai: AiScamService(gemini),
       ),
       contacts: contactListViewModel,
       voiceCommands: voiceCommandViewModel,
@@ -537,6 +562,7 @@ class AppDependencies {
     WakeWordExternal? wakeWordExternal,
     PermissionsExternal? permissionsExternal,
     CallScreeningExternal? callScreeningExternal,
+    GeminiExternal? geminiExternal,
     bool connectFirebase = true,
   }) async {
     await initializeDateFormatting();
@@ -563,6 +589,7 @@ class AppDependencies {
       filesExternal: filesExternal,
       contactPickerExternal: contactPickerExternal,
       callScreeningExternal: callScreeningExternal,
+      geminiExternal: geminiExternal,
       firebaseExternal: firebase,
     );
     try {

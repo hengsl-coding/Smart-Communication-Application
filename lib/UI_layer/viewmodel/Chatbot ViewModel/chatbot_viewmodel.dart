@@ -59,7 +59,14 @@ class ChatbotViewModel extends ChangeNotifier {
 
   /// Answers [text] (FR3.1 – FR3.8). Returns `null` for an empty message
   /// or when nobody is signed in.
-  Future<ChatbotRecord?> send(String text) async {
+  ///
+  /// [aiReply] is Gemini's reply (see `ChatbotRepository.withAiReply` for
+  /// when it is used); [aiDistress] is whether Gemini noticed distress.
+  Future<ChatbotRecord?> send(
+    String text, {
+    String? aiReply,
+    bool aiDistress = false,
+  }) async {
     final userId = _userId();
     if (text.trim().isEmpty || userId == null || _isBusy) return null;
     _isBusy = true;
@@ -70,6 +77,8 @@ class ChatbotViewModel extends ChangeNotifier {
         userId: userId,
         languageCode: _languageCode(),
         name: _name(),
+        aiReply: aiReply,
+        aiDistress: aiDistress,
       );
       // Distress replies are always spoken: they must not be missed.
       if (_repliesAloud() || record.reply.distressDetected) {
