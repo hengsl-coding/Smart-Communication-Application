@@ -3100,4 +3100,58 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get healthFlagUrgent =>
       'Terlalu tinggi atau terlalu rendah. Jika rasa tidak sihat, hubungi doktor atau 999 sekarang.';
+
+  @override
+  String get reportButton => 'Laporan mingguan (PDF)';
+
+  @override
+  String reportTitle(String name) {
+    return 'Laporan mingguan: $name';
+  }
+
+  @override
+  String reportPeriod(String from, String to) {
+    return '$from hingga $to';
+  }
+
+  @override
+  String reportFooter(String date) {
+    return 'Dibuat dengan PulseChat pada $date. Ringkasan untuk dibincangkan dengan doktor; bukan rekod perubatan.';
+  }
+
+  @override
+  String get reportReminders => 'Peringatan dan ubat';
+
+  @override
+  String reportReminderCounts(int done, int snoozed, int missed) {
+    return 'Selesai: $done · Ditunda: $snoozed · Terlepas: $missed';
+  }
+
+  @override
+  String reportMissed(String title, String when) {
+    return 'Terlepas: $title ($when)';
+  }
+
+  @override
+  String get reportCheckInOff => 'Lapor diri harian dimatikan.';
+
+  @override
+  String reportLastCheckIn(String when) {
+    return 'Lapor diri terakhir: $when';
+  }
+
+  @override
+  String get reportNoCheckIn => 'Tiada lapor diri direkodkan.';
+
+  @override
+  String get reportMood => 'Emosi (daripada sembang kesejahteraan)';
+
+  @override
+  String get reportNoMood => 'Tiada emosi direkodkan minggu ini.';
+
+  @override
+  String get reportAlerts => 'Amaran minggu ini';
+
+  @override
+  String get reportNoAlerts => 'Tiada amaran minggu ini.';
 }

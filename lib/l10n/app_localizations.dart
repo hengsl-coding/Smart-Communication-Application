@@ -5389,6 +5389,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Very high or very low. If you feel unwell, call your doctor or 999 now.'**
   String get healthFlagUrgent;
+
+  /// No description provided for @reportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly report (PDF)'**
+  String get reportButton;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly report: {name}'**
+  String reportTitle(String name);
+
+  /// No description provided for @reportPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String reportPeriod(String from, String to);
+
+  /// No description provided for @reportFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Made with PulseChat on {date}. A summary to discuss with a doctor; not a medical record.'**
+  String reportFooter(String date);
+
+  /// No description provided for @reportReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders and medicines'**
+  String get reportReminders;
+
+  /// No description provided for @reportReminderCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: {done} · Snoozed: {snoozed} · Missed: {missed}'**
+  String reportReminderCounts(int done, int snoozed, int missed);
+
+  /// No description provided for @reportMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed: {title} ({when})'**
+  String reportMissed(String title, String when);
+
+  /// No description provided for @reportCheckInOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily check-in is off.'**
+  String get reportCheckInOff;
+
+  /// No description provided for @reportLastCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last check-in: {when}'**
+  String reportLastCheckIn(String when);
+
+  /// No description provided for @reportNoCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No check-in recorded.'**
+  String get reportNoCheckIn;
+
+  /// No description provided for @reportMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood (from the well-being chat)'**
+  String get reportMood;
+
+  /// No description provided for @reportNoMood.
+  ///
+  /// In en, this message translates to:
+  /// **'No mood recorded this week.'**
+  String get reportNoMood;
+
+  /// No description provided for @reportAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts this week'**
+  String get reportAlerts;
+
+  /// No description provided for @reportNoAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts this week.'**
+  String get reportNoAlerts;
 }
 
 class _AppLocalizationsDelegate

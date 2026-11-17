@@ -2,6 +2,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:smart_communication_app/Data_layer/repository/Contact Repository/contact.dart';
 import 'package:smart_communication_app/Data_layer/repository/Live Location Repository/live_location.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder.dart';
@@ -19,6 +20,9 @@ import 'package:smart_communication_app/Data_layer/service/Voice Assistance Serv
 import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/view/Wellbeing View/weekly_report.dart';
+import 'package:smart_communication_app/External_services/Report/report_pdf.dart';
+import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Health ViewModel/health_viewmodel.dart';
 import 'package:smart_communication_app/Data_layer/repository/Wellbeing Repository/wellbeing_summary.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Medical Card ViewModel/medical_card_viewmodel.dart';
@@ -412,6 +416,81 @@ void main() {
       );
       expect(summary.healthReadings.last.flag, HealthFlag.normal);
       expect(summary.healthReadings.first.type, HealthType.weight);
+    });
+  });
+
+  group('Weekly report', () {
+    test('sections from the summary and alerts; a real PDF is made', () async {
+      await initializeDateFormatting();
+      final now = DateTime(2030, 1, 20, 12);
+      final link = CaregiverLink(
+        elderlyUserId: 'elder-1',
+        elderlyName: 'Ah Kow',
+        caregiverUserId: 'c1',
+        caregiverName: 'Mei Ling',
+        caregiverEmail: 'mei@example.com',
+        trustedContactId: 't1',
+        relationshipType: 'Daughter',
+        status: CaregiverLinkStatus.accepted,
+        createdAt: DateTime(2030),
+        wellbeingSharingEnabled: true,
+      );
+      final summary = WellbeingSummary(
+        elderlyUserId: 'elder-1',
+        updatedAt: now,
+        lastActiveAt: now.subtract(const Duration(hours: 1)),
+        lastCheckInAt: DateTime(2030, 1, 20, 9, 5),
+        checkInHour: 10,
+        reminders: [
+          ReminderEntry(
+            title: 'Amlodipine',
+            isMedication: true,
+            scheduledAt: DateTime(2030, 1, 19, 9),
+            outcome: ReminderOutcome.missed,
+          ),
+          ReminderEntry(
+            title: 'Amlodipine',
+            isMedication: true,
+            scheduledAt: DateTime(2030, 1, 20, 9),
+            outcome: ReminderOutcome.done,
+          ),
+        ],
+        healthReadings: [
+          HealthReading(
+            readingId: 'h1',
+            userId: 'elder-1',
+            type: HealthType.bloodPressure,
+            value: 150,
+            value2: 95,
+            measuredAt: DateTime(2030, 1, 20, 8),
+          ),
+        ],
+      );
+      final sections = weeklyReportSections(
+        l10n: _en,
+        locale: 'en',
+        link: link,
+        summary: summary,
+        alerts: const [],
+        now: now,
+      );
+      final text = [
+        for (final s in sections) ...[s.heading, ...s.lines],
+      ].join('\n');
+      expect(text, contains('Done: 1 · Snoozed: 0 · Missed: 1'));
+      expect(text, contains('Missed: Amlodipine'));
+      expect(text, contains('Last check-in: Jan 20'));
+      expect(text, contains('Blood pressure: 150/95 mmHg'));
+      expect(text, contains('Higher than usual'));
+      expect(text, contains('No alerts this week.'));
+
+      final pdf = await const ReportPdfExternal().build(
+        title: 'Weekly report: Ah Kow',
+        subtitle: 'Jan 13 to Jan 20',
+        sections: sections,
+        footer: 'Made with PulseChat',
+      );
+      expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
     });
   });
 

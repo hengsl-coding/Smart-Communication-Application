@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import 'weekly_report.dart';
+import '../Shared Widgets/app_snack_bar.dart';
 import '../Health View/health_view.dart';
 import '../../../app_theme.dart';
 import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
@@ -108,6 +110,43 @@ class WellbeingSummaryView extends StatelessWidget {
             ],
             const SizedBox(height: 16),
             _SafetySection(home: home, link: current, now: now),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppTheme.navy,
+                minimumSize: const Size.fromHeight(60),
+              ),
+              onPressed: () async {
+                final locale = Localizations.localeOf(context).languageCode;
+                final shared = await home.shareReport(
+                  title: l10n.reportTitle(name),
+                  subtitle: l10n.reportPeriod(
+                    DateFormat.yMMMd(locale)
+                        .format(now.subtract(WellbeingSummary.window)),
+                    DateFormat.yMMMd(locale).format(now),
+                  ),
+                  sections: weeklyReportSections(
+                    l10n: l10n,
+                    locale: locale,
+                    link: current,
+                    summary: summary,
+                    alerts: home.weekAlertsOf(current, now),
+                    now: now,
+                  ),
+                  footer: l10n.reportFooter(
+                    DateFormat.yMMMd(locale).add_jm().format(now),
+                  ),
+                  fileName:
+                      'PulseChat-${name.replaceAll(RegExp(r'[^A-Za-z0-9]'), '')}'
+                      '-${DateFormat('yyyyMMdd').format(now)}.pdf',
+                );
+                if (!shared && context.mounted) {
+                  showAppSnackBar(context, l10n.errorGeneric, isError: true);
+                }
+              },
+              icon: const Icon(Icons.picture_as_pdf_rounded),
+              label: Text(l10n.reportButton),
+            ),
             const SizedBox(height: 12),
             Text(
               l10n.wellbeingUpdated(

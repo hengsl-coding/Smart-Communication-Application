@@ -31,7 +31,9 @@ dependencies:
   intl: any
   latlong2: ^0.10.1
   open_filex: ^4.7.0
+  pdf: ^3.13.1
   permission_handler: ^13.0.2
+  printing: ^5.15.1
   provider: ^6.1.5+1
   record: ^7.1.0
   sensors_plus: ^7.1.1

@@ -881,5 +881,19 @@
   "healthSaved": "Bacaan disimpan.",
   "healthFlagLow": "Lebih rendah daripada biasa. Berehat dan ukur semula; hubungi doktor jika rasa tidak sihat.",
   "healthFlagHigh": "Lebih tinggi daripada biasa. Berehat dan ukur semula; beritahu doktor.",
-  "healthFlagUrgent": "Terlalu tinggi atau terlalu rendah. Jika rasa tidak sihat, hubungi doktor atau 999 sekarang."
+  "healthFlagUrgent": "Terlalu tinggi atau terlalu rendah. Jika rasa tidak sihat, hubungi doktor atau 999 sekarang.",
+  "reportButton": "Laporan mingguan (PDF)",
+  "reportTitle": "Laporan mingguan: {name}",
+  "reportPeriod": "{from} hingga {to}",
+  "reportFooter": "Dibuat dengan PulseChat pada {date}. Ringkasan untuk dibincangkan dengan doktor; bukan rekod perubatan.",
+  "reportReminders": "Peringatan dan ubat",
+  "reportReminderCounts": "Selesai: {done} · Ditunda: {snoozed} · Terlepas: {missed}",
+  "reportMissed": "Terlepas: {title} ({when})",
+  "reportCheckInOff": "Lapor diri harian dimatikan.",
+  "reportLastCheckIn": "Lapor diri terakhir: {when}",
+  "reportNoCheckIn": "Tiada lapor diri direkodkan.",
+  "reportMood": "Emosi (daripada sembang kesejahteraan)",
+  "reportNoMood": "Tiada emosi direkodkan minggu ini.",
+  "reportAlerts": "Amaran minggu ini",
+  "reportNoAlerts": "Tiada amaran minggu ini."
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../External_services/Report/report_pdf.dart';
 import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery.dart';
 import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
@@ -32,7 +33,34 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     this._liveLocations,
     required this._strings,
     this._clock = DateTime.now,
+    this._reports = const ReportPdfExternal(),
   });
+
+  /// Makes and shares the weekly report PDF.
+  final ReportPdfExternal _reports;
+
+  /// Makes the weekly report and opens the share sheet (WhatsApp, email,
+  /// print). `false` when it could not be shared.
+  Future<bool> shareReport({
+    required String title,
+    required String subtitle,
+    required List<ReportSection> sections,
+    required String footer,
+    required String fileName,
+  }) async {
+    try {
+      final bytes = await _reports.build(
+        title: title,
+        subtitle: subtitle,
+        sections: sections,
+        footer: footer,
+      );
+      return await _reports.share(bytes, fileName);
+    } catch (e) {
+      debugPrint('Report not shared: $e');
+      return false;
+    }
+  }
 
   final DateTime Function() _clock;
 

@@ -1909,5 +1909,73 @@
   "healthSaved": "Reading saved.",
   "healthFlagLow": "Lower than usual. Rest and measure again; call your doctor if you feel unwell.",
   "healthFlagHigh": "Higher than usual. Rest and measure again; tell your doctor.",
-  "healthFlagUrgent": "Very high or very low. If you feel unwell, call your doctor or 999 now."
+  "healthFlagUrgent": "Very high or very low. If you feel unwell, call your doctor or 999 now.",
+  "reportButton": "Weekly report (PDF)",
+  "reportTitle": "Weekly report: {name}",
+  "reportPeriod": "{from} to {to}",
+  "reportFooter": "Made with PulseChat on {date}. A summary to discuss with a doctor; not a medical record.",
+  "reportReminders": "Reminders and medicines",
+  "reportReminderCounts": "Done: {done} · Snoozed: {snoozed} · Missed: {missed}",
+  "reportMissed": "Missed: {title} ({when})",
+  "reportCheckInOff": "Daily check-in is off.",
+  "reportLastCheckIn": "Last check-in: {when}",
+  "reportNoCheckIn": "No check-in recorded.",
+  "reportMood": "Mood (from the well-being chat)",
+  "reportNoMood": "No mood recorded this week.",
+  "reportAlerts": "Alerts this week",
+  "reportNoAlerts": "No alerts this week.",
+  "@reportTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@reportPeriod": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "@reportFooter": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@reportReminderCounts": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "snoozed": {
+        "type": "int"
+      },
+      "missed": {
+        "type": "int"
+      }
+    }
+  },
+  "@reportMissed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@reportLastCheckIn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  }
 }

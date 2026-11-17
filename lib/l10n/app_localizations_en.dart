@@ -3094,4 +3094,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthFlagUrgent =>
       'Very high or very low. If you feel unwell, call your doctor or 999 now.';
+
+  @override
+  String get reportButton => 'Weekly report (PDF)';
+
+  @override
+  String reportTitle(String name) {
+    return 'Weekly report: $name';
+  }
+
+  @override
+  String reportPeriod(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String reportFooter(String date) {
+    return 'Made with PulseChat on $date. A summary to discuss with a doctor; not a medical record.';
+  }
+
+  @override
+  String get reportReminders => 'Reminders and medicines';
+
+  @override
+  String reportReminderCounts(int done, int snoozed, int missed) {
+    return 'Done: $done · Snoozed: $snoozed · Missed: $missed';
+  }
+
+  @override
+  String reportMissed(String title, String when) {
+    return 'Missed: $title ($when)';
+  }
+
+  @override
+  String get reportCheckInOff => 'Daily check-in is off.';
+
+  @override
+  String reportLastCheckIn(String when) {
+    return 'Last check-in: $when';
+  }
+
+  @override
+  String get reportNoCheckIn => 'No check-in recorded.';
+
+  @override
+  String get reportMood => 'Mood (from the well-being chat)';
+
+  @override
+  String get reportNoMood => 'No mood recorded this week.';
+
+  @override
+  String get reportAlerts => 'Alerts this week';
+
+  @override
+  String get reportNoAlerts => 'No alerts this week.';
 }
