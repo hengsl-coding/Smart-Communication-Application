@@ -3148,4 +3148,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportNoAlerts => 'No alerts this week.';
+
+  @override
+  String get zoneScheduleTitle => 'When to watch';
+
+  @override
+  String get zoneScheduleAlways => 'All the time';
+
+  @override
+  String zoneScheduleBetween(String from, String to, String days) {
+    return '$from to $to, $days';
+  }
+
+  @override
+  String get zoneEveryDay => 'every day';
+
+  @override
+  String get zoneFrom => 'From';
+
+  @override
+  String get zoneTo => 'To';
+
+  @override
+  String get zoneDaysHint => 'On these days (none chosen: every day):';
+
+  @override
+  String get zonePausedNow => 'Not watching now: outside the chosen times.';
 }

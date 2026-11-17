@@ -5473,6 +5473,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No alerts this week.'**
   String get reportNoAlerts;
+
+  /// No description provided for @zoneScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When to watch'**
+  String get zoneScheduleTitle;
+
+  /// No description provided for @zoneScheduleAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'All the time'**
+  String get zoneScheduleAlways;
+
+  /// No description provided for @zoneScheduleBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}, {days}'**
+  String zoneScheduleBetween(String from, String to, String days);
+
+  /// No description provided for @zoneEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'every day'**
+  String get zoneEveryDay;
+
+  /// No description provided for @zoneFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get zoneFrom;
+
+  /// No description provided for @zoneTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get zoneTo;
+
+  /// No description provided for @zoneDaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On these days (none chosen: every day):'**
+  String get zoneDaysHint;
+
+  /// No description provided for @zonePausedNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not watching now: outside the chosen times.'**
+  String get zonePausedNow;
 }
 
 class _AppLocalizationsDelegate

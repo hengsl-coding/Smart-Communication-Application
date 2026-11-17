@@ -69,6 +69,28 @@ class SafeZoneViewModel extends ChangeNotifier {
   List<SafetyEvent> _exitEvents = const [];
 
   SafeZone? get zone => _zone;
+
+  /// Monitoring is on, but now is outside the zone's watching times.
+  bool get pausedBySchedule {
+    final zone = _zone;
+    return zone != null &&
+        zone.monitoringEnabled &&
+        !zone.isWatchedAt(DateTime.now());
+  }
+
+  /// Sets when the zone is watched (`null`: all the time).
+  Future<void> setSchedule(SafeZoneSchedule? schedule) async {
+    final zone = _zone;
+    if (zone == null) return;
+    await _safeZoneRepository.saveSafeZone(
+      zone.copyWith(
+        schedule: schedule,
+        clearSchedule: schedule == null,
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
   SafeZoneStatus get status => _status;
   double? get distanceMetres => _distanceMetres;
 
@@ -314,6 +336,11 @@ class SafeZoneViewModel extends ChangeNotifier {
     final monitor = _monitor;
     if (zone == null || monitor == null) return;
 
+    // Outside the watching times: readings are not used (no exit alerts).
+    if (!zone.isWatchedAt(reading.timestamp)) {
+      notifyListeners();
+      return;
+    }
     final check = monitor.evaluate(reading);
     if (!check.isValid) {
       // Too inaccurate: never used to confirm an exit (constraint C7).

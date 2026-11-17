@@ -895,5 +895,13 @@
   "reportMood": "Emosi (daripada sembang kesejahteraan)",
   "reportNoMood": "Tiada emosi direkodkan minggu ini.",
   "reportAlerts": "Amaran minggu ini",
-  "reportNoAlerts": "Tiada amaran minggu ini."
+  "reportNoAlerts": "Tiada amaran minggu ini.",
+  "zoneScheduleTitle": "Bila dipantau",
+  "zoneScheduleAlways": "Sepanjang masa",
+  "zoneScheduleBetween": "{from} hingga {to}, {days}",
+  "zoneEveryDay": "setiap hari",
+  "zoneFrom": "Dari",
+  "zoneTo": "Hingga",
+  "zoneDaysHint": "Pada hari ini (tiada dipilih: setiap hari):",
+  "zonePausedNow": "Tidak dipantau sekarang: di luar masa yang dipilih."
 }

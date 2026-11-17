@@ -3154,4 +3154,31 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get reportNoAlerts => 'Tiada amaran minggu ini.';
+
+  @override
+  String get zoneScheduleTitle => 'Bila dipantau';
+
+  @override
+  String get zoneScheduleAlways => 'Sepanjang masa';
+
+  @override
+  String zoneScheduleBetween(String from, String to, String days) {
+    return '$from hingga $to, $days';
+  }
+
+  @override
+  String get zoneEveryDay => 'setiap hari';
+
+  @override
+  String get zoneFrom => 'Dari';
+
+  @override
+  String get zoneTo => 'Hingga';
+
+  @override
+  String get zoneDaysHint => 'Pada hari ini (tiada dipilih: setiap hari):';
+
+  @override
+  String get zonePausedNow =>
+      'Tidak dipantau sekarang: di luar masa yang dipilih.';
 }

@@ -65,6 +65,52 @@ void main() {
     await settle();
   }
 
+  test('outside the watching times, leaving raises no alert', () async {
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    // Watched 08:00 to 20:00 on weekdays (1 Jan 2030 is a Tuesday).
+    await viewModel.setSchedule(
+      const SafeZoneSchedule(fromHour: 8, toHour: 20, days: [1, 2, 3, 4, 5]),
+    );
+    await settle();
+    expect(viewModel.zone!.schedule!.fromHour, 8);
+    // 22:00: outside the hours.
+    for (var i = 0; i < 5; i++) {
+      gps.emit(readingNear(metresNorth: 600, at: DateTime(2030, 1, 1, 22, i)));
+      await settle();
+    }
+    expect(notifications.safetyAlerts, isEmpty);
+    // Saturday morning: not a chosen day.
+    for (var i = 0; i < 5; i++) {
+      gps.emit(readingNear(metresNorth: 600, at: DateTime(2030, 1, 5, 10, i)));
+      await settle();
+    }
+    expect(notifications.safetyAlerts, isEmpty);
+    // Wednesday 10:00: watched.
+    for (var i = 0; i < 5; i++) {
+      gps.emit(readingNear(metresNorth: 600, at: DateTime(2030, 1, 2, 10, i)));
+      await settle();
+    }
+    expect(notifications.safetyAlerts, hasLength(1));
+    // Back to all the time.
+    await viewModel.setSchedule(null);
+    await settle();
+    expect(viewModel.zone!.schedule, isNull);
+  });
+
+  test('a schedule can run past midnight', () {
+    const night = SafeZoneSchedule(fromHour: 22, toHour: 6, days: [5]);
+    // Friday 23:00 and the early hours of Saturday belong to Friday night.
+    expect(night.covers(DateTime(2030, 1, 4, 23)), isTrue);
+    expect(night.covers(DateTime(2030, 1, 5, 3)), isTrue);
+    expect(night.covers(DateTime(2030, 1, 5, 7)), isFalse);
+    expect(night.covers(DateTime(2030, 1, 5, 23)), isFalse);
+    expect(
+      const SafeZoneSchedule(fromHour: 0, toHour: 0).covers(DateTime(2030)),
+      isTrue,
+    );
+  });
+
   test('the optional setup step is offered once', () async {
     expect(viewModel.needsSetupOffer, isTrue);
     await viewModel.markSetupOffered();

@@ -1977,5 +1977,26 @@
         "type": "String"
       }
     }
+  },
+  "zoneScheduleTitle": "When to watch",
+  "zoneScheduleAlways": "All the time",
+  "zoneScheduleBetween": "{from} to {to}, {days}",
+  "zoneEveryDay": "every day",
+  "zoneFrom": "From",
+  "zoneTo": "To",
+  "zoneDaysHint": "On these days (none chosen: every day):",
+  "zonePausedNow": "Not watching now: outside the chosen times.",
+  "@zoneScheduleBetween": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
   }
 }

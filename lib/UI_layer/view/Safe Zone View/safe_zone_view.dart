@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app_theme.dart';
@@ -216,6 +217,36 @@ class SafeZoneView extends StatelessWidget {
                 value: enabled,
                 onChanged: viewModel.setMonitoringEnabled,
               ),
+              // When to watch: all the time, or chosen hours and days.
+              ListTile(
+                leading: const Icon(Icons.schedule_rounded),
+                title: Text(l10n.zoneScheduleTitle),
+                subtitle: Text(
+                  zoneScheduleText(context, zone.schedule),
+                  style: TextStyle(
+                    color: viewModel.pausedBySchedule
+                        ? AppTheme.orangeDark
+                        : null,
+                    fontWeight: viewModel.pausedBySchedule
+                        ? FontWeight.w700
+                        : null,
+                  ),
+                ),
+                trailing: const Icon(Icons.edit_rounded),
+                onTap: () => _editSchedule(context, viewModel, zone.schedule),
+              ),
+              if (viewModel.pausedBySchedule)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Text(
+                    l10n.zonePausedNow,
+                    style: const TextStyle(
+                      color: AppTheme.orangeDark,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
             ],
           ),
           if (enabled) ...[
@@ -323,4 +354,124 @@ class _Detail extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "All the time" or "08:00 to 20:00, Mon Tue Wed Thu Fri".
+String zoneScheduleText(BuildContext context, SafeZoneSchedule? schedule) {
+  final l10n = context.l10n;
+  if (schedule == null) return l10n.zoneScheduleAlways;
+  String hour(int h) => '${h.toString().padLeft(2, '0')}:00';
+  final names = DateFormat.E(Localizations.localeOf(context).languageCode);
+  // 2030-01-07 is a Monday.
+  final days = schedule.days.isEmpty || schedule.days.length == 7
+      ? l10n.zoneEveryDay
+      : [
+          for (final d in [...schedule.days]..sort())
+            names.format(DateTime(2030, 1, 6 + d)),
+        ].join(' ');
+  return l10n.zoneScheduleBetween(
+    hour(schedule.fromHour),
+    hour(schedule.toHour),
+    days,
+  );
+}
+
+Future<void> _editSchedule(
+  BuildContext context,
+  SafeZoneViewModel viewModel,
+  SafeZoneSchedule? current,
+) async {
+  final l10n = context.l10n;
+  final names = DateFormat.E(Localizations.localeOf(context).languageCode);
+  var always = current == null;
+  var from = current?.fromHour ?? 8;
+  var to = current?.toHour ?? 20;
+  final days = {...?current?.days};
+  final saved = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: Text(l10n.zoneScheduleTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.zoneScheduleAlways),
+                value: always,
+                onChanged: (v) => setState(() => always = v),
+              ),
+              if (!always) ...[
+                Row(
+                  children: [
+                    Expanded(child: Text(l10n.zoneFrom)),
+                    DropdownButton<int>(
+                      value: from,
+                      items: [
+                        for (var h = 0; h < 24; h++)
+                          DropdownMenuItem(
+                            value: h,
+                            child: Text('${h.toString().padLeft(2, '0')}:00'),
+                          ),
+                      ],
+                      onChanged: (v) => setState(() => from = v ?? from),
+                    ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Expanded(child: Text(l10n.zoneTo)),
+                    DropdownButton<int>(
+                      value: to,
+                      items: [
+                        for (var h = 0; h < 24; h++)
+                          DropdownMenuItem(
+                            value: h,
+                            child: Text('${h.toString().padLeft(2, '0')}:00'),
+                          ),
+                      ],
+                      onChanged: (v) => setState(() => to = v ?? to),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(l10n.zoneDaysHint),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (var d = 1; d <= 7; d++)
+                      FilterChip(
+                        label: Text(names.format(DateTime(2030, 1, 6 + d))),
+                        selected: days.contains(d),
+                        onSelected: (on) =>
+                            setState(() => on ? days.add(d) : days.remove(d)),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancelButton),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.saveButton),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (saved != true) return;
+  await viewModel.setSchedule(
+    always
+        ? null
+        : SafeZoneSchedule(fromHour: from, toHour: to, days: [...days]..sort()),
+  );
 }
