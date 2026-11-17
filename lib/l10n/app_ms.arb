@@ -944,5 +944,22 @@
   "placeNameLabel": "Nama tempat ini",
   "removePlaceTooltip": "Buang {name}",
   "placeAdded": "{name} ditambah sebagai tempat selamat",
-  "placeAddFailed": "Tidak dapat mengesan lokasi anda dengan jelas. Cuba lagi dekat tingkap atau di luar."
+  "placeAddFailed": "Tidak dapat mengesan lokasi anda dengan jelas. Cuba lagi dekat tingkap atau di luar.",
+  "briefingGreeting": "Selamat pagi, {name}.",
+  "briefingGreetingNoName": "Selamat pagi.",
+  "briefingDate": "Hari ini {date}.",
+  "briefingItem": "{title} pada {time}",
+  "briefingMedicines": "Ubat anda hari ini: {list}.",
+  "briefingNoMedicine": "Tiada ubat hari ini.",
+  "briefingAppointments": "Temu janji: {list}.",
+  "briefingTasks": "Juga hari ini: {list}.",
+  "briefingNothing": "Tiada apa-apa dirancang hari ini.",
+  "briefingLow": "Hampir habis: {names}. Sila minta lagi tidak lama lagi.",
+  "briefingEnd": "Semoga hari anda baik.",
+  "briefingCardTitle": "Rancangan hari ini",
+  "briefingCardButton": "Bacakan untuk saya",
+  "briefingSettingsTitle": "Taklimat pagi",
+  "briefingSwitch": "Bacakan rancangan saya setiap pagi",
+  "briefingSwitchHint": "Kali pertama anda membuka aplikasi sebelum tengah hari: tarikh, ubat, temu janji dan tugasan.",
+  "briefingReadNow": "Bacakan rancangan hari ini sekarang"
 }

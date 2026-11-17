@@ -5767,6 +5767,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not find where you are clearly enough. Try again near a window or outside.'**
   String get placeAddFailed;
+
+  /// No description provided for @briefingGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning, {name}.'**
+  String briefingGreeting(Object name);
+
+  /// No description provided for @briefingGreetingNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning.'**
+  String get briefingGreetingNoName;
+
+  /// No description provided for @briefingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is {date}.'**
+  String briefingDate(Object date);
+
+  /// No description provided for @briefingItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} at {time}'**
+  String briefingItem(String title, String time);
+
+  /// No description provided for @briefingMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'Your medicines today: {list}.'**
+  String briefingMedicines(Object list);
+
+  /// No description provided for @briefingNoMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicines today.'**
+  String get briefingNoMedicine;
+
+  /// No description provided for @briefingAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments: {list}.'**
+  String briefingAppointments(Object list);
+
+  /// No description provided for @briefingTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Also today: {list}.'**
+  String briefingTasks(Object list);
+
+  /// No description provided for @briefingNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is planned for today.'**
+  String get briefingNothing;
+
+  /// No description provided for @briefingLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Running low: {names}. Please ask for more soon.'**
+  String briefingLow(Object names);
+
+  /// No description provided for @briefingEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a good day.'**
+  String get briefingEnd;
+
+  /// No description provided for @briefingCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s plan'**
+  String get briefingCardTitle;
+
+  /// No description provided for @briefingCardButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Read it to me'**
+  String get briefingCardButton;
+
+  /// No description provided for @briefingSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning briefing'**
+  String get briefingSettingsTitle;
+
+  /// No description provided for @briefingSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Read my plan each morning'**
+  String get briefingSwitch;
+
+  /// No description provided for @briefingSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first time you open the app before noon: the date, medicines, appointments and tasks.'**
+  String get briefingSwitchHint;
+
+  /// No description provided for @briefingReadNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Read today\'s plan now'**
+  String get briefingReadNow;
 }
 
 class _AppLocalizationsDelegate

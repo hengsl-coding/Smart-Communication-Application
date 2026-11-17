@@ -98,6 +98,7 @@ import 'UI_layer/viewmodel/Check Request ViewModel/check_request_viewmodel.dart'
 import 'UI_layer/viewmodel/Health ViewModel/health_viewmodel.dart';
 import 'UI_layer/viewmodel/Privacy ViewModel/privacy_viewmodel.dart';
 import 'UI_layer/viewmodel/Phone Watch ViewModel/phone_watch_viewmodel.dart';
+import 'UI_layer/viewmodel/Morning Briefing ViewModel/morning_briefing_viewmodel.dart';
 import 'UI_layer/viewmodel/Medical Card ViewModel/medical_card_viewmodel.dart';
 import 'UI_layer/viewmodel/Medicine Stock ViewModel/medicine_stock_viewmodel.dart';
 import 'UI_layer/viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
@@ -459,6 +460,16 @@ class AppDependencies {
       motion: motionSensorService,
       notifications: notificationService,
     );
+    morningBriefingViewModel = MorningBriefingViewModel(
+      settings: settingsRepository,
+      strings: () => lookupAppLocalizations(languageViewModel.locale),
+      reminders: () => reminderViewModel.reminders,
+      speak: (text) =>
+          voiceAssistanceService.speak(text, priority: SpeechPriority.normal),
+      name: () =>
+          userProfileViewModel.preferredName ?? authViewModel.currentUser?.name,
+      isLow: medicineStockViewModel.isLow,
+    );
     healthViewModel = HealthViewModel(
       HealthRepository(localDatabaseService),
       share: wellbeingSharingViewModel.updateHealth,
@@ -588,6 +599,7 @@ class AppDependencies {
 
   /// The elderly user's health readings.
   late final HealthViewModel healthViewModel;
+  late final MorningBriefingViewModel morningBriefingViewModel;
 
   /// Agreement to the privacy notice.
   late final PrivacyViewModel privacyViewModel;
@@ -736,6 +748,7 @@ class AppDependencies {
     wellbeingSharingViewModel.attachUser(elderlyUserId);
     checkInViewModel.attachUser(elderlyUserId);
     phoneWatchViewModel.attachUser(elderlyUserId);
+    morningBriefingViewModel.attachUser(elderlyUserId);
     healthViewModel.attachUser(elderlyUserId);
     checkRequestViewModel.attachUser(
       user?.userId,

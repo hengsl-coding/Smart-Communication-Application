@@ -8,6 +8,7 @@ import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../Shared Widgets/phone_number_field.dart';
 import '../../viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import '../../viewmodel/Phone Watch ViewModel/phone_watch_viewmodel.dart';
+import '../../viewmodel/Morning Briefing ViewModel/morning_briefing_viewmodel.dart';
 import '../../viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
 import '../../viewmodel/form_validators.dart';
 import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
@@ -219,6 +220,8 @@ class _SettingsViewState extends State<SettingsView> {
             ),
             heading(l10n.checkInSettingsTitle, Icons.waving_hand_rounded),
             const GroupCard(children: [_CheckInSettings()]),
+            heading(l10n.briefingSettingsTitle, Icons.wb_sunny_rounded),
+            const GroupCard(children: [_MorningBriefingSettings()]),
             heading(l10n.phoneWatchTitle, Icons.phonelink_ring_rounded),
             const GroupCard(children: [_PhoneWatchSettings()]),
             heading(l10n.scamSettingsTitle, Icons.gpp_maybe_rounded),
@@ -631,6 +634,31 @@ class _CheckInSettings extends StatelessWidget {
 }
 
 /// Low battery and no-movement alerts to caregivers.
+class _MorningBriefingSettings extends StatelessWidget {
+  const _MorningBriefingSettings();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final briefing = context.watch<MorningBriefingViewModel>();
+    return Column(
+      children: [
+        SwitchListTile(
+          title: Text(l10n.briefingSwitch),
+          subtitle: Text(l10n.briefingSwitchHint),
+          value: briefing.enabled,
+          onChanged: briefing.setEnabled,
+        ),
+        ListTile(
+          leading: const Icon(Icons.volume_up_rounded),
+          title: Text(l10n.briefingReadNow),
+          onTap: briefing.readNow,
+        ),
+      ],
+    );
+  }
+}
+
 class _PhoneWatchSettings extends StatelessWidget {
   const _PhoneWatchSettings();
 

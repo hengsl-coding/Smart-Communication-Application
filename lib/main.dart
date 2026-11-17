@@ -45,6 +45,7 @@ Future<void> main() async {
       dependencies.wellbeingSharingViewModel.markActive();
       dependencies.checkInViewModel.noteActivity();
       dependencies.phoneWatchViewModel.noteMoved();
+      unawaited(dependencies.morningBriefingViewModel.maybeBrief());
       wakeWord.setAppVisible(true);
     },
     onInactive: () => wakeWord.setAppVisible(false),
@@ -86,6 +87,9 @@ class SmartCommunicationApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.checkInViewModel),
         ChangeNotifierProvider.value(value: dependencies.privacyViewModel),
         ChangeNotifierProvider.value(value: dependencies.phoneWatchViewModel),
+        ChangeNotifierProvider.value(
+          value: dependencies.morningBriefingViewModel,
+        ),
         ChangeNotifierProvider.value(value: dependencies.healthViewModel),
         ChangeNotifierProvider.value(value: dependencies.checkRequestViewModel),
         ChangeNotifierProvider.value(value: dependencies.medicalCardViewModel),

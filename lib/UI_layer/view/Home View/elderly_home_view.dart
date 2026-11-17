@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'widgets/morning_briefing_card.dart';
 import '../Check In View/check_request_card.dart';
 import '../Check In View/check_in_card.dart';
 import '../../../app_theme.dart';
@@ -296,6 +297,8 @@ class _ChatsTab extends StatelessWidget {
               const CheckRequestCards(),
               // "I'm OK today" until checked in.
               const CheckInCard(),
+              // In the morning: today's plan, read aloud on a tap.
+              const MorningBriefingCard(),
               // Safety at a glance: Safe Zone, fall detection and scam
               // check side by side, each opening its own screen.
               IntrinsicHeight(

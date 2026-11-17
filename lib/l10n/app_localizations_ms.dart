@@ -3332,4 +3332,70 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get placeAddFailed =>
       'Tidak dapat mengesan lokasi anda dengan jelas. Cuba lagi dekat tingkap atau di luar.';
+
+  @override
+  String briefingGreeting(Object name) {
+    return 'Selamat pagi, $name.';
+  }
+
+  @override
+  String get briefingGreetingNoName => 'Selamat pagi.';
+
+  @override
+  String briefingDate(Object date) {
+    return 'Hari ini $date.';
+  }
+
+  @override
+  String briefingItem(String title, String time) {
+    return '$title pada $time';
+  }
+
+  @override
+  String briefingMedicines(Object list) {
+    return 'Ubat anda hari ini: $list.';
+  }
+
+  @override
+  String get briefingNoMedicine => 'Tiada ubat hari ini.';
+
+  @override
+  String briefingAppointments(Object list) {
+    return 'Temu janji: $list.';
+  }
+
+  @override
+  String briefingTasks(Object list) {
+    return 'Juga hari ini: $list.';
+  }
+
+  @override
+  String get briefingNothing => 'Tiada apa-apa dirancang hari ini.';
+
+  @override
+  String briefingLow(Object names) {
+    return 'Hampir habis: $names. Sila minta lagi tidak lama lagi.';
+  }
+
+  @override
+  String get briefingEnd => 'Semoga hari anda baik.';
+
+  @override
+  String get briefingCardTitle => 'Rancangan hari ini';
+
+  @override
+  String get briefingCardButton => 'Bacakan untuk saya';
+
+  @override
+  String get briefingSettingsTitle => 'Taklimat pagi';
+
+  @override
+  String get briefingSwitch => 'Bacakan rancangan saya setiap pagi';
+
+  @override
+  String get briefingSwitchHint =>
+      'Kali pertama anda membuka aplikasi sebelum tengah hari: tarikh, ubat, temu janji dan tugasan.';
+
+  @override
+  String get briefingReadNow => 'Bacakan rancangan hari ini sekarang';
 }

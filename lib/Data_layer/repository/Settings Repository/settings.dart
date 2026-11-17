@@ -74,6 +74,20 @@ class SettingsRepository {
         at.toIso8601String(),
       );
 
+  /// The spoken morning briefing: on unless switched off.
+  bool isMorningBriefingEnabled(String userId) =>
+      localDatabaseService.getValue('morning_briefing_$userId') != 'false';
+
+  Future<void> setMorningBriefingEnabled(String userId, bool on) =>
+      localDatabaseService.setValue('morning_briefing_$userId', '$on');
+
+  /// The day (yyyy-MM-dd) the morning briefing was last read.
+  String? morningBriefingDay(String userId) =>
+      localDatabaseService.getValue('morning_briefing_day_$userId');
+
+  Future<void> setMorningBriefingDay(String userId, String day) =>
+      localDatabaseService.setValue('morning_briefing_day_$userId', day);
+
   /// Low battery alert to caregivers: on unless switched off.
   bool isLowBatteryAlertEnabled(String userId) =>
       localDatabaseService.getValue('low_battery_alert_$userId') != 'false';

@@ -3325,4 +3325,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get placeAddFailed =>
       'Could not find where you are clearly enough. Try again near a window or outside.';
+
+  @override
+  String briefingGreeting(Object name) {
+    return 'Good morning, $name.';
+  }
+
+  @override
+  String get briefingGreetingNoName => 'Good morning.';
+
+  @override
+  String briefingDate(Object date) {
+    return 'Today is $date.';
+  }
+
+  @override
+  String briefingItem(String title, String time) {
+    return '$title at $time';
+  }
+
+  @override
+  String briefingMedicines(Object list) {
+    return 'Your medicines today: $list.';
+  }
+
+  @override
+  String get briefingNoMedicine => 'No medicines today.';
+
+  @override
+  String briefingAppointments(Object list) {
+    return 'Appointments: $list.';
+  }
+
+  @override
+  String briefingTasks(Object list) {
+    return 'Also today: $list.';
+  }
+
+  @override
+  String get briefingNothing => 'Nothing is planned for today.';
+
+  @override
+  String briefingLow(Object names) {
+    return 'Running low: $names. Please ask for more soon.';
+  }
+
+  @override
+  String get briefingEnd => 'Have a good day.';
+
+  @override
+  String get briefingCardTitle => 'Today\'s plan';
+
+  @override
+  String get briefingCardButton => 'Read it to me';
+
+  @override
+  String get briefingSettingsTitle => 'Morning briefing';
+
+  @override
+  String get briefingSwitch => 'Read my plan each morning';
+
+  @override
+  String get briefingSwitchHint =>
+      'The first time you open the app before noon: the date, medicines, appointments and tasks.';
+
+  @override
+  String get briefingReadNow => 'Read today\'s plan now';
 }
