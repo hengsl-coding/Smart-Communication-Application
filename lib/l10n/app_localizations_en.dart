@@ -3472,4 +3472,149 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiAssistantSwitchHint =>
       'Understands everyday speech and several tasks at once. What you say, with your contacts\' names and reminder titles, is sent to Google Gemini. Off: everything stays on this phone.';
+
+  @override
+  String get navHealth => 'Health';
+
+  @override
+  String get healthTabTitle => 'Health';
+
+  @override
+  String get stepsTitle => 'Steps';
+
+  @override
+  String get stepsTodayLabel => 'steps today';
+
+  @override
+  String stepsGoal(Object goal) {
+    return 'Goal: $goal steps';
+  }
+
+  @override
+  String get stepsGoalReached => 'Goal reached today. Well done!';
+
+  @override
+  String get stepsGoalTitle => 'Daily step goal';
+
+  @override
+  String get stepsEnable => 'Count my steps';
+
+  @override
+  String get stepsEnableHint =>
+      'Uses the phone\'s own step counter. Keep the phone with you, for example in a pocket.';
+
+  @override
+  String get stepsPermissionNeeded =>
+      'Allow \"Physical activity\" for PulseChat to count your steps.';
+
+  @override
+  String get sleepTitle => 'Sleep';
+
+  @override
+  String sleepLength(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String sleepLastNight(Object length) {
+    return 'Last night: $length';
+  }
+
+  @override
+  String get sleepNone => 'No sleep recorded for last night.';
+
+  @override
+  String get sleepLog => 'Log my sleep';
+
+  @override
+  String get sleepBedtime => 'When did you go to bed?';
+
+  @override
+  String get sleepWake => 'When did you wake up?';
+
+  @override
+  String get sleepInvalid =>
+      'Please check the times: sleep must end before now and be shorter than a day.';
+
+  @override
+  String get foodTitle => 'Food and calories';
+
+  @override
+  String foodEaten(Object kcal) {
+    return 'Eaten today: $kcal kcal';
+  }
+
+  @override
+  String foodBurned(Object kcal) {
+    return 'Burned today: $kcal kcal';
+  }
+
+  @override
+  String get foodNone => 'Nothing added today.';
+
+  @override
+  String get foodAdd => 'Add food or drink';
+
+  @override
+  String get foodQuick =>
+      'Quick choices (kcal for one usual serving, a guide):';
+
+  @override
+  String get foodName => 'Food or drink';
+
+  @override
+  String get foodKcal => 'Calories (kcal)';
+
+  @override
+  String foodRemove(Object name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get fromHealthConnect => 'from Health Connect';
+
+  @override
+  String get readingsSectionTitle => 'Blood pressure and more';
+
+  @override
+  String get hcTitle => 'Health Connect';
+
+  @override
+  String get hcIntro =>
+      'Bring in steps, sleep, meals and calories burned from Google Fit, Samsung Health or a smartwatch. PulseChat only reads them.';
+
+  @override
+  String get hcConnect => 'Connect Health Connect';
+
+  @override
+  String get hcInstall => 'Install Health Connect';
+
+  @override
+  String get hcUnavailable =>
+      'Health Connect is not available on this phone. Your steps are still counted by the phone, and you can log sleep and food here.';
+
+  @override
+  String get hcConnected =>
+      'Connected. Steps, sleep, meals and calories from your other health apps are shown here.';
+
+  @override
+  String get hcRefresh => 'Update now';
+
+  @override
+  String get healthGuideNote =>
+      'A guide to help you stay active, not medical advice.';
+
+  @override
+  String careStepsToday(Object steps) {
+    return 'Today: $steps steps';
+  }
+
+  @override
+  String careSlept(int hours, int minutes) {
+    return 'slept $hours h $minutes min';
+  }
+
+  @override
+  String get stepsNoSensor =>
+      'This phone has no step counter. Connect Health Connect below to see steps from a watch or another health app.';
 }

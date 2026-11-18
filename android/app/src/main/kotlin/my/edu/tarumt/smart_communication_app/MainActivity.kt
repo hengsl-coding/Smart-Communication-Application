@@ -3,11 +3,13 @@ package my.edu.tarumt.smart_communication_app
 import android.app.role.RoleManager
 import android.content.Intent
 import android.os.Build
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+// A FlutterFragmentActivity: Health Connect asks for its permissions with
+// registerForActivityResult, which needs a ComponentActivity.
+class MainActivity : FlutterFragmentActivity() {
     /** The answer to "requestRole", sent when the user has decided. */
     private var pendingRole: MethodChannel.Result? = null
 

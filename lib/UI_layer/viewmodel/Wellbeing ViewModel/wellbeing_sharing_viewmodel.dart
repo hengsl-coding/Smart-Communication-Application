@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../Data_layer/repository/Daily Health Repository/daily_health_model.dart';
 import '../../../Data_layer/repository/Health Repository/health_reading.dart';
 import '../../../Data_layer/repository/Chatbot Repository/chatbot_record.dart';
 import '../../../Data_layer/repository/Reminder Repository/reminder.dart';
@@ -44,6 +45,7 @@ class WellbeingSharingViewModel {
   DateTime? _lastCheckInAt;
   int? _checkInHour;
   List<HealthReading> _health = const [];
+  List<DailyActivity> _activity = const [];
   DateTime? _publishedActiveAt;
   bool _published = false;
   List<ChatbotRecord> _chats = const [];
@@ -106,6 +108,13 @@ class WellbeingSharingViewModel {
     if (changed) _schedule();
   }
 
+  /// Steps, sleep and calories of the last week, published with the
+  /// summary.
+  void updateActivity(List<DailyActivity> week) {
+    _activity = week;
+    _schedule();
+  }
+
   /// Recent health readings, published with the summary.
   void updateHealth(List<HealthReading> recent) {
     _health = recent;
@@ -147,6 +156,7 @@ class WellbeingSharingViewModel {
       lastCheckInAt: _lastCheckInAt,
       checkInHour: _checkInHour,
       healthReadings: _health,
+      activity: _activity,
       chatbotRecords: _chats,
       reminders: _reminderList,
       occurrences: _occurrences,

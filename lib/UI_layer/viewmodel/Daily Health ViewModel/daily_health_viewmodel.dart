@@ -1,0 +1,342 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+
+import '../../../Data_layer/repository/Daily Health Repository/daily_health.dart';
+import '../../../Data_layer/service/Activity Service/activity.dart';
+
+export '../../../Data_layer/repository/Daily Health Repository/daily_health.dart';
+export '../../../Data_layer/service/Activity Service/activity.dart'
+    show HealthConnectStatus;
+
+/// The Health tab for the signed-in elderly user: steps, sleep and food
+/// (with calories) for today and the last week.
+///
+/// - Steps come from the phone's own step sensor (counted all day, also
+///   when the app is closed) and, when connected, from Health Connect; the
+///   higher of the two is shown, as Health Connect may already include the
+///   phone's steps.
+/// - Sleep and food are entered by the user; with Health Connect, sleep,
+///   meals and calories burned recorded by other apps or a watch are shown
+///   too (read only, not copied).
+/// - With well-being sharing on, the daily totals (never food names) go to
+///   caregivers in the summary.
+class DailyHealthViewModel extends ChangeNotifier {
+  DailyHealthViewModel({
+    required this._repository,
+    required this._steps,
+    required this._healthConnect,
+    this._share,
+    this._clock = DateTime.now,
+  });
+
+  final DailyHealthRepository _repository;
+  final StepCounterService _steps;
+  final HealthConnectService _healthConnect;
+  final void Function(List<DailyActivity> week)? _share;
+  final DateTime Function() _clock;
+
+  /// Days shown in the week view (today included).
+  static const int weekDays = 7;
+
+  String? _userId;
+  StreamSubscription<int>? _stepSubscription;
+  bool _stepPermission = false;
+  int _phoneStepsToday = 0;
+
+  HealthConnectStatus _hcStatus = HealthConnectStatus.unavailable;
+  bool _hcConnected = false;
+  bool _hcBusy = false;
+  final Map<DateTime, int> _hcSteps = {};
+  List<SleepEntry> _hcSleep = const [];
+  List<FoodEntry> _hcMeals = const [];
+  double? _hcBurnedToday;
+
+  bool _noStepSensor = false;
+
+  bool get stepCounting => _stepSubscription != null;
+
+  /// The phone has no step sensor (some phones and emulators): steps can
+  /// only come from Health Connect.
+  bool get noStepSensor => _noStepSensor;
+  bool get stepPermission => _stepPermission;
+  HealthConnectStatus get healthConnectStatus => _hcStatus;
+  bool get healthConnectConnected => _hcConnected;
+  bool get healthConnectBusy => _hcBusy;
+
+  DateTime get _today => dayOf(_clock());
+
+  int get stepGoal => _userId == null
+      ? DailyHealthRepository.defaultStepGoal
+      : _repository.stepGoal(_userId!);
+
+  int get stepsToday => math.max(_phoneStepsToday, _hcSteps[_today] ?? 0);
+
+  /// The last [weekDays] days, oldest first (today last).
+  List<StepDay> get stepWeek {
+    final userId = _userId;
+    final stored = {
+      if (userId != null)
+        for (final d in _repository.stepDays(userId)) d.day: d.steps,
+    };
+    return [
+      for (var i = weekDays - 1; i >= 0; i--)
+        () {
+          final day = _today.subtract(Duration(days: i));
+          final steps = i == 0
+              ? stepsToday
+              : math.max(stored[day] ?? 0, _hcSteps[day] ?? 0);
+          return StepDay(day: day, steps: steps);
+        }(),
+    ];
+  }
+
+  /// All sleep, newest first: entered here and from Health Connect.
+  List<SleepEntry> get sleep {
+    final userId = _userId;
+    return [if (userId != null) ..._repository.sleep(userId), ..._hcSleep]
+      ..sort((a, b) => b.to.compareTo(a.to));
+  }
+
+  /// The latest sleep that ended in the last day and a half ("last
+  /// night"), if any.
+  SleepEntry? get lastSleep {
+    final since = _clock().subtract(const Duration(hours: 36));
+    return sleep.where((s) => s.to.isAfter(since)).firstOrNull;
+  }
+
+  /// Sleep that ended on [day], in minutes (several entries are added).
+  int? sleepMinutesOn(DateTime day) {
+    final entries = sleep.where((s) => dayOf(s.to) == day).toList();
+    if (entries.isEmpty) return null;
+    return entries.fold<int>(0, (sum, s) => sum + s.length.inMinutes);
+  }
+
+  /// What was eaten today, newest first.
+  List<FoodEntry> get foodToday {
+    final userId = _userId;
+    return [
+      if (userId != null)
+        ..._repository.food(userId).where((f) => dayOf(f.at) == _today),
+      ..._hcMeals.where((f) => dayOf(f.at) == _today),
+    ]..sort((a, b) => b.at.compareTo(a.at));
+  }
+
+  int get kcalToday => foodToday.fold(0, (sum, f) => sum + f.kcal);
+
+  int kcalOn(DateTime day) {
+    final userId = _userId;
+    if (userId == null) return 0;
+    return [
+      ..._repository.food(userId),
+      ..._hcMeals,
+    ].where((f) => dayOf(f.at) == day).fold(0, (sum, f) => sum + f.kcal);
+  }
+
+  /// Calories burned today from Health Connect, if connected.
+  int? get kcalBurnedToday => _hcBurnedToday?.round();
+
+  Future<void> attachUser(String? elderlyUserId) async {
+    if (elderlyUserId == _userId) return;
+    await _stepSubscription?.cancel();
+    _stepSubscription = null;
+    _userId = elderlyUserId;
+    _phoneStepsToday = 0;
+    _hcSteps.clear();
+    _hcSleep = const [];
+    _hcMeals = const [];
+    _hcBurnedToday = null;
+    _hcConnected = false;
+    notifyListeners();
+    if (elderlyUserId == null) return;
+    final saved = _repository.counterState(elderlyUserId);
+    if (saved != null && saved.day == _today) _phoneStepsToday = saved.steps;
+    _stepPermission = await _steps.hasPermission();
+    if (_stepPermission) _startCounting();
+    _hcStatus = await _healthConnect.status();
+    if (_hcStatus == HealthConnectStatus.available &&
+        await _healthConnect.hasAccess()) {
+      _hcConnected = true;
+      await refreshHealthConnect();
+    }
+    notifyListeners();
+    _publish();
+  }
+
+  /// Asks for the "Physical activity" permission and starts counting.
+  Future<bool> enableStepCounting() async {
+    _stepPermission = await _steps.requestPermission();
+    if (_stepPermission) _startCounting();
+    notifyListeners();
+    return _stepPermission;
+  }
+
+  void _startCounting() {
+    if (_stepSubscription != null) return;
+    _stepSubscription = _steps.totals().listen(
+      (total) => unawaited(recordTotal(total)),
+      onError: (Object e) {
+        // "StepCount is not available on this device".
+        debugPrint('Step counter: $e');
+        _stepSubscription?.cancel();
+        _stepSubscription = null;
+        _noStepSensor = true;
+        notifyListeners();
+      },
+    );
+  }
+
+  /// One reading of the step sensor's running total.
+  @visibleForTesting
+  Future<void> recordTotal(int total) async {
+    final userId = _userId;
+    if (userId == null) return;
+    final (state, finished) = StepCounting.update(
+      _repository.counterState(userId),
+      total,
+      _clock(),
+    );
+    await _repository.saveCounterState(userId, state);
+    if (finished != null) {
+      await _repository.saveStepDay(userId, finished, now: _clock());
+    }
+    final changed = state.steps != _phoneStepsToday;
+    _phoneStepsToday = state.steps;
+    // Today's count is stored now and then, so the week view has it.
+    await _repository.saveStepDay(
+      userId,
+      StepDay(day: state.day, steps: state.steps),
+      now: _clock(),
+    );
+    if (changed) {
+      notifyListeners();
+      _publish();
+    }
+  }
+
+  /// Connects Health Connect: installs it first when needed, then shows its
+  /// permission screen. Returns whether it is connected.
+  Future<bool> connectHealthConnect() async {
+    _hcBusy = true;
+    notifyListeners();
+    try {
+      _hcStatus = await _healthConnect.status();
+      if (_hcStatus == HealthConnectStatus.needsInstall) {
+        await _healthConnect.install();
+        return false;
+      }
+      if (_hcStatus != HealthConnectStatus.available) return false;
+      _hcConnected = await _healthConnect.requestAccess();
+      if (_hcConnected) await refreshHealthConnect();
+      return _hcConnected;
+    } finally {
+      _hcBusy = false;
+      notifyListeners();
+      _publish();
+    }
+  }
+
+  /// Reads the last week from Health Connect again.
+  Future<void> refreshHealthConnect() async {
+    if (!_hcConnected) return;
+    final now = _clock();
+    for (var i = 0; i < weekDays; i++) {
+      final day = _today.subtract(Duration(days: i));
+      final end = i == 0 ? now : day.add(const Duration(days: 1));
+      final steps = await _healthConnect.steps(day, end);
+      if (steps != null) _hcSteps[day] = steps;
+    }
+    final weekStart = _today.subtract(const Duration(days: weekDays));
+    _hcSleep = [
+      for (final (i, s) in (await _healthConnect.sleep(weekStart, now)).indexed)
+        SleepEntry(
+          sleepId: 'hc-sleep-$i',
+          from: s.from,
+          to: s.to,
+          source: HealthSource.healthConnect,
+        ),
+    ];
+    _hcMeals = [
+      for (final (i, m) in (await _healthConnect.meals(weekStart, now)).indexed)
+        FoodEntry(
+          foodId: 'hc-food-$i',
+          name: m.name,
+          kcal: m.kcal.round(),
+          at: m.at,
+          source: HealthSource.healthConnect,
+        ),
+    ];
+    _hcBurnedToday = await _healthConnect.caloriesBurned(_today, now);
+    notifyListeners();
+    _publish();
+  }
+
+  Future<void> setStepGoal(int goal) async {
+    final userId = _userId;
+    if (userId == null || goal <= 0) return;
+    await _repository.setStepGoal(userId, goal);
+    notifyListeners();
+  }
+
+  Future<void> addFood(String name, int kcal, {DateTime? at}) async {
+    final userId = _userId;
+    if (userId == null || name.trim().isEmpty || kcal < 0) return;
+    await _repository.addFood(userId, name, kcal, at ?? _clock());
+    notifyListeners();
+    _publish();
+  }
+
+  Future<void> removeFood(FoodEntry entry) async {
+    if (entry.source != HealthSource.manual) return;
+    await _repository.removeFood(entry.foodId);
+    notifyListeners();
+    _publish();
+  }
+
+  /// Logs sleep from [from] to [to]; `false` when the times make no sense
+  /// (not before now, or longer than a day).
+  Future<bool> logSleep(DateTime from, DateTime to) async {
+    final userId = _userId;
+    final length = to.difference(from);
+    if (userId == null ||
+        length <= Duration.zero ||
+        length > const Duration(hours: 24) ||
+        to.isAfter(_clock().add(const Duration(minutes: 5)))) {
+      return false;
+    }
+    await _repository.addSleep(userId, from, to, now: _clock());
+    notifyListeners();
+    _publish();
+    return true;
+  }
+
+  Future<void> removeSleep(SleepEntry entry) async {
+    if (entry.source != HealthSource.manual) return;
+    await _repository.removeSleep(entry.sleepId);
+    notifyListeners();
+    _publish();
+  }
+
+  /// The daily totals of the last week, for the well-being summary.
+  List<DailyActivity> get week => [
+    for (final d in stepWeek)
+      DailyActivity(
+        day: d.day,
+        steps: d.steps,
+        sleepMinutes: sleepMinutesOn(d.day),
+        kcalEaten: kcalOn(d.day),
+      ),
+  ];
+
+  void _publish() {
+    if (_userId == null) return;
+    _share?.call(week);
+  }
+
+  @override
+  void dispose() {
+    _stepSubscription?.cancel();
+    super.dispose();
+  }
+}

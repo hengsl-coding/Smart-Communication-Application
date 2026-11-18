@@ -1,4 +1,5 @@
 import '../Health Repository/health_reading.dart';
+import '../Daily Health Repository/daily_health_model.dart';
 import '../Chatbot Repository/chatbot_record.dart';
 import '../Reminder Repository/reminder_model.dart';
 import '../Reminder Repository/reminder_occurrence.dart';
@@ -76,6 +77,7 @@ class WellbeingSummary {
     this.lastCheckInAt,
     this.checkInHour,
     this.healthReadings = const [],
+    this.activity = const [],
   });
 
   /// How far back the summary looks.
@@ -98,6 +100,7 @@ class WellbeingSummary {
     DateTime? lastCheckInAt,
     int? checkInHour,
     List<HealthReading> healthReadings = const [],
+    List<DailyActivity> activity = const [],
     required List<ChatbotRecord> chatbotRecords,
     required List<Reminder> reminders,
     required List<ReminderOccurrence> occurrences,
@@ -156,6 +159,7 @@ class WellbeingSummary {
       lastCheckInAt: lastCheckInAt,
       checkInHour: checkInHour,
       healthReadings: healthReadings,
+      activity: activity,
       moods: moods.take(_maxMoods).toList(),
       reminders: entries.take(_maxReminders).toList(),
     );
@@ -171,6 +175,10 @@ class WellbeingSummary {
         healthReadings: [
           for (final h in (map['healthReadings'] as List? ?? const []))
             HealthReading.fromMap(Map<String, dynamic>.from(h as Map)),
+        ],
+        activity: [
+          for (final a in (map['activity'] as List? ?? const []))
+            DailyActivity.fromMap(Map<String, dynamic>.from(a as Map)),
         ],
         moods: [
           for (final m in (map['moods'] as List? ?? const []))
@@ -193,6 +201,20 @@ class WellbeingSummary {
 
   /// Health readings of the last two weeks, newest first.
   final List<HealthReading> healthReadings;
+
+  /// Steps, sleep and calories eaten per day for the last week, oldest
+  /// first (from the Health tab).
+  final List<DailyActivity> activity;
+
+  /// Today's activity, if shared.
+  DailyActivity? activityOn(DateTime day) => activity
+      .where(
+        (a) =>
+            a.day.year == day.year &&
+            a.day.month == day.month &&
+            a.day.day == day.day,
+      )
+      .firstOrNull;
 
   /// Newest first.
   final List<MoodEntry> moods;
@@ -231,6 +253,7 @@ class WellbeingSummary {
     'lastCheckInAt': lastCheckInAt?.toIso8601String(),
     'checkInHour': checkInHour,
     'healthReadings': [for (final h in healthReadings) h.toMap()],
+    'activity': [for (final a in activity) a.toMap()],
     'moods': [for (final m in moods) m.toMap()],
     'reminders': [for (final r in reminders) r.toMap()],
   };

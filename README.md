@@ -140,6 +140,13 @@ agreement, commits labelled `[Heng]`)
       chatbot's safeguards; the on-device rules answer an SOS at once and
       take over offline or when Gemini is busy (see
       [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md))
+- [x] Health tab (bottom bar) — steps from the phone's own step counter
+      with a daily goal and the last 7 days; sleep and food with calories
+      (quick choices for common Malaysian foods), entered by hand; Google
+      Health Connect brings in steps, sleep, meals and calories burned from
+      Google Fit, Samsung Health or a watch (read only); the blood pressure,
+      sugar, heart rate and weight readings moved here; with well-being
+      sharing on, caregivers see today's steps and last night's sleep
 - [x] Modern, elderly-friendly UI design (see [UI design](#ui-design))
 - [x] Reminder countdown — a notification counting down to the next
       reminder from 15 minutes before, also when the app is closed

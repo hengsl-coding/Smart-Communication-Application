@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../Check In View/check_request_card.dart';
@@ -616,6 +617,31 @@ class _WellbeingGlance extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (summary?.activityOn(now) case final today?
+            when today.steps != null || today.sleepMinutes != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+              [
+                if (today.steps != null)
+                  l10n.careStepsToday(
+                    NumberFormat.decimalPattern(
+                      Localizations.localeOf(context).languageCode,
+                    ).format(today.steps),
+                  ),
+                if (today.sleepMinutes != null)
+                  l10n.careSlept(
+                    today.sleepMinutes! ~/ 60,
+                    today.sleepMinutes! % 60,
+                  ),
+              ].join(' · '),
+              style: const TextStyle(
+                color: AppTheme.navy,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
         if (summary != null)
           Text(
             activityText(l10n, summary, now, link.elderlyName),

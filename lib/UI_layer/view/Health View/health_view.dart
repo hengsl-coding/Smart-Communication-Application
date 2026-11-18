@@ -60,7 +60,7 @@ class HealthView extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             Text(l10n.healthIntro, style: const TextStyle(fontSize: 17)),
-            for (final type in HealthType.values) _HealthCard(type: type),
+            for (final type in HealthType.values) HealthReadingCard(type: type),
           ],
         ),
       ),
@@ -68,8 +68,9 @@ class HealthView extends StatelessWidget {
   }
 }
 
-class _HealthCard extends StatelessWidget {
-  const _HealthCard({required this.type});
+/// One kind of reading with its latest value, trend and an Add button.
+class HealthReadingCard extends StatelessWidget {
+  const HealthReadingCard({super.key, required this.type});
 
   final HealthType type;
 

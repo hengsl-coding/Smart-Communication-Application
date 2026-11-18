@@ -3479,4 +3479,149 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get aiAssistantSwitchHint =>
       'Memahami percakapan harian dan beberapa tugasan sekali gus. Apa yang anda katakan, bersama nama kenalan dan tajuk peringatan anda, dihantar ke Google Gemini. Mati: semuanya kekal dalam telefon ini.';
+
+  @override
+  String get navHealth => 'Kesihatan';
+
+  @override
+  String get healthTabTitle => 'Kesihatan';
+
+  @override
+  String get stepsTitle => 'Langkah';
+
+  @override
+  String get stepsTodayLabel => 'langkah hari ini';
+
+  @override
+  String stepsGoal(Object goal) {
+    return 'Sasaran: $goal langkah';
+  }
+
+  @override
+  String get stepsGoalReached => 'Sasaran dicapai hari ini. Syabas!';
+
+  @override
+  String get stepsGoalTitle => 'Sasaran langkah harian';
+
+  @override
+  String get stepsEnable => 'Kira langkah saya';
+
+  @override
+  String get stepsEnableHint =>
+      'Menggunakan pengira langkah telefon sendiri. Bawa telefon bersama anda, contohnya dalam poket.';
+
+  @override
+  String get stepsPermissionNeeded =>
+      'Benarkan \"Aktiviti fizikal\" untuk PulseChat mengira langkah anda.';
+
+  @override
+  String get sleepTitle => 'Tidur';
+
+  @override
+  String sleepLength(int hours, int minutes) {
+    return '$hours j $minutes min';
+  }
+
+  @override
+  String sleepLastNight(Object length) {
+    return 'Malam tadi: $length';
+  }
+
+  @override
+  String get sleepNone => 'Tiada rekod tidur untuk malam tadi.';
+
+  @override
+  String get sleepLog => 'Rekod tidur saya';
+
+  @override
+  String get sleepBedtime => 'Bila anda masuk tidur?';
+
+  @override
+  String get sleepWake => 'Bila anda bangun?';
+
+  @override
+  String get sleepInvalid =>
+      'Sila semak masa: tidur mesti tamat sebelum sekarang dan kurang daripada sehari.';
+
+  @override
+  String get foodTitle => 'Makanan dan kalori';
+
+  @override
+  String foodEaten(Object kcal) {
+    return 'Dimakan hari ini: $kcal kcal';
+  }
+
+  @override
+  String foodBurned(Object kcal) {
+    return 'Dibakar hari ini: $kcal kcal';
+  }
+
+  @override
+  String get foodNone => 'Tiada apa-apa ditambah hari ini.';
+
+  @override
+  String get foodAdd => 'Tambah makanan atau minuman';
+
+  @override
+  String get foodQuick =>
+      'Pilihan pantas (kcal untuk satu hidangan biasa, sebagai panduan):';
+
+  @override
+  String get foodName => 'Makanan atau minuman';
+
+  @override
+  String get foodKcal => 'Kalori (kcal)';
+
+  @override
+  String foodRemove(Object name) {
+    return 'Buang $name';
+  }
+
+  @override
+  String get fromHealthConnect => 'daripada Health Connect';
+
+  @override
+  String get readingsSectionTitle => 'Tekanan darah dan lain-lain';
+
+  @override
+  String get hcTitle => 'Health Connect';
+
+  @override
+  String get hcIntro =>
+      'Bawa masuk langkah, tidur, makanan dan kalori yang dibakar daripada Google Fit, Samsung Health atau jam pintar. PulseChat hanya membacanya.';
+
+  @override
+  String get hcConnect => 'Sambung Health Connect';
+
+  @override
+  String get hcInstall => 'Pasang Health Connect';
+
+  @override
+  String get hcUnavailable =>
+      'Health Connect tiada pada telefon ini. Langkah anda masih dikira oleh telefon, dan anda boleh merekod tidur dan makanan di sini.';
+
+  @override
+  String get hcConnected =>
+      'Disambung. Langkah, tidur, makanan dan kalori daripada aplikasi kesihatan lain dipaparkan di sini.';
+
+  @override
+  String get hcRefresh => 'Kemas kini sekarang';
+
+  @override
+  String get healthGuideNote =>
+      'Panduan untuk membantu anda kekal aktif, bukan nasihat perubatan.';
+
+  @override
+  String careStepsToday(Object steps) {
+    return 'Hari ini: $steps langkah';
+  }
+
+  @override
+  String careSlept(int hours, int minutes) {
+    return 'tidur $hours j $minutes min';
+  }
+
+  @override
+  String get stepsNoSensor =>
+      'Telefon ini tiada pengira langkah. Sambung Health Connect di bawah untuk melihat langkah daripada jam pintar atau aplikasi kesihatan lain.';
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../Health View/health_view.dart';
 import '../Privacy View/privacy_views.dart';
 import '../Tutorial View/tutorial_view.dart';
 import '../Medical Card View/medical_card_view.dart';
@@ -205,13 +204,6 @@ class _SettingsViewState extends State<SettingsView> {
             heading(l10n.medicalCardTitle, Icons.medical_information_rounded),
             GroupCard(
               children: [
-                ListTile(
-                  leading: const Icon(Icons.monitor_heart_rounded),
-                  title: Text(l10n.healthTitle),
-                  subtitle: Text(l10n.healthSettingsHint),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => openHealthView(Navigator.of(context)),
-                ),
                 ListTile(
                   leading: const Icon(Icons.medical_information_rounded),
                   title: Text(l10n.medicalCardTitle),

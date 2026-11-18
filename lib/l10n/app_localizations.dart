@@ -6007,6 +6007,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Understands everyday speech and several tasks at once. What you say, with your contacts\' names and reminder titles, is sent to Google Gemini. Off: everything stays on this phone.'**
   String get aiAssistantSwitchHint;
+
+  /// No description provided for @navHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get navHealth;
+
+  /// No description provided for @healthTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get healthTabTitle;
+
+  /// No description provided for @stepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get stepsTitle;
+
+  /// No description provided for @stepsTodayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'steps today'**
+  String get stepsTodayLabel;
+
+  /// No description provided for @stepsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {goal} steps'**
+  String stepsGoal(Object goal);
+
+  /// No description provided for @stepsGoalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached today. Well done!'**
+  String get stepsGoalReached;
+
+  /// No description provided for @stepsGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily step goal'**
+  String get stepsGoalTitle;
+
+  /// No description provided for @stepsEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Count my steps'**
+  String get stepsEnable;
+
+  /// No description provided for @stepsEnableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the phone\'s own step counter. Keep the phone with you, for example in a pocket.'**
+  String get stepsEnableHint;
+
+  /// No description provided for @stepsPermissionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow \"Physical activity\" for PulseChat to count your steps.'**
+  String get stepsPermissionNeeded;
+
+  /// No description provided for @sleepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get sleepTitle;
+
+  /// No description provided for @sleepLength.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String sleepLength(int hours, int minutes);
+
+  /// No description provided for @sleepLastNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night: {length}'**
+  String sleepLastNight(Object length);
+
+  /// No description provided for @sleepNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No sleep recorded for last night.'**
+  String get sleepNone;
+
+  /// No description provided for @sleepLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log my sleep'**
+  String get sleepLog;
+
+  /// No description provided for @sleepBedtime.
+  ///
+  /// In en, this message translates to:
+  /// **'When did you go to bed?'**
+  String get sleepBedtime;
+
+  /// No description provided for @sleepWake.
+  ///
+  /// In en, this message translates to:
+  /// **'When did you wake up?'**
+  String get sleepWake;
+
+  /// No description provided for @sleepInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the times: sleep must end before now and be shorter than a day.'**
+  String get sleepInvalid;
+
+  /// No description provided for @foodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Food and calories'**
+  String get foodTitle;
+
+  /// No description provided for @foodEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'Eaten today: {kcal} kcal'**
+  String foodEaten(Object kcal);
+
+  /// No description provided for @foodBurned.
+  ///
+  /// In en, this message translates to:
+  /// **'Burned today: {kcal} kcal'**
+  String foodBurned(Object kcal);
+
+  /// No description provided for @foodNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing added today.'**
+  String get foodNone;
+
+  /// No description provided for @foodAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food or drink'**
+  String get foodAdd;
+
+  /// No description provided for @foodQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick choices (kcal for one usual serving, a guide):'**
+  String get foodQuick;
+
+  /// No description provided for @foodName.
+  ///
+  /// In en, this message translates to:
+  /// **'Food or drink'**
+  String get foodName;
+
+  /// No description provided for @foodKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories (kcal)'**
+  String get foodKcal;
+
+  /// No description provided for @foodRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String foodRemove(Object name);
+
+  /// No description provided for @fromHealthConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'from Health Connect'**
+  String get fromHealthConnect;
+
+  /// No description provided for @readingsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure and more'**
+  String get readingsSectionTitle;
+
+  /// No description provided for @hcTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect'**
+  String get hcTitle;
+
+  /// No description provided for @hcIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in steps, sleep, meals and calories burned from Google Fit, Samsung Health or a smartwatch. PulseChat only reads them.'**
+  String get hcIntro;
+
+  /// No description provided for @hcConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Health Connect'**
+  String get hcConnect;
+
+  /// No description provided for @hcInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install Health Connect'**
+  String get hcInstall;
+
+  /// No description provided for @hcUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect is not available on this phone. Your steps are still counted by the phone, and you can log sleep and food here.'**
+  String get hcUnavailable;
+
+  /// No description provided for @hcConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected. Steps, sleep, meals and calories from your other health apps are shown here.'**
+  String get hcConnected;
+
+  /// No description provided for @hcRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get hcRefresh;
+
+  /// No description provided for @healthGuideNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A guide to help you stay active, not medical advice.'**
+  String get healthGuideNote;
+
+  /// No description provided for @careStepsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {steps} steps'**
+  String careStepsToday(Object steps);
+
+  /// No description provided for @careSlept.
+  ///
+  /// In en, this message translates to:
+  /// **'slept {hours} h {minutes} min'**
+  String careSlept(int hours, int minutes);
+
+  /// No description provided for @stepsNoSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no step counter. Connect Health Connect below to see steps from a watch or another health app.'**
+  String get stepsNoSensor;
 }
 
 class _AppLocalizationsDelegate

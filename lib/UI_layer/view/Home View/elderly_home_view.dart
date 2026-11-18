@@ -24,6 +24,7 @@ import '../Safe Zone View/safe_zone_text.dart';
 import '../Safe Zone View/safe_zone_view.dart';
 import '../Scam Check View/scam_check_view.dart';
 import '../Settings View/settings_view.dart';
+import '../Daily Health View/health_tab.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../Smart Reminder View/reminder_alert_view.dart';
 import '../Smart Reminder View/reminder_list_view.dart';
@@ -109,6 +110,7 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
       _ChatsTab(onOpen: _open, onSos: _sos),
       const ContactListView(),
       const ReminderListView(),
+      const HealthTab(),
       const SettingsView(),
     ];
 
@@ -163,6 +165,11 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
             icon: const Icon(Icons.medication_outlined),
             selectedIcon: const Icon(Icons.medication_rounded),
             label: l10n.tileReminders,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.favorite_outline_rounded),
+            selectedIcon: const Icon(Icons.favorite_rounded),
+            label: l10n.navHealth,
           ),
           NavigationDestination(
             icon: const Icon(Icons.person_outline_rounded),

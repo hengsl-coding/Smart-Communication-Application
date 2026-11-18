@@ -331,6 +331,18 @@ medicine, the check-in time) is copied to each delivery.
 | First-run tour: once, only for new accounts; five steps with Back / Next / Skip | `tutorial_test`; Flow skips it after registering |
 | The whole suite passes (306 tests) and 20 security-rule tests | `flutter test`; `firestore-tests` |
 
+## Health tab: steps, sleep, food and calories, Health Connect
+
+| Behaviour | Automated | Emulator |
+|---|---|---|
+| Steps from the sensor's running total: first reading, a new day, a phone restart | `daily_health_test`: *StepCounting* (3 tests) | — |
+| "Count my steps" asks for Physical activity; refused leaves it off; a phone without a step sensor says so | *steps: asks for permission...*; *a refused permission...*; *a phone without a step sensor says so* | Permission asked; the emulator has no step sensor and the tab says so |
+| Food added, totalled for today, removed; nonsense not saved | *food: added, totalled for today, removed* | Nasi lemak (400 kcal) added from the quick choices |
+| Sleep logged, shown as last night; future or over-a-day times refused | *sleep: logged, shown as last night, bad times refused* | 10:00 PM – 6:30 AM shown as 8 h 30 min |
+| Health Connect: the higher step count, its sleep, meals and calories burned shown, read only; missing or refused | *Health Connect: connect, then ...*; *Health Connect missing or refused* | Connect opens Google's Health Connect setup; going back leaves it unconnected |
+| Daily totals (no food names) in the well-being summary | *the well-being summary carries the daily totals* | — |
+| The tab fits at 100 % and 200 % text | *the Health tab fits at 100 % / 200 % text* | Checked on Pixel 4 XL (Android 16) |
+
 ## Gemini AI Assistant
 
 | Behaviour | Automated |

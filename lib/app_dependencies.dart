@@ -48,6 +48,10 @@ import 'External_services/Wake Word/ww.dart';
 import 'External_services/Call Screening/call_screening.dart';
 import 'External_services/Battery/battery.dart';
 import 'External_services/Gemini/gemini.dart';
+import 'External_services/Health Connect/health_connect.dart';
+import 'External_services/Pedometer/pedometer.dart';
+import 'Data_layer/service/Activity Service/activity.dart';
+import 'UI_layer/viewmodel/Daily Health ViewModel/daily_health_viewmodel.dart';
 import 'External_services/Live Updates/live_updates.dart';
 import 'Data_layer/service/Picker Service/picker.dart';
 import 'Data_layer/service/Voice Message Service/voice_message.dart';
@@ -152,6 +156,8 @@ class AppDependencies {
     GeminiExternal? geminiExternal,
     CallScreeningExternal? callScreeningExternal,
     BatteryExternal? batteryExternal,
+    PedometerExternal? pedometerExternal,
+    HealthConnectExternal? healthConnectExternal,
     this.firebaseExternal,
     Duration wellbeingPublishDelay = const Duration(seconds: 3),
   }) {
@@ -500,6 +506,14 @@ class AppDependencies {
           userProfileViewModel.preferredName ?? authViewModel.currentUser?.name,
       isLow: medicineStockViewModel.isLow,
     );
+    dailyHealthViewModel = DailyHealthViewModel(
+      repository: DailyHealthRepository(localDatabaseService),
+      steps: StepCounterService(pedometerExternal ?? PedometerExternal()),
+      healthConnect: HealthConnectService(
+        healthConnectExternal ?? HealthConnectExternal(),
+      ),
+      share: wellbeingSharingViewModel.updateActivity,
+    );
     healthViewModel = HealthViewModel(
       HealthRepository(localDatabaseService),
       share: wellbeingSharingViewModel.updateHealth,
@@ -566,6 +580,8 @@ class AppDependencies {
     PermissionsExternal? permissionsExternal,
     CallScreeningExternal? callScreeningExternal,
     GeminiExternal? geminiExternal,
+    PedometerExternal? pedometerExternal,
+    HealthConnectExternal? healthConnectExternal,
     bool connectFirebase = true,
   }) async {
     await initializeDateFormatting();
@@ -593,6 +609,8 @@ class AppDependencies {
       contactPickerExternal: contactPickerExternal,
       callScreeningExternal: callScreeningExternal,
       geminiExternal: geminiExternal,
+      pedometerExternal: pedometerExternal,
+      healthConnectExternal: healthConnectExternal,
       firebaseExternal: firebase,
     );
     try {
@@ -631,6 +649,7 @@ class AppDependencies {
 
   /// The elderly user's health readings.
   late final HealthViewModel healthViewModel;
+  late final DailyHealthViewModel dailyHealthViewModel;
   late final MorningBriefingViewModel morningBriefingViewModel;
 
   /// Agreement to the privacy notice.
@@ -783,6 +802,7 @@ class AppDependencies {
     phoneWatchViewModel.attachUser(elderlyUserId);
     morningBriefingViewModel.attachUser(elderlyUserId);
     healthViewModel.attachUser(elderlyUserId);
+    unawaited(dailyHealthViewModel.attachUser(elderlyUserId));
     checkRequestViewModel.attachUser(
       user?.userId,
       isElderly: user?.isElderly ?? false,
