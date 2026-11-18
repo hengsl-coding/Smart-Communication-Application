@@ -32,12 +32,16 @@ abstract final class AssistantAction {
   static const wakeWordOn = 'WAKE_WORD_ON';
   static const wakeWordOff = 'WAKE_WORD_OFF';
 
+  /// Opens the feedback form (a complaint about the app or the assistant).
+  static const openFeedback = 'OPEN_FEEDBACK';
+
   static const all = {
     checkScamMessage,
     openChatbot,
     openProfileSetting,
     wakeWordOn,
     wakeWordOff,
+    openFeedback,
   };
 }
 

@@ -149,3 +149,13 @@ Live check with the real keys (17 November 2026):
 On the same day `gemini-flash-latest` was overloaded or over the free
 quota (time-outs, then HTTP 429) on every key, which is why the lighter
 model is asked first and the number of tries is limited.
+
+### Feedback route
+
+`OPEN_FEEDBACK` is one of the assistant's own routes (like the scam check
+and profile). Gemini returns it, with a `topic`, when the user complains
+about the app or the assistant; without Gemini, a small EN/BM complaint
+detector (`complaint_detector.dart`) does the same. It never applies when
+the chatbot detects distress, and like every task it waits for Yes. The
+form opens with the topic and the user's words; the last AI chat lines
+are attached only when the user ticks the box.

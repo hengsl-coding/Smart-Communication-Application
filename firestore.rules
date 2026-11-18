@@ -172,6 +172,21 @@ service cloud.firestore {
     // Well-being summary (moods without text, reminders, last app use):
     // written only by its elderly user; read by them and by an accepted
     // caregiver to whom they switched sharing on.
+    // Feedback for the team, read only in the Firebase console: a signed-in
+    // user creates their own; nobody reads, changes or deletes it in the
+    // app.
+    match /feedback/{feedbackId} {
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.feedbackId == feedbackId
+        && request.resource.data.keys().hasOnly(['feedbackId', 'userId', 'role', 'topic', 'rating', 'message', 'languageCode', 'source', 'recentChat', 'createdAt'])
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.recentChat is list
+        && request.resource.data.recentChat.size() <= 12;
+      allow read, update, delete: if false;
+    }
+
     match /wellbeing_summaries/{uid} {
       allow read: if isUser(uid)
         || (isAcceptedCaregiverOf(uid)

@@ -6247,6 +6247,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This phone has no step counter. Connect Health Connect below to see steps from a watch or another health app.'**
   String get stepsNoSensor;
+
+  /// No description provided for @feedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get feedbackTitle;
+
+  /// No description provided for @feedbackSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what to improve'**
+  String get feedbackSettingsHint;
+
+  /// No description provided for @feedbackIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what is not working well or what would make PulseChat better for you. The team reads every message.'**
+  String get feedbackIntro;
+
+  /// No description provided for @feedbackTopicQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get feedbackTopicQuestion;
+
+  /// No description provided for @feedbackTopicAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Assistant'**
+  String get feedbackTopicAi;
+
+  /// No description provided for @feedbackTopicReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get feedbackTopicReminders;
+
+  /// No description provided for @feedbackTopicSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'SOS and safety'**
+  String get feedbackTopicSafety;
+
+  /// No description provided for @feedbackTopicMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages and calls'**
+  String get feedbackTopicMessages;
+
+  /// No description provided for @feedbackTopicHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get feedbackTopicHealth;
+
+  /// No description provided for @feedbackTopicOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get feedbackTopicOther;
+
+  /// No description provided for @feedbackRatingQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How happy are you with it?'**
+  String get feedbackRatingQuestion;
+
+  /// No description provided for @feedbackRating1.
+  ///
+  /// In en, this message translates to:
+  /// **'Very unhappy'**
+  String get feedbackRating1;
+
+  /// No description provided for @feedbackRating2.
+  ///
+  /// In en, this message translates to:
+  /// **'Unhappy'**
+  String get feedbackRating2;
+
+  /// No description provided for @feedbackRating3.
+  ///
+  /// In en, this message translates to:
+  /// **'Okay'**
+  String get feedbackRating3;
+
+  /// No description provided for @feedbackRating4.
+  ///
+  /// In en, this message translates to:
+  /// **'Happy'**
+  String get feedbackRating4;
+
+  /// No description provided for @feedbackRating5.
+  ///
+  /// In en, this message translates to:
+  /// **'Very happy'**
+  String get feedbackRating5;
+
+  /// No description provided for @feedbackMessageQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened, or what should we improve?'**
+  String get feedbackMessageQuestion;
+
+  /// No description provided for @feedbackMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: the assistant did not understand me when I asked to call my son.'**
+  String get feedbackMessageHint;
+
+  /// No description provided for @feedbackIncludeChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Include my last AI chat messages'**
+  String get feedbackIncludeChat;
+
+  /// No description provided for @feedbackIncludeChatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The last {count} lines, to help us see what went wrong.'**
+  String feedbackIncludeChatHint(int count);
+
+  /// No description provided for @feedbackSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get feedbackSend;
+
+  /// No description provided for @feedbackThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Your feedback helps us improve PulseChat.'**
+  String get feedbackThanks;
+
+  /// No description provided for @feedbackNeedSomething.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a face or write a few words first.'**
+  String get feedbackNeedSomething;
+
+  /// No description provided for @feedbackPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent with your account, language and whether you are an elderly user or a caregiver, so the team can understand it. It is never shared with your family.'**
+  String get feedbackPrivacy;
+
+  /// No description provided for @confirmFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry it didn\'t work well for you. Would you like to tell us what went wrong?'**
+  String get confirmFeedback;
+
+  /// No description provided for @openingFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the feedback form.'**
+  String get openingFeedback;
 }
 
 class _AppLocalizationsDelegate

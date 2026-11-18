@@ -147,6 +147,12 @@ agreement, commits labelled `[Heng]`)
       Google Fit, Samsung Health or a watch (read only); the blood pressure,
       sugar, heart rate and weight readings moved here; with well-being
       sharing on, caregivers see today's steps and last night's sleep
+- [x] Feedback form — what it is about, a 1–5 face rating and what to
+      improve, sent to the write-only `feedback` collection that the team
+      reads in the Firebase console; from Settings, or from the AI chat:
+      a complaint about the app or the assistant ("your app sucks at AI
+      chat", "aplikasi ni teruk") gets an apology and "tell us what went
+      wrong?", and Yes opens the form filled in (never for distress)
 - [x] Modern, elderly-friendly UI design (see [UI design](#ui-design))
 - [x] Reminder countdown — a notification counting down to the next
       reminder from 15 minutes before, also when the app is closed

@@ -3624,4 +3624,91 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get stepsNoSensor =>
       'Telefon ini tiada pengira langkah. Sambung Health Connect di bawah untuk melihat langkah daripada jam pintar atau aplikasi kesihatan lain.';
+
+  @override
+  String get feedbackTitle => 'Hantar maklum balas';
+
+  @override
+  String get feedbackSettingsHint => 'Beritahu kami apa yang perlu diperbaiki';
+
+  @override
+  String get feedbackIntro =>
+      'Beritahu kami apa yang tidak berfungsi dengan baik atau apa yang boleh menjadikan PulseChat lebih baik untuk anda. Pasukan kami membaca setiap mesej.';
+
+  @override
+  String get feedbackTopicQuestion => 'Tentang apa?';
+
+  @override
+  String get feedbackTopicAi => 'Pembantu AI';
+
+  @override
+  String get feedbackTopicReminders => 'Peringatan';
+
+  @override
+  String get feedbackTopicSafety => 'SOS dan keselamatan';
+
+  @override
+  String get feedbackTopicMessages => 'Mesej dan panggilan';
+
+  @override
+  String get feedbackTopicHealth => 'Kesihatan';
+
+  @override
+  String get feedbackTopicOther => 'Lain-lain';
+
+  @override
+  String get feedbackRatingQuestion => 'Sejauh mana anda berpuas hati?';
+
+  @override
+  String get feedbackRating1 => 'Sangat tidak puas hati';
+
+  @override
+  String get feedbackRating2 => 'Tidak puas hati';
+
+  @override
+  String get feedbackRating3 => 'Sederhana';
+
+  @override
+  String get feedbackRating4 => 'Puas hati';
+
+  @override
+  String get feedbackRating5 => 'Sangat puas hati';
+
+  @override
+  String get feedbackMessageQuestion =>
+      'Apa yang berlaku, atau apa yang perlu kami perbaiki?';
+
+  @override
+  String get feedbackMessageHint =>
+      'Contohnya: pembantu tidak faham apabila saya minta telefon anak lelaki saya.';
+
+  @override
+  String get feedbackIncludeChat => 'Sertakan mesej sembang AI terakhir saya';
+
+  @override
+  String feedbackIncludeChatHint(int count) {
+    return '$count baris terakhir, untuk membantu kami melihat apa yang salah.';
+  }
+
+  @override
+  String get feedbackSend => 'Hantar maklum balas';
+
+  @override
+  String get feedbackThanks =>
+      'Terima kasih! Maklum balas anda membantu kami memperbaiki PulseChat.';
+
+  @override
+  String get feedbackNeedSomething =>
+      'Pilih satu muka atau tulis beberapa perkataan dahulu.';
+
+  @override
+  String get feedbackPrivacy =>
+      'Dihantar bersama akaun anda, bahasa dan sama ada anda warga emas atau penjaga, supaya pasukan dapat memahaminya. Ia tidak sekali-kali dikongsi dengan keluarga anda.';
+
+  @override
+  String get confirmFeedback =>
+      'Maaf ia tidak berfungsi dengan baik untuk anda. Mahu beritahu kami apa yang salah?';
+
+  @override
+  String get openingFeedback => 'Membuka borang maklum balas.';
 }

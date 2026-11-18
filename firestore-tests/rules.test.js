@@ -445,3 +445,22 @@ test("backup caregiver: only the elderly user decides who is a backup", async ()
   // The caregiver can still change their own alert switches afterwards.
   await assertSucceeds(updateDoc(doc(db(CARER), `caregiver_links/${LINK}`), {safeZoneAlertEnabled: false}));
 });
+
+test("feedback: each user sends their own; nobody reads or changes it in the app", async () => {
+  const fb = (id, extra = {}) => ({
+    feedbackId: id, userId: ELDER, role: "elderly", topic: "aiAssistant",
+    rating: 1, message: "The assistant did not understand me", languageCode: "en",
+    source: "aiChat", recentChat: [], createdAt: "2030-01-01T09:00:00.000", ...extra,
+  });
+  await assertSucceeds(setDoc(doc(db(ELDER), "feedback/f1"), fb("f1")));
+  // Not in someone else's name, not under another id, no extra fields.
+  await assertFails(setDoc(doc(db(STRANGER), "feedback/f2"), fb("f2")));
+  await assertFails(setDoc(doc(db(ELDER), "feedback/f3"), fb("other-id")));
+  await assertFails(setDoc(doc(db(ELDER), "feedback/f4"), fb("f4", {email: "x@y.z"})));
+  await assertFails(setDoc(doc(db(ELDER), "feedback/f5"), fb("f5", {message: "x".repeat(2001)})));
+  await assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), "feedback/f6"), fb("f6")));
+  // Read only in the Firebase console.
+  await assertFails(getDoc(doc(db(ELDER), "feedback/f1")));
+  await assertFails(updateDoc(doc(db(ELDER), "feedback/f1"), {rating: 5}));
+  await assertFails(deleteDoc(doc(db(ELDER), "feedback/f1")));
+});

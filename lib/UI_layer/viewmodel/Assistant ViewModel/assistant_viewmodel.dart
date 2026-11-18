@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Settings Repository/settings.dart';
+import '../../../Data_layer/repository/Feedback Repository/complaint_detector.dart';
 import '../../../Data_layer/service/AI Assistant Service/ai_assistant.dart';
 import '../../../External_services/Gemini/gemini.dart';
 
@@ -186,6 +187,25 @@ class AssistantViewModel extends ChangeNotifier {
       _voice.speak(newTurns.map(questionFor).join(' '));
       return;
     }
+    // A complaint about the app or the assistant ("this app sucks"):
+    // offer the feedback form, unless the person sounds in distress.
+    if (command?.action != ActionCode.triggerEmergency &&
+        ComplaintDetector.isComplaint(message) &&
+        !_chatbot.soundsDistressed(message)) {
+      final feedback = await _commands.commandFromAi(
+        message,
+        AssistantAction.openFeedback,
+        const {},
+        recognisedBy: 'rules',
+      );
+      if (feedback != null) {
+        final turn = CommandTurn(command: feedback, at: _clock());
+        _turns.add(turn);
+        notifyListeners();
+        _voice.speak(questionFor(turn));
+        return;
+      }
+    }
     if (command == null) {
       notifyListeners();
       await _chatbot.send(message);
@@ -306,6 +326,7 @@ class AssistantViewModel extends ChangeNotifier {
         AssistantAction.openProfileSetting => l10n.confirmProfile,
         AssistantAction.wakeWordOn => l10n.confirmWakeWordOn,
         AssistantAction.wakeWordOff => l10n.confirmWakeWordOff,
+        AssistantAction.openFeedback => l10n.confirmFeedback,
         _ => l10n.confirmDoIt,
       },
     };

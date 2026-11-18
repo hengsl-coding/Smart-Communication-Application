@@ -331,6 +331,18 @@ medicine, the check-in time) is copied to each delivery.
 | First-run tour: once, only for new accounts; five steps with Back / Next / Skip | `tutorial_test`; Flow skips it after registering |
 | The whole suite passes (306 tests) and 20 security-rule tests | `flutter test`; `firestore-tests` |
 
+## Feedback form
+
+| Behaviour | Automated | Emulator |
+|---|---|---|
+| Complaints about the app or the assistant (EN / BM) and asking to give feedback are recognised; feelings, health and other requests are not | `feedback_test`: *ComplaintDetector* (3 tests) | — |
+| Without Gemini, a complaint asks first, then opens the form filled in (topic AI Assistant, the words said) | *without Gemini: a complaint asks first...* | "your app sucks at AI chat": apology, Yes, form filled in |
+| Distress is never taken for a complaint | *distress is never taken for a complaint* | — |
+| With Gemini, its OPEN_FEEDBACK and topic are used | *with Gemini: its OPEN_FEEDBACK and topic are used* | — |
+| Sent to Firestore with topic, rating, source and role; the chat only when ticked (last 6 lines); nothing to send is refused | *sent to Firestore with its details...*; *nothing to send is refused...* | Stored in `feedback` with rating 1, source aiChat |
+| The form: filled in, a face, Send closes it | *the form: filled in from the chat, a face and Send* | — |
+| Only the user's own feedback can be created; nobody reads, changes or deletes it in the app | `firestore-tests`: *feedback: each user sends their own...* | — |
+
 ## Health tab: steps, sleep, food and calories, Health Connect
 
 | Behaviour | Automated | Emulator |

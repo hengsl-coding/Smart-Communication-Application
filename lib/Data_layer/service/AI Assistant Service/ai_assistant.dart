@@ -110,6 +110,9 @@ class AiAssistantService {
     'OPEN_PROFILE_SETTING': 'open profile and accessibility settings',
     'WAKE_WORD_ON': 'turn on listening for "Hi Po"',
     'WAKE_WORD_OFF': 'turn off listening for "Hi Po"',
+    'OPEN_FEEDBACK':
+        'open the feedback form when the user complains about the app or '
+        'about you, or wants to give feedback or a suggestion (topic)',
   };
 
   static const List<String> _parameterNames = [
@@ -121,6 +124,7 @@ class AiAssistantService {
     'recurrence',
     'selectedReminder',
     'speechRate',
+    'topic',
   ];
 
   static const String _system = '''
@@ -154,6 +158,12 @@ they mean.
    family). Never give medical, legal or money advice, diagnoses or
    medicine doses: suggest asking their doctor, pharmacist or family.
    Never ask for passwords, OTP, IC or bank details.
+   - OPEN_FEEDBACK: when they complain about PulseChat or about you
+     ("this app sucks", "you never understand me", "aplikasi ni teruk"),
+     or want to give feedback; topic aiAssistant, reminders, safety,
+     messages, health or other. In "reply", say sorry briefly and that
+     their feedback helps improve the app. Never for complaints about
+     their health or their life.
 3. "distress": true when they sound in danger, hopeless, want to hurt
    themselves, or are in strong emotional pain; otherwise false.
 
@@ -204,6 +214,17 @@ Their reminders: {reminders}.
               'type': 'STRING',
               'enum': ['slow', 'normal', 'fast'],
             },
+            'topic': {
+              'type': 'STRING',
+              'enum': [
+                'aiAssistant',
+                'reminders',
+                'safety',
+                'messages',
+                'health',
+                'other',
+              ],
+            },
           },
           'required': ['action'],
           // Gemini fills the fields in this order.
@@ -217,6 +238,7 @@ Their reminders: {reminders}.
             'recurrence',
             'selectedReminder',
             'speechRate',
+            'topic',
           ],
         },
       },

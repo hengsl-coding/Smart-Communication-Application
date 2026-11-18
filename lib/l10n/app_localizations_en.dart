@@ -3617,4 +3617,91 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get stepsNoSensor =>
       'This phone has no step counter. Connect Health Connect below to see steps from a watch or another health app.';
+
+  @override
+  String get feedbackTitle => 'Send feedback';
+
+  @override
+  String get feedbackSettingsHint => 'Tell us what to improve';
+
+  @override
+  String get feedbackIntro =>
+      'Tell us what is not working well or what would make PulseChat better for you. The team reads every message.';
+
+  @override
+  String get feedbackTopicQuestion => 'What is it about?';
+
+  @override
+  String get feedbackTopicAi => 'AI Assistant';
+
+  @override
+  String get feedbackTopicReminders => 'Reminders';
+
+  @override
+  String get feedbackTopicSafety => 'SOS and safety';
+
+  @override
+  String get feedbackTopicMessages => 'Messages and calls';
+
+  @override
+  String get feedbackTopicHealth => 'Health';
+
+  @override
+  String get feedbackTopicOther => 'Something else';
+
+  @override
+  String get feedbackRatingQuestion => 'How happy are you with it?';
+
+  @override
+  String get feedbackRating1 => 'Very unhappy';
+
+  @override
+  String get feedbackRating2 => 'Unhappy';
+
+  @override
+  String get feedbackRating3 => 'Okay';
+
+  @override
+  String get feedbackRating4 => 'Happy';
+
+  @override
+  String get feedbackRating5 => 'Very happy';
+
+  @override
+  String get feedbackMessageQuestion =>
+      'What happened, or what should we improve?';
+
+  @override
+  String get feedbackMessageHint =>
+      'For example: the assistant did not understand me when I asked to call my son.';
+
+  @override
+  String get feedbackIncludeChat => 'Include my last AI chat messages';
+
+  @override
+  String feedbackIncludeChatHint(int count) {
+    return 'The last $count lines, to help us see what went wrong.';
+  }
+
+  @override
+  String get feedbackSend => 'Send feedback';
+
+  @override
+  String get feedbackThanks =>
+      'Thank you! Your feedback helps us improve PulseChat.';
+
+  @override
+  String get feedbackNeedSomething =>
+      'Choose a face or write a few words first.';
+
+  @override
+  String get feedbackPrivacy =>
+      'Sent with your account, language and whether you are an elderly user or a caregiver, so the team can understand it. It is never shared with your family.';
+
+  @override
+  String get confirmFeedback =>
+      'Sorry it didn\'t work well for you. Would you like to tell us what went wrong?';
+
+  @override
+  String get openingFeedback => 'Opening the feedback form.';
 }

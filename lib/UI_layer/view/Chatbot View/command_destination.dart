@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Voice Command ViewModel/voice_command_viewmodel.dart';
 import '../Contact Management View/contact_list_view.dart';
+import '../Feedback View/feedback_view.dart';
+import '../../viewmodel/Feedback ViewModel/feedback_viewmodel.dart';
 import '../Safe Zone View/safe_zone_view.dart';
 import '../Scam Check View/scam_check_view.dart';
 import '../Settings View/settings_view.dart';
@@ -38,6 +40,12 @@ void openCommandDestination(
       push(const SettingsView());
     case CommandDestination.scamCheck:
       openScamCheckView(navigator);
+    case CommandDestination.feedback:
+      openFeedbackView(
+        navigator,
+        draft: context.read<VoiceCommandViewModel>().feedbackDraft,
+        source: FeedbackSource.aiChat,
+      );
     case CommandDestination.chatbot:
       // Already in the assistant.
       break;

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../Privacy View/privacy_views.dart';
 import '../Tutorial View/tutorial_view.dart';
+import '../Feedback View/feedback_view.dart';
 import '../Medical Card View/medical_card_view.dart';
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../Shared Widgets/phone_number_field.dart';
@@ -291,6 +292,13 @@ class _SettingsViewState extends State<SettingsView> {
                 title: Text(l10n.tourOpen),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => openTutorial(context),
+              ),
+              ListTile(
+                leading: const Icon(Icons.rate_review_rounded),
+                title: Text(l10n.feedbackTitle),
+                subtitle: Text(l10n.feedbackSettingsHint),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => openFeedbackView(Navigator.of(context)),
               ),
               ListTile(
                 leading: const Icon(Icons.privacy_tip_rounded),

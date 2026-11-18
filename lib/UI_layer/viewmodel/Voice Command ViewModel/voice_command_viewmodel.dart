@@ -14,10 +14,12 @@ import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart
 import '../../../Data_layer/repository/Intent Repository/command_log.dart';
 import '../../../Data_layer/repository/Intent Repository/intent_recognizer.dart';
 import '../../../Data_layer/repository/Intent Repository/intent_rules.dart';
+import '../../../Data_layer/repository/Feedback Repository/complaint_detector.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../Contact Management ViewModel/contact_list_viewmodel.dart';
 import '../Emergency ViewModel/emergency_viewmodel.dart';
+import '../Feedback ViewModel/feedback_viewmodel.dart';
 import '../Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import '../Smart Reminder ViewModel/reminder_form_viewmodel.dart';
 import '../Smart Reminder ViewModel/reminder_viewmodel.dart';
@@ -33,6 +35,7 @@ enum CommandDestination {
   chatbot,
   scamCheck,
   profile,
+  feedback,
 }
 
 /// A task recognised in the AI Assistant chat, waiting for the user to
@@ -155,6 +158,11 @@ class VoiceCommandViewModel extends ChangeNotifier {
   List<TrustedContact> get contactChoices => _contactChoices;
   List<Reminder> get reminderChoices => _reminderChoices;
 
+  FeedbackDraft? _feedbackDraft;
+
+  /// Prefill for [CommandDestination.feedback]: what the user said.
+  FeedbackDraft? get feedbackDraft => _feedbackDraft;
+
   /// Prefill for [CommandDestination.newReminder].
   ReminderDraft? get reminderDraft => _reminderDraft;
 
@@ -217,17 +225,22 @@ class VoiceCommandViewModel extends ChangeNotifier {
     'CHECK_SAFE_ZONE' || 'OPEN_SAFE_ZONE' => IntentCategory.safeZone,
     AssistantAction.checkScamMessage => IntentCategory.scamCheck,
     AssistantAction.openProfileSetting => IntentCategory.profileUpdate,
+    AssistantAction.openFeedback => IntentCategory.chatbot,
     _ => IntentCategory.voiceAssistance,
   };
 
   /// A task Gemini found in [utterance] (see `AiAssistantService`), as a
   /// command to confirm; logged like a recognised one. `null` for an
   /// action this app does not run.
+  ///
+  /// [recognisedBy] is `rules` for a command the assistant's own rules
+  /// found (the feedback form).
   Future<PendingCommand?> commandFromAi(
     String utterance,
     String actionName,
-    Map<String, String> parameters,
-  ) async {
+    Map<String, String> parameters, {
+    String recognisedBy = 'gemini',
+  }) async {
     final known =
         ActionCode.fromWireName(actionName) != null ||
         AssistantAction.all.contains(actionName);
@@ -241,7 +254,7 @@ class VoiceCommandViewModel extends ChangeNotifier {
       actionCode: actionName,
       confidence: 1,
       parameters: parameters,
-      matchedPhrases: const ['gemini'],
+      matchedPhrases: [recognisedBy],
       requiresConfirmation: actionName == ActionCode.triggerEmergency.wireName,
     );
     await _intents.record(
@@ -249,7 +262,7 @@ class VoiceCommandViewModel extends ChangeNotifier {
       intent,
       userId: _userId(),
       languageCode: _languageCode(),
-      recognisedBy: 'gemini',
+      recognisedBy: recognisedBy,
     );
     return PendingCommand(
       utterance: utterance.trim(),
@@ -391,8 +404,26 @@ class VoiceCommandViewModel extends ChangeNotifier {
         CommandDestination.profile,
         l10n.openingProfile,
       ),
+      AssistantAction.openFeedback => (
+        CommandDestination.feedback,
+        l10n.openingFeedback,
+      ),
       _ => (null, l10n.commandNotUnderstood),
     };
+    if (destination == CommandDestination.feedback) {
+      final said = _lastUtterance ?? '';
+      final topic = FeedbackTopic.values
+          .where((t) => t.name == request.parameter('topic'))
+          .firstOrNull;
+      _feedbackDraft = (
+        topic:
+            topic ??
+            (ComplaintDetector.isAboutAi(said)
+                ? FeedbackTopic.aiAssistant
+                : FeedbackTopic.other),
+        message: said,
+      );
+    }
     _destination = destination;
     final result = ActionResult(
       requestId: request.requestId,

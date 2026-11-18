@@ -48,6 +48,14 @@ class ChatbotViewModel extends ChangeNotifier {
   /// The person suggested in M3 (the primary trusted contact), if any.
   TrustedContact? get suggestedContact => _contacts.primaryContact;
 
+  /// Whether [text] sounds like distress or an emergency (the chatbot's
+  /// safeguards then answer it, never the feedback form).
+  bool soundsDistressed(String text) =>
+      switch (_repository.engine.emotionOf(text)) {
+        ChatbotEmotion.distressed || ChatbotEmotion.physicalEmergency => true,
+        _ => false,
+      };
+
   /// Sends [opening] (what the user told the voice assistant) when it
   /// expresses a feeling, so the chatbot answers it straight away.
   Future<void> open({String? opening}) async {
