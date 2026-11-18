@@ -97,7 +97,7 @@ void _paintMark(
   final offset = Offset((extent - size) / 2, (extent - size * 0.98) / 2);
   final bubblePath = _bubble(size, offset);
   final heartCentre = Offset(offset.dx + size / 2, offset.dy + size * 0.38);
-  final heartPath = _heartPath(heartCentre, size * 0.54);
+  final heartPath = _heartPath(heartCentre, size * 0.62);
   final pulse = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = size * 0.05
@@ -113,7 +113,7 @@ void _paintMark(
     canvas.save();
     canvas.clipPath(heartPath);
     canvas.drawPath(
-      _pulsePath(heartCentre, size * 0.54),
+      _pulsePath(heartCentre, size * 0.62),
       pulse..color = bubble,
     );
     canvas.restore();
@@ -121,7 +121,7 @@ void _paintMark(
     canvas.drawPath(bubblePath, Paint()..color = bubble);
     canvas.drawPath(heartPath, Paint()..color = heart);
     canvas.drawPath(
-      _pulsePath(heartCentre, size * 0.54),
+      _pulsePath(heartCentre, size * 0.62),
       pulse
         ..color = _pulse
         ..strokeWidth = size * 0.036,
