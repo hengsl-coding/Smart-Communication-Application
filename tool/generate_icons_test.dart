@@ -7,6 +7,7 @@
 // communication and care), so every size is sharp and the design can be
 // changed in one place.
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -23,6 +24,10 @@ const _densities = {
 
 const _gradient = [Color(0xFF283593), Color(0xFF1565C0)];
 const _heart = Color(0xFFE53935);
+
+/// White edge left between the heart and the bubble, as a share of the
+/// bubble's width.
+const _heartMargin = 0.045;
 
 /// The heartbeat line on the coloured icons: a heart-monitor green.
 const _pulse = Color(0xFF00E676);
@@ -96,8 +101,18 @@ void _paintMark(
   final size = extent * fraction;
   final offset = Offset((extent - size) / 2, (extent - size * 0.98) / 2);
   final bubblePath = _bubble(size, offset);
-  final heartCentre = Offset(offset.dx + size / 2, offset.dy + size * 0.38);
-  final heartPath = _heartPath(heartCentre, size * 0.62);
+  // The heart fills the bubble's body (above the tail), leaving only a
+  // thin white edge: measured from its real outline, not guessed.
+  final unit = _heartPath(Offset.zero, 1).getBounds();
+  final margin = size * _heartMargin;
+  final bodyHeight = size * 0.74;
+  final heartSize = math.min(
+    (size - 2 * margin) / unit.width,
+    (bodyHeight - 2 * margin) / unit.height,
+  );
+  final bodyCentre = Offset(offset.dx + size / 2, offset.dy + bodyHeight / 2);
+  final heartCentre = bodyCentre - unit.center * heartSize;
+  final heartPath = _heartPath(heartCentre, heartSize);
   final pulse = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = size * 0.05
@@ -112,16 +127,13 @@ void _paintMark(
     // The pulse inside the cut-out heart, in the bubble's colour.
     canvas.save();
     canvas.clipPath(heartPath);
-    canvas.drawPath(
-      _pulsePath(heartCentre, size * 0.62),
-      pulse..color = bubble,
-    );
+    canvas.drawPath(_pulsePath(heartCentre, heartSize), pulse..color = bubble);
     canvas.restore();
   } else {
     canvas.drawPath(bubblePath, Paint()..color = bubble);
     canvas.drawPath(heartPath, Paint()..color = heart);
     canvas.drawPath(
-      _pulsePath(heartCentre, size * 0.62),
+      _pulsePath(heartCentre, heartSize),
       pulse
         ..color = _pulse
         ..strokeWidth = size * 0.036,
