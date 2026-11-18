@@ -19,6 +19,10 @@ class VoiceAssistanceViewModel extends ChangeNotifier {
   VoiceAssistanceViewModel(this._voiceService, this._profileRepository) {
     _subscription = _voiceService.changes.listen((_) {
       if (!_voiceService.isUnavailable) _unavailableNoticeDismissed = false;
+      if (_voiceService.isSpeaking) {
+        _panelOpen = true;
+        _panelText = _voiceService.current?.text;
+      }
       notifyListeners();
     });
   }
@@ -31,6 +35,33 @@ class VoiceAssistanceViewModel extends ChangeNotifier {
 
   bool get isSpeaking => _voiceService.isSpeaking;
   String? get currentText => _voiceService.current?.text;
+
+  bool _panelOpen = false;
+  String? _panelText;
+
+  /// The "Speaking..." panel. It stays after speech ends, showing what was
+  /// said with Replay, until the user closes it or another screen opens:
+  /// removing it at once made the screen above grow, so buttons jumped
+  /// under the user's finger as speech ended.
+  bool get showPanel => isSpeaking || _panelOpen;
+
+  /// What the panel shows: what is being said, or what was said last.
+  String? get panelText => currentText ?? _panelText;
+
+  /// Close on the panel: stops speaking and hides it.
+  Future<void> closePanel() async {
+    _panelOpen = false;
+    notifyListeners();
+    await _voiceService.stop();
+  }
+
+  /// Another screen opened or closed: the panel goes unless it is speaking.
+  void screenChanged() {
+    if (!_panelOpen || isSpeaking) return;
+    _panelOpen = false;
+    notifyListeners();
+  }
+
   bool get canReplay => _voiceService.canReplay;
   bool get isUnavailable => _voiceService.isUnavailable;
 

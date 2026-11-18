@@ -3711,4 +3711,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get openingFeedback => 'Membuka borang maklum balas.';
+
+  @override
+  String get spokenLast => 'Baru disebut';
 }

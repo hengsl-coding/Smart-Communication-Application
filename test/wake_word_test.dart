@@ -205,7 +205,7 @@ void main() {
 
     mic.say('Call my daughter');
     await tester.pumpAndSettle();
-    expect(find.text('Call Mei Ling?'), findsOneWidget);
+    expect(onPage(find.text('Call Mei Ling?')), findsOneWidget);
     await app.authViewModel.logout();
     await tester.pumpAndSettle();
   });

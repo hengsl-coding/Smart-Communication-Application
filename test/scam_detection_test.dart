@@ -510,7 +510,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Is this a scam');
       await tester.testTextInput.receiveAction(TextInputAction.send);
       await tester.pumpAndSettle();
-      expect(find.text('Open the scam check?'), findsOneWidget);
+      expect(onPage(find.text('Open the scam check?')), findsOneWidget);
       await tester.tap(find.text('Yes'));
       await tester.pumpAndSettle();
       expect(find.byType(ScamCheckView), findsOneWidget);

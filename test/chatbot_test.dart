@@ -288,7 +288,7 @@ void main() {
       await tester.tap(find.text('I feel lonely'));
       await tester.pumpAndSettle();
       expect(
-        find.textContaining("I'm sorry you feel this way, Ah Kow."),
+        onPage(find.textContaining("I'm sorry you feel this way, Ah Kow.")),
         findsOneWidget,
       );
       expect(find.text('Call Mei Ling'), findsOneWidget);
@@ -310,7 +310,7 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.send);
       await tester.pumpAndSettle();
       expect(
-        find.textContaining("I'm sorry you feel this way, Ah Kow."),
+        onPage(find.textContaining("I'm sorry you feel this way, Ah Kow.")),
         findsOneWidget,
       );
       expect(find.text('Yes'), findsNothing, reason: 'not a task');
@@ -318,7 +318,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Call my daughter');
       await tester.testTextInput.receiveAction(TextInputAction.send);
       await tester.pumpAndSettle();
-      expect(find.text('Call Mei Ling?'), findsOneWidget);
+      expect(onPage(find.text('Call Mei Ling?')), findsOneWidget);
       expect(find.text('Yes'), findsOneWidget);
       await app.authViewModel.logout();
       await tester.pumpAndSettle();

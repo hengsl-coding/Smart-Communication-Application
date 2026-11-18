@@ -1,3 +1,6 @@
+import 'package:flutter/widgets.dart' show Navigator;
+import 'package:flutter_test/flutter_test.dart';
+
 import 'dart:typed_data';
 import 'dart:async';
 
@@ -718,3 +721,8 @@ class FakeBatteryExternal implements BatteryExternal {
   @override
   Future<bool> isCharging() async => charging;
 }
+
+/// [finder] on the app's pages only, not in the "Speaking..." panel (which
+/// sits below the Navigator and repeats what was said).
+Finder onPage(Finder finder) =>
+    find.descendant(of: find.byType(Navigator).first, matching: finder);

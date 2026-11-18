@@ -20,7 +20,7 @@ class SpeakingBanner extends StatelessWidget {
     if (voice.showUnavailableNotice) {
       return _UnavailableCard(onClose: voice.dismissUnavailableNotice);
     }
-    if (!voice.isSpeaking) return const SizedBox.shrink();
+    if (!voice.showPanel) return const SizedBox.shrink();
     // During the fall countdown the panel would push "I am OK" up while
     // speaking and let it jump back down when speech ends, under the
     // user's finger. The countdown screen shows the same words.
@@ -53,7 +53,7 @@ class SpeakingBanner extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  l10n.speakingNow,
+                  voice.isSpeaking ? l10n.speakingNow : l10n.spokenLast,
                   style: const TextStyle(
                     color: AppTheme.headerMuted,
                     fontSize: 16,
@@ -74,11 +74,11 @@ class SpeakingBanner extends StatelessWidget {
                   Icons.close_rounded,
                   semanticLabel: l10n.closeButton,
                 ),
-                onPressed: voice.stop,
+                onPressed: voice.closePanel,
               ),
             ],
           ),
-          if (voice.currentText case final text? when text.isNotEmpty) ...[
+          if (voice.panelText case final text? when text.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
               text,
@@ -114,7 +114,8 @@ class SpeakingBanner extends StatelessWidget {
                     backgroundColor: AppTheme.tealDark,
                     minimumSize: const Size.fromHeight(52),
                   ),
-                  onPressed: voice.stop,
+                  // Kept (disabled) after speech ends, so nothing moves.
+                  onPressed: voice.isSpeaking ? voice.stop : null,
                   icon: const Icon(Icons.stop_rounded),
                   label: Text(l10n.stopButton),
                 ),

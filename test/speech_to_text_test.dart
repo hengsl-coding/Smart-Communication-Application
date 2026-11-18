@@ -139,12 +139,12 @@ void main() {
 
     mic.say('Call my daughter');
     await tester.pumpAndSettle();
-    expect(find.text('Call Mei Ling?'), findsOneWidget);
+    expect(onPage(find.text('Call Mei Ling?')), findsOneWidget);
     expect(dialler.dialled, isEmpty);
     await tester.tap(find.text('Yes'));
     await tester.pumpAndSettle();
     expect(dialler.dialled, ['+60123456789']);
-    expect(find.text('Calling Mei Ling.'), findsOneWidget);
+    expect(onPage(find.text('Calling Mei Ling.')), findsOneWidget);
     await app.authViewModel.logout();
     await tester.pumpAndSettle();
   });

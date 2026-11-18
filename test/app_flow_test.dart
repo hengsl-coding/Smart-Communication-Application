@@ -342,7 +342,7 @@ void main() {
 
     // A task waits for Yes; Cancel does nothing.
     await say('Call my daughter');
-    expect(find.text('Call Mei Ling?'), findsOneWidget);
+    expect(onPage(find.text('Call Mei Ling?')), findsOneWidget);
     expect(dialler.dialled, isEmpty);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
@@ -352,7 +352,7 @@ void main() {
     await say('Call my daughter');
     await tester.tap(find.text('Yes'));
     await tester.pumpAndSettle();
-    expect(find.text('Calling Mei Ling.'), findsOneWidget);
+    expect(onPage(find.text('Calling Mei Ling.')), findsOneWidget);
     expect(dialler.dialled, ['+60123456789']);
 
     // CREATE_REMINDER opens the reminder form prefilled, unsaved.
@@ -365,7 +365,7 @@ void main() {
 
     // TRIGGER_EMERGENCY: the chat's Yes is the confirmation.
     await say('Help me');
-    expect(find.textContaining('Start an emergency SOS?'), findsOneWidget);
+    expect(onPage(find.textContaining('Start an emergency SOS?')), findsOneWidget);
     expect(dependencies.emergencyViewModel.event, isNull);
     await tester.tap(find.text('Yes'));
     await tester.pumpAndSettle();

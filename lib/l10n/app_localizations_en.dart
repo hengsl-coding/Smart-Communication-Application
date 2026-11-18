@@ -3704,4 +3704,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openingFeedback => 'Opening the feedback form.';
+
+  @override
+  String get spokenLast => 'Said just now';
 }

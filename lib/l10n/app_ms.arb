@@ -1050,5 +1050,6 @@
   "feedbackNeedSomething": "Pilih satu muka atau tulis beberapa perkataan dahulu.",
   "feedbackPrivacy": "Dihantar bersama akaun anda, bahasa dan sama ada anda warga emas atau penjaga, supaya pasukan dapat memahaminya. Ia tidak sekali-kali dikongsi dengan keluarga anda.",
   "confirmFeedback": "Maaf ia tidak berfungsi dengan baik untuk anda. Mahu beritahu kami apa yang salah?",
-  "openingFeedback": "Membuka borang maklum balas."
+  "openingFeedback": "Membuka borang maklum balas.",
+  "spokenLast": "Baru disebut"
 }

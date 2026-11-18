@@ -146,6 +146,31 @@ void main() {
       },
     );
 
+    test('the panel stays after speech ends (nothing moves), with what was '
+        'said; Close or another screen removes it', () async {
+      expect(viewModel.showPanel, isFalse);
+      viewModel.speak('Call Mei Ling?');
+      await settle();
+      expect(viewModel.showPanel, isTrue);
+      // A new screen while speaking: it stays.
+      viewModel.screenChanged();
+      expect(viewModel.showPanel, isTrue);
+      tts.finishCurrent();
+      await settle();
+      expect(viewModel.isSpeaking, isFalse);
+      expect(viewModel.showPanel, isTrue);
+      expect(viewModel.panelText, 'Call Mei Ling?');
+      viewModel.screenChanged();
+      expect(viewModel.showPanel, isFalse);
+
+      viewModel.speak('Calling Mei Ling.');
+      await settle();
+      await viewModel.closePanel();
+      await settle();
+      expect(viewModel.showPanel, isFalse);
+      expect(viewModel.isSpeaking, isFalse);
+    });
+
     test('speech rate is applied and saved to the profile', () async {
       await viewModel.setSpeechRate(SpeechRate.slow);
       expect(tts.speechRate, SpeechRate.slow.engineRate);

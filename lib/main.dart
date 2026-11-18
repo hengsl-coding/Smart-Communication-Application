@@ -135,6 +135,9 @@ class SmartCommunicationApp extends StatelessWidget {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           navigatorKey: _navigatorKey,
+          navigatorObservers: [
+            _ScreenChangeObserver(dependencies.voiceAssistanceViewModel),
+          ],
           home: const AppGate(),
           builder: (context, child) => _AppFrame(child: child!),
         ),
@@ -367,4 +370,29 @@ class _WakeWordOpenerState extends State<_WakeWordOpener> {
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// Closes the idle "Speaking..." panel when another page opens or closes
+/// (dialogs do not count), after the frame so no listener runs mid-build.
+class _ScreenChangeObserver extends NavigatorObserver {
+  _ScreenChangeObserver(this._voice);
+
+  final VoiceAssistanceViewModel _voice;
+
+  void _changed(Route<dynamic>? route) {
+    if (route is! PageRoute) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _voice.screenChanged());
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _changed(route);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _changed(route);
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _changed(newRoute);
 }

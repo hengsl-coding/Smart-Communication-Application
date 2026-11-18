@@ -6403,6 +6403,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opening the feedback form.'**
   String get openingFeedback;
+
+  /// No description provided for @spokenLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Said just now'**
+  String get spokenLast;
 }
 
 class _AppLocalizationsDelegate

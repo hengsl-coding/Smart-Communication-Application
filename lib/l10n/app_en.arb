@@ -2177,5 +2177,6 @@
   "feedbackNeedSomething": "Choose a face or write a few words first.",
   "feedbackPrivacy": "Sent with your account, language and whether you are an elderly user or a caregiver, so the team can understand it. It is never shared with your family.",
   "confirmFeedback": "Sorry it didn't work well for you. Would you like to tell us what went wrong?",
-  "openingFeedback": "Opening the feedback form."
+  "openingFeedback": "Opening the feedback form.",
+  "spokenLast": "Said just now"
 }
