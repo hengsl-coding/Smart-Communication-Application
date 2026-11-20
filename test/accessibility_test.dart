@@ -11,6 +11,7 @@ import 'package:smart_communication_app/UI_layer/view/Emergency View/emergency_v
 import 'package:smart_communication_app/UI_layer/view/Emergency View/fall_detection_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Safe Zone View/safe_zone_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Settings View/settings_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Settings View/profile_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Smart Reminder View/reminder_form_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Smart Reminder View/reminder_list_view.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
@@ -108,6 +109,7 @@ void main() {
         ('safe zone', SafeZoneView(elderlyUserId: uid)),
         ('fall detection', const FallDetectionView()),
         ('AI assistant', const ChatbotView()),
+        ('profile', const ProfileView()),
         ('settings', const SettingsView()),
         ('messages', const MessagesView()),
       ]) {

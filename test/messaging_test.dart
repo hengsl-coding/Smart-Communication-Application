@@ -404,10 +404,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Replying to'), findsNothing);
 
-      // The round button records voice messages; the small microphone
-      // in the bar turns speech into text for review, and Send sends it.
-      expect(find.byTooltip('Record a voice message'), findsOneWidget);
-      await tester.tap(find.byTooltip('Speak to type'));
+      // One microphone: it offers speaking to type (the words go into
+      // the field for review) or a voice message; Send sends the text.
+      expect(find.byTooltip('Speak to type'), findsNothing);
+      await tester.tap(find.byTooltip('Voice'));
+      await tester.pumpAndSettle();
+      expect(find.text('Record a voice message'), findsOneWidget);
+      await tester.tap(find.text('Speak to type'));
       await tester.pumpAndSettle();
       elderly.mic.say('I am fine thank you');
       await tester.pumpAndSettle();
@@ -1005,7 +1008,13 @@ void main() {
       expect(elderly.dialler.dialled, hasLength(2));
       expect(elder.phase, CallPhase.idle);
 
-      // Someone without a linked account: the phone.
+      // Someone without a linked account: the phone. Only PulseChat users
+      // can be added, so Ah Seng has an (elderly) account.
+      await firestore.doc('phone_directory/+60129998888').set({
+        'userId': 'ah-seng',
+        'name': 'Ah Seng',
+        'role': 'elderly',
+      });
       final form =
           elderly.app.createContactFormViewModel(elderlyUserId: elderly.uid)
             ..name = 'Ah Seng'

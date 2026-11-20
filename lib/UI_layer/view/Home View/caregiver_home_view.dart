@@ -15,7 +15,7 @@ import '../Caregiver Link View/link_caregiver_view.dart';
 import '../Messaging View/conversation_view.dart';
 import 'caregiver_alert_view.dart';
 import '../Messaging View/messages_view.dart';
-import '../Settings View/settings_view.dart';
+import '../Settings View/profile_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../Smart Reminder View/reminder_text.dart';
@@ -143,11 +143,11 @@ class CaregiverHomeView extends StatelessWidget {
                     minimumSize: const Size(56, 56),
                     backgroundColor: AppTheme.navyLight,
                   ),
-                  tooltip: l10n.settingsTitle,
-                  icon: const Icon(Icons.settings_rounded),
+                  tooltip: l10n.navProfile,
+                  icon: const Icon(Icons.account_circle_rounded),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => const SettingsView(),
+                      builder: (_) => const ProfileView(),
                     ),
                   ),
                 ),

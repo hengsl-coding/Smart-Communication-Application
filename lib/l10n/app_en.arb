@@ -2332,5 +2332,184 @@
   "feedbackDeclined": "No problem. You can send feedback any time from Profile.",
   "assistantModeAi": "Gemini AI · ask me anything",
   "assistantModeBasic": "Basic mode · prepared replies",
-  "checkInHide": "Hide until tomorrow"
+  "checkInHide": "Hide until tomorrow",
+  "contactsSearch": "Search contacts",
+  "contactsSearchClose": "Close search",
+  "contactsSearchHint": "Search name or number",
+  "contactsInviteFriends": "Invite friends",
+  "contactsInviteFriendsHint": "Ask family and friends to join PulseChat",
+  "contactsInviteMessage": "Hi! I use PulseChat to keep in touch with family and stay safe. Please install PulseChat and register with your phone number, so we can chat and make video calls.",
+  "contactsAddHint": "Add family and friends who use PulseChat",
+  "contactsEmptyHint": "Add the people you call most, and someone to call in an emergency.",
+  "contactsNoResults": "No contacts found",
+  "contactsNoResultsHint": "Try another name or number, or choose “All”.",
+  "contactsTrustedSection": "Trusted contacts",
+  "contactsOtherSection": "Other contacts",
+  "contactsFilterAll": "All",
+  "contactsFilterCaregivers": "Caregivers",
+  "contactsFilterElderly": "Elderly",
+  "contactsSortAZ": "A–Z",
+  "contactMessageTooltip": "Message {name}",
+  "@contactMessageTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactPhoneTooltip": "Call {name} by phone",
+  "@contactPhoneTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactOnApp": "On PulseChat · {role}",
+  "@contactOnApp": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "contactActionMessage": "Message",
+  "contactActionPhone": "Phone",
+  "contactActionInvite": "Invite",
+  "contactEmailLabel": "Email",
+  "contactLinkedNote": "{name} linked their PulseChat account to yours: you can message, voice call and video call them here. “Phone” uses your phone line and works without internet.",
+  "@contactLinkedNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactNotOnAppNote": "{name} is not on PulseChat yet, so calls use your phone line. Invite them to chat and video call.",
+  "@contactNotOnAppNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactElderlyOnAppNote": "{name} also uses PulseChat. Calls use your phone line; chats and video calls in PulseChat are with family and caregivers who link to you.",
+  "@contactElderlyOnAppNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactCaregiverOnAppNote": "{name} has a PulseChat caregiver account. To message and video call here and get your alerts, ask them to send you a link request from their app.",
+  "@contactCaregiverOnAppNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingOn": "On",
+  "sharingOff": "Off",
+  "sharingWellbeingTitle": "Well-being summary",
+  "sharingTitle": "What {name} can see",
+  "@sharingTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingPageTitle": "Sharing and alerts",
+  "sharingLinkEnded": "This caregiver is no longer linked.",
+  "sharingSaved": "Saved",
+  "sharingIntro": "Choose which alerts {name} gets and what they can see. You can change this any time.",
+  "@sharingIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingTheyGet": "They get:",
+  "sharingEmergencyWhen": "When: you press SOS, or a fall is detected and you do not cancel it.",
+  "sharingEmergencyItemAlert": "An urgent alert on their phone, even when their app is closed",
+  "sharingEmergencyItemLocation": "Where you are at that moment, on a map",
+  "sharingEmergencyItemCall": "Your phone number, to call you back straight away",
+  "sharingEmergencyOffNote": "{name} will not be told if you need help. Keep this on for at least one family member.",
+  "@sharingEmergencyOffNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingSafeZoneWhen": "When: you leave a Safe Zone you set up, for example home.",
+  "sharingSafeZoneItemZone": "Which Safe Zone you left, and when",
+  "sharingSafeZoneItemLocation": "Where you are, on a map",
+  "sharingWellbeingWhen": "When: updated through the day while you use PulseChat. They can also download a weekly report.",
+  "sharingItemMood": "Your mood from the Well-being Chat (never what you type)",
+  "sharingItemReminders": "Reminders and medicines done, snoozed or missed",
+  "sharingItemCheckIn": "Your daily check-in, and when you last used the app",
+  "sharingItemActivity": "Steps, sleep and food (calories) each day",
+  "sharingItemScreen": "Screen time and time away from the phone",
+  "sharingItemHealth": "Health readings: blood pressure, blood sugar, heart rate and weight",
+  "sharingItemReport": "Charts of all of this, and a weekly PDF report",
+  "sharingNeverTitle": "Never shared",
+  "sharingNeverBody": "Your messages with other people, what you type to the AI Assistant, your contacts and your photos.",
+  "sharingStopAll": "Stop sharing with {name}",
+  "@sharingStopAll": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneCheckChecking": "Checking PulseChat…",
+  "phoneCheckOnApp": "On PulseChat: {name} ({role})",
+  "@phoneCheckOnApp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneCheckNotOnApp": "This number is not on PulseChat. You can still save it and call by phone, or invite them later.",
+  "phoneCheckUnknown": "Could not check PulseChat right now. You can still save the number.",
+  "phoneCheckUseName": "Use the name “{name}”",
+  "@phoneCheckUseName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorUnlikelyPhone": "This number does not look real. Please check it.",
+  "phoneCheckNotOnAppBlocked": "This number is not on PulseChat, so it cannot be added. Invite them to join first.",
+  "contactNotOnAppTitle": "Not on PulseChat yet",
+  "contactMustBeOnApp": "Only people who use PulseChat can be added. Ask them to install PulseChat and register with this phone number, then add them again.",
+  "contactCheckNeeded": "Could not check whether this number uses PulseChat. Connect to the internet and try again.",
+  "profileSetPhoto": "Set photo",
+  "profileEditInfo": "Edit info",
+  "profileMobile": "Mobile",
+  "profileNoPhone": "Add your phone number",
+  "profileCalledBy": "What the assistant calls you",
+  "healthAddTitle": "Add to Health",
+  "healthHoursShort": "h",
+  "formFixHighlighted": "Please fill in or correct the highlighted part first.",
+  "phoneCountrySearch": "Search country or code",
+  "micButton": "Voice",
+  "micDictateHint": "Say your message: the words appear for you to check, then send.",
+  "micVoiceHint": "Record your voice and send it as it is.",
+  "chatKeyboardMode": "Keyboard",
+  "chatVoiceMode": "Hold to talk mode",
+  "chatHoldToTalk": "Hold to talk",
+  "chatHoldToTalkHint": "Hold to record a voice message, let go to send. Or tap once to record, then press Send.",
+  "chatReleaseToSend": "Release to send",
+  "chatReleaseToCancel": "Release to cancel",
+  "chatSlideUpToCancel": "Slide up to cancel",
+  "chatMore": "More"
 }

@@ -4030,4 +4030,310 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkInHide => 'Hide until tomorrow';
+
+  @override
+  String get contactsSearch => 'Search contacts';
+
+  @override
+  String get contactsSearchClose => 'Close search';
+
+  @override
+  String get contactsSearchHint => 'Search name or number';
+
+  @override
+  String get contactsInviteFriends => 'Invite friends';
+
+  @override
+  String get contactsInviteFriendsHint =>
+      'Ask family and friends to join PulseChat';
+
+  @override
+  String get contactsInviteMessage =>
+      'Hi! I use PulseChat to keep in touch with family and stay safe. Please install PulseChat and register with your phone number, so we can chat and make video calls.';
+
+  @override
+  String get contactsAddHint => 'Add family and friends who use PulseChat';
+
+  @override
+  String get contactsEmptyHint =>
+      'Add the people you call most, and someone to call in an emergency.';
+
+  @override
+  String get contactsNoResults => 'No contacts found';
+
+  @override
+  String get contactsNoResultsHint =>
+      'Try another name or number, or choose “All”.';
+
+  @override
+  String get contactsTrustedSection => 'Trusted contacts';
+
+  @override
+  String get contactsOtherSection => 'Other contacts';
+
+  @override
+  String get contactsFilterAll => 'All';
+
+  @override
+  String get contactsFilterCaregivers => 'Caregivers';
+
+  @override
+  String get contactsFilterElderly => 'Elderly';
+
+  @override
+  String get contactsSortAZ => 'A–Z';
+
+  @override
+  String contactMessageTooltip(String name) {
+    return 'Message $name';
+  }
+
+  @override
+  String contactPhoneTooltip(String name) {
+    return 'Call $name by phone';
+  }
+
+  @override
+  String contactOnApp(String role) {
+    return 'On PulseChat · $role';
+  }
+
+  @override
+  String get contactActionMessage => 'Message';
+
+  @override
+  String get contactActionPhone => 'Phone';
+
+  @override
+  String get contactActionInvite => 'Invite';
+
+  @override
+  String get contactEmailLabel => 'Email';
+
+  @override
+  String contactLinkedNote(String name) {
+    return '$name linked their PulseChat account to yours: you can message, voice call and video call them here. “Phone” uses your phone line and works without internet.';
+  }
+
+  @override
+  String contactNotOnAppNote(String name) {
+    return '$name is not on PulseChat yet, so calls use your phone line. Invite them to chat and video call.';
+  }
+
+  @override
+  String contactElderlyOnAppNote(String name) {
+    return '$name also uses PulseChat. Calls use your phone line; chats and video calls in PulseChat are with family and caregivers who link to you.';
+  }
+
+  @override
+  String contactCaregiverOnAppNote(String name) {
+    return '$name has a PulseChat caregiver account. To message and video call here and get your alerts, ask them to send you a link request from their app.';
+  }
+
+  @override
+  String get sharingOn => 'On';
+
+  @override
+  String get sharingOff => 'Off';
+
+  @override
+  String get sharingWellbeingTitle => 'Well-being summary';
+
+  @override
+  String sharingTitle(String name) {
+    return 'What $name can see';
+  }
+
+  @override
+  String get sharingPageTitle => 'Sharing and alerts';
+
+  @override
+  String get sharingLinkEnded => 'This caregiver is no longer linked.';
+
+  @override
+  String get sharingSaved => 'Saved';
+
+  @override
+  String sharingIntro(String name) {
+    return 'Choose which alerts $name gets and what they can see. You can change this any time.';
+  }
+
+  @override
+  String get sharingTheyGet => 'They get:';
+
+  @override
+  String get sharingEmergencyWhen =>
+      'When: you press SOS, or a fall is detected and you do not cancel it.';
+
+  @override
+  String get sharingEmergencyItemAlert =>
+      'An urgent alert on their phone, even when their app is closed';
+
+  @override
+  String get sharingEmergencyItemLocation =>
+      'Where you are at that moment, on a map';
+
+  @override
+  String get sharingEmergencyItemCall =>
+      'Your phone number, to call you back straight away';
+
+  @override
+  String sharingEmergencyOffNote(String name) {
+    return '$name will not be told if you need help. Keep this on for at least one family member.';
+  }
+
+  @override
+  String get sharingSafeZoneWhen =>
+      'When: you leave a Safe Zone you set up, for example home.';
+
+  @override
+  String get sharingSafeZoneItemZone => 'Which Safe Zone you left, and when';
+
+  @override
+  String get sharingSafeZoneItemLocation => 'Where you are, on a map';
+
+  @override
+  String get sharingWellbeingWhen =>
+      'When: updated through the day while you use PulseChat. They can also download a weekly report.';
+
+  @override
+  String get sharingItemMood =>
+      'Your mood from the Well-being Chat (never what you type)';
+
+  @override
+  String get sharingItemReminders =>
+      'Reminders and medicines done, snoozed or missed';
+
+  @override
+  String get sharingItemCheckIn =>
+      'Your daily check-in, and when you last used the app';
+
+  @override
+  String get sharingItemActivity => 'Steps, sleep and food (calories) each day';
+
+  @override
+  String get sharingItemScreen => 'Screen time and time away from the phone';
+
+  @override
+  String get sharingItemHealth =>
+      'Health readings: blood pressure, blood sugar, heart rate and weight';
+
+  @override
+  String get sharingItemReport =>
+      'Charts of all of this, and a weekly PDF report';
+
+  @override
+  String get sharingNeverTitle => 'Never shared';
+
+  @override
+  String get sharingNeverBody =>
+      'Your messages with other people, what you type to the AI Assistant, your contacts and your photos.';
+
+  @override
+  String sharingStopAll(String name) {
+    return 'Stop sharing with $name';
+  }
+
+  @override
+  String get phoneCheckChecking => 'Checking PulseChat…';
+
+  @override
+  String phoneCheckOnApp(String name, String role) {
+    return 'On PulseChat: $name ($role)';
+  }
+
+  @override
+  String get phoneCheckNotOnApp =>
+      'This number is not on PulseChat. You can still save it and call by phone, or invite them later.';
+
+  @override
+  String get phoneCheckUnknown =>
+      'Could not check PulseChat right now. You can still save the number.';
+
+  @override
+  String phoneCheckUseName(String name) {
+    return 'Use the name “$name”';
+  }
+
+  @override
+  String get errorUnlikelyPhone =>
+      'This number does not look real. Please check it.';
+
+  @override
+  String get phoneCheckNotOnAppBlocked =>
+      'This number is not on PulseChat, so it cannot be added. Invite them to join first.';
+
+  @override
+  String get contactNotOnAppTitle => 'Not on PulseChat yet';
+
+  @override
+  String get contactMustBeOnApp =>
+      'Only people who use PulseChat can be added. Ask them to install PulseChat and register with this phone number, then add them again.';
+
+  @override
+  String get contactCheckNeeded =>
+      'Could not check whether this number uses PulseChat. Connect to the internet and try again.';
+
+  @override
+  String get profileSetPhoto => 'Set photo';
+
+  @override
+  String get profileEditInfo => 'Edit info';
+
+  @override
+  String get profileMobile => 'Mobile';
+
+  @override
+  String get profileNoPhone => 'Add your phone number';
+
+  @override
+  String get profileCalledBy => 'What the assistant calls you';
+
+  @override
+  String get healthAddTitle => 'Add to Health';
+
+  @override
+  String get healthHoursShort => 'h';
+
+  @override
+  String get formFixHighlighted =>
+      'Please fill in or correct the highlighted part first.';
+
+  @override
+  String get phoneCountrySearch => 'Search country or code';
+
+  @override
+  String get micButton => 'Voice';
+
+  @override
+  String get micDictateHint =>
+      'Say your message: the words appear for you to check, then send.';
+
+  @override
+  String get micVoiceHint => 'Record your voice and send it as it is.';
+
+  @override
+  String get chatKeyboardMode => 'Keyboard';
+
+  @override
+  String get chatVoiceMode => 'Hold to talk mode';
+
+  @override
+  String get chatHoldToTalk => 'Hold to talk';
+
+  @override
+  String get chatHoldToTalkHint =>
+      'Hold to record a voice message, let go to send. Or tap once to record, then press Send.';
+
+  @override
+  String get chatReleaseToSend => 'Release to send';
+
+  @override
+  String get chatReleaseToCancel => 'Release to cancel';
+
+  @override
+  String get chatSlideUpToCancel => 'Slide up to cancel';
+
+  @override
+  String get chatMore => 'More';
 }

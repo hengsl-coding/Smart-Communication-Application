@@ -21,6 +21,7 @@ extension FieldErrorText on FieldError {
     FieldError.weakPassword => l10n.errorWeakPassword,
     FieldError.invalidAge => l10n.errorInvalidAge,
     FieldError.invalidPhone => l10n.errorInvalidPhone,
+    FieldError.unlikelyPhone => l10n.errorUnlikelyPhone,
     FieldError.pastDateTime => l10n.errorPastDateTime,
     FieldError.locationRequired => l10n.errorLocationRequired,
   };

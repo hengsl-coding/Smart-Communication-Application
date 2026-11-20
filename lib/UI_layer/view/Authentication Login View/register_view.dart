@@ -11,6 +11,7 @@ import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Tutorial ViewModel/tutorial_viewmodel.dart';
 import '../Shared Widgets/password_field.dart';
 import '../Shared Widgets/brand_header.dart';
+import '../Shared Widgets/form_reveal.dart';
 
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
@@ -41,10 +42,17 @@ class _RegisterViewState extends State<RegisterView> {
   /// Agreed to the privacy notice (required).
   bool _agreed = false;
   bool _showAgreeError = false;
+  final _agreeKey = GlobalKey();
 
   Future<void> _submit(AuthenticationViewModel viewModel) async {
-    final valid = _formKey.currentState!.validate();
     setState(() => _showAgreeError = !_agreed);
+    // Anything missing: the page goes to it and asks for it first.
+    final agree = _agreeKey.currentContext;
+    final valid = validateAndReveal(
+      context,
+      _formKey,
+      extra: [if (!_agreed && agree != null) agree],
+    );
     if (!valid || !_agreed) return;
     final tutorial = context.read<TutorialViewModel>();
     final ok = await viewModel.register(
@@ -153,7 +161,8 @@ class _RegisterViewState extends State<RegisterView> {
                   PhoneNumberField(
                     controller: _phone,
                     label: l10n.phoneLabel,
-                    validator: (v) => FormValidators.phone(v)?.message(l10n),
+                    validator: (v) =>
+                        FormValidators.contactPhone(v)?.message(l10n),
                   ),
                   const SizedBox(height: 16),
                   PasswordField(
@@ -165,6 +174,7 @@ class _RegisterViewState extends State<RegisterView> {
                   const SizedBox(height: 12),
                   // Its own Material, so the tap ripple shows on the panel.
                   Material(
+                    key: _agreeKey,
                     type: MaterialType.transparency,
                     child: CheckboxListTile(
                       contentPadding: EdgeInsets.zero,

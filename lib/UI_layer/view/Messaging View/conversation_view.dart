@@ -207,6 +207,46 @@ class _ConversationViewState extends State<ConversationView> {
     }
   }
 
+  /// The microphone was tapped: speak and see the words to check before
+  /// sending, or send a voice message.
+  Future<void> _chooseMic() async {
+    final l10n = context.l10n;
+    final speech = context.read<SpeechInputViewModel>();
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _MicChoice(
+                icon: Icons.keyboard_voice_rounded,
+                title: l10n.dictateButton,
+                subtitle: l10n.micDictateHint,
+                onTap: () => Navigator.pop(sheet, 'type'),
+              ),
+              _MicChoice(
+                icon: Icons.graphic_eq_rounded,
+                title: l10n.voiceMessageButton,
+                subtitle: l10n.micVoiceHint,
+                onTap: () => Navigator.pop(sheet, 'voice'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case 'type':
+        await speech.start(_dictate);
+      case 'voice':
+        await _startRecording();
+    }
+  }
+
   Future<void> _sendRecording() async =>
       _report(await context.read<ConversationViewModel>().sendRecording());
 
@@ -695,16 +735,13 @@ class _ConversationViewState extends State<ConversationView> {
                 onChanged: () => _dictated = false,
                 onAttach: _attach,
                 onCamera: _camera,
-                onDictate: speech.isListening
+                // One microphone, as in Telegram: tap it to choose speaking
+                // to type or a voice message.
+                onVoice: speech.isListening
                     ? speech.stop
+                    : conversation.canRecordVoice
+                    ? _chooseMic
                     : () => speech.start(_dictate),
-                // Without a recorder the round button dictates, as before.
-                onVoice: conversation.canRecordVoice
-                    ? _startRecording
-                    : speech.isListening
-                    ? speech.stop
-                    : () => speech.start(_dictate),
-                voiceRecords: conversation.canRecordVoice,
                 onSend: _send,
               ),
             ],
@@ -718,8 +755,10 @@ class _ConversationViewState extends State<ConversationView> {
 /// One message or one call in the conversation.
 typedef _Item = ({DateTime at, ChatMessage? message, CallRecord? call});
 
-/// A call in the conversation: who called, answered or missed, how long,
-/// and when. Tapping it calls back the same way.
+/// A call in the conversation, as in Telegram: a bubble on the caller's
+/// side with "Outgoing voice call" (or incoming, missed) in bold, a small
+/// arrow with the time and how long it lasted, and a phone or camera icon
+/// on the right. Tapping it calls back the same way.
 class _CallEntry extends StatelessWidget {
   const _CallEntry({
     required this.call,
@@ -736,12 +775,12 @@ class _CallEntry extends StatelessWidget {
     final l10n = context.l10n;
     final answered = call.wasAnswered;
     final missed = !mine && !answered;
-    final icon = mine
+    final arrow = mine
         ? Icons.call_made_rounded
         : answered
         ? Icons.call_received_rounded
         : Icons.call_missed_rounded;
-    final kind = mine
+    final title = mine
         ? (call.video ? l10n.callLogVideoOut : l10n.callLogVoiceOut)
         : answered
         ? (call.video ? l10n.callLogVideoIn : l10n.callLogVoiceIn)
@@ -755,58 +794,90 @@ class _CallEntry extends StatelessWidget {
     final time = DateFormat.jm(
       Localizations.localeOf(context).languageCode,
     ).format(call.createdAt);
-    final colour = missed ? AppTheme.sosRed : AppTheme.tealDark;
+    // On my teal bubble everything is white; on theirs, green when it went
+    // through and red when it was missed or not answered.
+    final background = mine ? AppTheme.tealDark : Colors.white;
+    final text = mine ? Colors.white : AppTheme.navy;
+    final faint = mine ? const Color(0xFFD5F5EF) : AppTheme.mutedText;
+    final arrowColour = mine
+        ? (answered ? Colors.white : const Color(0xFFFFCDD2))
+        : (answered ? AppTheme.safeGreen : AppTheme.sosRed);
+    final radius = BorderRadius.only(
+      topLeft: const Radius.circular(18),
+      topRight: const Radius.circular(18),
+      bottomLeft: Radius.circular(mine ? 18 : 4),
+      bottomRight: Radius.circular(mine ? 4 : 18),
+    );
 
-    return Center(
+    return Align(
+      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Semantics(
-          button: onCallBack != null,
-          hint: onCallBack == null ? null : l10n.callBackHint,
-          child: Material(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            elevation: 0.5,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: onCallBack,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, color: colour, size: 22),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        [kind, ?detail].join(' · '),
-                        style: TextStyle(
-                          color: missed ? AppTheme.sosRed : AppTheme.navy,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * 0.78,
+          ),
+          child: Semantics(
+            button: onCallBack != null,
+            label: [title, time, ?detail].join(', '),
+            hint: onCallBack == null ? null : l10n.callBackHint,
+            excludeSemantics: true,
+            child: Material(
+              color: background,
+              borderRadius: radius,
+              elevation: 0.5,
+              child: InkWell(
+                borderRadius: radius,
+                onTap: onCallBack,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              title,
+                              style: TextStyle(
+                                color: missed ? AppTheme.sosRed : text,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(arrow, size: 18, color: arrowColour),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    [time, ?detail].join(', '),
+                                    style: TextStyle(
+                                      color: faint,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      time,
-                      style: const TextStyle(
-                        color: AppTheme.mutedText,
-                        fontSize: 14,
-                      ),
-                    ),
-                    if (onCallBack != null) ...[
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 14),
                       Icon(
-                        call.video ? Icons.videocam_rounded : Icons.call_rounded,
-                        color: AppTheme.tealDark,
-                        size: 22,
+                        call.video
+                            ? Icons.videocam_rounded
+                            : Icons.call_rounded,
+                        size: 30,
+                        color: mine ? Colors.white : AppTheme.tealDark,
                       ),
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -817,9 +888,9 @@ class _CallEntry extends StatelessWidget {
   }
 }
 
-/// The message bar: a rounded field with attach, camera and a small
-/// speech-to-text microphone inside, and one round button that records a
-/// voice message until something is typed, then Send.
+/// The message bar: a rounded field with attach and camera inside, and one
+/// round microphone (speak to type, or a voice message) that becomes Send
+/// once something is typed.
 class _Composer extends StatelessWidget {
   const _Composer({
     required this.controller,
@@ -829,9 +900,7 @@ class _Composer extends StatelessWidget {
     required this.onChanged,
     required this.onAttach,
     required this.onCamera,
-    required this.onDictate,
     required this.onVoice,
-    required this.voiceRecords,
     required this.onSend,
   });
 
@@ -843,15 +912,10 @@ class _Composer extends StatelessWidget {
   final VoidCallback onAttach;
   final VoidCallback onCamera;
 
-  /// The small microphone: speech becomes text in the field for review.
-  final VoidCallback onDictate;
-
-  /// The round button when nothing is typed.
+  /// The microphone when nothing is typed: a choice of speaking to type or
+  /// a voice message (or stops listening).
   final VoidCallback onVoice;
 
-  /// `true` when the round button records a voice message; `false` when
-  /// it dictates (no recorder on this phone).
-  final bool voiceRecords;
   final VoidCallback onSend;
 
   @override
@@ -919,22 +983,6 @@ class _Composer extends StatelessWidget {
                           )
                         : const SizedBox.shrink(),
                   ),
-                  // Speech to text: the words go into the field to check
-                  // before sending. Red with a stop sign while listening.
-                  if (voiceRecords)
-                    IconButton(
-                      tooltip: listening
-                          ? l10n.listeningTapToStop
-                          : l10n.dictateButton,
-                      iconSize: 28,
-                      color: listening ? AppTheme.sosRed : AppTheme.tealDark,
-                      onPressed: onDictate,
-                      icon: Icon(
-                        listening
-                            ? Icons.stop_circle_rounded
-                            : Icons.keyboard_voice_outlined,
-                      ),
-                    ),
                 ],
               ),
             ),
@@ -951,13 +999,6 @@ class _Composer extends StatelessWidget {
                       busy ? null : onSend,
                       AppTheme.tealDark,
                     )
-                  : voiceRecords
-                  ? (
-                      Icons.mic_rounded,
-                      l10n.voiceMessageButton,
-                      busy ? null : onVoice,
-                      AppTheme.tealDark,
-                    )
                   : listening
                   ? (
                       Icons.stop_rounded,
@@ -967,8 +1008,8 @@ class _Composer extends StatelessWidget {
                     )
                   : (
                       Icons.mic_rounded,
-                      l10n.tapToSpeak,
-                      onVoice,
+                      l10n.micButton,
+                      busy ? null : onVoice,
                       AppTheme.tealDark,
                     );
               return IconButton.filled(
@@ -1983,4 +2024,43 @@ class _FileCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One choice under the microphone: a big icon, what it does and how.
+class _MicChoice extends StatelessWidget {
+  const _MicChoice({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    onTap: onTap,
+    minVerticalPadding: 14,
+    leading: Container(
+      width: 52,
+      height: 52,
+      decoration: const BoxDecoration(
+        color: AppTheme.tealSurface,
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, color: AppTheme.tealDark, size: 30),
+    ),
+    title: Text(
+      title,
+      style: const TextStyle(
+        color: AppTheme.navy,
+        fontSize: 19,
+        fontWeight: FontWeight.w800,
+      ),
+    ),
+    subtitle: Text(subtitle, style: const TextStyle(fontSize: 16)),
+  );
 }

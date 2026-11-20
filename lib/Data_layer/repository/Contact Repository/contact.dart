@@ -47,6 +47,12 @@ class ContactRepository {
   Future<List<TrustedContact>> getActiveContacts(String elderlyUserId) async =>
       _activeFor(elderlyUserId);
 
+  /// Whether [contactId] was ever saved for [elderlyUserId] (removed
+  /// contacts included), so a removed one is not brought back.
+  bool knows(String elderlyUserId, String contactId) => _readAll().any(
+    (c) => c.elderlyUserId == elderlyUserId && c.contactId == contactId,
+  );
+
   /// Creates or updates [contact]. If it is primary, any other primary
   /// contact is demoted.
   Future<TrustedContact> saveContact(TrustedContact contact) async {

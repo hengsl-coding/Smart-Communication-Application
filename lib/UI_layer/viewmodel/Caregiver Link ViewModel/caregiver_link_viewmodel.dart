@@ -64,7 +64,43 @@ class CaregiverLinkViewModel extends ChangeNotifier {
     _subscription = repository.watchForElderly(elderlyUserId).listen((links) {
       _links = links;
       notifyListeners();
+      unawaited(_restoreContacts(elderlyUserId));
     }, onError: (Object e) => debugPrint('Caregiver links unavailable: $e'));
+  }
+
+  /// Accepted caregivers whose trusted contact is missing on this phone
+  /// (approved on another phone, or the app was reinstalled) are added
+  /// back, so every linked caregiver shows in Contacts and is called in
+  /// an emergency. A contact the user removed is not brought back.
+  Future<void> _restoreContacts(String elderlyUserId) async {
+    final contacts = _contacts;
+    if (contacts == null) return;
+    for (final link in _links.where((l) => l.isAccepted)) {
+      final id = link.trustedContactId;
+      if (id.isEmpty || contacts.knows(elderlyUserId, id)) continue;
+      if (_elderlyUserId != elderlyUserId) return;
+      final active = await contacts.getActiveContacts(elderlyUserId);
+      final now = DateTime.now();
+      try {
+        await contacts.saveContact(
+          TrustedContact(
+            contactId: id,
+            elderlyUserId: elderlyUserId,
+            name: link.caregiverName,
+            relationshipLabel: link.relationshipType,
+            phoneNumber: link.caregiverPhone,
+            isEmergencyContact: true,
+            isPrimary: !active.any((c) => c.isPrimary),
+            createdAt: link.acceptedAt ?? now,
+            updatedAt: now,
+          ),
+        );
+      } on ContactException catch (e) {
+        // E.g. two caregiver accounts with one number: Contacts still
+        // lists the second one, from its link.
+        debugPrint('Linked caregiver not added to contacts: ${e.error}');
+      }
+    }
   }
 
   /// The most relevant link for [contact]: accepted first, then the latest

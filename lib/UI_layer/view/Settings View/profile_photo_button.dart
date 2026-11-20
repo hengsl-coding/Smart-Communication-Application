@@ -21,64 +21,7 @@ class ProfilePhotoButton extends StatelessWidget {
   final String name;
   final double radius;
 
-  Future<void> _choose(BuildContext context) async {
-    final l10n = context.l10n;
-    final photos = context.read<ProfilePhotoViewModel>();
-    final hasPhoto = photos.myPhoto != null;
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheet) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.profilePhotoTitle,
-                style: Theme.of(sheet).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: () => Navigator.pop(sheet, 'gallery'),
-                icon: const Icon(Icons.photo_library_rounded),
-                label: Text(l10n.profilePhotoGallery),
-              ),
-              const SizedBox(height: 10),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: AppTheme.navy),
-                onPressed: () => Navigator.pop(sheet, 'camera'),
-                icon: const Icon(Icons.photo_camera_rounded),
-                label: Text(l10n.profilePhotoCamera),
-              ),
-              if (hasPhoto) ...[
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.sosRed,
-                    side: const BorderSide(color: AppTheme.sosRed, width: 2),
-                  ),
-                  onPressed: () => Navigator.pop(sheet, 'remove'),
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  label: Text(l10n.profilePhotoRemove),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-    if (choice == null || !context.mounted) return;
-    if (choice == 'remove') {
-      await photos.remove();
-      return;
-    }
-    final saved = await photos.pick(fromCamera: choice == 'camera');
-    if (!saved && context.mounted) {
-      showAppSnackBar(context, l10n.profilePhotoFailed, isError: true);
-    }
-  }
+  Future<void> _choose(BuildContext context) => chooseProfilePhoto(context);
 
   @override
   Widget build(BuildContext context) {
@@ -132,5 +75,66 @@ class ProfilePhotoButton extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Asks where the new profile photo comes from (gallery or camera), or
+/// removes the current one, and saves it.
+Future<void> chooseProfilePhoto(BuildContext context) async {
+  final l10n = context.l10n;
+  final photos = context.read<ProfilePhotoViewModel>();
+  final hasPhoto = photos.myPhoto != null;
+  final choice = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheet) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.profilePhotoTitle,
+              style: Theme.of(sheet).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: () => Navigator.pop(sheet, 'gallery'),
+              icon: const Icon(Icons.photo_library_rounded),
+              label: Text(l10n.profilePhotoGallery),
+            ),
+            const SizedBox(height: 10),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(backgroundColor: AppTheme.navy),
+              onPressed: () => Navigator.pop(sheet, 'camera'),
+              icon: const Icon(Icons.photo_camera_rounded),
+              label: Text(l10n.profilePhotoCamera),
+            ),
+            if (hasPhoto) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppTheme.sosRed,
+                  side: const BorderSide(color: AppTheme.sosRed, width: 2),
+                ),
+                onPressed: () => Navigator.pop(sheet, 'remove'),
+                icon: const Icon(Icons.delete_outline_rounded),
+                label: Text(l10n.profilePhotoRemove),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+  if (choice == null || !context.mounted) return;
+  if (choice == 'remove') {
+    await photos.remove();
+    return;
+  }
+  final saved = await photos.pick(fromCamera: choice == 'camera');
+  if (!saved && context.mounted) {
+    showAppSnackBar(context, l10n.profilePhotoFailed, isError: true);
   }
 }

@@ -15,7 +15,8 @@ import '../Local Database Service/local_database.dart';
 /// a copy is cached on the device so a signed-in user can open the app
 /// offline. `user_directory/{email}` lets an elderly user find a registered
 /// caregiver by email when sending a link invitation, without exposing the
-/// full user list.
+/// full user list; `phone_directory/{number}` lets a contact's number be
+/// checked against PulseChat accounts in the same way.
 class FirebaseAuthService implements AuthService {
   FirebaseAuthService(
     this.firebaseExternal,
@@ -36,6 +37,8 @@ class FirebaseAuthService implements AuthService {
 
   static String normaliseEmail(String email) => email.trim().toLowerCase();
 
+  static String phonePath(String e164) => 'phone_directory/$e164';
+
   @override
   Future<Map<String, dynamic>?> currentAccount() async {
     final user = _auth.currentUser;
@@ -43,7 +46,15 @@ class FirebaseAuthService implements AuthService {
     final cached = _cachedAccount(user.uid);
     if (cached != null) {
       // Refresh in the background; the cached copy opens the app offline.
-      unawaited(_fetchAccount(user.uid).catchError((_) => null));
+      unawaited(
+        _fetchAccount(user.uid)
+            .then((account) async {
+              // Accounts made before the phone directory appear in it.
+              if (account != null) await _publishPhoneEntry(account);
+              return account;
+            })
+            .catchError((_) => null),
+      );
       return cached;
     }
     try {
@@ -166,7 +177,8 @@ class FirebaseAuthService implements AuthService {
     if (user == null) {
       throw const AuthServiceException(AuthFailure.invalidCredentials);
     }
-    final account = {...?await currentAccount(), ...changes};
+    final before = await currentAccount();
+    final account = {...?before, ...changes};
     await _cacheAccount(account);
     await cloudDatabaseService.setDocument(
       'users/${user.uid}',
@@ -174,6 +186,15 @@ class FirebaseAuthService implements AuthService {
       merge: true,
     );
     unawaited(_publishDirectoryEntry(account).catchError((_) {}));
+    // A changed number: the old one no longer leads to this account.
+    final oldPhone = before?['phoneNumber'] as String? ?? '';
+    if (oldPhone.isNotEmpty && oldPhone != account['phoneNumber']) {
+      unawaited(
+        cloudDatabaseService
+            .deleteDocument(phonePath(oldPhone))
+            .catchError((_) {}),
+      );
+    }
     return account;
   }
 
@@ -196,15 +217,33 @@ class FirebaseAuthService implements AuthService {
     'isActive': true,
   };
 
-  Future<void> _publishDirectoryEntry(Map<String, dynamic> account) =>
-      cloudDatabaseService.setDocument(
-        directoryPath(account['email'] as String),
-        {
-          'userId': account['userId'],
-          'name': account['name'],
-          'role': account['role'],
-        },
-      );
+  Future<void> _publishDirectoryEntry(Map<String, dynamic> account) async {
+    await cloudDatabaseService.setDocument(
+      directoryPath(account['email'] as String),
+      {
+        'userId': account['userId'],
+        'name': account['name'],
+        'role': account['role'],
+      },
+    );
+    await _publishPhoneEntry(account);
+  }
+
+  /// Lets others find this account by the phone number in its details.
+  /// Another account may already use the number (rules refuse it then).
+  Future<void> _publishPhoneEntry(Map<String, dynamic> account) async {
+    final phone = account['phoneNumber'] as String? ?? '';
+    if (phone.isEmpty) return;
+    try {
+      await cloudDatabaseService.setDocument(phonePath(phone), {
+        'userId': account['userId'],
+        'name': account['name'],
+        'role': account['role'],
+      });
+    } catch (e) {
+      debugPrint('Phone number not listed in the directory: $e');
+    }
+  }
 
   Map<String, dynamic>? _cachedAccount(String uid) {
     final raw = localDatabaseService.getValue('cloud_account_$uid');

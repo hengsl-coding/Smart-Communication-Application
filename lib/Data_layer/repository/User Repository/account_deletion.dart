@@ -11,7 +11,7 @@ import 'user.dart';
 /// removed). After the password is checked:
 /// 1. with Firebase, the user's own cloud data is deleted: every synced
 ///    record, the account and profile, the profile photo, the live
-///    location, the well-being summary, the directory entry, registered
+///    location, the well-being summary, the directory entries, registered
 ///    phones and their own safety alerts; caregiver links are revoked;
 /// 2. the sign-in account itself is deleted;
 /// 3. everything the app stored on this phone is wiped (the language
@@ -108,6 +108,16 @@ class AccountDeletionRepository {
       await safely(path, () => deleteAll(path));
     }
     await safely('devices', () => deleteAll('users/$userId/devices'));
+    // The phone directory entry for the number in the account details.
+    await safely('phone directory', () async {
+      final phone =
+          (await cloud.getDocument('users/$userId'))?['phoneNumber']
+              as String? ??
+          '';
+      if (phone.isNotEmpty) {
+        await cloud.deleteDocument('phone_directory/$phone');
+      }
+    });
     for (final path in [
       'users/$userId',
       'user_profiles/$userId',

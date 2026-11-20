@@ -1,14 +1,33 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../Data_layer/repository/Contact Repository/contact.dart';
 import '../../../Data_layer/repository/Contact Repository/phone_number.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
+import '../../../Data_layer/repository/User Repository/phone_directory.dart';
 import '../../../Data_layer/service/Picker Service/picker.dart';
 import '../form_validators.dart';
 
 /// Result of choosing a person from the phone's contacts.
 enum ContactPickResult { filled, cancelled, failed }
+
+/// Whether the number typed belongs to a PulseChat account.
+enum PhoneCheck {
+  /// Not checked: no valid number yet, or no directory (on-device mode).
+  none,
+  checking,
+
+  /// A PulseChat account uses it ([ContactFormViewModel.account]).
+  onApp,
+
+  /// No PulseChat account uses it: a phone-only contact.
+  notOnApp,
+
+  /// The directory could not be reached (offline).
+  unknown,
+}
 
 /// Add / edit form state for one trusted contact.
 class ContactFormViewModel extends ChangeNotifier {
@@ -19,6 +38,9 @@ class ContactFormViewModel extends ChangeNotifier {
     this.isInitialSetup = false,
     this._uuid = const Uuid(),
     this._pickers,
+    this._directory,
+    this._share,
+    this._checkDelay = const Duration(milliseconds: 600),
   }) : name = existing?.name ?? '',
        relationship = existing?.relationshipLabel ?? '',
        phone = existing?.phoneNumber ?? '',
@@ -31,6 +53,96 @@ class ContactFormViewModel extends ChangeNotifier {
   final ContactRepository _contactRepository;
   final Uuid _uuid;
   final PickerService? _pickers;
+
+  /// `null` in on-device mode.
+  final PhoneDirectoryRepository? _directory;
+  final Future<void> Function(String text)? _share;
+  final Duration _checkDelay;
+  Timer? _checkTimer;
+  PhoneCheck _phoneCheck = PhoneCheck.none;
+  DirectoryEntry? _account;
+
+  /// Whether the number is on PulseChat, checked as it is typed.
+  PhoneCheck get phoneCheck => _phoneCheck;
+
+  /// The PulseChat account using the number, when [phoneCheck] is onApp.
+  DirectoryEntry? get account => _account;
+
+  /// The number was typed or changed: checked against PulseChat accounts
+  /// once the user stops typing.
+  void phoneChanged(String value) {
+    phone = value;
+    _checkTimer?.cancel();
+    final hadResult = _phoneCheck != PhoneCheck.none;
+    _phoneCheck = PhoneCheck.none;
+    _account = null;
+    if (_directory != null && FormValidators.contactPhone(value) == null) {
+      _checkTimer = Timer(_checkDelay, () => unawaited(checkPhone()));
+    }
+    if (hadResult) notifyListeners();
+  }
+
+  /// Looks the number up now (also after picking from the phone).
+  Future<void> checkPhone() async {
+    final directory = _directory;
+    final typed = phone;
+    if (directory == null || FormValidators.contactPhone(typed) != null) {
+      return;
+    }
+    _phoneCheck = PhoneCheck.checking;
+    notifyListeners();
+    PhoneCheck result;
+    DirectoryEntry? found;
+    try {
+      found = await directory.lookup(typed).timeout(const Duration(seconds: 8));
+      result = found == null ? PhoneCheck.notOnApp : PhoneCheck.onApp;
+    } catch (e) {
+      debugPrint('Phone number not checked: $e');
+      result = PhoneCheck.unknown;
+    }
+    // The number changed meanwhile: that one is checked instead.
+    if (typed != phone || _disposed) return;
+    _phoneCheck = result;
+    _account = found;
+    notifyListeners();
+  }
+
+  bool _disposed = false;
+
+  /// Only people who use PulseChat can be added (with Firebase). The first
+  /// emergency contact during setup is the exception, so a new user is
+  /// never stuck before their family has registered; an existing contact
+  /// can be edited as long as the number stays the same.
+  bool get mustBeOnApp =>
+      _directory != null &&
+      !isInitialSetup &&
+      (existing == null ||
+          PhoneNumber.normalise(phone) != existing!.phoneNumber);
+
+  /// Why the last save was refused: the number is not on PulseChat
+  /// ([PhoneCheck.notOnApp]) or could not be checked ([PhoneCheck.unknown]).
+  PhoneCheck? _refusedBecause;
+  PhoneCheck? get refusedBecause => _refusedBecause;
+
+  /// Opens the share sheet with an invitation to join PulseChat.
+  Future<bool> invite(String text) async {
+    final share = _share;
+    if (share == null) return false;
+    try {
+      await share(text);
+      return true;
+    } catch (e) {
+      debugPrint('Invitation not shared: $e');
+      return false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _checkTimer?.cancel();
+    super.dispose();
+  }
   final String elderlyUserId;
   final TrustedContact? existing;
   final bool isInitialSetup;
@@ -66,7 +178,7 @@ class ContactFormViewModel extends ChangeNotifier {
     }
     if (picked == null) return ContactPickResult.cancelled;
     if (picked.name.isNotEmpty) name = picked.name;
-    phone = picked.phoneNumber;
+    phoneChanged(picked.phoneNumber);
     notifyListeners();
     return ContactPickResult.filled;
   }
@@ -85,7 +197,7 @@ class ContactFormViewModel extends ChangeNotifier {
 
   FieldError? get nameError => FormValidators.required(name);
   FieldError? get relationshipError => FormValidators.required(relationship);
-  FieldError? get phoneError => FormValidators.phone(phone);
+  FieldError? get phoneError => FormValidators.contactPhone(phone);
 
   bool get isValid =>
       nameError == null && relationshipError == null && phoneError == null;
@@ -111,6 +223,18 @@ class ContactFormViewModel extends ChangeNotifier {
   /// Returns `true` when the contact was stored.
   Future<bool> save() async {
     if (!isValid || _isSaving) return false;
+    _refusedBecause = null;
+    if (mustBeOnApp) {
+      _checkTimer?.cancel();
+      if (_phoneCheck != PhoneCheck.onApp) await checkPhone();
+      if (_phoneCheck != PhoneCheck.onApp) {
+        _refusedBecause = _phoneCheck == PhoneCheck.notOnApp
+            ? PhoneCheck.notOnApp
+            : PhoneCheck.unknown;
+        notifyListeners();
+        return false;
+      }
+    }
     _isSaving = true;
     _saveError = null;
     _hasUnexpectedError = false;

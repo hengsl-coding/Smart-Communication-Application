@@ -84,7 +84,31 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.userId == request.auth.uid;
     }
 
-    // Caregiver relationships: Pending → Accepted / Rejected → Revoked.
+    // Lets a user check whether a phone number belongs to a PulseChat
+    // account when adding a contact (name and role only). Single lookups
+    // only (no listing). Each account may only list the number saved in
+    // its own account details, with its own role, and a number already
+    // listed by another account cannot be taken over.
+    match /phone_directory/{phone} {
+      function ownsPhoneEntry() {
+        let account = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+        return request.resource.data.userId == request.auth.uid
+          && request.resource.data.keys().hasOnly(['userId', 'name', 'role'])
+          && request.resource.data.name is string
+          && account.get('phoneNumber', '') == phone
+          && account.get('role', '') == request.resource.data.role;
+      }
+
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && ownsPhoneEntry();
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && ownsPhoneEntry();
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Caregiver relationships: Pending -> Accepted / Rejected -> Revoked.
     // The caregiver sends the request; the elderly user approves it.
     match /caregiver_links/{linkId} {
       allow read: if signedIn() && (

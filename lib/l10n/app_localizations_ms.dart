@@ -4039,4 +4039,312 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get checkInHide => 'Sembunyikan hingga esok';
+
+  @override
+  String get contactsSearch => 'Cari kenalan';
+
+  @override
+  String get contactsSearchClose => 'Tutup carian';
+
+  @override
+  String get contactsSearchHint => 'Cari nama atau nombor';
+
+  @override
+  String get contactsInviteFriends => 'Jemput rakan';
+
+  @override
+  String get contactsInviteFriendsHint =>
+      'Ajak keluarga dan rakan menyertai PulseChat';
+
+  @override
+  String get contactsInviteMessage =>
+      'Hai! Saya guna PulseChat untuk berhubung dengan keluarga dan kekal selamat. Sila pasang PulseChat dan daftar dengan nombor telefon anda, supaya kita boleh bersembang dan membuat panggilan video.';
+
+  @override
+  String get contactsAddHint =>
+      'Tambah keluarga dan rakan yang menggunakan PulseChat';
+
+  @override
+  String get contactsEmptyHint =>
+      'Tambah orang yang paling kerap anda hubungi, dan seseorang untuk dihubungi semasa kecemasan.';
+
+  @override
+  String get contactsNoResults => 'Tiada kenalan dijumpai';
+
+  @override
+  String get contactsNoResultsHint =>
+      'Cuba nama atau nombor lain, atau pilih “Semua”.';
+
+  @override
+  String get contactsTrustedSection => 'Kenalan dipercayai';
+
+  @override
+  String get contactsOtherSection => 'Kenalan lain';
+
+  @override
+  String get contactsFilterAll => 'Semua';
+
+  @override
+  String get contactsFilterCaregivers => 'Penjaga';
+
+  @override
+  String get contactsFilterElderly => 'Warga emas';
+
+  @override
+  String get contactsSortAZ => 'A–Z';
+
+  @override
+  String contactMessageTooltip(String name) {
+    return 'Hantar mesej kepada $name';
+  }
+
+  @override
+  String contactPhoneTooltip(String name) {
+    return 'Telefon $name';
+  }
+
+  @override
+  String contactOnApp(String role) {
+    return 'Dalam PulseChat · $role';
+  }
+
+  @override
+  String get contactActionMessage => 'Mesej';
+
+  @override
+  String get contactActionPhone => 'Telefon';
+
+  @override
+  String get contactActionInvite => 'Jemput';
+
+  @override
+  String get contactEmailLabel => 'E-mel';
+
+  @override
+  String contactLinkedNote(String name) {
+    return '$name telah memautkan akaun PulseChat mereka kepada akaun anda: anda boleh menghantar mesej, panggilan suara dan panggilan video di sini. “Telefon” menggunakan talian telefon anda dan berfungsi tanpa internet.';
+  }
+
+  @override
+  String contactNotOnAppNote(String name) {
+    return '$name belum menggunakan PulseChat, jadi panggilan menggunakan talian telefon anda. Jemput mereka untuk bersembang dan panggilan video.';
+  }
+
+  @override
+  String contactElderlyOnAppNote(String name) {
+    return '$name juga menggunakan PulseChat. Panggilan menggunakan talian telefon anda; sembang dan panggilan video dalam PulseChat adalah dengan keluarga dan penjaga yang dipautkan kepada anda.';
+  }
+
+  @override
+  String contactCaregiverOnAppNote(String name) {
+    return '$name mempunyai akaun penjaga PulseChat. Untuk bermesej, panggilan video dan menerima amaran anda, minta mereka menghantar permintaan pautan dari aplikasi mereka.';
+  }
+
+  @override
+  String get sharingOn => 'Hidup';
+
+  @override
+  String get sharingOff => 'Mati';
+
+  @override
+  String get sharingWellbeingTitle => 'Ringkasan kesejahteraan';
+
+  @override
+  String sharingTitle(String name) {
+    return 'Apa yang $name boleh lihat';
+  }
+
+  @override
+  String get sharingPageTitle => 'Perkongsian dan amaran';
+
+  @override
+  String get sharingLinkEnded => 'Penjaga ini tidak lagi dipautkan.';
+
+  @override
+  String get sharingSaved => 'Disimpan';
+
+  @override
+  String sharingIntro(String name) {
+    return 'Pilih amaran yang $name terima dan apa yang mereka boleh lihat. Anda boleh menukarnya bila-bila masa.';
+  }
+
+  @override
+  String get sharingTheyGet => 'Mereka menerima:';
+
+  @override
+  String get sharingEmergencyWhen =>
+      'Bila: anda menekan SOS, atau jatuh dikesan dan anda tidak membatalkannya.';
+
+  @override
+  String get sharingEmergencyItemAlert =>
+      'Amaran segera di telefon mereka, walaupun aplikasi mereka ditutup';
+
+  @override
+  String get sharingEmergencyItemLocation =>
+      'Lokasi anda pada masa itu, di peta';
+
+  @override
+  String get sharingEmergencyItemCall =>
+      'Nombor telefon anda, untuk menghubungi anda semula dengan segera';
+
+  @override
+  String sharingEmergencyOffNote(String name) {
+    return '$name tidak akan diberitahu jika anda memerlukan bantuan. Pastikan ini dihidupkan untuk sekurang-kurangnya seorang ahli keluarga.';
+  }
+
+  @override
+  String get sharingSafeZoneWhen =>
+      'Bila: anda meninggalkan Zon Selamat yang anda tetapkan, contohnya rumah.';
+
+  @override
+  String get sharingSafeZoneItemZone =>
+      'Zon Selamat yang anda tinggalkan, dan bila';
+
+  @override
+  String get sharingSafeZoneItemLocation => 'Lokasi anda, di peta';
+
+  @override
+  String get sharingWellbeingWhen =>
+      'Bila: dikemas kini sepanjang hari semasa anda menggunakan PulseChat. Mereka juga boleh memuat turun laporan mingguan.';
+
+  @override
+  String get sharingItemMood =>
+      'Mood anda daripada Sembang Kesejahteraan (bukan apa yang anda taip)';
+
+  @override
+  String get sharingItemReminders =>
+      'Peringatan dan ubat yang selesai, ditunda atau terlepas';
+
+  @override
+  String get sharingItemCheckIn =>
+      'Daftar masuk harian anda, dan bila anda kali terakhir menggunakan aplikasi';
+
+  @override
+  String get sharingItemActivity =>
+      'Langkah, tidur dan makanan (kalori) setiap hari';
+
+  @override
+  String get sharingItemScreen => 'Masa skrin dan masa jauh daripada telefon';
+
+  @override
+  String get sharingItemHealth =>
+      'Bacaan kesihatan: tekanan darah, gula darah, kadar denyutan jantung dan berat badan';
+
+  @override
+  String get sharingItemReport =>
+      'Carta untuk semua ini, dan laporan PDF mingguan';
+
+  @override
+  String get sharingNeverTitle => 'Tidak pernah dikongsi';
+
+  @override
+  String get sharingNeverBody =>
+      'Mesej anda dengan orang lain, apa yang anda taip kepada Pembantu AI, kenalan dan gambar anda.';
+
+  @override
+  String sharingStopAll(String name) {
+    return 'Henti berkongsi dengan $name';
+  }
+
+  @override
+  String get phoneCheckChecking => 'Menyemak PulseChat…';
+
+  @override
+  String phoneCheckOnApp(String name, String role) {
+    return 'Dalam PulseChat: $name ($role)';
+  }
+
+  @override
+  String get phoneCheckNotOnApp =>
+      'Nombor ini tiada dalam PulseChat. Anda masih boleh menyimpannya dan menelefon, atau menjemput mereka kemudian.';
+
+  @override
+  String get phoneCheckUnknown =>
+      'Tidak dapat menyemak PulseChat sekarang. Anda masih boleh menyimpan nombor ini.';
+
+  @override
+  String phoneCheckUseName(String name) {
+    return 'Guna nama “$name”';
+  }
+
+  @override
+  String get errorUnlikelyPhone => 'Nombor ini nampak tidak sah. Sila semak.';
+
+  @override
+  String get phoneCheckNotOnAppBlocked =>
+      'Nombor ini tiada dalam PulseChat, jadi tidak boleh ditambah. Jemput mereka menyertai dahulu.';
+
+  @override
+  String get contactNotOnAppTitle => 'Belum menggunakan PulseChat';
+
+  @override
+  String get contactMustBeOnApp =>
+      'Hanya pengguna PulseChat boleh ditambah. Minta mereka memasang PulseChat dan mendaftar dengan nombor telefon ini, kemudian tambah semula.';
+
+  @override
+  String get contactCheckNeeded =>
+      'Tidak dapat menyemak sama ada nombor ini menggunakan PulseChat. Sambung ke internet dan cuba lagi.';
+
+  @override
+  String get profileSetPhoto => 'Tetapkan foto';
+
+  @override
+  String get profileEditInfo => 'Edit maklumat';
+
+  @override
+  String get profileMobile => 'Telefon bimbit';
+
+  @override
+  String get profileNoPhone => 'Tambah nombor telefon anda';
+
+  @override
+  String get profileCalledBy => 'Panggilan pembantu untuk anda';
+
+  @override
+  String get healthAddTitle => 'Tambah ke Kesihatan';
+
+  @override
+  String get healthHoursShort => 'j';
+
+  @override
+  String get formFixHighlighted =>
+      'Sila isi atau betulkan bahagian yang ditanda dahulu.';
+
+  @override
+  String get phoneCountrySearch => 'Cari negara atau kod';
+
+  @override
+  String get micButton => 'Suara';
+
+  @override
+  String get micDictateHint =>
+      'Sebut mesej anda: perkataan dipaparkan untuk disemak, kemudian hantar.';
+
+  @override
+  String get micVoiceHint => 'Rakam suara anda dan hantar seperti itu.';
+
+  @override
+  String get chatKeyboardMode => 'Papan kekunci';
+
+  @override
+  String get chatVoiceMode => 'Mod tekan untuk bercakap';
+
+  @override
+  String get chatHoldToTalk => 'Tekan dan tahan untuk bercakap';
+
+  @override
+  String get chatHoldToTalkHint =>
+      'Tahan untuk merakam mesej suara, lepaskan untuk menghantar. Atau ketik sekali untuk merakam, kemudian tekan Hantar.';
+
+  @override
+  String get chatReleaseToSend => 'Lepaskan untuk menghantar';
+
+  @override
+  String get chatReleaseToCancel => 'Lepaskan untuk membatalkan';
+
+  @override
+  String get chatSlideUpToCancel => 'Leret ke atas untuk membatalkan';
+
+  @override
+  String get chatMore => 'Lagi';
 }

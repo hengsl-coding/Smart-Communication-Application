@@ -2,10 +2,85 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
 import '../../../Data_layer/repository/Contact Repository/contact.dart';
 import '../../../Data_layer/repository/Contact Repository/contact_matcher.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
+import '../../../Data_layer/repository/User Repository/phone_directory.dart';
+import '../../../Data_layer/repository/User Repository/user_account.dart';
 import '../../../Data_layer/service/Dialler Service/dialler.dart';
+
+export '../../../Data_layer/repository/User Repository/phone_directory.dart'
+    show DirectoryEntry;
+
+/// What kind of person a contact is, for the Contacts filter.
+enum ContactKind {
+  /// A linked caregiver account, or a PulseChat caregiver account.
+  caregiver,
+
+  /// Someone who uses PulseChat as an elderly user.
+  elderly,
+
+  /// A phone number that is not on PulseChat.
+  other,
+}
+
+/// The Contacts filter chips.
+enum ContactFilter { all, caregivers, elderly }
+
+/// One person on the Contacts page: a trusted contact saved on this phone,
+/// the caregiver account linked to it, and their PulseChat account (by
+/// phone number), whichever are known. A linked caregiver whose contact is
+/// missing on this phone is listed from the link alone.
+class ContactEntry {
+  const ContactEntry({this.contact, this.link, this.account})
+    : assert(contact != null || link != null);
+
+  final TrustedContact? contact;
+
+  /// The accepted caregiver link, if any.
+  final CaregiverLink? link;
+
+  /// The PulseChat account using this number, if any.
+  final DirectoryEntry? account;
+
+  String get key => contact?.contactId ?? 'link:${link!.linkId}';
+  String get name {
+    final saved = contact?.name ?? '';
+    return saved.isNotEmpty ? saved : link?.caregiverName ?? '';
+  }
+
+  String get phone => contact?.phoneNumber ?? link?.caregiverPhone ?? '';
+  String get relationship =>
+      contact?.relationshipLabel ?? link?.relationshipType ?? '';
+  bool get isPrimary => contact?.isPrimary ?? false;
+
+  /// Trusted: an emergency contact, or a linked caregiver.
+  bool get isTrusted => (contact?.isEmergencyContact ?? false) || link != null;
+  bool get isLinked => link != null;
+  bool get isOnApp => link != null || account != null;
+
+  ContactKind get kind {
+    if (link != null) return ContactKind.caregiver;
+    return switch (account?.role) {
+      UserRole.caregiver => ContactKind.caregiver,
+      UserRole.elderly => ContactKind.elderly,
+      null => ContactKind.other,
+    };
+  }
+
+  /// Whose profile photo to show.
+  String? get photoUserId => link?.caregiverUserId ?? account?.userId;
+
+  bool matches(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    final digits = q.replaceAll(RegExp(r'\D'), '');
+    return name.toLowerCase().contains(q) ||
+        relationship.toLowerCase().contains(q) ||
+        (digits.length >= 3 && phone.contains(digits));
+  }
+}
 
 /// Session-scoped list of the signed-in elderly user's trusted contacts.
 /// Also used by `AppGate` to decide whether initial safety setup is needed.
@@ -13,7 +88,161 @@ class ContactListViewModel extends ChangeNotifier {
   final ContactRepository _contactRepository;
   final DiallerService _diallerService;
 
-  ContactListViewModel(this._contactRepository, this._diallerService);
+  ContactListViewModel(
+    this._contactRepository,
+    this._diallerService, {
+    PhoneDirectoryRepository? directory,
+    Future<void> Function(String text)? share,
+  }) : _directory = directory,
+       _share = share;
+
+  /// `null` in on-device mode: contacts are not checked against accounts.
+  final PhoneDirectoryRepository? _directory;
+  final Future<void> Function(String text)? _share;
+
+  /// The accepted caregiver links (set by AppDependencies).
+  List<CaregiverLink> Function() links = () => const [];
+
+  /// Numbers already looked up in the phone directory.
+  final Map<String, DirectoryEntry?> _accounts = {};
+  final Set<String> _lookingUp = {};
+
+  String _query = '';
+  ContactFilter _filter = ContactFilter.all;
+  bool _alphabetical = false;
+
+  String get query => _query;
+  ContactFilter get filter => _filter;
+
+  /// A–Z with letter headings, instead of trusted contacts first.
+  bool get alphabetical => _alphabetical;
+
+  void setQuery(String value) {
+    if (value == _query) return;
+    _query = value;
+    notifyListeners();
+  }
+
+  void setFilter(ContactFilter value) {
+    if (value == _filter) return;
+    _filter = value;
+    notifyListeners();
+  }
+
+  void setAlphabetical(bool value) {
+    if (value == _alphabetical) return;
+    _alphabetical = value;
+    notifyListeners();
+  }
+
+  /// The caregiver links changed: the list is rebuilt.
+  void linksChanged() {
+    notifyListeners();
+    unawaited(_lookUpAccounts());
+  }
+
+  /// Everyone on the Contacts page: each trusted contact with its accepted
+  /// link and account, then linked caregivers without a contact here.
+  List<ContactEntry> get entries {
+    final accepted = links().where((l) => l.isAccepted).toList();
+    final used = <String>{};
+    final result = <ContactEntry>[];
+    for (final contact in _contacts) {
+      final link = accepted
+          .where(
+            (l) =>
+                l.trustedContactId == contact.contactId &&
+                !used.contains(l.linkId),
+          )
+          .firstOrNull;
+      if (link != null) used.add(link.linkId);
+      result.add(
+        ContactEntry(
+          contact: contact,
+          link: link,
+          account: _accounts[contact.phoneNumber],
+        ),
+      );
+    }
+    for (final link in accepted) {
+      if (used.contains(link.linkId)) continue;
+      result.add(
+        ContactEntry(link: link, account: _accounts[link.caregiverPhone]),
+      );
+    }
+    return result;
+  }
+
+  /// [entries] after the search and the filter, in the chosen order.
+  List<ContactEntry> get visibleEntries {
+    final list = [
+      for (final e in entries)
+        if (e.matches(_query) &&
+            switch (_filter) {
+              ContactFilter.all => true,
+              ContactFilter.caregivers => e.kind == ContactKind.caregiver,
+              ContactFilter.elderly => e.kind == ContactKind.elderly,
+            })
+          e,
+    ];
+    int byName(ContactEntry a, ContactEntry b) =>
+        a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    list.sort(
+      _alphabetical
+          ? byName
+          : (a, b) {
+              if (a.isPrimary != b.isPrimary) return a.isPrimary ? -1 : 1;
+              if (a.isTrusted != b.isTrusted) return a.isTrusted ? -1 : 1;
+              return byName(a, b);
+            },
+    );
+    return list;
+  }
+
+  /// The entry with [key], if it is still listed.
+  ContactEntry? entryFor(String key) =>
+      entries.where((e) => e.key == key).firstOrNull;
+
+  /// The PulseChat account using [phone], once looked up.
+  DirectoryEntry? accountFor(String phone) => _accounts[phone];
+
+  /// Looks up, once each, which contacts' numbers are PulseChat accounts.
+  Future<void> _lookUpAccounts() async {
+    final directory = _directory;
+    if (directory == null) return;
+    final phones = {
+      for (final c in _contacts) c.phoneNumber,
+      for (final l in links()) l.caregiverPhone,
+    }..removeWhere((p) => p.isEmpty);
+    for (final phone in phones) {
+      if (_accounts.containsKey(phone) || !_lookingUp.add(phone)) continue;
+      try {
+        _accounts[phone] = await directory.lookup(phone);
+        notifyListeners();
+      } catch (e) {
+        // Offline: tried again when the contacts next change.
+        debugPrint('Phone directory unavailable: $e');
+      } finally {
+        _lookingUp.remove(phone);
+      }
+    }
+  }
+
+  /// Opens the share sheet with an invitation to join PulseChat.
+  Future<bool> invite(String text) async {
+    final share = _share;
+    if (share == null) return false;
+    try {
+      await share(text);
+      return true;
+    } catch (e) {
+      debugPrint('Invitation not shared: $e');
+      return false;
+    }
+  }
+
+  /// Opens the phone's dialler with [phone].
+  Future<bool> dial(String phone) => _diallerService.openDialler(phone);
 
   StreamSubscription<List<TrustedContact>>? _subscription;
   String? _elderlyUserId;
@@ -43,6 +272,9 @@ class ContactListViewModel extends ChangeNotifier {
     _subscription?.cancel();
     _elderlyUserId = elderlyUserId;
     _contacts = const [];
+    _accounts.clear();
+    _query = '';
+    _filter = ContactFilter.all;
     _isLoading = elderlyUserId != null;
     notifyListeners();
     if (elderlyUserId == null) return;
@@ -53,6 +285,7 @@ class ContactListViewModel extends ChangeNotifier {
           _contacts = [...list]..sort(_compare);
           _isLoading = false;
           notifyListeners();
+          unawaited(_lookUpAccounts());
         });
   }
 

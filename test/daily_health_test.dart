@@ -330,9 +330,17 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      // The summary tile and the Steps card.
+      // The Steps ring and the Steps card; the card opens its own page.
       expect(find.text('Steps'), findsNWidgets(2));
+      expect(find.text('Count my steps'), findsNothing);
+      final stepsCard = find.byIcon(Icons.directions_walk_rounded).first;
+      await tester.ensureVisible(stepsCard);
+      await tester.tap(stepsCard);
+      await tester.pumpAndSettle();
       expect(find.text('Count my steps'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       // Lower cards are built as they scroll into view.
       for (final text in ['Last night: 8 h 0 min', 'Eaten today: 400 kcal']) {
         await tester.dragUntilVisible(

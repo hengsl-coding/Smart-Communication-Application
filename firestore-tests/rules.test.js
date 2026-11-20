@@ -95,6 +95,34 @@ test("directory: look up one email, never list, only publish your own", async ()
     {userId: STRANGER, name: "X", role: "caregiver"}));
 });
 
+test("phone directory: one number at a time, only your own number and role", async () => {
+  await seed({
+    [`users/${ELDER}`]: {userId: ELDER, role: "elderly", phoneNumber: "+60123456789"},
+    [`users/${CARER}`]: {userId: CARER, role: "caregiver", phoneNumber: "+60198765432"},
+    [`users/${STRANGER}`]: {userId: STRANGER, role: "caregiver", phoneNumber: "+60135550000"},
+  });
+  const elder = db(ELDER);
+  // Publishing the number in your own account details, with your role.
+  await assertSucceeds(setDoc(doc(elder, "phone_directory/+60123456789"),
+    {userId: ELDER, name: "Ah Kow", role: "elderly"}));
+  // Anyone signed in can look one number up, never list them all.
+  await assertSucceeds(getDoc(doc(db(CARER), "phone_directory/+60123456789")));
+  await assertFails(getDocs(collection(db(CARER), "phone_directory")));
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), "phone_directory/+60123456789")));
+  // Not someone else's number, not another role, no extra fields.
+  await assertFails(setDoc(doc(db(STRANGER), "phone_directory/+60123456789"),
+    {userId: STRANGER, name: "X", role: "caregiver"}));
+  await assertFails(setDoc(doc(db(STRANGER), "phone_directory/+60111112222"),
+    {userId: STRANGER, name: "X", role: "caregiver"}));
+  await assertFails(setDoc(doc(db(CARER), "phone_directory/+60198765432"),
+    {userId: CARER, name: "Mei Ling", role: "elderly"}));
+  await assertFails(setDoc(doc(db(CARER), "phone_directory/+60198765432"),
+    {userId: CARER, name: "Mei Ling", role: "caregiver", email: "x@example.com"}));
+  // Only the owner removes their entry.
+  await assertFails(deleteDoc(doc(db(STRANGER), "phone_directory/+60123456789")));
+  await assertSucceeds(deleteDoc(doc(elder, "phone_directory/+60123456789")));
+});
+
 test("the caregiver requests, and only the elderly user can approve", async () => {
   const carer = db(CARER);
   const elder = db(ELDER);

@@ -21,17 +21,17 @@ import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Cloud Sync ViewModel/cloud_sync_viewmodel.dart';
 import '../../viewmodel/Language ViewModel/language_viewmodel.dart';
 import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
-import '../Authentication Login View/change_password_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
+import '../Shared Widgets/form_reveal.dart';
 import '../Voice Assistance View/voice_settings_section.dart';
 import '../../../app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
-import 'profile_photo_button.dart';
 
-/// Profile & Accessibility (Heng Siang Lun's User Profile Management,
-/// Figure 4.5.6, UC-05): personal details, language, voice, display,
-/// chatbot and scam-warning preferences, favourite commands and the device
-/// permission status.
+/// Settings (Heng Siang Lun's User Profile Management, Figure 4.5.6,
+/// UC-05), opened from the Settings button on the Profile page: language,
+/// voice, display, chatbot and scam-warning preferences, safety checks,
+/// favourite commands, the device permission status, help and privacy,
+/// and signing out. Personal details are edited from the Profile page.
 class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
 
@@ -62,79 +62,10 @@ class _SettingsViewState extends State<SettingsView> {
     const inset = EdgeInsets.all(16);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileSettingsTitle)),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
         children: [
-          if (user != null) ...[
-            // Design: profile card with the name, age and role.
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    ProfilePhotoButton(userId: user.userId, name: user.name),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            user.name,
-                            style: const TextStyle(
-                              fontFamily: AppTheme.displayFont,
-                              color: AppTheme.navy,
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          Text(
-                            '${l10n.ageLabel} ${user.age} · '
-                            '${isElderly ? l10n.roleElderly : l10n.caregiverHomeTitle}',
-                            style: const TextStyle(
-                              color: AppTheme.mutedText,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Text(
-                            user.email,
-                            style: const TextStyle(
-                              color: AppTheme.mutedText,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            heading(l10n.profileDetailsTitle, Icons.person_rounded),
-            _AccountCard(
-              key: ValueKey(user.userId),
-              name: user.name,
-              age: user.age,
-              phoneNumber: user.phoneNumber,
-              preferredName: profile.preferredName ?? '',
-              showPreferredName: isElderly,
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: () {
-                context.read<AuthenticationViewModel>().clearError();
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const ChangePasswordView(),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.password),
-              label: Text(l10n.changePasswordTitle),
-            ),
-          ],
           heading(l10n.languageSetting, Icons.translate_rounded),
           GroupCard(
             children: [
@@ -350,17 +281,20 @@ class _SettingsViewState extends State<SettingsView> {
       };
 }
 
-/// Name, age and the name the chatbot uses (FR5.1, FR5.3).
-class _AccountCard extends StatefulWidget {
-  const _AccountCard({
+/// Name, age, phone number and the name the chatbot uses (FR5.1, FR5.3).
+class AccountDetailsForm extends StatefulWidget {
+  const AccountDetailsForm({
     super.key,
     required this.name,
     required this.age,
     required this.phoneNumber,
     required this.preferredName,
     required this.showPreferredName,
+    this.onSaved,
   });
 
+  /// Called after the details were saved (e.g. to close the page).
+  final VoidCallback? onSaved;
   final String name;
   final String phoneNumber;
   final int age;
@@ -368,10 +302,10 @@ class _AccountCard extends StatefulWidget {
   final bool showPreferredName;
 
   @override
-  State<_AccountCard> createState() => _AccountCardState();
+  State<AccountDetailsForm> createState() => _AccountDetailsFormState();
 }
 
-class _AccountCardState extends State<_AccountCard> {
+class _AccountDetailsFormState extends State<AccountDetailsForm> {
   final _formKey = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.name);
   late final _age = TextEditingController(
@@ -390,10 +324,8 @@ class _AccountCardState extends State<_AccountCard> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) {
-      showAppSnackBar(context, context.l10n.profileInvalid, isError: true);
-      return;
-    }
+    // Anything missing: the page goes to it and asks for it first.
+    if (!validateAndReveal(context, _formKey)) return;
     final l10n = context.l10n;
     final auth = context.read<AuthenticationViewModel>();
     final profile = context.read<UserProfileViewModel>();
@@ -415,6 +347,7 @@ class _AccountCardState extends State<_AccountCard> {
       ok ? l10n.profileSaved : l10n.profileSaveFailed,
       isError: !ok,
     );
+    if (ok) widget.onSaved?.call();
   }
 
   @override

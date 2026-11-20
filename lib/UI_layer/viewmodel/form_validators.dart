@@ -8,6 +8,9 @@ enum FieldError {
   weakPassword,
   invalidAge,
   invalidPhone,
+
+  /// A valid number that looks typed at random (all one digit).
+  unlikelyPhone,
   pastDateTime,
   locationRequired,
 }
@@ -41,5 +44,14 @@ abstract final class FormValidators {
   static FieldError? phone(String? value) {
     if (required(value) != null) return FieldError.required;
     return PhoneNumber.isValid(value!) ? null : FieldError.invalidPhone;
+  }
+
+  /// A contact's number: valid, and not obviously made up (012-222 2222).
+  static FieldError? contactPhone(String? value) {
+    final error = phone(value);
+    if (error != null) return error;
+    return PhoneNumber.looksMadeUp(PhoneNumber.normalise(value!)!)
+        ? FieldError.unlikelyPhone
+        : null;
   }
 }

@@ -6961,6 +6961,516 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide until tomorrow'**
   String get checkInHide;
+
+  /// No description provided for @contactsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search contacts'**
+  String get contactsSearch;
+
+  /// No description provided for @contactsSearchClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get contactsSearchClose;
+
+  /// No description provided for @contactsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name or number'**
+  String get contactsSearchHint;
+
+  /// No description provided for @contactsInviteFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends'**
+  String get contactsInviteFriends;
+
+  /// No description provided for @contactsInviteFriendsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask family and friends to join PulseChat'**
+  String get contactsInviteFriendsHint;
+
+  /// No description provided for @contactsInviteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi! I use PulseChat to keep in touch with family and stay safe. Please install PulseChat and register with your phone number, so we can chat and make video calls.'**
+  String get contactsInviteMessage;
+
+  /// No description provided for @contactsAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add family and friends who use PulseChat'**
+  String get contactsAddHint;
+
+  /// No description provided for @contactsEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the people you call most, and someone to call in an emergency.'**
+  String get contactsEmptyHint;
+
+  /// No description provided for @contactsNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No contacts found'**
+  String get contactsNoResults;
+
+  /// No description provided for @contactsNoResultsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name or number, or choose “All”.'**
+  String get contactsNoResultsHint;
+
+  /// No description provided for @contactsTrustedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted contacts'**
+  String get contactsTrustedSection;
+
+  /// No description provided for @contactsOtherSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Other contacts'**
+  String get contactsOtherSection;
+
+  /// No description provided for @contactsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get contactsFilterAll;
+
+  /// No description provided for @contactsFilterCaregivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregivers'**
+  String get contactsFilterCaregivers;
+
+  /// No description provided for @contactsFilterElderly.
+  ///
+  /// In en, this message translates to:
+  /// **'Elderly'**
+  String get contactsFilterElderly;
+
+  /// No description provided for @contactsSortAZ.
+  ///
+  /// In en, this message translates to:
+  /// **'A–Z'**
+  String get contactsSortAZ;
+
+  /// No description provided for @contactMessageTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Message {name}'**
+  String contactMessageTooltip(String name);
+
+  /// No description provided for @contactPhoneTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name} by phone'**
+  String contactPhoneTooltip(String name);
+
+  /// No description provided for @contactOnApp.
+  ///
+  /// In en, this message translates to:
+  /// **'On PulseChat · {role}'**
+  String contactOnApp(String role);
+
+  /// No description provided for @contactActionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get contactActionMessage;
+
+  /// No description provided for @contactActionPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get contactActionPhone;
+
+  /// No description provided for @contactActionInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get contactActionInvite;
+
+  /// No description provided for @contactEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get contactEmailLabel;
+
+  /// No description provided for @contactLinkedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} linked their PulseChat account to yours: you can message, voice call and video call them here. “Phone” uses your phone line and works without internet.'**
+  String contactLinkedNote(String name);
+
+  /// No description provided for @contactNotOnAppNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not on PulseChat yet, so calls use your phone line. Invite them to chat and video call.'**
+  String contactNotOnAppNote(String name);
+
+  /// No description provided for @contactElderlyOnAppNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} also uses PulseChat. Calls use your phone line; chats and video calls in PulseChat are with family and caregivers who link to you.'**
+  String contactElderlyOnAppNote(String name);
+
+  /// No description provided for @contactCaregiverOnAppNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has a PulseChat caregiver account. To message and video call here and get your alerts, ask them to send you a link request from their app.'**
+  String contactCaregiverOnAppNote(String name);
+
+  /// No description provided for @sharingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get sharingOn;
+
+  /// No description provided for @sharingOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get sharingOff;
+
+  /// No description provided for @sharingWellbeingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Well-being summary'**
+  String get sharingWellbeingTitle;
+
+  /// No description provided for @sharingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What {name} can see'**
+  String sharingTitle(String name);
+
+  /// No description provided for @sharingPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing and alerts'**
+  String get sharingPageTitle;
+
+  /// No description provided for @sharingLinkEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This caregiver is no longer linked.'**
+  String get sharingLinkEnded;
+
+  /// No description provided for @sharingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get sharingSaved;
+
+  /// No description provided for @sharingIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which alerts {name} gets and what they can see. You can change this any time.'**
+  String sharingIntro(String name);
+
+  /// No description provided for @sharingTheyGet.
+  ///
+  /// In en, this message translates to:
+  /// **'They get:'**
+  String get sharingTheyGet;
+
+  /// No description provided for @sharingEmergencyWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When: you press SOS, or a fall is detected and you do not cancel it.'**
+  String get sharingEmergencyWhen;
+
+  /// No description provided for @sharingEmergencyItemAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'An urgent alert on their phone, even when their app is closed'**
+  String get sharingEmergencyItemAlert;
+
+  /// No description provided for @sharingEmergencyItemLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you are at that moment, on a map'**
+  String get sharingEmergencyItemLocation;
+
+  /// No description provided for @sharingEmergencyItemCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number, to call you back straight away'**
+  String get sharingEmergencyItemCall;
+
+  /// No description provided for @sharingEmergencyOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will not be told if you need help. Keep this on for at least one family member.'**
+  String sharingEmergencyOffNote(String name);
+
+  /// No description provided for @sharingSafeZoneWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When: you leave a Safe Zone you set up, for example home.'**
+  String get sharingSafeZoneWhen;
+
+  /// No description provided for @sharingSafeZoneItemZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Which Safe Zone you left, and when'**
+  String get sharingSafeZoneItemZone;
+
+  /// No description provided for @sharingSafeZoneItemLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you are, on a map'**
+  String get sharingSafeZoneItemLocation;
+
+  /// No description provided for @sharingWellbeingWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When: updated through the day while you use PulseChat. They can also download a weekly report.'**
+  String get sharingWellbeingWhen;
+
+  /// No description provided for @sharingItemMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mood from the Well-being Chat (never what you type)'**
+  String get sharingItemMood;
+
+  /// No description provided for @sharingItemReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders and medicines done, snoozed or missed'**
+  String get sharingItemReminders;
+
+  /// No description provided for @sharingItemCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily check-in, and when you last used the app'**
+  String get sharingItemCheckIn;
+
+  /// No description provided for @sharingItemActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps, sleep and food (calories) each day'**
+  String get sharingItemActivity;
+
+  /// No description provided for @sharingItemScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen time and time away from the phone'**
+  String get sharingItemScreen;
+
+  /// No description provided for @sharingItemHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health readings: blood pressure, blood sugar, heart rate and weight'**
+  String get sharingItemHealth;
+
+  /// No description provided for @sharingItemReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Charts of all of this, and a weekly PDF report'**
+  String get sharingItemReport;
+
+  /// No description provided for @sharingNeverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Never shared'**
+  String get sharingNeverTitle;
+
+  /// No description provided for @sharingNeverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your messages with other people, what you type to the AI Assistant, your contacts and your photos.'**
+  String get sharingNeverBody;
+
+  /// No description provided for @sharingStopAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing with {name}'**
+  String sharingStopAll(String name);
+
+  /// No description provided for @phoneCheckChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking PulseChat…'**
+  String get phoneCheckChecking;
+
+  /// No description provided for @phoneCheckOnApp.
+  ///
+  /// In en, this message translates to:
+  /// **'On PulseChat: {name} ({role})'**
+  String phoneCheckOnApp(String name, String role);
+
+  /// No description provided for @phoneCheckNotOnApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is not on PulseChat. You can still save it and call by phone, or invite them later.'**
+  String get phoneCheckNotOnApp;
+
+  /// No description provided for @phoneCheckUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check PulseChat right now. You can still save the number.'**
+  String get phoneCheckUnknown;
+
+  /// No description provided for @phoneCheckUseName.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the name “{name}”'**
+  String phoneCheckUseName(String name);
+
+  /// No description provided for @errorUnlikelyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This number does not look real. Please check it.'**
+  String get errorUnlikelyPhone;
+
+  /// No description provided for @phoneCheckNotOnAppBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is not on PulseChat, so it cannot be added. Invite them to join first.'**
+  String get phoneCheckNotOnAppBlocked;
+
+  /// No description provided for @contactNotOnAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on PulseChat yet'**
+  String get contactNotOnAppTitle;
+
+  /// No description provided for @contactMustBeOnApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people who use PulseChat can be added. Ask them to install PulseChat and register with this phone number, then add them again.'**
+  String get contactMustBeOnApp;
+
+  /// No description provided for @contactCheckNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check whether this number uses PulseChat. Connect to the internet and try again.'**
+  String get contactCheckNeeded;
+
+  /// No description provided for @profileSetPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Set photo'**
+  String get profileSetPhoto;
+
+  /// No description provided for @profileEditInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit info'**
+  String get profileEditInfo;
+
+  /// No description provided for @profileMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get profileMobile;
+
+  /// No description provided for @profileNoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your phone number'**
+  String get profileNoPhone;
+
+  /// No description provided for @profileCalledBy.
+  ///
+  /// In en, this message translates to:
+  /// **'What the assistant calls you'**
+  String get profileCalledBy;
+
+  /// No description provided for @healthAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Health'**
+  String get healthAddTitle;
+
+  /// No description provided for @healthHoursShort.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get healthHoursShort;
+
+  /// No description provided for @formFixHighlighted.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in or correct the highlighted part first.'**
+  String get formFixHighlighted;
+
+  /// No description provided for @phoneCountrySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search country or code'**
+  String get phoneCountrySearch;
+
+  /// No description provided for @micButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get micButton;
+
+  /// No description provided for @micDictateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Say your message: the words appear for you to check, then send.'**
+  String get micDictateHint;
+
+  /// No description provided for @micVoiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Record your voice and send it as it is.'**
+  String get micVoiceHint;
+
+  /// No description provided for @chatKeyboardMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard'**
+  String get chatKeyboardMode;
+
+  /// No description provided for @chatVoiceMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to talk mode'**
+  String get chatVoiceMode;
+
+  /// No description provided for @chatHoldToTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to talk'**
+  String get chatHoldToTalk;
+
+  /// No description provided for @chatHoldToTalkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to record a voice message, let go to send. Or tap once to record, then press Send.'**
+  String get chatHoldToTalkHint;
+
+  /// No description provided for @chatReleaseToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to send'**
+  String get chatReleaseToSend;
+
+  /// No description provided for @chatReleaseToCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to cancel'**
+  String get chatReleaseToCancel;
+
+  /// No description provided for @chatSlideUpToCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide up to cancel'**
+  String get chatSlideUpToCancel;
+
+  /// No description provided for @chatMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get chatMore;
 }
 
 class _AppLocalizationsDelegate

@@ -23,7 +23,7 @@ import '../Messaging View/conversation_view.dart';
 import '../Safe Zone View/safe_zone_text.dart';
 import '../Safe Zone View/safe_zone_view.dart';
 import '../Scam Check View/scam_check_view.dart';
-import '../Settings View/settings_view.dart';
+import '../Settings View/profile_view.dart';
 import '../Daily Health View/health_tab.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../Smart Reminder View/reminder_alert_view.dart';
@@ -131,7 +131,7 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
       const ContactListView(),
       // Reminders open from the reminder bar on the home page.
       const HealthTab(),
-      const SettingsView(),
+      const ProfileView(),
     ];
 
     return Scaffold(

@@ -44,10 +44,11 @@ const List<QuickFood> quickFoods = [
 String sleepLengthText(AppLocalizations l10n, Duration length) =>
     l10n.sleepLength(length.inHours, length.inMinutes % 60);
 
-/// The Health tab: steps, sleep, screen time, food and calories, and the
-/// health
-/// readings, for today and the last week. Daily totals reach caregivers
-/// only when well-being sharing is on.
+/// The Health tab, laid out like phone health apps: the health report on
+/// top, today's three rings (steps, sleep, food), then one card per kind of
+/// data with its latest value and a small chart of the last days. Tapping a
+/// card opens its page, with everything to see and record. Daily totals
+/// reach caregivers only when well-being sharing is on.
 class HealthTab extends StatefulWidget {
   const HealthTab({super.key});
 
@@ -55,75 +56,250 @@ class HealthTab extends StatefulWidget {
   State<HealthTab> createState() => _HealthTabState();
 }
 
-class _HealthTabState extends State<HealthTab> {
-  final _stepsKey = GlobalKey();
-  final _sleepKey = GlobalKey();
-  final _foodKey = GlobalKey();
+/// Sleep aimed for each night, for the ring.
+const Duration _sleepGoal = Duration(hours: 7);
 
-  void _scrollTo(GlobalKey key) {
-    final target = key.currentContext;
-    if (target == null) return;
-    Scrollable.ensureVisible(
-      target,
-      duration: Motion.of(context, Motion.medium),
-      curve: Motion.curve,
-      alignment: 0.02,
-    );
+/// A daily food guide for an older adult, for the ring (not a target).
+const int _kcalGuide = 1800;
+
+/// Colours of the rings and cards.
+const Color _stepsColour = Color(0xFF2E9E5B);
+const Color _sleepColour = Color(0xFF3D6FD8);
+const Color _foodColour = Color(0xFFE8890C);
+const Color _screenColour = Color(0xFF7B4FD6);
+
+class _HealthTabState extends State<HealthTab> {
+  @override
+  void initState() {
+    super.initState();
+    // Screen time for its card (it asks for nothing until tapped).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        context.read<ScreenTimeViewModel>().start();
+      } on ProviderNotFoundException {
+        // Not provided (e.g. in some tests).
+      }
+    });
   }
 
-  @override
-  Widget build(BuildContext context) {
+  void _open(String title, List<Widget> children) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => _DetailPage(title: title, children: children),
+    ),
+  );
+
+  Future<void> _add() async {
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.healthTabTitle)),
-      // Every card is built (the tab is short), so the summary can scroll
-      // to any of them.
-      body: SingleChildScrollView(
-        // Room below for the AI Assistant button.
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 150),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
           children: [
-            // Today at a glance; each one jumps to its card.
-            _TodaySummary(
-              onSteps: () => _scrollTo(_stepsKey),
-              onSleep: () => _scrollTo(_sleepKey),
-              onFood: () => _scrollTo(_foodKey),
-            ),
-            const _ReportButton(),
-            KeyedSubtree(key: _stepsKey, child: const _StepsCard()),
-            KeyedSubtree(key: _sleepKey, child: const _SleepCard()),
-            const _ScreenTimeCard(),
-            KeyedSubtree(key: _foodKey, child: const _FoodCard()),
-            SectionHeader(
-              l10n.readingsSectionTitle,
-              icon: Icons.monitor_heart_rounded,
-            ),
-            for (final type in HealthType.values) HealthReadingCard(type: type),
-            const _HealthConnectCard(),
             Padding(
-              padding: const EdgeInsets.only(top: 16),
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
               child: Text(
-                l10n.healthGuideNote,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppTheme.mutedText, fontSize: 15),
+                l10n.healthAddTitle,
+                style: Theme.of(sheet).textTheme.titleLarge,
               ),
+            ),
+            for (final type in HealthType.values)
+              ListTile(
+                leading: Icon(healthIcon(type), color: AppTheme.navy),
+                title: Text(healthTypeLabel(l10n, type)),
+                onTap: () => Navigator.pop(sheet, type.name),
+              ),
+            ListTile(
+              leading: const Icon(Icons.bedtime_rounded, color: _sleepColour),
+              title: Text(l10n.sleepLog),
+              onTap: () => Navigator.pop(sheet, 'sleep'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.restaurant_rounded, color: _foodColour),
+              title: Text(l10n.foodAdd),
+              onTap: () => Navigator.pop(sheet, 'food'),
             ),
           ],
         ),
       ),
     );
+    if (choice == null || !mounted) return;
+    switch (choice) {
+      case 'sleep':
+        _open(l10n.sleepTitle, const [_SleepCard()]);
+      case 'food':
+        _open(l10n.foodTitle, const [_FoodCard()]);
+      default:
+        final type = HealthType.values.byName(choice);
+        _open(healthTypeLabel(l10n, type), [HealthReadingCard(type: type)]);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final daily = context.watch<DailyHealthViewModel>();
+    final readings = context.watch<HealthViewModel>();
+    ScreenTimeViewModel? screen;
+    try {
+      screen = context.watch<ScreenTimeViewModel>();
+    } on ProviderNotFoundException {
+      screen = null;
+    }
+    final locale = Localizations.localeOf(context).languageCode;
+    final number = NumberFormat.decimalPattern(locale);
+    final week = daily.stepWeek;
+    final days = [for (final d in week) d.day];
+    final lastSleep = daily.lastSleep?.length;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.healthTabTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.healthAddTitle,
+            iconSize: 30,
+            onPressed: _add,
+            icon: const Icon(Icons.add_circle_outline_rounded),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+      body: ListView(
+        // Room below for the AI Assistant button.
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 150),
+        children: [
+          const _ReportButton(),
+          _RingsCard(
+            steps: daily.stepsToday,
+            stepGoal: daily.stepGoal,
+            sleep: lastSleep,
+            kcal: daily.kcalToday,
+            onSteps: () => _open(l10n.stepsTitle, const [_StepsCard()]),
+            onSleep: () => _open(l10n.sleepTitle, const [_SleepCard()]),
+            onFood: () => _open(l10n.foodTitle, const [_FoodCard()]),
+          ),
+          _MetricCard(
+            icon: Icons.directions_walk_rounded,
+            colour: _stepsColour,
+            title: l10n.stepsTitle,
+            value: '${number.format(daily.stepsToday)} ${l10n.stepsTodayLabel}',
+            detail: l10n.stepsGoal(number.format(daily.stepGoal)),
+            values: [for (final d in week) d.steps.toDouble()],
+            days: days,
+            onTap: () => _open(l10n.stepsTitle, const [_StepsCard()]),
+          ),
+          _MetricCard(
+            icon: Icons.bedtime_rounded,
+            colour: _sleepColour,
+            title: l10n.sleepTitle,
+            value: lastSleep == null
+                ? l10n.sleepNone
+                : l10n.sleepLastNight(sleepLengthText(l10n, lastSleep)),
+            values: [
+              for (final d in days) (daily.sleepMinutesOn(d) ?? 0) / 60,
+            ],
+            days: days,
+            onTap: () => _open(l10n.sleepTitle, const [_SleepCard()]),
+          ),
+          if (screen != null)
+            _MetricCard(
+              icon: Icons.phone_android_rounded,
+              colour: _screenColour,
+              title: l10n.screenTimeTitle,
+              value: switch (screen.today) {
+                final today? when screen.hasAccess =>
+                  '${sleepLengthText(l10n, today.onScreen)} '
+                      '${l10n.screenTimeLegendOn}',
+                _ => l10n.screenTimeAllow,
+              },
+              detail: switch (screen.today) {
+                final today? when screen.hasAccess =>
+                  '${sleepLengthText(l10n, today.offScreen)} '
+                      '${l10n.screenTimeLegendOff}',
+                _ => null,
+              },
+              values: screen.hasAccess
+                  ? [for (final d in screen.week) d.onScreen.inMinutes / 60]
+                  : const [],
+              days: [for (final d in screen.week) d.day],
+              onTap: () =>
+                  _open(l10n.screenTimeTitle, const [_ScreenTimeCard()]),
+            ),
+          _MetricCard(
+            icon: Icons.restaurant_rounded,
+            colour: _foodColour,
+            title: l10n.foodTitle,
+            value: l10n.foodEaten(number.format(daily.kcalToday)),
+            detail: daily.kcalBurnedToday == null
+                ? null
+                : l10n.foodBurned(number.format(daily.kcalBurnedToday!)),
+            values: [for (final d in days) daily.kcalOn(d).toDouble()],
+            days: days,
+            onTap: () => _open(l10n.foodTitle, const [_FoodCard()]),
+          ),
+          for (final type in HealthType.values)
+            _ReadingMetricCard(
+              type: type,
+              readings: readings,
+              onTap: () => _open(
+                healthTypeLabel(l10n, type),
+                [HealthReadingCard(type: type)],
+              ),
+            ),
+          const SizedBox(height: 4),
+          const _HealthConnectCard(),
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Text(
+              l10n.healthGuideNote,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppTheme.mutedText, fontSize: 15),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
-/// Steps, last night's sleep and calories today, side by side.
-class _TodaySummary extends StatelessWidget {
-  const _TodaySummary({
+/// One kind of data on its own page, with everything to see and record.
+class _DetailPage extends StatelessWidget {
+  const _DetailPage({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(title)),
+    body: ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
+      children: children,
+    ),
+  );
+}
+
+/// Today's three rings: steps against the goal, last night's sleep against
+/// seven hours, and food eaten against a daily guide.
+class _RingsCard extends StatelessWidget {
+  const _RingsCard({
+    required this.steps,
+    required this.stepGoal,
+    required this.sleep,
+    required this.kcal,
     required this.onSteps,
     required this.onSleep,
     required this.onFood,
   });
 
+  final int steps;
+  final int stepGoal;
+  final Duration? sleep;
+  final int kcal;
   final VoidCallback onSteps;
   final VoidCallback onSleep;
   final VoidCallback onFood;
@@ -131,45 +307,69 @@ class _TodaySummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final health = context.watch<DailyHealthViewModel>();
     final number = NumberFormat.decimalPattern(
       Localizations.localeOf(context).languageCode,
     );
-    final sleep = health.lastSleep?.length;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      // The three tiles as tall as the tallest.
-      child: IntrinsicHeight(
+    final sleepMinutes = sleep?.inMinutes ?? 0;
+    final rings = [
+      (
+        _foodColour,
+        _kcalGuide == 0 ? 0.0 : kcal / _kcalGuide,
+      ),
+      (_stepsColour, stepGoal == 0 ? 0.0 : steps / stepGoal),
+      (_sleepColour, sleepMinutes / _sleepGoal.inMinutes),
+    ];
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: _SummaryTile(
-                icon: Icons.directions_walk_rounded,
-                colour: AppTheme.teal,
-                label: l10n.stepsTitle,
-                value: number.format(health.stepsToday),
-                onTap: onSteps,
+            Semantics(
+              label: [
+                '${l10n.foodTitle} ${number.format(kcal)} / '
+                    '${number.format(_kcalGuide)} kcal',
+                '${l10n.stepsTitle} ${number.format(steps)} / '
+                    '${number.format(stepGoal)}',
+                '${l10n.sleepTitle} '
+                    '${sleep == null ? '-' : sleepLengthText(l10n, sleep!)}',
+              ].join(', '),
+              excludeSemantics: true,
+              child: SizedBox(
+                width: 132,
+                height: 132,
+                child: CustomPaint(painter: _RingsPainter(rings)),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 14),
             Expanded(
-              child: _SummaryTile(
-                icon: Icons.bedtime_rounded,
-                colour: AppTheme.navy,
-                label: l10n.sleepTitle,
-                value: sleep == null ? '–' : sleepLengthText(l10n, sleep),
-                onTap: onSleep,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _SummaryTile(
-                icon: Icons.restaurant_rounded,
-                colour: AppTheme.orange,
-                label: l10n.summaryFood,
-                value: '${number.format(health.kcalToday)} kcal',
-                onTap: onFood,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _RingLegend(
+                    colour: _foodColour,
+                    value: number.format(kcal),
+                    goal: '/${number.format(_kcalGuide)} kcal',
+                    label: l10n.foodTitle,
+                    onTap: onFood,
+                  ),
+                  _RingLegend(
+                    colour: _stepsColour,
+                    value: number.format(steps),
+                    goal: '/${number.format(stepGoal)}',
+                    label: l10n.stepsTitle,
+                    onTap: onSteps,
+                  ),
+                  _RingLegend(
+                    colour: _sleepColour,
+                    value: sleep == null
+                        ? '0'
+                        : (sleepMinutes / 60).toStringAsFixed(1),
+                    goal: '/${_sleepGoal.inHours} ${l10n.healthHoursShort}',
+                    label: l10n.sleepTitle,
+                    onTap: onSleep,
+                  ),
+                ],
               ),
             ),
           ],
@@ -179,73 +379,366 @@ class _TodaySummary extends StatelessWidget {
   }
 }
 
-class _SummaryTile extends StatelessWidget {
-  const _SummaryTile({
+class _RingLegend extends StatelessWidget {
+  const _RingLegend({
+    required this.colour,
+    required this.value,
+    required this.goal,
+    required this.label,
+    required this.onTap,
+  });
+
+  final Color colour;
+  final String value;
+  final String goal;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+    onTap: onTap,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 9),
+            child: Icon(Icons.circle, size: 12, color: colour),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: value,
+                        style: const TextStyle(
+                          fontFamily: AppTheme.displayFont,
+                          color: AppTheme.navy,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      TextSpan(
+                        text: ' $goal',
+                        style: const TextStyle(
+                          color: AppTheme.mutedText,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: AppTheme.mutedText,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Three rings, outermost first; a full ring is the goal reached.
+class _RingsPainter extends CustomPainter {
+  _RingsPainter(this.rings);
+
+  final List<(Color, double)> rings;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stroke = 13.0;
+    const gap = 4.0;
+    final centre = size.center(Offset.zero);
+    var radius = size.shortestSide / 2 - stroke / 2;
+    for (final (colour, progress) in rings) {
+      final rect = Rect.fromCircle(center: centre, radius: radius);
+      canvas.drawArc(
+        rect,
+        0,
+        2 * math.pi,
+        false,
+        Paint()
+          ..color = colour.withValues(alpha: 0.16)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke,
+      );
+      final sweep = 2 * math.pi * progress.clamp(0.0, 1.0);
+      if (sweep > 0) {
+        canvas.drawArc(
+          rect,
+          -math.pi / 2,
+          sweep,
+          false,
+          Paint()
+            ..color = colour
+            ..style = PaintingStyle.stroke
+            ..strokeCap = StrokeCap.round
+            ..strokeWidth = stroke,
+        );
+      }
+      radius -= stroke + gap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingsPainter old) =>
+      old.rings.length != rings.length ||
+      [
+        for (var i = 0; i < rings.length; i++)
+          old.rings[i].$2 != rings[i].$2,
+      ].any((changed) => changed);
+}
+
+/// One kind of data: its icon and name, today's value and a small chart of
+/// the last days. Opens its page.
+class _MetricCard extends StatelessWidget {
+  const _MetricCard({
     required this.icon,
     required this.colour,
-    required this.label,
+    required this.title,
     required this.value,
+    required this.values,
+    required this.days,
     required this.onTap,
+    this.detail,
+    this.valueColour,
   });
 
   final IconData icon;
   final Color colour;
-  final String label;
+  final String title;
   final String value;
+  final String? detail;
+  final Color? valueColour;
+
+  /// One per bar, oldest first.
+  final List<double> values;
+
+  /// The day of each bar (for the labels under the chart).
+  final List<DateTime> days;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: '$label: $value',
-    excludeSemantics: true,
-    child: Material(
-      color: colour.withValues(alpha: 0.10),
-      borderRadius: BorderRadius.circular(AppTheme.radius),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppTheme.radius),
         onTap: () {
           Haptics.select();
           onTap();
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(icon, color: colour, size: 28),
-              const SizedBox(height: 4),
-              // The newest value crossfades in.
-              SmoothSwitch(
-                child: FittedBox(
-                  key: ValueKey(value),
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    value,
-                    style: const TextStyle(
-                      fontFamily: AppTheme.displayFont,
-                      color: AppTheme.navy,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
+              Row(
+                children: [
+                  IconBadge(icon: icon, color: colour, size: 36),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontFamily: AppTheme.displayFont,
+                        color: AppTheme.navy,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppTheme.mutedText,
+                    size: 28,
+                  ),
+                ],
               ),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppTheme.mutedText,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                ),
+              const SizedBox(height: 10),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          value,
+                          style: TextStyle(
+                            color: valueColour ?? AppTheme.navy,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        if (detail case final detail?)
+                          Text(
+                            detail,
+                            style: const TextStyle(
+                              color: AppTheme.mutedText,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 4,
+                    child: values.isEmpty
+                        ? const SizedBox.shrink()
+                        : _MiniBars(
+                            values: values,
+                            colour: colour,
+                            first: days.isEmpty
+                                ? ''
+                                : DateFormat.E(locale).format(days.first),
+                            last: l10n.chatToday,
+                          ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+/// A health reading's card: the latest value (coloured when outside the
+/// usual range) and the last readings as bars.
+class _ReadingMetricCard extends StatelessWidget {
+  const _ReadingMetricCard({
+    required this.type,
+    required this.readings,
+    required this.onTap,
+  });
+
+  final HealthType type;
+  final HealthViewModel readings;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final latest = readings.latest(type);
+    final trend = readings.trend(type, count: 7);
+    final look = latest == null ? null : healthFlagLook(l10n, latest.flag);
+    return _MetricCard(
+      icon: healthIcon(type),
+      colour: switch (type) {
+        HealthType.bloodPressure => const Color(0xFFD32F2F),
+        HealthType.bloodSugar => const Color(0xFFC2185B),
+        HealthType.heartRate => const Color(0xFFE53935),
+        HealthType.weight => AppTheme.tealDark,
+      },
+      title: healthTypeLabel(l10n, type),
+      value: latest == null
+          ? l10n.healthNone
+          : '${latest.display} ${healthUnit(type)}',
+      valueColour: latest == null || latest.flag == HealthFlag.normal
+          ? null
+          : look!.$1,
+      detail: look?.$2,
+      values: [for (final r in trend) r.value],
+      days: [for (final r in trend) r.measuredAt],
+      onTap: onTap,
+    );
+  }
+}
+
+/// A small bar chart, the last bar strongest.
+class _MiniBars extends StatelessWidget {
+  const _MiniBars({
+    required this.values,
+    required this.colour,
+    required this.first,
+    required this.last,
+  });
+
+  final List<double> values;
+  final Color colour;
+  final String first;
+  final String last;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = values.fold<double>(0, math.max);
+    return ExcludeSemantics(
+      child: Column(
+        children: [
+          SizedBox(
+            height: 46,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (var i = 0; i < values.length; i++)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: FractionallySizedBox(
+                        heightFactor: top <= 0
+                            ? 0.06
+                            : math.max(values[i] / top, 0.06),
+                        alignment: Alignment.bottomCenter,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: i == values.length - 1
+                                ? colour
+                                : colour.withValues(alpha: 0.35),
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                          child: const SizedBox.expand(),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 2),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                first,
+                style: const TextStyle(
+                  color: AppTheme.mutedText,
+                  fontSize: 12,
+                ),
+              ),
+              Text(
+                last,
+                style: const TextStyle(
+                  color: AppTheme.mutedText,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Opens the health report: all of this tab's data in charts, to share.
@@ -257,20 +750,20 @@ class _ReportButton extends StatelessWidget {
     final l10n = context.l10n;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      color: AppTheme.navy,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => openHealthReport(Navigator.of(context)),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
+        child: Ink(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [AppTheme.navy, Color(0xFF2C4A7A)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          padding: const EdgeInsets.all(18),
           child: Row(
             children: [
-              const IconBadge(
-                icon: Icons.insights_rounded,
-                color: AppTheme.teal,
-                size: 44,
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,11 +773,11 @@ class _ReportButton extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: AppTheme.displayFont,
                         color: Colors.white,
-                        fontSize: 20,
+                        fontSize: 21,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
                       l10n.healthReportButtonHint,
                       style: const TextStyle(
@@ -295,7 +788,20 @@ class _ReportButton extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: Colors.white),
+              const SizedBox(width: 12),
+              Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppTheme.radius),
+                ),
+                child: const Icon(
+                  Icons.monitor_heart_rounded,
+                  color: Color(0xFF7FE0D3),
+                  size: 36,
+                ),
+              ),
             ],
           ),
         ),

@@ -19,6 +19,7 @@ import 'External_services/Local Notifications/ln.dart';
 import 'External_services/Location Services/gl.dart';
 import 'External_services/Motion Sensors/ms.dart';
 import 'External_services/Phone Dialler/pd.dart';
+import 'External_services/Share/share.dart';
 import 'External_services/Map Launcher/ml.dart';
 import 'External_services/Audio Player/ap.dart';
 import 'External_services/Audio Recorder/ar.dart';
@@ -75,6 +76,7 @@ import 'Data_layer/service/Voice Assistance Service/voice_assistance.dart';
 
 import 'Data_layer/repository/User Repository/account_deletion.dart';
 import 'Data_layer/repository/User Repository/user.dart';
+import 'Data_layer/repository/User Repository/phone_directory.dart';
 import 'Data_layer/repository/Settings Repository/settings.dart';
 import 'Data_layer/repository/Contact Repository/contact.dart';
 import 'Data_layer/repository/Contact Repository/trusted_contact.dart';
@@ -217,6 +219,9 @@ class AppDependencies {
     final caregiverLinkRepository = cloudDatabaseService == null
         ? null
         : CaregiverLinkRepository(cloudDatabaseService);
+    _phoneDirectory = cloudDatabaseService == null
+        ? null
+        : PhoneDirectoryRepository(cloudDatabaseService);
     final alertDeliveryRepository = cloudDatabaseService == null
         ? null
         : AlertDeliveryRepository(
@@ -260,6 +265,8 @@ class AppDependencies {
     contactListViewModel = ContactListViewModel(
       _contactRepository,
       diallerService,
+      directory: _phoneDirectory,
+      share: (text) => ShareExternal().shareText(text),
     );
     reminderViewModel = ReminderViewModel(
       _reminderRepository,
@@ -494,6 +501,9 @@ class AppDependencies {
       caregiverLinkRepository,
       contactRepository: _contactRepository,
     );
+    // Contacts lists every linked caregiver, with or without a contact.
+    contactListViewModel.links = () => caregiverLinkViewModel.links;
+    caregiverLinkViewModel.addListener(contactListViewModel.linksChanged);
     final wellbeingRepository = cloudDatabaseService == null
         ? null
         : WellbeingRepository(cloudDatabaseService);
@@ -746,6 +756,9 @@ class AppDependencies {
   bool get isCloudEnabled => firebaseExternal != null;
 
   late final ContactRepository _contactRepository;
+
+  /// Which numbers are PulseChat accounts; `null` in on-device mode.
+  late final PhoneDirectoryRepository? _phoneDirectory;
   late final ReminderRepository _reminderRepository;
   late final SafeZoneRepository _safeZoneRepository;
   late final LocationService _locationService;
@@ -767,6 +780,8 @@ class AppDependencies {
       existing: existing,
       isInitialSetup: isInitialSetup,
       pickers: _pickers,
+      directory: _phoneDirectory,
+      share: (text) => ShareExternal().shareText(text),
     );
   }
 

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../app_dependencies.dart';
 import '../Shared Widgets/phone_number_field.dart';
 import '../Shared Widgets/app_snack_bar.dart';
+import '../Shared Widgets/form_reveal.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
@@ -54,6 +55,12 @@ class _ContactFormViewState extends State<ContactFormView> {
     _name = TextEditingController(text: viewModel.name);
     _relationship = TextEditingController(text: viewModel.relationship);
     _phone = TextEditingController(text: viewModel.phone);
+    // An existing contact: whether they are on PulseChat.
+    if (viewModel.isEditing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) viewModel.checkPhone();
+      });
+    }
   }
 
   @override
@@ -65,10 +72,16 @@ class _ContactFormViewState extends State<ContactFormView> {
   }
 
   Future<void> _save(ContactFormViewModel viewModel) async {
-    if (!_formKey.currentState!.validate()) return;
+    // Anything missing: the page goes to it and asks for it first.
+    if (!validateAndReveal(context, _formKey)) return;
     final l10n = context.l10n;
     final ok = await viewModel.save();
     if (!mounted) return;
+    final refused = viewModel.refusedBecause;
+    if (refused != null) {
+      await _explainRefusal(viewModel, refused);
+      return;
+    }
     if (ok) {
       showAppSnackBar(context, l10n.contactSaved);
       Navigator.of(context).pop(true);
@@ -76,6 +89,46 @@ class _ContactFormViewState extends State<ContactFormView> {
       final message =
           viewModel.saveError?.message(l10n) ?? l10n.contactSaveFailed;
       showAppSnackBar(context, message, isError: true);
+    }
+  }
+
+  /// Only PulseChat users can be added: says so, and offers to invite.
+  Future<void> _explainRefusal(
+    ContactFormViewModel viewModel,
+    PhoneCheck reason,
+  ) async {
+    final l10n = context.l10n;
+    if (reason != PhoneCheck.notOnApp) {
+      showAppSnackBar(context, l10n.contactCheckNeeded, isError: true);
+      return;
+    }
+    final invite = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.person_off_rounded, size: 40),
+        title: Text(l10n.contactNotOnAppTitle),
+        content: Text(l10n.contactMustBeOnApp),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancelButton),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            icon: const Icon(Icons.person_add_rounded),
+            label: Text(l10n.contactActionInvite),
+          ),
+        ],
+      ),
+    );
+    if (invite == true && mounted) await _invite(viewModel);
+  }
+
+  Future<void> _invite(ContactFormViewModel viewModel) async {
+    final l10n = context.l10n;
+    final shared = await viewModel.invite(l10n.contactsInviteMessage);
+    if (!shared && mounted) {
+      showAppSnackBar(context, l10n.errorGeneric, isError: true);
     }
   }
 
@@ -196,8 +249,16 @@ class _ContactFormViewState extends State<ContactFormView> {
                   PhoneNumberField(
                     controller: _phone,
                     label: l10n.phoneLabel,
-                    onChanged: (v) => viewModel.phone = v,
+                    onChanged: viewModel.phoneChanged,
                     validator: (_) => viewModel.phoneError?.message(l10n),
+                  ),
+                  _PhoneCheckLine(
+                    onInvite: () => _invite(viewModel),
+                    onUseName: (name) {
+                      _name.text = name;
+                      viewModel.name = name;
+                      setState(() {});
+                    },
                   ),
                 ],
               ),
@@ -234,6 +295,96 @@ class _ContactFormViewState extends State<ContactFormView> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Under the number: whether it belongs to a PulseChat account, as chat
+/// apps show when adding a contact.
+class _PhoneCheckLine extends StatelessWidget {
+  const _PhoneCheckLine({required this.onUseName, required this.onInvite});
+
+  final void Function(String name) onUseName;
+  final VoidCallback onInvite;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final viewModel = context.watch<ContactFormViewModel>();
+    final account = viewModel.account;
+    final (IconData icon, Color colour, String text) = switch (viewModel
+        .phoneCheck) {
+      PhoneCheck.none => (Icons.info_outline_rounded, AppTheme.mutedText, ''),
+      PhoneCheck.checking => (
+        Icons.hourglass_top_rounded,
+        AppTheme.mutedText,
+        l10n.phoneCheckChecking,
+      ),
+      PhoneCheck.onApp => (
+        Icons.verified_rounded,
+        AppTheme.safeGreen,
+        l10n.phoneCheckOnApp(
+          account?.name ?? '',
+          account?.isElderly ?? false ? l10n.roleElderly : l10n.roleCaregiver,
+        ),
+      ),
+      PhoneCheck.notOnApp => (
+        Icons.person_off_rounded,
+        viewModel.mustBeOnApp ? AppTheme.sosRed : AppTheme.orangeDark,
+        viewModel.mustBeOnApp
+            ? l10n.phoneCheckNotOnAppBlocked
+            : l10n.phoneCheckNotOnApp,
+      ),
+      PhoneCheck.unknown => (
+        Icons.cloud_off_rounded,
+        AppTheme.mutedText,
+        l10n.phoneCheckUnknown,
+      ),
+    };
+    if (text.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Semantics(
+        liveRegion: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, color: colour),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: TextStyle(
+                      color: colour,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (viewModel.phoneCheck == PhoneCheck.notOnApp)
+              TextButton.icon(
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: onInvite,
+                icon: const Icon(Icons.person_add_rounded),
+                label: Text(l10n.contactsInviteFriends),
+              ),
+            if (account != null &&
+                account.name.isNotEmpty &&
+                viewModel.name.trim().isEmpty)
+              TextButton.icon(
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => onUseName(account.name),
+                icon: const Icon(Icons.person_rounded),
+                label: Text(l10n.phoneCheckUseName(account.name)),
+              ),
+          ],
         ),
       ),
     );

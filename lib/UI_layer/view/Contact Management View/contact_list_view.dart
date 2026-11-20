@@ -2,291 +2,490 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app_theme.dart';
-import '../Shared Widgets/app_snack_bar.dart';
-import '../Shared Widgets/feature_widgets.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
-import '../../../Data_layer/repository/Contact Repository/contact.dart';
-import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
-import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
-import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
 import '../Caregiver Link View/link_request_card.dart';
-import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
-import '../Shared Widgets/voice_tip_card.dart';
-import 'contact_form_view.dart';
-import 'widgets/contact_card.dart';
+import '../Shared Widgets/app_snack_bar.dart';
+import '../Shared Widgets/empty_state.dart';
+import '../Shared Widgets/feature_widgets.dart';
 import '../Shared Widgets/skeleton.dart';
+import '../Shared Widgets/voice_tip_card.dart';
+import 'contact_detail_view.dart';
+import 'contact_form_view.dart';
 
-class ContactListView extends StatelessWidget {
+/// Contacts, laid out like familiar chat apps (Telegram): search and add at
+/// the top, "Invite friends" first, filter chips (caregivers, elderly
+/// users, A–Z), then one row per person: trusted contacts (emergency
+/// contacts and linked caregivers) before the others. Tapping a row opens
+/// the person's page: message, voice or video call, phone, and what they
+/// may see.
+class ContactListView extends StatefulWidget {
   const ContactListView({super.key});
+
+  @override
+  State<ContactListView> createState() => _ContactListViewState();
+}
+
+class _ContactListViewState extends State<ContactListView> {
+  final _search = TextEditingController();
+  bool _searching = false;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _toggleSearch(ContactListViewModel viewModel) {
+    setState(() => _searching = !_searching);
+    if (!_searching) {
+      _search.clear();
+      viewModel.setQuery('');
+    }
+  }
+
+  Future<void> _invite(ContactListViewModel viewModel) async {
+    final l10n = context.l10n;
+    final shared = await viewModel.invite(l10n.contactsInviteMessage);
+    if (!shared && mounted) {
+      showAppSnackBar(context, l10n.errorGeneric, isError: true);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final viewModel = context.watch<ContactListViewModel>();
-    final links = context.watch<CaregiverLinkViewModel>();
     final userId = viewModel.elderlyUserId;
-    // Design: a full-width teal button at the end of the list.
-    final addButton = userId == null
-        ? const SizedBox.shrink()
-        : FilledButton.icon(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(60),
-            ),
-            onPressed: () => openContactForm(context, elderlyUserId: userId),
-            icon: const Icon(Icons.person_add_rounded),
-            label: Text(l10n.addContact),
-          );
+    void add() {
+      if (userId != null) openContactForm(context, elderlyUserId: userId);
+    }
+
+    final all = viewModel.entries;
+    final visible = viewModel.visibleEntries;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.contactsTitle)),
-      body: viewModel.isLoading
-          ? SkeletonList(label: l10n.loadingLabel)
-          : viewModel.contacts.isEmpty
-          ? ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                const LinkRequestsSection(),
-                FeatureBanner(
-                  colors: AppTheme.contacts,
-                  icon: Icons.contacts_rounded,
-                  text: l10n.noContacts,
+      appBar: AppBar(
+        title: _searching
+            ? TextField(
+                controller: _search,
+                autofocus: true,
+                onChanged: viewModel.setQuery,
+                textInputAction: TextInputAction.search,
+                style: const TextStyle(color: Colors.white, fontSize: 19),
+                cursorColor: Colors.white,
+                decoration: InputDecoration(
+                  hintText: l10n.contactsSearchHint,
+                  hintStyle: const TextStyle(color: AppTheme.headerMuted),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
                 ),
-                const SizedBox(height: 16),
-                addButton,
-                const SizedBox(height: 12),
-                VoiceTipCard(phrase: l10n.exampleCallDaughter),
-              ],
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 104),
-              // Link requests from caregivers come first; the last item
-              // teaches the voice command for calling.
-              itemCount: viewModel.contacts.length + 3,
-              separatorBuilder: (_, index) => SizedBox(
-                height: index == 0 && links.requests.isEmpty ? 0 : 12,
-              ),
-              itemBuilder: (context, item) {
-                if (item == 0) return const LinkRequestsSection();
-                final index = item - 1;
-                if (index == viewModel.contacts.length) return addButton;
-                if (index > viewModel.contacts.length) {
-                  return VoiceTipCard(phrase: l10n.exampleCallDaughter);
-                }
-                final contact = viewModel.contacts[index];
-                final link = links.linkFor(contact);
-                return ContactCard(
-                  contact: contact,
-                  link: link,
-                  onRevokeLink: link == null
-                      ? null
-                      : () => _revokeLink(context, links, link),
-                  onAlertPreferencesChanged: link == null
-                      ? null
-                      : ({
-                          emergencyAlerts,
-                          safeZoneAlerts,
-                          wellbeingSharing,
-                          backup,
-                        }) async {
-                          final error = await links.setAlertPreferences(
-                            link,
-                            emergencyAlerts: emergencyAlerts,
-                            safeZoneAlerts: safeZoneAlerts,
-                            wellbeingSharing: wellbeingSharing,
-                            backup: backup,
-                          );
-                          if (error != null && context.mounted) {
-                            showAppSnackBar(
-                              context,
-                              l10n.linkErrorUnavailable,
-                              isError: true,
-                            );
-                          }
-                        },
-                  onCall: () => _call(context, viewModel, contact),
-                  onEdit: () => openContactForm(
-                    context,
-                    elderlyUserId: contact.elderlyUserId,
-                    existing: contact,
-                  ),
-                  onSetPrimary: () => _setPrimary(context, viewModel, contact),
-                  onRemove: () => _remove(context, viewModel, contact),
-                  onReadName: () =>
-                      context.read<VoiceAssistanceViewModel>().speak(
-                        l10n.contactSpeech(
-                          contact.name,
-                          contact.relationshipLabel,
-                        ),
-                      ),
-                );
-              },
-            ),
-    );
-  }
-
-  Future<void> _revokeLink(
-    BuildContext context,
-    CaregiverLinkViewModel links,
-    CaregiverLink link,
-  ) async {
-    final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.revokeLinkButton),
-        content: Text(l10n.revokeLinkConfirm(link.caregiverName)),
+              )
+            : Text(l10n.contactsTitle),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancelButton),
+          IconButton(
+            tooltip: _searching ? l10n.contactsSearchClose : l10n.contactsSearch,
+            iconSize: 28,
+            onPressed: () => _toggleSearch(viewModel),
+            icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.revokeLinkButton),
-          ),
+          if (userId != null && !_searching)
+            IconButton(
+              tooltip: l10n.addContact,
+              iconSize: 28,
+              onPressed: add,
+              icon: const Icon(Icons.person_add_alt_1_rounded),
+            ),
+          const SizedBox(width: 4),
         ],
       ),
-    );
-    if (confirmed != true || !context.mounted) return;
-    final error = await links.revoke(link);
-    if (!context.mounted) return;
-    showAppSnackBar(
-      context,
-      error == null ? l10n.linkRevoked : l10n.linkErrorUnavailable,
-      isError: error != null,
-    );
-  }
-
-  Future<void> _call(
-    BuildContext context,
-    ContactListViewModel viewModel,
-    TrustedContact contact,
-  ) async {
-    final opened = await viewModel.call(contact);
-    if (!opened && context.mounted) {
-      showAppSnackBar(context, context.l10n.dialFailed, isError: true);
-    }
-  }
-
-  Future<void> _setPrimary(
-    BuildContext context,
-    ContactListViewModel viewModel,
-    TrustedContact contact,
-  ) async {
-    final error = await viewModel.setPrimary(contact);
-    if (context.mounted) _report(context, error, context.l10n.primaryUpdated);
-  }
-
-  Future<void> _remove(
-    BuildContext context,
-    ContactListViewModel viewModel,
-    TrustedContact contact,
-  ) async {
-    final l10n = context.l10n;
-    if (viewModel.isLastEmergencyContact(contact)) {
-      _report(context, ContactError.lastEmergencyContact, '');
-      return;
-    }
-
-    final TrustedContact? newPrimary;
-    if (contact.isPrimary) {
-      newPrimary = await showDialog<TrustedContact>(
-        context: context,
-        builder: (_) => _ChooseNewPrimaryDialog(
-          contact: contact,
-          candidates: viewModel.primaryReplacementsFor(contact),
-        ),
-      );
-      if (newPrimary == null) return;
-    } else {
-      newPrimary = null;
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(l10n.removeContactTitle),
-          content: Text(l10n.removeContactBody(contact.name)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(l10n.cancelButton),
+      body: viewModel.isLoading
+          ? SkeletonList(label: l10n.loadingLabel)
+          : ListView(
+              // Room below for the AI Assistant button.
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 150),
+              children: [
+                const LinkRequestsSection(),
+                if (!_searching) ...[
+                  _TopActions(
+                    onInvite: () => _invite(viewModel),
+                    onAdd: userId == null ? null : add,
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                _FilterBar(viewModel: viewModel),
+                const SizedBox(height: 10),
+                if (all.isEmpty)
+                  EmptyState(
+                    icon: Icons.contacts_rounded,
+                    colour: AppTheme.navy,
+                    title: l10n.noContacts,
+                    message: l10n.contactsEmptyHint,
+                    actionLabel: userId == null ? null : l10n.addContact,
+                    actionIcon: Icons.person_add_alt_1_rounded,
+                    onAction: userId == null ? null : add,
+                  )
+                else if (visible.isEmpty)
+                  EmptyState(
+                    icon: Icons.search_off_rounded,
+                    colour: AppTheme.mutedText,
+                    title: l10n.contactsNoResults,
+                    message: l10n.contactsNoResultsHint,
+                  )
+                else if (viewModel.alphabetical)
+                  ..._alphabeticalGroups(l10n, visible)
+                else ...[
+                  if (visible.any((e) => e.isTrusted))
+                    _Group(
+                      title: l10n.contactsTrustedSection,
+                      icon: Icons.verified_user_rounded,
+                      entries: [
+                        for (final e in visible)
+                          if (e.isTrusted) e,
+                      ],
+                    ),
+                  if (visible.any((e) => !e.isTrusted))
+                    _Group(
+                      title: l10n.contactsOtherSection,
+                      icon: Icons.people_alt_rounded,
+                      entries: [
+                        for (final e in visible)
+                          if (!e.isTrusted) e,
+                      ],
+                    ),
+                ],
+                const SizedBox(height: 4),
+                VoiceTipCard(phrase: l10n.exampleCallDaughter),
+              ],
             ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(l10n.removeButton),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true) return;
-    }
-
-    final error = await viewModel.remove(contact, newPrimary: newPrimary);
-    if (context.mounted) _report(context, error, l10n.contactRemoved);
+    );
   }
 
-  void _report(BuildContext context, ContactError? error, String success) {
-    final l10n = context.l10n;
-    if (error == null) {
-      showAppSnackBar(context, success);
-    } else {
-      showAppSnackBar(context, error.message(l10n), isError: true);
+  /// One card per first letter, as in a phone book.
+  List<Widget> _alphabeticalGroups(
+    AppLocalizations l10n,
+    List<ContactEntry> entries,
+  ) {
+    final groups = <String, List<ContactEntry>>{};
+    for (final e in entries) {
+      final name = e.name.trim();
+      final letter = name.isEmpty ? '#' : name.characters.first.toUpperCase();
+      groups.putIfAbsent(letter, () => []).add(e);
     }
+    return [
+      for (final MapEntry(key: letter, value: list) in groups.entries)
+        _Group(title: letter, entries: list),
+    ];
   }
 }
 
-/// Removing the primary contact requires choosing a replacement first.
-class _ChooseNewPrimaryDialog extends StatefulWidget {
-  const _ChooseNewPrimaryDialog({
-    required this.contact,
-    required this.candidates,
-  });
+/// "Invite friends" and "Add contact", at the top as in Telegram.
+class _TopActions extends StatelessWidget {
+  const _TopActions({required this.onInvite, required this.onAdd});
 
-  final TrustedContact contact;
-  final List<TrustedContact> candidates;
-
-  @override
-  State<_ChooseNewPrimaryDialog> createState() =>
-      _ChooseNewPrimaryDialogState();
-}
-
-class _ChooseNewPrimaryDialogState extends State<_ChooseNewPrimaryDialog> {
-  late TrustedContact _selected = widget.candidates.first;
+  final VoidCallback onInvite;
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.removeContactTitle),
-      content: SingleChildScrollView(
-        child: RadioGroup<TrustedContact>(
-          groupValue: _selected,
-          onChanged: (c) => setState(() => _selected = c!),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.removePrimaryBody(widget.contact.name)),
-              for (final c in widget.candidates)
-                RadioListTile<TrustedContact>(
-                  value: c,
-                  title: Text(c.name),
-                  subtitle: Text(c.relationshipLabel),
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          _ActionRow(
+            icon: Icons.person_add_rounded,
+            colour: const Color(0xFF1E88E5),
+            title: l10n.contactsInviteFriends,
+            subtitle: l10n.contactsInviteFriendsHint,
+            onTap: onInvite,
+          ),
+          if (onAdd != null) ...[
+            const Divider(height: 1, indent: 76),
+            _ActionRow(
+              icon: Icons.contact_phone_rounded,
+              colour: AppTheme.safeGreen,
+              title: l10n.addContact,
+              subtitle: l10n.contactsAddHint,
+              onTap: onAdd!,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({
+    required this.icon,
+    required this.colour,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color colour;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    onTap: onTap,
+    minVerticalPadding: 12,
+    leading: IconBadge(icon: icon, color: colour, size: 46),
+    title: Text(
+      title,
+      style: const TextStyle(
+        color: AppTheme.navy,
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+      ),
+    ),
+    subtitle: Text(
+      subtitle,
+      style: const TextStyle(color: AppTheme.mutedText, fontSize: 15),
+    ),
+  );
+}
+
+/// The filter chips: everyone, caregivers or elderly users, and A–Z.
+class _FilterBar extends StatelessWidget {
+  const _FilterBar({required this.viewModel});
+
+  final ContactListViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    Widget chip(ContactFilter filter, String label, IconData icon) =>
+        ChoiceChip(
+          avatar: Icon(icon, size: 18),
+          label: Text(label, style: const TextStyle(fontSize: 15)),
+          labelPadding: const EdgeInsets.only(left: 2, right: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          visualDensity: VisualDensity.compact,
+          selected: viewModel.filter == filter,
+          showCheckmark: false,
+          onSelected: (_) => viewModel.setFilter(filter),
+        );
+    // One row, scrolling sideways when the text is large.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        spacing: 6,
+        children: [
+        chip(ContactFilter.all, l10n.contactsFilterAll, Icons.groups_rounded),
+        chip(
+          ContactFilter.caregivers,
+          l10n.contactsFilterCaregivers,
+          Icons.health_and_safety_rounded,
+        ),
+        chip(
+          ContactFilter.elderly,
+          l10n.contactsFilterElderly,
+          Icons.elderly_rounded,
+        ),
+        FilterChip(
+          avatar: const Icon(Icons.sort_by_alpha_rounded, size: 18),
+          label: Text(
+            l10n.contactsSortAZ,
+            style: const TextStyle(fontSize: 15),
+          ),
+          labelPadding: const EdgeInsets.only(left: 2, right: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          visualDensity: VisualDensity.compact,
+          selected: viewModel.alphabetical,
+          showCheckmark: false,
+          onSelected: viewModel.setAlphabetical,
+        ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A heading and a card of contact rows.
+class _Group extends StatelessWidget {
+  const _Group({required this.title, required this.entries, this.icon});
+
+  final String title;
+  final IconData? icon;
+  final List<ContactEntry> entries;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(6, 2, 6, 8),
+          child: Semantics(
+            header: true,
+            child: Row(
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 20, color: AppTheme.tealDark),
+                  const SizedBox(width: 6),
+                ],
+                Expanded(
+                  child: Text(
+                    '$title (${entries.length})',
+                    style: const TextStyle(
+                      color: AppTheme.tealDark,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
+              ],
+            ),
+          ),
+        ),
+        Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (var i = 0; i < entries.length; i++) ...[
+                if (i > 0) const Divider(height: 1, indent: 80),
+                ContactRow(entry: entries[i]),
+              ],
             ],
           ),
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancelButton),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, _selected),
-          child: Text(l10n.removeButton),
-        ),
       ],
+    ),
+  );
+}
+
+/// One person: photo or initial, name, relationship and whether they are
+/// on PulseChat; a message (or phone) button on the right. Tapping opens
+/// their page.
+class ContactRow extends StatelessWidget {
+  const ContactRow({super.key, required this.entry});
+
+  final ContactEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final conversation = conversationFor(context, entry);
+    final status = contactStatusText(l10n, entry);
+    return InkWell(
+      onTap: () => openContactDetail(context, entry),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+        child: Row(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                InitialAvatar(
+                  name: entry.name,
+                  userId: entry.photoUserId,
+                  color: contactColour(entry),
+                  radius: 28,
+                ),
+                if (entry.isPrimary)
+                  const Positioned(
+                    right: -4,
+                    bottom: -4,
+                    child: _StarBadge(),
+                  ),
+              ],
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entry.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppTheme.navy,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  if (entry.relationship.isNotEmpty)
+                    Text(
+                      entry.relationship,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppTheme.mutedText,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  Row(
+                    children: [
+                      Icon(
+                        contactStatusIcon(entry),
+                        size: 16,
+                        color: contactStatusColour(entry),
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          status,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: contactStatusColour(entry),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            if (conversation != null)
+              IconButton(
+                tooltip: l10n.contactMessageTooltip(entry.name),
+                iconSize: 28,
+                color: AppTheme.tealDark,
+                onPressed: () => openChatWith(context, entry),
+                icon: const Icon(Icons.chat_rounded),
+              )
+            else if (entry.phone.isNotEmpty)
+              IconButton(
+                tooltip: l10n.contactPhoneTooltip(entry.name),
+                iconSize: 28,
+                color: AppTheme.safeGreen,
+                onPressed: () => dialContact(context, entry),
+                icon: const Icon(Icons.call_rounded),
+              ),
+          ],
+        ),
+      ),
     );
   }
+}
+
+class _StarBadge extends StatelessWidget {
+  const _StarBadge();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(2),
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      shape: BoxShape.circle,
+    ),
+    child: const Icon(Icons.star_rounded, size: 18, color: AppTheme.sosRed),
+  );
 }
