@@ -162,7 +162,11 @@ class _AppFrame extends StatelessWidget {
     final voice = context.watch<VoiceAssistanceViewModel>();
     // The panel stays after speech ends ("Said just now"); while it is
     // shown it takes the bottom inset, so the page must not add it again.
-    final barBelow = voice.showPanel || voice.showUnavailableNotice;
+    // With the keyboard open the panel would sit hidden behind it and
+    // still take room above it: it is left out until the keyboard closes.
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final barBelow =
+        !keyboardOpen && (voice.showPanel || voice.showUnavailableNotice);
 
     // The profile's text size applies on top of the phone's font size.
     final media = MediaQuery.of(context);
@@ -186,7 +190,11 @@ class _AppFrame extends StatelessWidget {
                 // widgets are used either way: changing them would move the
                 // Navigator and rebuild every open screen.
                 child: MediaQuery(
-                  data: barBelow
+                  // With the keyboard open it already covers the system
+                  // buttons' area: no screen keeps clear of it then (an
+                  // empty strip showed between a message box and the
+                  // keyboard, e.g. with Samsung's keyboard).
+                  data: barBelow || media.viewInsets.bottom > 0
                       ? scaled.removePadding(removeBottom: true)
                       : scaled,
                   child: ColoredBox(
@@ -195,7 +203,7 @@ class _AppFrame extends StatelessWidget {
                       top: false,
                       left: false,
                       right: false,
-                      bottom: !barBelow,
+                      bottom: !barBelow && media.viewInsets.bottom == 0,
                       child: child,
                     ),
                   ),

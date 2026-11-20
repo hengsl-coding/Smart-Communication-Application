@@ -199,7 +199,18 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(find.byIcon(Icons.close_rounded));
+      // The notice's own X (the check-in card has one too).
+      await tester.tap(
+        find.descendant(
+          of: find
+              .ancestor(
+                of: find.text('Voice is not available'),
+                matching: find.byType(Material),
+              )
+              .first,
+          matching: find.byIcon(Icons.close_rounded),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text(notice), findsNothing);
       await signOut(tester);

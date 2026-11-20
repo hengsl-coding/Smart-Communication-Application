@@ -50,6 +50,7 @@ class CallViewModel extends ChangeNotifier {
     required this._service,
     required this._permissions,
     required this._voice,
+    this._phoneCall,
     this._now = DateTime.now,
     this._endedDelay = const Duration(seconds: 2),
     this._interruptedLimit = const Duration(seconds: 15),
@@ -59,6 +60,35 @@ class CallViewModel extends ChangeNotifier {
   }
 
   final MessagingViewModel _messaging;
+
+  /// Opens the phone dialler with a number ("Call by phone instead").
+  final Future<bool> Function(String phoneNumber)? _phoneCall;
+
+  /// The number to offer by phone if this call is not answered.
+  String? _fallbackPhone;
+  bool _offerPhone = false;
+
+  /// How long an unanswered call stays on screen with "Call by phone".
+  static const Duration phoneOfferFor = Duration(seconds: 12);
+
+  /// The call was not answered or failed: "Call by phone instead".
+  bool get offersPhoneCall => _phase == CallPhase.ended && _offerPhone;
+
+  /// Calls the same person by phone, and closes the call screen.
+  Future<void> callByPhone() async {
+    final phone = _fallbackPhone;
+    final dial = _phoneCall;
+    _clear();
+    if (!_disposed) notifyListeners();
+    if (phone != null && dial != null) await dial(phone);
+  }
+
+  /// Closes the ended call screen now.
+  void closeEnded() {
+    if (_phase != CallPhase.ended) return;
+    _clear();
+    if (!_disposed) notifyListeners();
+  }
 
   /// `null` without Firebase (on-device mode): no calls.
   final CallRepository? _calls;
@@ -143,9 +173,7 @@ class CallViewModel extends ChangeNotifier {
     }
     final calls = _calls;
     if (calls == null || userId == null) return;
-    final links = {
-      for (final c in _messaging.conversations) c.link.linkId: c,
-    };
+    final links = {for (final c in _messaging.conversations) c.link.linkId: c};
     for (final id in _incoming.keys.toList()) {
       if (!links.containsKey(id)) _incoming.remove(id)?.cancel();
     }
@@ -213,9 +241,13 @@ class CallViewModel extends ChangeNotifier {
   // Placing, answering and ending a call.
 
   /// Calls the other person of [conversation].
+  ///
+  /// [fallbackPhone]: offered as "Call by phone instead" if nobody
+  /// answers or the call fails.
   Future<CallStartResult> startCall(
     Conversation conversation, {
     required bool video,
+    String? fallbackPhone,
   }) async {
     final calls = _calls;
     final userId = _messaging.userId;
@@ -234,6 +266,7 @@ class CallViewModel extends ChangeNotifier {
     _conversation = conversation;
     _ids = (linkId: conversation.link.linkId, callId: callId);
     _isCaller = true;
+    _fallbackPhone = fallbackPhone;
     _video = video;
     _speakerOn = video;
     _cameraOn = video;
@@ -513,7 +546,8 @@ class CallViewModel extends ChangeNotifier {
     final calls = _calls;
     if (_phase == CallPhase.idle || _phase == CallPhase.ended) return;
     final talked = talkTime;
-    final answered = _connectedAt != null || call?.status == CallStatus.accepted;
+    final answered =
+        _connectedAt != null || call?.status == CallStatus.accepted;
     _finish(CallEndReason.failed);
     if (call == null || calls == null) return;
     unawaited(
@@ -547,12 +581,24 @@ class CallViewModel extends ChangeNotifier {
     unawaited(_service.close());
     _endReason = reason;
     _phase = CallPhase.ended;
+    _offerPhone =
+        _isCaller &&
+        _fallbackPhone != null &&
+        _phoneCall != null &&
+        (reason == CallEndReason.noAnswer || reason == CallEndReason.failed);
     if (_disposed) return;
     notifyListeners();
-    _endedTimer = Timer(quiet ? Duration.zero : _endedDelay, () {
-      _clear();
-      if (!_disposed) notifyListeners();
-    });
+    _endedTimer = Timer(
+      quiet
+          ? Duration.zero
+          : _offerPhone
+          ? phoneOfferFor
+          : _endedDelay,
+      () {
+        _clear();
+        if (!_disposed) notifyListeners();
+      },
+    );
   }
 
   /// Back to no call.
@@ -563,6 +609,8 @@ class CallViewModel extends ChangeNotifier {
     _phase = CallPhase.idle;
     _conversation = null;
     _ids = null;
+    _offerPhone = false;
+    _fallbackPhone = null;
     _call = null;
     _isCaller = false;
     _video = false;

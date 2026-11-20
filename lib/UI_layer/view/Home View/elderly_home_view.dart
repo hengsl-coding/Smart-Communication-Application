@@ -167,11 +167,11 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
       ),
       // The tab labels sit under their icons: they grow with the phone's
       // text size up to 130 %, so five still fit side by side.
-      bottomNavigationBar: MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: MediaQuery.textScalerOf(context)
-              .clamp(maxScaleFactor: 1.3),
-        ),
+      // Built where the bar is (inside the Scaffold), so it keeps the
+      // Scaffold's padding: copying this screen's MediaQuery brought back
+      // the status bar's top inset and made the bar much taller.
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
         child: NavigationBar(
           selectedIndex: _tab,
           onDestinationSelected: (index) {

@@ -1049,7 +1049,7 @@
   "feedbackThanks": "Terima kasih! Maklum balas anda membantu kami memperbaiki PulseChat.",
   "feedbackNeedSomething": "Pilih satu muka atau tulis beberapa perkataan dahulu.",
   "feedbackPrivacy": "Dihantar bersama akaun anda, bahasa dan sama ada anda warga emas atau penjaga, supaya pasukan dapat memahaminya. Ia tidak sekali-kali dikongsi dengan keluarga anda.",
-  "confirmFeedback": "Maaf ia tidak berfungsi dengan baik untuk anda. Mahu beritahu kami apa yang salah?",
+  "confirmFeedback": "Maaf ia tidak berfungsi dengan baik. Mahu beri maklum balas?",
   "openingFeedback": "Membuka borang maklum balas.",
   "spokenLast": "Baru disebut",
   "remindersBannerEmpty": "Tiada peringatan akan datang · Ketik untuk menambah",
@@ -1134,5 +1134,14 @@
   "privacyWhoShort": "Hanya anda dan keluarga atau penjaga yang anda luluskan.",
   "privacyWhereShort": "Dalam telefon ini, dan dalam Google Firebase di Malaysia.",
   "privacyRightsShort": "Lihat, betulkan atau padam maklumat anda pada bila-bila masa.",
-  "loadingLabel": "Memuatkan"
+  "loadingLabel": "Memuatkan",
+  "callByPhoneInstead": "Telefon melalui talian biasa",
+  "feedbackOfferTitle": "Maaf ia tidak berfungsi dengan baik",
+  "feedbackOfferBody": "Beritahu kami apa yang salah, dan kami akan menjadikan PulseChat lebih baik.",
+  "feedbackGive": "Beri maklum balas",
+  "feedbackNotNow": "Bukan sekarang",
+  "feedbackDeclined": "Tiada masalah. Anda boleh menghantar maklum balas bila-bila masa dari Profil.",
+  "assistantModeAi": "Gemini AI · tanya apa sahaja",
+  "assistantModeBasic": "Mod asas · jawapan sedia ada",
+  "checkInHide": "Sembunyikan hingga esok"
 }

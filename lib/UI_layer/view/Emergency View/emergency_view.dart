@@ -638,7 +638,10 @@ class _CallButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     Future<void> call() async {
-      final opened = await context.read<ContactListViewModel>().call(contact);
+      // The phone line in an emergency (works without internet).
+      final opened = await context.read<ContactListViewModel>().callByPhone(
+        contact,
+      );
       if (!opened && context.mounted) {
         showAppSnackBar(context, l10n.dialFailed, isError: true);
       }

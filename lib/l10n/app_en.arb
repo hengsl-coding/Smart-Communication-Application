@@ -2176,7 +2176,7 @@
   "feedbackThanks": "Thank you! Your feedback helps us improve PulseChat.",
   "feedbackNeedSomething": "Choose a face or write a few words first.",
   "feedbackPrivacy": "Sent with your account, language and whether you are an elderly user or a caregiver, so the team can understand it. It is never shared with your family.",
-  "confirmFeedback": "Sorry it didn't work well for you. Would you like to tell us what went wrong?",
+  "confirmFeedback": "Sorry it didn't work well. Would you like to give feedback?",
   "openingFeedback": "Opening the feedback form.",
   "spokenLast": "Said just now",
   "remindersBannerEmpty": "No reminders coming up · Tap to add one",
@@ -2323,5 +2323,14 @@
   "privacyWhoShort": "Only you and the family or caregivers you approve.",
   "privacyWhereShort": "On this phone, and in Google Firebase in Malaysia.",
   "privacyRightsShort": "See, correct or delete your information at any time.",
-  "loadingLabel": "Loading"
+  "loadingLabel": "Loading",
+  "callByPhoneInstead": "Call by phone instead",
+  "feedbackOfferTitle": "Sorry it didn't work well",
+  "feedbackOfferBody": "Tell us what went wrong, and we will make PulseChat better.",
+  "feedbackGive": "Give feedback",
+  "feedbackNotNow": "Not now",
+  "feedbackDeclined": "No problem. You can send feedback any time from Profile.",
+  "assistantModeAi": "Gemini AI · ask me anything",
+  "assistantModeBasic": "Basic mode · prepared replies",
+  "checkInHide": "Hide until tomorrow"
 }

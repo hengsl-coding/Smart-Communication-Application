@@ -91,7 +91,28 @@ class ContactListViewModel extends ChangeNotifier {
     );
   });
 
-  Future<bool> call(TrustedContact contact) =>
+  /// Starts a PulseChat voice call with [contact] when possible (a linked
+  /// account, online); `false` when it cannot, so the phone is used.
+  /// Set by AppDependencies; `null` in on-device mode.
+  Future<bool> Function(TrustedContact contact)? appCall;
+
+  /// Calls [contact]: in the app when possible, otherwise the phone
+  /// dialler opens with their number.
+  Future<bool> call(TrustedContact contact) async {
+    final inApp = appCall;
+    if (inApp != null) {
+      try {
+        if (await inApp(contact)) return true;
+      } catch (_) {
+        // Falls back to the phone.
+      }
+    }
+    return callByPhone(contact);
+  }
+
+  /// Always the phone line, e.g. during an emergency: it works without
+  /// internet and does not need the other person's app to be open.
+  Future<bool> callByPhone(TrustedContact contact) =>
       _diallerService.openDialler(contact.phoneNumber);
 
   /// Entry point for the `CALL_CONTACT` action from the AI subsystem.

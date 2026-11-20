@@ -110,8 +110,7 @@ class _CallViewState extends State<CallView> {
     final local = call.localView;
     final showRemote =
         call.isVideo && call.phase == CallPhase.connected && remote != null;
-    final showLocal =
-        call.isVideo && live && call.isCameraOn && local != null;
+    final showLocal = call.isVideo && live && call.isCameraOn && local != null;
     const shadow = [Shadow(color: Color(0x99000000), blurRadius: 8)];
 
     return PopScope(
@@ -189,6 +188,34 @@ class _CallViewState extends State<CallView> {
                     )
                   else if (live)
                     _CallButtons(call: call)
+                  else if (call.offersPhoneCall)
+                    // Not answered: the same person by phone.
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xFF2E7D32),
+                              minimumSize: const Size.fromHeight(60),
+                            ),
+                            onPressed: call.callByPhone,
+                            icon: const Icon(Icons.phone_rounded),
+                            label: Text(l10n.callByPhoneInstead),
+                          ),
+                          const SizedBox(height: 8),
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size.fromHeight(52),
+                            ),
+                            onPressed: call.closeEnded,
+                            child: Text(l10n.closeButton),
+                          ),
+                        ],
+                      ),
+                    )
                   else
                     const SizedBox(height: 120),
                   const SizedBox(height: 32),

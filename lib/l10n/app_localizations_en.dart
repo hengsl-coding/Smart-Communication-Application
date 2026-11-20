@@ -3700,7 +3700,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmFeedback =>
-      'Sorry it didn\'t work well for you. Would you like to tell us what went wrong?';
+      'Sorry it didn\'t work well. Would you like to give feedback?';
 
   @override
   String get openingFeedback => 'Opening the feedback form.';
@@ -4001,4 +4001,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadingLabel => 'Loading';
+
+  @override
+  String get callByPhoneInstead => 'Call by phone instead';
+
+  @override
+  String get feedbackOfferTitle => 'Sorry it didn\'t work well';
+
+  @override
+  String get feedbackOfferBody =>
+      'Tell us what went wrong, and we will make PulseChat better.';
+
+  @override
+  String get feedbackGive => 'Give feedback';
+
+  @override
+  String get feedbackNotNow => 'Not now';
+
+  @override
+  String get feedbackDeclined =>
+      'No problem. You can send feedback any time from Profile.';
+
+  @override
+  String get assistantModeAi => 'Gemini AI · ask me anything';
+
+  @override
+  String get assistantModeBasic => 'Basic mode · prepared replies';
+
+  @override
+  String get checkInHide => 'Hide until tomorrow';
 }

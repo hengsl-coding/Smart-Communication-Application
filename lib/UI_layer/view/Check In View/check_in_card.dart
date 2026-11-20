@@ -28,7 +28,9 @@ class CheckInCard extends StatelessWidget {
 
   Widget _content(BuildContext context, CheckInViewModel checkIn) {
     final l10n = context.l10n;
-    if (checkIn.userId == null || !checkIn.isEnabled) {
+    if (checkIn.userId == null ||
+        !checkIn.isEnabled ||
+        checkIn.cardHiddenToday) {
       return const SizedBox.shrink();
     }
     final last = checkIn.lastCheckIn;
@@ -65,6 +67,7 @@ class CheckInCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                _HideButton(onPressed: checkIn.hideCardForToday),
               ],
             ),
           ),
@@ -107,6 +110,7 @@ class CheckInCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  _HideButton(onPressed: checkIn.hideCardForToday),
                 ],
               ),
               const SizedBox(height: 6),
@@ -137,4 +141,24 @@ class CheckInCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Closes the card until tomorrow.
+class _HideButton extends StatelessWidget {
+  const _HideButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: context.l10n.checkInHide,
+    color: AppTheme.mutedText,
+    iconSize: 26,
+    style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+    onPressed: () {
+      Haptics.select();
+      onPressed();
+    },
+    icon: const Icon(Icons.close_rounded),
+  );
 }

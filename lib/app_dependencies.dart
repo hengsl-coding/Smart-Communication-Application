@@ -382,7 +382,24 @@ class AppDependencies {
       ),
       permissions: permissionService,
       voice: voiceAssistanceViewModel,
+      phoneCall: diallerService.openDialler,
     );
+    // "Call" on a contact (and "call ..." in the AI Assistant): a PulseChat
+    // voice call when they have a linked account, otherwise the phone.
+    contactListViewModel.appCall = (contact) async {
+      final link = caregiverLinkViewModel.linkFor(contact);
+      if (link == null || !link.isAccepted) return false;
+      final conversation = messagingViewModel.conversations
+          .where((c) => c.link.linkId == link.linkId)
+          .firstOrNull;
+      if (conversation == null) return false;
+      final result = await callViewModel.startCall(
+        conversation,
+        video: false,
+        fallbackPhone: contact.phoneNumber,
+      );
+      return result == CallStartResult.started;
+    };
     final chatbotRepository = ChatbotRepository(
       localDatabaseService,
       engine: ChatbotEngine(preprocessing: textPreprocessingService),

@@ -6,6 +6,7 @@ import '../../../app_theme.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../../Data_layer/repository/Command Repository/action_result.dart';
 import '../../viewmodel/Assistant ViewModel/assistant_viewmodel.dart';
+import '../../../Data_layer/repository/Intent Repository/intent_rules.dart';
 import '../../viewmodel/Chatbot ViewModel/chatbot_viewmodel.dart';
 import '../../viewmodel/Speech Input ViewModel/speech_input_viewmodel.dart';
 import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
@@ -341,15 +342,35 @@ class _ChatbotViewState extends State<ChatbotView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(l10n.chatbotTitle, overflow: TextOverflow.ellipsis),
-                  Text(
-                    l10n.chatbotSubtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
+                  // Which assistant answers: Gemini, or the prepared
+                  // replies (no key in this build, switched off, offline).
+                  Row(
+                    children: [
+                      Icon(
+                        assistant.usesAi
+                            ? Icons.auto_awesome_rounded
+                            : Icons.offline_bolt_outlined,
+                        size: 16,
+                        color: assistant.usesAi
+                            ? const Color(0xFF7FE0D3)
+                            : AppTheme.headerMuted,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          assistant.usesAi
+                              ? l10n.assistantModeAi
+                              : l10n.assistantModeBasic,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -648,6 +669,111 @@ class _Safeguards extends StatelessWidget {
 /// A task in the chat: what was asked, "Call Mei Ling?" with Yes / Cancel,
 /// then what happened (or the choices when several matched).
 class _CommandCard extends StatelessWidget {
+  /// "Sorry it didn't work well": Give feedback or Not now.
+  Widget _feedbackCard(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final waiting = turn.state == CommandTurnState.waiting;
+    final declined = turn.state == CommandTurnState.cancelled;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (showMessage)
+          _Bubble(text: turn.command.utterance, fromUser: true, at: turn.at),
+        Container(
+          margin: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppTheme.orangeSurface,
+            border: Border.all(
+              color: AppTheme.orange.withValues(alpha: 0.4),
+              width: 1.5,
+            ),
+            borderRadius: BorderRadius.circular(AppTheme.radius),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    declined
+                        ? Icons.check_circle_rounded
+                        : Icons.sentiment_dissatisfied_rounded,
+                    color: declined ? AppTheme.mutedText : AppTheme.orangeDark,
+                    size: 32,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (declined)
+                            Text(
+                              l10n.feedbackDeclined,
+                              style: textTheme.titleMedium?.copyWith(
+                                color: AppTheme.navy,
+                              ),
+                            )
+                          else if (turn.state == CommandTurnState.done)
+                            Text(
+                              turn.result?.message ?? l10n.openingFeedback,
+                              style: textTheme.titleMedium?.copyWith(
+                                color: AppTheme.navy,
+                              ),
+                            )
+                          else ...[
+                            Text(
+                              l10n.feedbackOfferTitle,
+                              style: textTheme.titleMedium?.copyWith(
+                                color: AppTheme.navy,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              l10n.feedbackOfferBody,
+                              style: const TextStyle(
+                                color: AppTheme.navy,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (waiting) ...[
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
+                  onPressed: busy ? null : onConfirm,
+                  icon: const Icon(Icons.rate_review_rounded),
+                  label: Text(l10n.feedbackGive),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: onCancel,
+                  child: Text(l10n.feedbackNotNow),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   const _CommandCard({
     this.showMessage = true,
     required this.turn,
@@ -667,8 +793,13 @@ class _CommandCard extends StatelessWidget {
   final VoidCallback onCancel;
   final void Function(int index) onChoice;
 
+  /// A complaint about the app: the offer to give feedback.
+  bool get _isFeedback =>
+      turn.command.request.actionName == AssistantAction.openFeedback;
+
   @override
   Widget build(BuildContext context) {
+    if (_isFeedback) return _feedbackCard(context);
     final l10n = context.l10n;
     final result = turn.result;
     final (icon, colour, text) = switch (turn.state) {

@@ -45,6 +45,7 @@ class _Phone {
   final media = FakeCallMediaExternal();
   final ringtone = FakeRingtoneExternal();
   final permissions = FakePermissionsExternal();
+  final dialler = FakePhoneDiallerExternal();
   late final AppDependencies app;
 
   String get uid => app.authViewModel.currentUser!.userId;
@@ -65,6 +66,7 @@ class _Phone {
       callMediaExternal: media,
       ringtoneExternal: ringtone,
       permissionsExternal: permissions,
+      phoneDiallerExternal: dialler,
       firebaseExternal: FirebaseExternal(auth: auth, firestore: firestore),
       wellbeingPublishDelay: Duration.zero,
     );
@@ -965,6 +967,55 @@ void main() {
       expect(call.wasAnswered, isTrue);
       expect(call.callerUserId, caregiver.uid);
       chat.dispose();
+    });
+
+    test('"Call" on a linked contact rings in the app; a failed call offers '
+        'the phone; others and emergencies use the phone', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final contacts = elderly.app.contactListViewModel;
+      final elder = elderly.app.callViewModel;
+      final meiLing = contacts.contacts.single;
+
+      expect(await contacts.call(meiLing), isTrue);
+      await settle();
+      expect(elder.phase, CallPhase.outgoing);
+      expect(elder.isVideo, isFalse);
+      expect(caregiver.app.callViewModel.phase, CallPhase.incoming);
+      expect(elderly.dialler.dialled, isEmpty, reason: 'not the phone');
+
+      // She answers, but the connection fails: offer the phone.
+      expect(
+        await caregiver.app.callViewModel.accept(),
+        CallStartResult.started,
+      );
+      await settle();
+      elderly.media.fail();
+      await settle();
+      expect(elder.phase, CallPhase.ended);
+      expect(elder.endReason, CallEndReason.failed);
+      expect(elder.offersPhoneCall, isTrue);
+      await elder.callByPhone();
+      expect(elder.phase, CallPhase.idle);
+      expect(elderly.dialler.dialled, ['+60123456789']);
+
+      // An emergency always uses the phone line.
+      await settle();
+      await Future<void>.delayed(const Duration(seconds: 2));
+      await contacts.callByPhone(meiLing);
+      expect(elderly.dialler.dialled, hasLength(2));
+      expect(elder.phase, CallPhase.idle);
+
+      // Someone without a linked account: the phone.
+      final form =
+          elderly.app.createContactFormViewModel(elderlyUserId: elderly.uid)
+            ..name = 'Ah Seng'
+            ..phone = '0129998888'
+            ..setRelationship('Son');
+      await form.save();
+      await settle();
+      final ahSeng = contacts.contacts.firstWhere((c) => c.name == 'Ah Seng');
+      expect(await contacts.call(ahSeng), isTrue);
+      expect(elderly.dialler.dialled.last, '+60129998888');
     });
 
     test('declined, refused permission, and not answered', () async {

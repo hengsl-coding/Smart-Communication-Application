@@ -194,8 +194,7 @@ void main() {
       expect(turn.state, CommandTurnState.waiting);
       expect(
         assistant.questionFor(turn),
-        "Sorry it didn't work well for you. Would you like to tell us what "
-        'went wrong?',
+        "Sorry it didn't work well. Would you like to give feedback?",
       );
       expect(await assistant.confirm(turn), CommandDestination.feedback);
       final draft = app.voiceCommandViewModel.feedbackDraft!;

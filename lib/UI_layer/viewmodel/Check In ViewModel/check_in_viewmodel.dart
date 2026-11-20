@@ -77,6 +77,22 @@ class CheckInViewModel extends ChangeNotifier {
   }
 
   /// Pressed "I'm OK" or used the app today.
+  /// The card was closed with its X today: hidden until tomorrow. Only
+  /// the card: the check-in itself (the question at the check-in time and
+  /// the caregiver alert) is unchanged.
+  bool get cardHiddenToday {
+    final userId = _userId;
+    return userId != null &&
+        _settings.checkInCardHiddenOn(userId) == _day(_dayStart(_clock()));
+  }
+
+  Future<void> hideCardForToday() async {
+    final userId = _userId;
+    if (userId == null) return;
+    await _settings.setCheckInCardHiddenOn(userId, _day(_dayStart(_clock())));
+    notifyListeners();
+  }
+
   bool get seenToday {
     final start = _dayStart(_clock());
     final active = _lastActive;

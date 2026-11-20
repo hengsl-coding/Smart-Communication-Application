@@ -26,6 +26,10 @@ class SpeakingBanner extends StatelessWidget {
     final voice = context.watch<VoiceAssistanceViewModel>();
     final l10n = context.l10n;
 
+    // Hidden while the keyboard is open (it would sit behind it).
+    if (MediaQuery.viewInsetsOf(context).bottom > 0) {
+      return const SizedBox.shrink();
+    }
     if (voice.showUnavailableNotice) {
       return _UnavailableCard(onClose: voice.dismissUnavailableNotice);
     }

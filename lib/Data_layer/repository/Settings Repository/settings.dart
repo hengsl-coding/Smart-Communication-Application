@@ -176,6 +176,13 @@ class SettingsRepository {
       );
 
   /// The day (yyyy-mm-dd) the user was last asked "Are you OK?".
+  /// The day (yyyy-MM-dd) the check-in card was closed with its X.
+  String? checkInCardHiddenOn(String userId) =>
+      localDatabaseService.getValue('check_in_hidden_$userId');
+
+  Future<void> setCheckInCardHiddenOn(String userId, String day) =>
+      localDatabaseService.setValue('check_in_hidden_$userId', day);
+
   String? checkInPromptedOn(String userId) =>
       localDatabaseService.getValue('check_in_prompted_$userId');
 

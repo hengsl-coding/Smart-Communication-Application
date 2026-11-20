@@ -3707,7 +3707,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get confirmFeedback =>
-      'Maaf ia tidak berfungsi dengan baik untuk anda. Mahu beritahu kami apa yang salah?';
+      'Maaf ia tidak berfungsi dengan baik. Mahu beri maklum balas?';
 
   @override
   String get openingFeedback => 'Membuka borang maklum balas.';
@@ -4010,4 +4010,33 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get loadingLabel => 'Memuatkan';
+
+  @override
+  String get callByPhoneInstead => 'Telefon melalui talian biasa';
+
+  @override
+  String get feedbackOfferTitle => 'Maaf ia tidak berfungsi dengan baik';
+
+  @override
+  String get feedbackOfferBody =>
+      'Beritahu kami apa yang salah, dan kami akan menjadikan PulseChat lebih baik.';
+
+  @override
+  String get feedbackGive => 'Beri maklum balas';
+
+  @override
+  String get feedbackNotNow => 'Bukan sekarang';
+
+  @override
+  String get feedbackDeclined =>
+      'Tiada masalah. Anda boleh menghantar maklum balas bila-bila masa dari Profil.';
+
+  @override
+  String get assistantModeAi => 'Gemini AI · tanya apa sahaja';
+
+  @override
+  String get assistantModeBasic => 'Mod asas · jawapan sedia ada';
+
+  @override
+  String get checkInHide => 'Sembunyikan hingga esok';
 }

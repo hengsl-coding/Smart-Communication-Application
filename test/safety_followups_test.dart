@@ -218,6 +218,25 @@ void main() {
       expect(stored(SafetyEventType.noCheckIn), isEmpty);
     });
 
+    test('the card closed with X stays hidden until tomorrow; the check-in '
+        'still asks and alerts', () async {
+      now = DateTime(2030, 1, 10, 23);
+      checkIn.attachUser('elder-1');
+      now = DateTime(2030, 1, 11, 7);
+      expect(checkIn.cardHiddenToday, isFalse);
+      await checkIn.hideCardForToday();
+      expect(checkIn.cardHiddenToday, isTrue);
+      // Hiding is not checking in.
+      expect(checkIn.checkedInToday, isFalse);
+      now = DateTime(2030, 1, 11, 10, 31);
+      await checkIn.evaluateNow();
+      await checkIn.evaluateNow();
+      expect(stored(SafetyEventType.noCheckIn), hasLength(1));
+      // The next day the card is back.
+      now = DateTime(2030, 1, 12, 7);
+      expect(checkIn.cardHiddenToday, isFalse);
+    });
+
     test('the check-in time can be changed', () async {
       now = DateTime(2030, 1, 11, 4);
       checkIn.attachUser('elder-1');

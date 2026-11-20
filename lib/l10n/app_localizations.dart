@@ -6395,7 +6395,7 @@ abstract class AppLocalizations {
   /// No description provided for @confirmFeedback.
   ///
   /// In en, this message translates to:
-  /// **'Sorry it didn\'t work well for you. Would you like to tell us what went wrong?'**
+  /// **'Sorry it didn\'t work well. Would you like to give feedback?'**
   String get confirmFeedback;
 
   /// No description provided for @openingFeedback.
@@ -6907,6 +6907,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading'**
   String get loadingLabel;
+
+  /// No description provided for @callByPhoneInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Call by phone instead'**
+  String get callByPhoneInstead;
+
+  /// No description provided for @feedbackOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry it didn\'t work well'**
+  String get feedbackOfferTitle;
+
+  /// No description provided for @feedbackOfferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what went wrong, and we will make PulseChat better.'**
+  String get feedbackOfferBody;
+
+  /// No description provided for @feedbackGive.
+  ///
+  /// In en, this message translates to:
+  /// **'Give feedback'**
+  String get feedbackGive;
+
+  /// No description provided for @feedbackNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get feedbackNotNow;
+
+  /// No description provided for @feedbackDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'No problem. You can send feedback any time from Profile.'**
+  String get feedbackDeclined;
+
+  /// No description provided for @assistantModeAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini AI · ask me anything'**
+  String get assistantModeAi;
+
+  /// No description provided for @assistantModeBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic mode · prepared replies'**
+  String get assistantModeBasic;
+
+  /// No description provided for @checkInHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide until tomorrow'**
+  String get checkInHide;
 }
 
 class _AppLocalizationsDelegate
