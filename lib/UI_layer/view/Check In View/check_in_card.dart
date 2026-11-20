@@ -6,6 +6,7 @@ import '../../../app_theme.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import '../Shared Widgets/motion.dart';
+import '../Shared Widgets/haptics.dart';
 
 /// The daily check-in on the elderly home screen: a big "I'm OK today"
 /// button until they have checked in, then a short "Checked in at 9:12".
@@ -123,7 +124,10 @@ class CheckInCard extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                onPressed: checkIn.checkIn,
+                onPressed: () {
+                  Haptics.confirm();
+                  checkIn.checkIn();
+                },
                 icon: const Icon(Icons.thumb_up_alt_rounded, size: 30),
                 label: Text(l10n.checkInButton),
               ),

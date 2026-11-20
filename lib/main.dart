@@ -35,6 +35,8 @@ import 'UI_layer/view/Call View/call_view.dart';
 import 'UI_layer/view/Home View/caregiver_home_view.dart';
 import 'UI_layer/view/Safe Zone View/safe_zone_intro_view.dart';
 import 'UI_layer/view/Voice Assistance View/speaking_banner.dart';
+import 'UI_layer/view/Shared Widgets/skeleton.dart';
+import 'l10n/l10n_extensions.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -256,9 +258,12 @@ class AppGate extends StatelessWidget {
 class _LoadingView extends StatelessWidget {
   const _LoadingView();
 
+  // Placeholder cards rather than a spinner while the account loads.
   @override
-  Widget build(BuildContext context) =>
-      const Scaffold(body: Center(child: CircularProgressIndicator()));
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(),
+    body: SkeletonList(cards: 4, label: context.l10n.loadingLabel),
+  );
 }
 
 /// Opens the conversation whose message notification was tapped.

@@ -362,21 +362,22 @@ abstract final class AppTheme {
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 76,
+        height: 74,
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         indicatorColor: tealSurface,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
             fontFamily: AppTheme.displayFont,
-            fontSize: 15,
+            // Five tabs: room for "Peringatan" and "Kesihatan".
+            fontSize: 13.5,
             fontWeight: FontWeight.w800,
             color: states.contains(WidgetState.selected) ? tealDark : mutedText,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            size: 28,
+            size: 27,
             color: states.contains(WidgetState.selected) ? tealDark : mutedText,
           ),
         ),

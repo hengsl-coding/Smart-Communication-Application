@@ -13,6 +13,7 @@ import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Smart Reminder View/reminder_text.dart';
 import '../Shared Widgets/feature_widgets.dart';
+import '../Shared Widgets/haptics.dart';
 
 Future<void> openEmergencyView(BuildContext context) =>
     Navigator.of(context)
@@ -269,6 +270,7 @@ class _PossibleFallScreen extends StatelessWidget {
                       ),
                     ),
                     onPressed: () {
+                      Haptics.confirm();
                       // Shown before the view closes itself.
                       showAppSnackBar(context, l10n.emergencyCancelledMessage);
                       emergency.confirmSafe();
@@ -297,7 +299,10 @@ class _PossibleFallScreen extends StatelessWidget {
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    onPressed: emergency.sendHelpNow,
+                    onPressed: () {
+                      Haptics.alarm();
+                      emergency.sendHelpNow();
+                    },
                     icon: const Icon(Icons.sos, size: 32),
                     label: Text(l10n.sendHelpNowButton),
                   ),
@@ -516,7 +521,10 @@ class _EmergencyStatusScreen extends StatelessWidget {
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(64),
                       ),
-                      onPressed: emergency.resolve,
+                      onPressed: () {
+                        Haptics.confirm();
+                        emergency.resolve();
+                      },
                       icon: const Icon(Icons.verified_user),
                       label: Text(l10n.imSafeNowButton),
                     ),

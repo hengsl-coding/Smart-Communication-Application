@@ -17,6 +17,7 @@ import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/dialog_controllers.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../Shared Widgets/motion.dart';
+import '../Shared Widgets/haptics.dart';
 
 /// A food choice with typical calories for one serving (rounded; a guide).
 typedef QuickFood = ({String en, String ms, int kcal});
@@ -47,41 +48,204 @@ String sleepLengthText(AppLocalizations l10n, Duration length) =>
 /// health
 /// readings, for today and the last week. Daily totals reach caregivers
 /// only when well-being sharing is on.
-class HealthTab extends StatelessWidget {
+class HealthTab extends StatefulWidget {
   const HealthTab({super.key});
+
+  @override
+  State<HealthTab> createState() => _HealthTabState();
+}
+
+class _HealthTabState extends State<HealthTab> {
+  final _stepsKey = GlobalKey();
+  final _sleepKey = GlobalKey();
+  final _foodKey = GlobalKey();
+
+  void _scrollTo(GlobalKey key) {
+    final target = key.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: Motion.of(context, Motion.medium),
+      curve: Motion.curve,
+      alignment: 0.02,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.healthTabTitle)),
-      body: ListView(
+      // Every card is built (the tab is short), so the summary can scroll
+      // to any of them.
+      body: SingleChildScrollView(
         // Room below for the AI Assistant button.
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 150),
-        children: [
-          const _ReportButton(),
-          const _StepsCard(),
-          const _SleepCard(),
-          const _ScreenTimeCard(),
-          const _FoodCard(),
-          SectionHeader(
-            l10n.readingsSectionTitle,
-            icon: Icons.monitor_heart_rounded,
-          ),
-          for (final type in HealthType.values) HealthReadingCard(type: type),
-          const _HealthConnectCard(),
-          Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: Text(
-              l10n.healthGuideNote,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTheme.mutedText, fontSize: 15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Today at a glance; each one jumps to its card.
+            _TodaySummary(
+              onSteps: () => _scrollTo(_stepsKey),
+              onSleep: () => _scrollTo(_sleepKey),
+              onFood: () => _scrollTo(_foodKey),
             ),
-          ),
-        ],
+            const _ReportButton(),
+            KeyedSubtree(key: _stepsKey, child: const _StepsCard()),
+            KeyedSubtree(key: _sleepKey, child: const _SleepCard()),
+            const _ScreenTimeCard(),
+            KeyedSubtree(key: _foodKey, child: const _FoodCard()),
+            SectionHeader(
+              l10n.readingsSectionTitle,
+              icon: Icons.monitor_heart_rounded,
+            ),
+            for (final type in HealthType.values) HealthReadingCard(type: type),
+            const _HealthConnectCard(),
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Text(
+                l10n.healthGuideNote,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppTheme.mutedText, fontSize: 15),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// Steps, last night's sleep and calories today, side by side.
+class _TodaySummary extends StatelessWidget {
+  const _TodaySummary({
+    required this.onSteps,
+    required this.onSleep,
+    required this.onFood,
+  });
+
+  final VoidCallback onSteps;
+  final VoidCallback onSleep;
+  final VoidCallback onFood;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final health = context.watch<DailyHealthViewModel>();
+    final number = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).languageCode,
+    );
+    final sleep = health.lastSleep?.length;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      // The three tiles as tall as the tallest.
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _SummaryTile(
+                icon: Icons.directions_walk_rounded,
+                colour: AppTheme.teal,
+                label: l10n.stepsTitle,
+                value: number.format(health.stepsToday),
+                onTap: onSteps,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _SummaryTile(
+                icon: Icons.bedtime_rounded,
+                colour: AppTheme.navy,
+                label: l10n.sleepTitle,
+                value: sleep == null ? '–' : sleepLengthText(l10n, sleep),
+                onTap: onSleep,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _SummaryTile(
+                icon: Icons.restaurant_rounded,
+                colour: AppTheme.orange,
+                label: l10n.summaryFood,
+                value: '${number.format(health.kcalToday)} kcal',
+                onTap: onFood,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryTile extends StatelessWidget {
+  const _SummaryTile({
+    required this.icon,
+    required this.colour,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color colour;
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: '$label: $value',
+    excludeSemantics: true,
+    child: Material(
+      color: colour.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(AppTheme.radius),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        onTap: () {
+          Haptics.select();
+          onTap();
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          child: Column(
+            children: [
+              Icon(icon, color: colour, size: 28),
+              const SizedBox(height: 4),
+              // The newest value crossfades in.
+              SmoothSwitch(
+                child: FittedBox(
+                  key: ValueKey(value),
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    value,
+                    style: const TextStyle(
+                      fontFamily: AppTheme.displayFont,
+                      color: AppTheme.navy,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppTheme.mutedText,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Opens the health report: all of this tab's data in charts, to share.

@@ -6811,6 +6811,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'High from {value}'**
   String healthChartHighFrom(String value);
+
+  /// No description provided for @summaryFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Eaten'**
+  String get summaryFood;
+
+  /// No description provided for @emptyChatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats yet'**
+  String get emptyChatsTitle;
+
+  /// No description provided for @emptyChatsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your family to link with you in their PulseChat app. Their request will appear here to approve.'**
+  String get emptyChatsBody;
+
+  /// No description provided for @emptyLinkedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No one linked yet'**
+  String get emptyLinkedTitle;
+
+  /// No description provided for @emptyLinkedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \"Link an elderly user\" and enter the email they registered with.'**
+  String get emptyLinkedBody;
+
+  /// No description provided for @emptyAlertsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will see SOS, fall and Safe Zone alerts here.'**
+  String get emptyAlertsBody;
+
+  /// No description provided for @learnMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more'**
+  String get learnMore;
+
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
+
+  /// No description provided for @fallDetectionShort.
+  ///
+  /// In en, this message translates to:
+  /// **'After a hard fall, the phone asks if you are OK. If you do not answer in 15 seconds, help is requested.'**
+  String get fallDetectionShort;
+
+  /// No description provided for @monitoringOnShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked every 15 seconds'**
+  String get monitoringOnShort;
+
+  /// No description provided for @otherPlacesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'You are safe in any of these places too.'**
+  String get otherPlacesShort;
+
+  /// No description provided for @privacyWhatShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details, contacts, reminders and safety information.'**
+  String get privacyWhatShort;
+
+  /// No description provided for @privacyWhoShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you and the family or caregivers you approve.'**
+  String get privacyWhoShort;
+
+  /// No description provided for @privacyWhereShort.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone, and in Google Firebase in Malaysia.'**
+  String get privacyWhereShort;
+
+  /// No description provided for @privacyRightsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'See, correct or delete your information at any time.'**
+  String get privacyRightsShort;
+
+  /// No description provided for @loadingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loadingLabel;
 }
 
 class _AppLocalizationsDelegate

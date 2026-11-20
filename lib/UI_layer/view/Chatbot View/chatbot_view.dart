@@ -15,6 +15,7 @@ import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/chat_widgets.dart';
 import '../Speech Input View/speech_input_panel.dart';
 import '../Shared Widgets/motion.dart';
+import '../Shared Widgets/haptics.dart';
 import 'command_destination.dart';
 
 /// Opens the AI Assistant; [opening] is sent straight away, as if the user
@@ -225,8 +226,14 @@ class _ChatbotViewState extends State<ChatbotView> {
                 turn,
               ),
               busy: assistant.isBusy,
-              onConfirm: () => _confirm(assistant, turn),
-              onCancel: () => assistant.cancel(turn),
+              onConfirm: () {
+                Haptics.confirm();
+                _confirm(assistant, turn);
+              },
+              onCancel: () {
+                Haptics.select();
+                assistant.cancel(turn);
+              },
               onChoice: (index) => _choose(assistant, turn, index),
             ),
           ),

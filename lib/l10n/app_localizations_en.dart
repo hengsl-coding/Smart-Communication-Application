@@ -3945,4 +3945,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String healthChartHighFrom(String value) {
     return 'High from $value';
   }
+
+  @override
+  String get summaryFood => 'Eaten';
+
+  @override
+  String get emptyChatsTitle => 'No chats yet';
+
+  @override
+  String get emptyChatsBody =>
+      'Ask your family to link with you in their PulseChat app. Their request will appear here to approve.';
+
+  @override
+  String get emptyLinkedTitle => 'No one linked yet';
+
+  @override
+  String get emptyLinkedBody =>
+      'Tap \"Link an elderly user\" and enter the email they registered with.';
+
+  @override
+  String get emptyAlertsBody =>
+      'You will see SOS, fall and Safe Zone alerts here.';
+
+  @override
+  String get learnMore => 'Learn more';
+
+  @override
+  String get showLess => 'Show less';
+
+  @override
+  String get fallDetectionShort =>
+      'After a hard fall, the phone asks if you are OK. If you do not answer in 15 seconds, help is requested.';
+
+  @override
+  String get monitoringOnShort => 'Checked every 15 seconds';
+
+  @override
+  String get otherPlacesShort => 'You are safe in any of these places too.';
+
+  @override
+  String get privacyWhatShort =>
+      'Your details, contacts, reminders and safety information.';
+
+  @override
+  String get privacyWhoShort =>
+      'Only you and the family or caregivers you approve.';
+
+  @override
+  String get privacyWhereShort =>
+      'On this phone, and in Google Firebase in Malaysia.';
+
+  @override
+  String get privacyRightsShort =>
+      'See, correct or delete your information at any time.';
+
+  @override
+  String get loadingLabel => 'Loading';
 }

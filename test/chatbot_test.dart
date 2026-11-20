@@ -7,6 +7,7 @@ import 'package:smart_communication_app/Data_layer/repository/User Repository/us
 import 'package:smart_communication_app/External_services/Local Storage/ls.dart';
 import 'package:smart_communication_app/Data_layer/service/Local Database Service/local_database.dart';
 import 'package:smart_communication_app/UI_layer/view/Chatbot View/chatbot_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Home View/elderly_home_view.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
 import 'package:smart_communication_app/main.dart';
 
@@ -275,7 +276,7 @@ void main() {
       final app = await pumpApp(tester);
       await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('AI Assistant'));
+      await tester.tap(find.byKey(ElderlyHomeView.assistantButtonKey));
       await tester.pumpAndSettle();
       expect(find.byType(ChatbotView), findsOneWidget);
       expect(
@@ -304,7 +305,7 @@ void main() {
       expect(find.text('Tap to speak'), findsNothing);
       expect(find.text('AI Assistant'), findsOneWidget);
 
-      await tester.tap(find.text('AI Assistant'));
+      await tester.tap(find.byKey(ElderlyHomeView.assistantButtonKey));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'I feel lonely');
       await tester.testTextInput.receiveAction(TextInputAction.send);
@@ -328,7 +329,7 @@ void main() {
       final app = await pumpApp(tester);
       await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('AI Assistant'));
+      await tester.tap(find.byKey(ElderlyHomeView.assistantButtonKey));
       await tester.pumpAndSettle();
       // An empty box shows the microphone, not Send: the keyboard's Send
       // key is the way to send nothing.
@@ -349,7 +350,7 @@ void main() {
       final app = await pumpApp(tester);
       await tester.drag(find.byType(ListView).first, const Offset(0, -3000));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('AI Assistant'));
+      await tester.tap(find.byKey(ElderlyHomeView.assistantButtonKey));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'I want to die');
       await tester.testTextInput.receiveAction(TextInputAction.send);

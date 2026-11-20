@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
 import 'package:smart_communication_app/UI_layer/view/Scam Check View/scam_check_view.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Scam Check ViewModel/scam_check_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/view/Home View/elderly_home_view.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
 import 'package:smart_communication_app/main.dart';
 
@@ -505,7 +506,7 @@ void main() {
       tester,
     ) async {
       final app = await pumpApp(tester);
-      await tester.tap(find.text('AI Assistant'));
+      await tester.tap(find.byKey(ElderlyHomeView.assistantButtonKey));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Is this a scam');
       await tester.testTextInput.receiveAction(TextInputAction.send);

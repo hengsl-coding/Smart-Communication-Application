@@ -52,6 +52,8 @@ void main() {
     expect(find.text('What is kept'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('I agree'), 300);
+    await tester.ensureVisible(find.text('I agree'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('I agree'));
     await tester.pumpAndSettle();
     expect(find.byType(PrivacyConsentView), findsNothing);

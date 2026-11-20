@@ -13,6 +13,7 @@ import '../Smart Reminder View/reminder_text.dart';
 import 'safe_zone_form_view.dart';
 import 'safe_zone_text.dart';
 import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
+import '../Shared Widgets/more_info.dart';
 import 'widgets/location_problem_card.dart';
 import 'widgets/safe_zone_map.dart';
 
@@ -224,11 +225,16 @@ class SafeZoneView extends StatelessWidget {
                 ),
                 title: Text(l10n.monitoringSwitch),
                 subtitle: Text(
-                  enabled ? l10n.monitoringOnHint : l10n.monitoringOffHint,
+                  enabled ? l10n.monitoringOnShort : l10n.monitoringOffHint,
                 ),
                 value: enabled,
                 onChanged: viewModel.setMonitoringEnabled,
               ),
+              if (enabled)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: MoreInfo(details: l10n.monitoringOnHint),
+                ),
               // When to watch: all the time, or chosen hours and days.
               ListTile(
                 leading: const Icon(Icons.schedule_rounded),
@@ -282,7 +288,13 @@ class SafeZoneView extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: Text(l10n.otherPlacesHint, style: textTheme.bodyLarge),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.otherPlacesShort, style: textTheme.bodyLarge),
+                    MoreInfo(details: l10n.otherPlacesHint),
+                  ],
+                ),
               ),
               for (final place in zone.extraPlaces)
                 ListTile(

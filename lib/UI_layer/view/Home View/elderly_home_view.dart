@@ -30,13 +30,18 @@ import '../Smart Reminder View/reminder_alert_view.dart';
 import '../Smart Reminder View/reminder_list_view.dart';
 import '../Smart Reminder View/reminder_text.dart';
 import '../Smart Reminder View/widgets/due_reminder_card.dart';
+import '../Shared Widgets/haptics.dart';
 import '../Shared Widgets/motion.dart';
+import '../Shared Widgets/empty_state.dart';
 import 'widgets/sos_hold_button.dart';
 
 /// Elderly home (design frame 05): bottom navigation with Chats, Contacts,
 /// Reminders and Profile, a persistent "Tap to speak" pill and, on Chats,
 /// the separate Well-being Chat button.
 class ElderlyHomeView extends StatefulWidget {
+  /// The floating AI Assistant button (its label hides while scrolled).
+  static const assistantButtonKey = ValueKey('assistant-button');
+
   const ElderlyHomeView({super.key});
 
   /// Whether this screen is mounted; with nothing pushed on top, its own
@@ -52,6 +57,20 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
   late final EmergencyViewModel _emergency;
   bool _isEmergencyViewOpen = false;
   int _tab = 0;
+
+  /// The AI Assistant button shows its label at the top of a page and
+  /// shrinks to its round icon once the page is scrolled, so it covers
+  /// less of what is being read.
+  bool _assistantExpanded = true;
+
+  bool _onScroll(ScrollUpdateNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    final expanded = n.metrics.pixels < 24;
+    if (expanded != _assistantExpanded) {
+      setState(() => _assistantExpanded = expanded);
+    }
+    return false;
+  }
 
   @override
   void initState() {
@@ -124,7 +143,10 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
       ),
       body: Stack(
         children: [
-          FadeIndexedStack(index: _tab, children: tabs),
+          NotificationListener<ScrollUpdateNotification>(
+            onNotification: _onScroll,
+            child: FadeIndexedStack(index: _tab, children: tabs),
+          ),
           // The AI Assistant on every tab: one place to talk or ask for a
           // task.
           Positioned(
@@ -135,44 +157,60 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
                 maxWidth: MediaQuery.sizeOf(context).width - 32,
               ),
               child: _AssistantButton(
+                key: ElderlyHomeView.assistantButtonKey,
+                expanded: _assistantExpanded,
                 onTap: () => openChatbotView(Navigator.of(context)),
               ),
             ),
           ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (index) {
-          setState(() => _tab = index);
-        },
-        destinations: [
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible:
-                  context.watch<MessagingViewModel>().unreadCount > 0,
-              label: Text('${context.watch<MessagingViewModel>().unreadCount}'),
-              child: const Icon(Icons.forum_outlined),
+      // The tab labels sit under their icons: they grow with the phone's
+      // text size up to 130 %, so five still fit side by side.
+      bottomNavigationBar: MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: 1.3),
+        ),
+        child: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: (index) {
+            Haptics.select();
+            setState(() {
+              _tab = index;
+              _assistantExpanded = true;
+            });
+          },
+          destinations: [
+            NavigationDestination(
+              icon: Badge(
+                isLabelVisible:
+                    context.watch<MessagingViewModel>().unreadCount > 0,
+                label: Text(
+                  '${context.watch<MessagingViewModel>().unreadCount}',
+                ),
+                child: const Icon(Icons.forum_outlined),
+              ),
+              selectedIcon: const Icon(Icons.forum_rounded),
+              label: l10n.navChats,
             ),
-            selectedIcon: const Icon(Icons.forum_rounded),
-            label: l10n.navChats,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.contacts_outlined),
-            selectedIcon: const Icon(Icons.contacts_rounded),
-            label: l10n.tileContacts,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.favorite_outline_rounded),
-            selectedIcon: const Icon(Icons.favorite_rounded),
-            label: l10n.navHealth,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline_rounded),
-            selectedIcon: const Icon(Icons.person_rounded),
-            label: l10n.navProfile,
-          ),
-        ],
+            NavigationDestination(
+              icon: const Icon(Icons.contacts_outlined),
+              selectedIcon: const Icon(Icons.contacts_rounded),
+              label: l10n.tileContacts,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.favorite_outline_rounded),
+              selectedIcon: const Icon(Icons.favorite_rounded),
+              label: l10n.navHealth,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.person_outline_rounded),
+              selectedIcon: const Icon(Icons.person_rounded),
+              label: l10n.navProfile,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -375,21 +413,18 @@ class _ChatsTab extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               if (!messaging.isAvailable || messaging.conversations.isEmpty)
-                Card(
-                  semanticContainer: true,
-                  margin: EdgeInsets.zero,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      messaging.isAvailable
-                          ? l10n.messagesNoneElderly
-                          : l10n.messagesNeedCloud,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: AppTheme.mutedText,
-                      ),
-                    ),
-                  ),
-                )
+                messaging.isAvailable
+                    ? EmptyState(
+                        icon: Icons.forum_rounded,
+                        title: l10n.emptyChatsTitle,
+                        message: l10n.emptyChatsBody,
+                      )
+                    : EmptyState(
+                        icon: Icons.cloud_off_rounded,
+                        colour: AppTheme.mutedText,
+                        title: l10n.emptyChatsTitle,
+                        message: l10n.messagesNeedCloud,
+                      )
               else
                 for (final conversation in messaging.conversations)
                   _ChatTile(conversation),
@@ -677,9 +712,16 @@ class _ChatTile extends StatelessWidget {
 /// Orange "AI Assistant" button: talk about feelings, or ask for a task
 /// (it asks before doing anything).
 class _AssistantButton extends StatelessWidget {
-  const _AssistantButton({required this.onTap});
+  const _AssistantButton({
+    super.key,
+    required this.onTap,
+    this.expanded = true,
+  });
 
   final VoidCallback onTap;
+
+  /// With its label; otherwise just the round icon.
+  final bool expanded;
 
   @override
   Widget build(BuildContext context) {
@@ -704,8 +746,10 @@ class _AssistantButton extends StatelessWidget {
           ),
           child: InkWell(
             onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 6, 16, 6),
+            child: AnimatedPadding(
+              duration: Motion.of(context, Motion.short),
+              curve: Motion.curve,
+              padding: EdgeInsets.fromLTRB(6, 6, expanded ? 16 : 6, 6),
               // Already the label and hint; the InkWell keeps its tap action.
               child: ExcludeSemantics(
                 child: Row(
@@ -724,18 +768,28 @@ class _AssistantButton extends StatelessWidget {
                         size: 24,
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    // Wraps at very large text sizes instead of overflowing.
+                    // Wraps at very large text sizes instead of overflowing;
+                    // slides away when the page is scrolled.
                     Flexible(
-                      child: Text(
-                        l10n.wellbeingChatLabel,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                        ),
+                      child: AnimatedSize(
+                        duration: Motion.of(context, Motion.short),
+                        curve: Motion.curve,
+                        alignment: Alignment.centerLeft,
+                        child: !expanded
+                            ? const SizedBox(height: 40)
+                            : Padding(
+                                padding: const EdgeInsets.only(left: 10),
+                                child: Text(
+                                  l10n.wellbeingChatLabel,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
                       ),
                     ),
                   ],

@@ -15,6 +15,7 @@ import 'widgets/due_reminder_card.dart';
 import 'widgets/reminder_card.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../../../app_theme.dart';
+import '../Shared Widgets/skeleton.dart';
 
 /// Reminders grouped by Medication, Appointment and Daily Task (Figure 4.5.5).
 class ReminderListView extends StatelessWidget {
@@ -31,7 +32,7 @@ class ReminderListView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.remindersTitle)),
       body: viewModel.isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? SkeletonList(label: l10n.loadingLabel)
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
               children: [

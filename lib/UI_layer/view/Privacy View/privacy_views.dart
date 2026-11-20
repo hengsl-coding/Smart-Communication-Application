@@ -7,6 +7,7 @@ import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Privacy ViewModel/privacy_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/password_field.dart';
+import '../Shared Widgets/more_info.dart';
 
 Future<void> openPrivacyNotice(NavigatorState navigator) => navigator.push(
   MaterialPageRoute<void>(builder: (_) => const PrivacyNoticeView()),
@@ -40,16 +41,36 @@ class _NoticeBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final sections = [
-      (Icons.inventory_2_rounded, l10n.privacyWhatTitle, l10n.privacyWhatBody),
-      (Icons.groups_rounded, l10n.privacyWhoTitle, l10n.privacyWhoBody),
-      (Icons.cloud_rounded, l10n.privacyWhereTitle, l10n.privacyWhereBody),
-      (Icons.gavel_rounded, l10n.privacyRightsTitle, l10n.privacyRightsBody),
+      (
+        Icons.inventory_2_rounded,
+        l10n.privacyWhatTitle,
+        l10n.privacyWhatShort,
+        l10n.privacyWhatBody,
+      ),
+      (
+        Icons.groups_rounded,
+        l10n.privacyWhoTitle,
+        l10n.privacyWhoShort,
+        l10n.privacyWhoBody,
+      ),
+      (
+        Icons.cloud_rounded,
+        l10n.privacyWhereTitle,
+        l10n.privacyWhereShort,
+        l10n.privacyWhereBody,
+      ),
+      (
+        Icons.gavel_rounded,
+        l10n.privacyRightsTitle,
+        l10n.privacyRightsShort,
+        l10n.privacyRightsBody,
+      ),
     ];
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text(l10n.privacyIntro, style: const TextStyle(fontSize: 18)),
-        for (final (icon, title, body) in sections)
+        for (final (icon, title, short, body) in sections)
           Card(
             margin: const EdgeInsets.only(top: 12),
             child: Padding(
@@ -75,7 +96,8 @@ class _NoticeBody extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text(body, style: const TextStyle(fontSize: 17)),
+                  Text(short, style: const TextStyle(fontSize: 17)),
+                  MoreInfo(details: body),
                 ],
               ),
             ),

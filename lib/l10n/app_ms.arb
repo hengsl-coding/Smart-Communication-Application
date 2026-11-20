@@ -1118,5 +1118,21 @@
   "healthSeriesSystolic": "Nombor atas",
   "healthSeriesDiastolic": "Nombor bawah",
   "healthSeriesKcal": "kcal dimakan",
-  "healthChartHighFrom": "Tinggi dari {value}"
+  "healthChartHighFrom": "Tinggi dari {value}",
+  "summaryFood": "Dimakan",
+  "emptyChatsTitle": "Belum ada sembang",
+  "emptyChatsBody": "Minta keluarga anda memaut dengan anda dalam aplikasi PulseChat mereka. Permintaan mereka akan muncul di sini untuk diluluskan.",
+  "emptyLinkedTitle": "Belum ada yang dipautkan",
+  "emptyLinkedBody": "Tekan \"Pautkan warga emas\" dan masukkan e-mel yang mereka daftarkan.",
+  "emptyAlertsBody": "Amaran SOS, jatuh dan Zon Selamat akan dipaparkan di sini.",
+  "learnMore": "Ketahui lanjut",
+  "showLess": "Tunjuk kurang",
+  "fallDetectionShort": "Selepas jatuh dengan kuat, telefon bertanya sama ada anda OK. Jika anda tidak menjawab dalam 15 saat, bantuan diminta.",
+  "monitoringOnShort": "Disemak setiap 15 saat",
+  "otherPlacesShort": "Anda juga selamat di mana-mana tempat ini.",
+  "privacyWhatShort": "Butiran, kenalan, peringatan dan maklumat keselamatan anda.",
+  "privacyWhoShort": "Hanya anda dan keluarga atau penjaga yang anda luluskan.",
+  "privacyWhereShort": "Dalam telefon ini, dan dalam Google Firebase di Malaysia.",
+  "privacyRightsShort": "Lihat, betulkan atau padam maklumat anda pada bila-bila masa.",
+  "loadingLabel": "Memuatkan"
 }

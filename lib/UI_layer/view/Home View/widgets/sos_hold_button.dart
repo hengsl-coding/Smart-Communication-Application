@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../../app_theme.dart';
+import '../../Shared Widgets/haptics.dart';
 
 /// Large SOS control that only activates after being held for
 /// [holdDuration] (FR1.2) to reduce accidental activation. A ring shows the
@@ -34,13 +34,27 @@ class SosHoldButton extends StatefulWidget {
 
 class _SosHoldButtonState extends State<SosHoldButton>
     with SingleTickerProviderStateMixin {
+  /// Quarters of the hold already felt as a tick.
+  int _ticks = 0;
+
   late final AnimationController _controller =
       AnimationController(vsync: this, duration: widget.holdDuration)
+        ..addListener(() {
+          // A gentle tick at each quarter: the hold can be felt working.
+          final quarter = (_controller.value * 4).floor();
+          if (_controller.status == AnimationStatus.forward &&
+              quarter > _ticks &&
+              quarter < 4) {
+            _ticks = quarter;
+            Haptics.tick();
+          }
+        })
         ..addStatusListener((status) {
           if (status == AnimationStatus.completed) {
-            HapticFeedback.heavyImpact();
+            Haptics.alarm();
             widget.onActivated();
             _controller.reset();
+            _ticks = 0;
           }
         });
 
@@ -51,6 +65,7 @@ class _SosHoldButtonState extends State<SosHoldButton>
   }
 
   void _cancel() {
+    _ticks = 0;
     if (_controller.isAnimating) _controller.reverse();
   }
 

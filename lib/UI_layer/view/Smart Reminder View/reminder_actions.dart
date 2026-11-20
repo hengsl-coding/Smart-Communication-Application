@@ -5,12 +5,14 @@ import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
 import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
+import '../Shared Widgets/haptics.dart';
 import 'reminder_text.dart';
 
 /// Reminder actions shared by the home screen, the list and the alert.
 abstract final class ReminderActions {
   /// Marks the occurrence Taken / Done. Returns `true` on success.
   static Future<bool> markDone(BuildContext context, ReminderSlot slot) async {
+    Haptics.confirm();
     final l10n = context.l10n;
     final error = await context.read<ReminderViewModel>().markDone(slot);
     if (!context.mounted) return error == null;

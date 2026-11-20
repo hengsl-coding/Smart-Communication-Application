@@ -2307,5 +2307,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "summaryFood": "Eaten",
+  "emptyChatsTitle": "No chats yet",
+  "emptyChatsBody": "Ask your family to link with you in their PulseChat app. Their request will appear here to approve.",
+  "emptyLinkedTitle": "No one linked yet",
+  "emptyLinkedBody": "Tap \"Link an elderly user\" and enter the email they registered with.",
+  "emptyAlertsBody": "You will see SOS, fall and Safe Zone alerts here.",
+  "learnMore": "Learn more",
+  "showLess": "Show less",
+  "fallDetectionShort": "After a hard fall, the phone asks if you are OK. If you do not answer in 15 seconds, help is requested.",
+  "monitoringOnShort": "Checked every 15 seconds",
+  "otherPlacesShort": "You are safe in any of these places too.",
+  "privacyWhatShort": "Your details, contacts, reminders and safety information.",
+  "privacyWhoShort": "Only you and the family or caregivers you approve.",
+  "privacyWhereShort": "On this phone, and in Google Firebase in Malaysia.",
+  "privacyRightsShort": "See, correct or delete your information at any time.",
+  "loadingLabel": "Loading"
 }

@@ -39,102 +39,110 @@ class SpeakingBanner extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    // One slim row, so it hides little of the screen: what is (or was)
+    // said, then Replay, Stop and Close as large round buttons. No
+    // tooltips: this panel is outside the Navigator's Overlay.
+    final text = voice.panelText ?? '';
     return _Panel(
       color: AppTheme.navy,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                  color: AppTheme.tealDark,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.graphic_eq_rounded,
-                  color: Colors.white,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
+          Container(
+            width: 36,
+            height: 36,
+            decoration: const BoxDecoration(
+              color: AppTheme.tealDark,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              voice.isSpeaking
+                  ? Icons.graphic_eq_rounded
+                  : Icons.volume_up_rounded,
+              color: Colors.white,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
                   voice.isSpeaking ? l10n.speakingNow : l10n.spokenLast,
                   style: const TextStyle(
                     color: AppTheme.headerMuted,
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-              ),
-              // Close: stops speaking and hides the panel. No tooltip: this
-              // panel is outside the Navigator's Overlay.
-              IconButton(
-                color: Colors.white,
-                iconSize: 26,
-                style: IconButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  backgroundColor: AppTheme.navyLight,
-                ),
-                icon: Icon(
-                  Icons.close_rounded,
-                  semanticLabel: l10n.closeButton,
-                ),
-                onPressed: voice.closePanel,
-              ),
-            ],
-          ),
-          if (voice.panelText case final text? when text.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              text,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-              ),
+                if (text.isNotEmpty)
+                  Text(
+                    text,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      height: 1.25,
+                    ),
+                  ),
+              ],
             ),
-          ],
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    backgroundColor: Colors.transparent,
-                    side: const BorderSide(color: Colors.white, width: 2),
-                    minimumSize: const Size.fromHeight(52),
-                  ),
-                  onPressed: voice.replay,
-                  icon: const Icon(Icons.replay_rounded),
-                  label: Text(l10n.replayButton),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.tealDark,
-                    minimumSize: const Size.fromHeight(52),
-                  ),
-                  // Kept (disabled) after speech ends, so nothing moves.
-                  onPressed: voice.isSpeaking ? voice.stop : null,
-                  icon: const Icon(Icons.stop_rounded),
-                  label: Text(l10n.stopButton),
-                ),
-              ),
-            ],
+          ),
+          const SizedBox(width: 4),
+          _RoundButton(
+            icon: Icons.replay_rounded,
+            label: l10n.replayButton,
+            onPressed: voice.replay,
+          ),
+          // Kept (disabled) after speech ends, so nothing moves.
+          _RoundButton(
+            icon: Icons.stop_rounded,
+            label: l10n.stopButton,
+            filled: true,
+            onPressed: voice.isSpeaking ? voice.stop : null,
+          ),
+          // Close: stops speaking and hides the panel.
+          _RoundButton(
+            icon: Icons.close_rounded,
+            label: l10n.closeButton,
+            onPressed: voice.closePanel,
           ),
         ],
       ),
     );
   }
+}
+
+/// A 48 dp round icon button on the navy panel.
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.filled = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    color: Colors.white,
+    disabledColor: Colors.white38,
+    iconSize: 26,
+    style: IconButton.styleFrom(
+      minimumSize: const Size(48, 48),
+      backgroundColor: filled ? AppTheme.tealDark : AppTheme.navyLight,
+      disabledBackgroundColor: AppTheme.navyLight,
+    ),
+    icon: Icon(icon, semanticLabel: label),
+    onPressed: onPressed,
+  );
 }
 
 class _Panel extends StatelessWidget {
@@ -156,7 +164,7 @@ class _Panel extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
             child: child,
           ),
         ),

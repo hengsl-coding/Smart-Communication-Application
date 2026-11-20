@@ -3954,4 +3954,60 @@ class AppLocalizationsMs extends AppLocalizations {
   String healthChartHighFrom(String value) {
     return 'Tinggi dari $value';
   }
+
+  @override
+  String get summaryFood => 'Dimakan';
+
+  @override
+  String get emptyChatsTitle => 'Belum ada sembang';
+
+  @override
+  String get emptyChatsBody =>
+      'Minta keluarga anda memaut dengan anda dalam aplikasi PulseChat mereka. Permintaan mereka akan muncul di sini untuk diluluskan.';
+
+  @override
+  String get emptyLinkedTitle => 'Belum ada yang dipautkan';
+
+  @override
+  String get emptyLinkedBody =>
+      'Tekan \"Pautkan warga emas\" dan masukkan e-mel yang mereka daftarkan.';
+
+  @override
+  String get emptyAlertsBody =>
+      'Amaran SOS, jatuh dan Zon Selamat akan dipaparkan di sini.';
+
+  @override
+  String get learnMore => 'Ketahui lanjut';
+
+  @override
+  String get showLess => 'Tunjuk kurang';
+
+  @override
+  String get fallDetectionShort =>
+      'Selepas jatuh dengan kuat, telefon bertanya sama ada anda OK. Jika anda tidak menjawab dalam 15 saat, bantuan diminta.';
+
+  @override
+  String get monitoringOnShort => 'Disemak setiap 15 saat';
+
+  @override
+  String get otherPlacesShort => 'Anda juga selamat di mana-mana tempat ini.';
+
+  @override
+  String get privacyWhatShort =>
+      'Butiran, kenalan, peringatan dan maklumat keselamatan anda.';
+
+  @override
+  String get privacyWhoShort =>
+      'Hanya anda dan keluarga atau penjaga yang anda luluskan.';
+
+  @override
+  String get privacyWhereShort =>
+      'Dalam telefon ini, dan dalam Google Firebase di Malaysia.';
+
+  @override
+  String get privacyRightsShort =>
+      'Lihat, betulkan atau padam maklumat anda pada bila-bila masa.';
+
+  @override
+  String get loadingLabel => 'Memuatkan';
 }

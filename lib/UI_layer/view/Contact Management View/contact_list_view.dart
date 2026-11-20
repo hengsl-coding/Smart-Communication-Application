@@ -15,6 +15,7 @@ import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.da
 import '../Shared Widgets/voice_tip_card.dart';
 import 'contact_form_view.dart';
 import 'widgets/contact_card.dart';
+import '../Shared Widgets/skeleton.dart';
 
 class ContactListView extends StatelessWidget {
   const ContactListView({super.key});
@@ -40,7 +41,7 @@ class ContactListView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.contactsTitle)),
       body: viewModel.isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? SkeletonList(label: l10n.loadingLabel)
           : viewModel.contacts.isEmpty
           ? ListView(
               padding: const EdgeInsets.all(16),

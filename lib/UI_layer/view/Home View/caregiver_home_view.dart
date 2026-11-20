@@ -19,6 +19,7 @@ import '../Settings View/settings_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../Smart Reminder View/reminder_text.dart';
+import '../Shared Widgets/empty_state.dart';
 
 /// Caregiver / family-member home (design frame "Caregiver Home"): a navy
 /// greeting header, link requests to elderly users (sent from here, waiting
@@ -182,7 +183,11 @@ class CaregiverHomeView extends StatelessWidget {
                   ],
                   sectionTitle(l10n.linkedElderlyTitle),
                   if (home.linkedElderly.isEmpty)
-                    _EmptyCard(l10n.noLinkedElderly),
+                    EmptyState(
+                      icon: Icons.person_add_alt_1_rounded,
+                      title: l10n.emptyLinkedTitle,
+                      message: l10n.emptyLinkedBody,
+                    ),
                   for (final link in home.linkedElderly)
                     _LinkedElderlyCard(
                       link,
@@ -200,7 +205,13 @@ class CaregiverHomeView extends StatelessWidget {
                     label: Text(l10n.linkElderlyButton),
                   ),
                   sectionTitle(l10n.safetyAlertsTitle),
-                  if (home.alerts.isEmpty) _EmptyCard(l10n.noSafetyAlerts),
+                  if (home.alerts.isEmpty)
+                    EmptyState(
+                      icon: Icons.verified_user_rounded,
+                      colour: AppTheme.safeGreen,
+                      title: l10n.noSafetyAlerts,
+                      message: l10n.emptyAlertsBody,
+                    ),
                   for (final alert in home.alerts) _AlertCard(alert),
                 ],
               ],

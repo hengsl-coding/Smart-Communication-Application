@@ -192,7 +192,7 @@ class _SafeZoneFormViewState extends State<SafeZoneFormView> {
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(l10n.startMonitoringSwitch),
-                    subtitle: Text(l10n.monitoringOnHint),
+                    subtitle: Text(l10n.monitoringOnShort),
                     value: form.startMonitoring,
                     onChanged: form.setStartMonitoring,
                   ),

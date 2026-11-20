@@ -7,6 +7,7 @@ import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Feedback ViewModel/feedback_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/feature_widgets.dart';
+import '../Shared Widgets/haptics.dart';
 
 /// Opens the feedback form; [draft] fills it in (from the AI chat).
 Future<void> openFeedbackView(
@@ -82,6 +83,7 @@ class _FeedbackViewState extends State<FeedbackView> {
   };
 
   Future<void> _send() async {
+    Haptics.confirm();
     final l10n = context.l10n;
     final sent = await context.read<FeedbackViewModel>().submit(
       topic: _topic,
@@ -150,7 +152,10 @@ class _FeedbackViewState extends State<FeedbackView> {
                     child: IconButton(
                       iconSize: 44,
                       tooltip: _faceLabel(l10n, value),
-                      onPressed: () => setState(() => _rating = value),
+                      onPressed: () {
+                        Haptics.select();
+                        setState(() => _rating = value);
+                      },
                       icon: Icon(
                         icon,
                         color: _rating == value

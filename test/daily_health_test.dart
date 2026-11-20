@@ -330,13 +330,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.text('Steps'), findsOneWidget);
+      // The summary tile and the Steps card.
+      expect(find.text('Steps'), findsNWidgets(2));
       expect(find.text('Count my steps'), findsOneWidget);
       // Lower cards are built as they scroll into view.
       for (final text in ['Last night: 8 h 0 min', 'Eaten today: 400 kcal']) {
         await tester.dragUntilVisible(
           find.textContaining(text),
-          find.byType(ListView),
+          find.byType(Scrollable).first,
           const Offset(0, -300),
         );
         expect(find.textContaining(text), findsOneWidget);
@@ -344,7 +345,7 @@ void main() {
       // Scroll through the whole tab: no overflow anywhere.
       await tester.dragUntilVisible(
         find.text('Health Connect'),
-        find.byType(ListView),
+        find.byType(Scrollable).first,
         const Offset(0, -300),
       );
       await tester.pumpAndSettle();

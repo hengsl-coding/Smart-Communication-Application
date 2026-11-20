@@ -137,7 +137,10 @@ void main() {
     await registerElderlyWithContact(tester);
 
     // No Reminders tab: the reminder bar on the home page opens them.
-    expect(find.text('No reminders coming up · Tap to add one'), findsOneWidget);
+    expect(
+      find.text('No reminders coming up · Tap to add one'),
+      findsOneWidget,
+    );
     await tester.ensureVisible(find.text('Reminders'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Reminders'));
@@ -334,7 +337,7 @@ void main() {
       isSemantics(label: 'AI Assistant', isButton: true, hasTapAction: true),
     );
     semantics.dispose();
-    await tester.tap(find.text('AI Assistant'));
+    await tester.tap(find.byKey(ElderlyHomeView.assistantButtonKey));
     await tester.pumpAndSettle();
 
     Future<void> say(String text) async {
@@ -368,7 +371,10 @@ void main() {
 
     // TRIGGER_EMERGENCY: the chat's Yes is the confirmation.
     await say('Help me');
-    expect(onPage(find.textContaining('Start an emergency SOS?')), findsOneWidget);
+    expect(
+      onPage(find.textContaining('Start an emergency SOS?')),
+      findsOneWidget,
+    );
     expect(dependencies.emergencyViewModel.event, isNull);
     await tester.tap(find.text('Yes'));
     await tester.pumpAndSettle();

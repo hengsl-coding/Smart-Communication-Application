@@ -6,6 +6,7 @@ import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import 'calibration_trials_view.dart';
 import '../../../app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
+import '../Shared Widgets/more_info.dart';
 
 /// Turns automatic possible-fall detection on or off (FR1.3) and shows live
 /// motion levels, which support the threshold calibration trials of
@@ -51,16 +52,25 @@ class FallDetectionView extends StatelessWidget {
           FeatureBanner(
             colors: AppTheme.fall,
             icon: Icons.personal_injury_rounded,
-            text: l10n.fallDetectionHint,
+            text: l10n.fallDetectionShort,
             trailing: Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                l10n.fallDetectionDisclaimer,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontStyle: FontStyle.italic,
-                  color: AppTheme.fall.onContainer,
-                ),
+              padding: const EdgeInsets.only(top: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  MoreInfo(
+                    details: l10n.fallDetectionHint,
+                    colour: AppTheme.fall.onContainer,
+                  ),
+                  Text(
+                    l10n.fallDetectionDisclaimer,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontStyle: FontStyle.italic,
+                      color: AppTheme.fall.onContainer,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
