@@ -1,6 +1,8 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -53,6 +55,7 @@ class ConversationView extends StatefulWidget {
 
 class _ConversationViewState extends State<ConversationView> {
   final _controller = TextEditingController();
+  final _focus = FocusNode();
 
   /// The text in the field came from speech and has not been edited.
   bool _dictated = false;
@@ -69,6 +72,7 @@ class _ConversationViewState extends State<ConversationView> {
   @override
   void dispose() {
     _controller.dispose();
+    _focus.dispose();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => ConversationView.isOnTop.value = false,
     );
@@ -233,6 +237,266 @@ class _ConversationViewState extends State<ConversationView> {
     }
   }
 
+  /// The long-press menu, as in WhatsApp: a row of reactions and a card
+  /// of actions next to the message. A received message can be sent to
+  /// the scam check from here, so nobody has to find the Scam Check page.
+  Future<void> _showOptions(
+    ChatMessage message, {
+    required bool mine,
+    required Rect anchor,
+  }) async {
+    final l10n = context.l10n;
+    final conversation = context.read<ConversationViewModel>();
+    if (message.deleted) return;
+    final text = message.messageText;
+    final hasText = text.isNotEmpty;
+    final canShare = hasText || message.attachmentBytes != null;
+    final items = <_MenuItem>[
+      if (!mine && hasText)
+        _MenuItem(
+          'scam',
+          Icons.gpp_maybe_rounded,
+          l10n.checkForScamButton,
+          colour: AppTheme.sosRed,
+        ),
+      if (conversation.canSend)
+        _MenuItem('reply', Icons.reply_rounded, l10n.messageReply),
+      if (hasText) _MenuItem('copy', Icons.copy_rounded, l10n.messageCopy),
+      if (conversation.forwardTargets.isNotEmpty)
+        _MenuItem('forward', Icons.shortcut_rounded, l10n.messageForward),
+      _MenuItem('read', Icons.volume_up_rounded, l10n.readAloudButton),
+      if (hasText)
+        _MenuItem(
+          'select',
+          Icons.text_fields_rounded,
+          l10n.messageSelectText,
+          dividerBefore: true,
+        ),
+      if (canShare)
+        _MenuItem(
+          'share',
+          Icons.share_rounded,
+          l10n.messageShare,
+          dividerBefore: !hasText,
+        ),
+      _MenuItem('info', Icons.info_outline_rounded, l10n.messageInfo),
+      if (mine && !message.isPending)
+        _MenuItem(
+          'delete',
+          Icons.delete_outline_rounded,
+          l10n.messageDelete,
+          colour: AppTheme.sosRed,
+          dividerBefore: true,
+        ),
+    ];
+    _sheetOpen = true;
+    final choice = await showGeneralDialog<String>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: l10n.closeButton,
+      barrierColor: Colors.black26,
+      transitionDuration: const Duration(milliseconds: 140),
+      pageBuilder: (dialog, _, _) => _MessageMenu(
+        anchor: anchor,
+        mine: mine,
+        items: items,
+        reactions: conversation.canSend,
+        myReaction: conversation.myReaction(message),
+      ),
+      transitionBuilder: (_, animation, _, child) => FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(
+          scale: Tween(begin: 0.92, end: 1.0).animate(animation),
+          child: child,
+        ),
+      ),
+    );
+    _sheetOpen = false;
+    if (!mounted || choice == null) return;
+    if (choice.startsWith('emoji:')) {
+      final saved = await conversation.react(message, choice.substring(6));
+      if (!saved && mounted) {
+        showAppSnackBar(context, l10n.messageActionFailed, isError: true);
+      }
+      return;
+    }
+    switch (choice) {
+      case 'scam':
+        await openScamCheckView(
+          Navigator.of(context),
+          message: text,
+          sender: message.senderName,
+        );
+      case 'reply':
+        conversation.startReply(message, preview: message.preview(l10n));
+        _focus.requestFocus();
+      case 'copy':
+        await Clipboard.setData(ClipboardData(text: text));
+        if (mounted) showAppSnackBar(context, l10n.messageCopied);
+      case 'forward':
+        await _forward(message);
+      case 'read':
+        conversation.readAloud(
+          message,
+          describe: message.spokenAttachment(l10n),
+        );
+      case 'select':
+        await showDialog<void>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            title: Text(l10n.messageSelectText),
+            content: SingleChildScrollView(
+              child: SelectableText(
+                text,
+                style: const TextStyle(fontSize: 20, height: 1.4),
+              ),
+            ),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.pop(dialog),
+                child: Text(l10n.closeButton),
+              ),
+            ],
+          ),
+        );
+      case 'share':
+        final shared = await conversation.share(message);
+        if (!shared && mounted) {
+          showAppSnackBar(context, l10n.messageActionFailed, isError: true);
+        }
+      case 'info':
+        await _showInfo(message, mine: mine);
+      case 'delete':
+        await _delete(message);
+    }
+  }
+
+  Future<void> _forward(ChatMessage message) async {
+    final l10n = context.l10n;
+    final conversation = context.read<ConversationViewModel>();
+    final targets = conversation.forwardTargets;
+    final target = await showModalBottomSheet<Conversation>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                l10n.messageForwardTo,
+                style: Theme.of(sheet).textTheme.titleLarge,
+              ),
+            ),
+            for (final c in targets)
+              ListTile(
+                minTileHeight: 64,
+                leading: InitialAvatar(
+                  name: c.otherName,
+                  userId: c.otherUserId,
+                  color: AppTheme.tealDark,
+                  radius: 22,
+                ),
+                title: Text(
+                  c.otherName,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                onTap: () => Navigator.pop(sheet, c),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (target == null || !mounted) return;
+    final sent = await conversation.forward(message, target);
+    if (!mounted) return;
+    showAppSnackBar(
+      context,
+      sent ? l10n.messageForwarded(target.otherName) : l10n.messageActionFailed,
+      isError: !sent,
+    );
+  }
+
+  Future<void> _showInfo(ChatMessage message, {required bool mine}) {
+    final l10n = context.l10n;
+    final format = DateFormat.yMMMd(
+      Localizations.localeOf(context).languageCode,
+    ).add_jm();
+    final readAt = message.readAt;
+    Widget line(IconData icon, String label, String value) => ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon, color: AppTheme.tealDark),
+      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Text(value, style: const TextStyle(fontSize: 17)),
+    );
+    return showDialog<void>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(l10n.messageInfo),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            line(
+              mine ? Icons.done_rounded : Icons.call_received_rounded,
+              mine ? l10n.messageInfoSent : l10n.messageInfoReceived,
+              format.format(message.sentAt),
+            ),
+            if (mine)
+              line(
+                Icons.done_all_rounded,
+                l10n.messageRead,
+                readAt != null
+                    ? format.format(readAt)
+                    : message.isRead
+                    ? l10n.messageRead
+                    : l10n.messageInfoNotRead,
+              ),
+          ],
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: Text(l10n.closeButton),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _delete(ChatMessage message) async {
+    final l10n = context.l10n;
+    final conversation = context.read<ConversationViewModel>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(l10n.messageDeleteTitle),
+        content: Text(l10n.messageDeleteBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(l10n.cancelButton),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.sosRed),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(l10n.messageDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final deleted = await conversation.deleteForEveryone(message);
+    if (!deleted && mounted) {
+      showAppSnackBar(context, l10n.messageActionFailed, isError: true);
+    }
+  }
+
   /// Messages and calls, newest first (the list grows upwards).
   static List<_Item> _timeline(ConversationViewModel conversation) =>
       <_Item>[
@@ -340,6 +604,16 @@ class _ConversationViewState extends State<ConversationView> {
                             ? _MessageBubble(
                                 message: message,
                                 mine: conversation.isMine(message),
+                                myReaction: conversation.myReaction(message),
+                                onOptions: (anchor) => _showOptions(
+                                  message,
+                                  mine: conversation.isMine(message),
+                                  anchor: anchor,
+                                ),
+                                onReactionTap: () => conversation.react(
+                                  message,
+                                  conversation.myReaction(message) ?? '',
+                                ),
                               )
                             : _CallEntry(
                                 call: call!,
@@ -404,9 +678,18 @@ class _ConversationViewState extends State<ConversationView> {
                 onDelete: conversation.cancelRecording,
                 onSend: _sendRecording,
               )
-            else
+            else ...[
+              if (conversation.replyingTo case final reply?)
+                _ReplyBar(
+                  sender: conversation.isMine(reply)
+                      ? l10n.replyYou
+                      : reply.senderName,
+                  text: conversation.replyPreview,
+                  onClose: conversation.cancelReply,
+                ),
               _Composer(
                 controller: _controller,
+                focusNode: _focus,
                 listening: speech.isListening,
                 busy: conversation.isSending,
                 onChanged: () => _dictated = false,
@@ -424,6 +707,7 @@ class _ConversationViewState extends State<ConversationView> {
                 voiceRecords: conversation.canRecordVoice,
                 onSend: _send,
               ),
+            ],
           ],
         ),
       ),
@@ -539,6 +823,7 @@ class _CallEntry extends StatelessWidget {
 class _Composer extends StatelessWidget {
   const _Composer({
     required this.controller,
+    required this.focusNode,
     required this.listening,
     required this.busy,
     required this.onChanged,
@@ -551,6 +836,7 @@ class _Composer extends StatelessWidget {
   });
 
   final TextEditingController controller;
+  final FocusNode focusNode;
   final bool listening;
   final bool busy;
   final VoidCallback onChanged;
@@ -592,6 +878,7 @@ class _Composer extends StatelessWidget {
                   Expanded(
                     child: TextField(
                       controller: controller,
+                      focusNode: focusNode,
                       minLines: 1,
                       maxLines: 5,
                       textCapitalization: TextCapitalization.sentences,
@@ -856,10 +1143,33 @@ class _AttachChoice extends StatelessWidget {
 }
 
 class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({required this.message, required this.mine});
+  const _MessageBubble({
+    required this.message,
+    required this.mine,
+    required this.myReaction,
+    required this.onOptions,
+    required this.onReactionTap,
+  });
 
   final ChatMessage message;
   final bool mine;
+
+  /// This user's emoji on the message, if any.
+  final String? myReaction;
+
+  /// Long-press: the menu, placed next to the bubble ([anchor]).
+  final void Function(Rect anchor) onOptions;
+
+  /// Tapping the reactions under the bubble takes this user's one away.
+  final VoidCallback onReactionTap;
+
+  /// Whether the message this one answers was sent by this user.
+  bool _quotedIsMine(ConversationViewModel conversation) {
+    final quoted = conversation.messages
+        .where((m) => m.messageId == message.replyToId)
+        .firstOrNull;
+    return quoted != null && conversation.isMine(quoted);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -872,11 +1182,32 @@ class _MessageBubble extends StatelessWidget {
     final risk = mine ? null : conversation.riskOf(message);
     final time = DateFormat.jm(Localizations.localeOf(context).languageCode)
         .format(message.sentAt);
-    final bytes = message.attachmentBytes;
+    final deleted = message.deleted;
+    final bytes = deleted ? null : message.attachmentBytes;
+    final emojis = {...message.reactions.values};
 
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
+      // Long-press for reactions, reply, copy, forward, the scam check and
+      // more, as in WhatsApp.
+      child: Builder(
+        builder: (bubble) => Semantics(
+        onLongPressHint: deleted ? null : l10n.messageOptionsHint,
+        child: GestureDetector(
+        onLongPress: deleted
+            ? null
+            : () {
+                HapticFeedback.mediumImpact();
+                final box = bubble.findRenderObject() as RenderBox?;
+                if (box == null || !box.hasSize) return;
+                onOptions(box.localToGlobal(Offset.zero) & box.size);
+              },
+        child: Column(
+        crossAxisAlignment:
+            mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+        Container(
         constraints: BoxConstraints(
           maxWidth: MediaQuery.sizeOf(context).width * 0.82,
         ),
@@ -896,11 +1227,58 @@ class _MessageBubble extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (deleted)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.block_rounded, size: 20, color: faint),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        mine ? l10n.messageDeletedByYou : l10n.messageDeleted,
+                        style: textTheme.titleMedium?.copyWith(
+                          color: faint,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            if (message.forwarded && !deleted)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.shortcut_rounded, size: 16, color: faint),
+                    const SizedBox(width: 4),
+                    Text(
+                      l10n.messageForwardedLabel,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontStyle: FontStyle.italic,
+                        color: faint,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            if (message.isReply && !deleted)
+              _QuoteBox(
+                sender: _quotedIsMine(conversation)
+                    ? l10n.replyYou
+                    : message.replyToSender ?? '',
+                text: message.replyToText ?? '',
+                mine: mine,
+              ),
             if (message.isPhoto && bytes != null)
               _PhotoThumb(bytes: bytes)
-            else if (message.isFile)
+            else if (message.isFile && !deleted)
               _FileCard(message: message, mine: mine)
-            else if (message.isVoice)
+            else if (message.isVoice && !deleted)
               _VoiceMessageCard(message: message, mine: mine),
             if (message.messageText.isNotEmpty)
               Padding(
@@ -913,7 +1291,7 @@ class _MessageBubble extends StatelessWidget {
                   ),
                 ),
               ),
-            if (risk != null)
+            if (risk != null && !deleted)
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
                 child: Semantics(
@@ -950,7 +1328,7 @@ class _MessageBubble extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (!mine) ...[
+                if (!mine && !deleted) ...[
                   IconButton(
                     tooltip: l10n.readAloudButton,
                     color: AppTheme.tealDark,
@@ -1019,7 +1397,345 @@ class _MessageBubble extends StatelessWidget {
             ),
           ],
         ),
+        ),
+        // Reactions, as a small pill under the bubble.
+        if (emojis.isNotEmpty)
+          Transform.translate(
+            offset: const Offset(0, -6),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Material(
+                color: Colors.white,
+                elevation: 1,
+                shape: const StadiumBorder(
+                  side: BorderSide(color: Color(0xFFE3E3E3)),
+                ),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: myReaction == null ? null : onReactionTap,
+                  child: Semantics(
+                    label: l10n.messageReactions(emojis.join(' ')),
+                    hint: myReaction == null ? null : l10n.messageRemoveReaction,
+                    excludeSemantics: true,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      child: Text(
+                        [
+                          emojis.join(),
+                          if (message.reactions.length > 1)
+                            '${message.reactions.length}',
+                        ].join(' '),
+                        style: const TextStyle(
+                          fontSize: 17,
+                          color: AppTheme.navy,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+        ),
+        ),
+        ),
       ),
+    );
+  }
+}
+
+/// The quoted message at the top of a reply.
+class _QuoteBox extends StatelessWidget {
+  const _QuoteBox({
+    required this.sender,
+    required this.text,
+    required this.mine,
+  });
+
+  final String sender;
+  final String text;
+  final bool mine;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(2, 2, 2, 4),
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+      decoration: BoxDecoration(
+        color: mine ? const Color(0x33000000) : const Color(0xFFF0F2F5),
+        borderRadius: BorderRadius.circular(10),
+        border: Border(
+          left: BorderSide(
+            color: mine ? Colors.white : AppTheme.tealDark,
+            width: 4,
+          ),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            sender,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: mine ? Colors.white : AppTheme.tealDark,
+            ),
+          ),
+          Text(
+            text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 15,
+              color: mine ? const Color(0xFFEFFBF8) : AppTheme.navy,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Above the message bar while answering a message, with a close button.
+class _ReplyBar extends StatelessWidget {
+  const _ReplyBar({
+    required this.sender,
+    required this.text,
+    required this.onClose,
+  });
+
+  final String sender;
+  final String text;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+      padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: const Border(
+          left: BorderSide(color: AppTheme.tealDark, width: 5),
+        ),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.reply_rounded, color: AppTheme.tealDark),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.replyingTo(sender),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.tealDark,
+                  ),
+                ),
+                Text(
+                  text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 16, color: AppTheme.navy),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.cancelReply,
+            onPressed: onClose,
+            icon: const Icon(Icons.close_rounded),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One action in the message menu.
+class _MenuItem {
+  const _MenuItem(
+    this.key,
+    this.icon,
+    this.label, {
+    this.colour,
+    this.dividerBefore = false,
+  });
+
+  final String key;
+  final IconData icon;
+  final String label;
+  final Color? colour;
+  final bool dividerBefore;
+}
+
+/// The WhatsApp-style menu next to a long-pressed message: a row of
+/// emoji reactions, then a card of actions. It returns the action's key,
+/// or `emoji:<emoji>` for a reaction.
+class _MessageMenu extends StatelessWidget {
+  const _MessageMenu({
+    required this.anchor,
+    required this.mine,
+    required this.items,
+    required this.reactions,
+    required this.myReaction,
+  });
+
+  static const emojis = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+  static const _rowHeight = 52.0;
+
+  final Rect anchor;
+  final bool mine;
+  final List<_MenuItem> items;
+  final bool reactions;
+  final String? myReaction;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final padding = MediaQuery.paddingOf(context);
+    final width = math.min(300.0, size.width - 24);
+    final dividers = items.where((i) => i.dividerBefore).length;
+    final menuHeight = items.length * _rowHeight + dividers * 9 + 16;
+    final height = menuHeight + (reactions ? 66 : 0);
+    final topLimit = padding.top + 8;
+    final bottomLimit = size.height - padding.bottom - 8;
+    // Below the message if it fits, otherwise above it.
+    var top = anchor.bottom + 6;
+    if (top + height > bottomLimit) top = anchor.top - 6 - height;
+    top = top.clamp(topLimit, math.max(topLimit, bottomLimit - height));
+    final left = mine ? size.width - width - 12 : 12.0;
+
+    return Stack(
+      children: [
+        Positioned(
+          left: left,
+          top: top,
+          width: width,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: bottomLimit - top),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: mine
+                    ? CrossAxisAlignment.end
+                    : CrossAxisAlignment.start,
+                children: [
+                  if (reactions) ...[
+                    Material(
+                      color: Colors.white,
+                      elevation: 6,
+                      shape: const StadiumBorder(),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final emoji in emojis)
+                              InkResponse(
+                                radius: 26,
+                                onTap: () =>
+                                    Navigator.pop(context, 'emoji:$emoji'),
+                                child: Container(
+                                  width: 46,
+                                  height: 48,
+                                  alignment: Alignment.center,
+                                  decoration: emoji == myReaction
+                                      ? const BoxDecoration(
+                                          color: Color(0xFFE0F2EF),
+                                          shape: BoxShape.circle,
+                                        )
+                                      : null,
+                                  child: Text(
+                                    emoji,
+                                    style: const TextStyle(fontSize: 28),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Material(
+                    color: Colors.white,
+                    elevation: 8,
+                    borderRadius: BorderRadius.circular(18),
+                    clipBehavior: Clip.antiAlias,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final item in items) ...[
+                            if (item.dividerBefore)
+                              const Divider(
+                                height: 9,
+                                indent: 16,
+                                endIndent: 16,
+                              ),
+                            InkWell(
+                              onTap: () => Navigator.pop(context, item.key),
+                              child: SizedBox(
+                                height: _rowHeight,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        item.icon,
+                                        size: 26,
+                                        color: item.colour ?? AppTheme.navy,
+                                      ),
+                                      const SizedBox(width: 18),
+                                      Expanded(
+                                        child: Text(
+                                          item.label,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: item.colour == null
+                                                ? FontWeight.w500
+                                                : FontWeight.w700,
+                                            color:
+                                                item.colour ?? AppTheme.navy,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

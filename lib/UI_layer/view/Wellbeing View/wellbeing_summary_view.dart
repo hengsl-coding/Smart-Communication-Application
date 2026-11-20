@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import 'health_charts.dart';
 import 'weekly_report.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Health View/health_view.dart';
@@ -109,6 +110,12 @@ class WellbeingSummaryView extends StatelessWidget {
               _HealthSection(summary: summary),
             ],
             const SizedBox(height: 16),
+            _Section(
+              icon: Icons.insights_rounded,
+              title: l10n.healthReportTitle,
+              children: [HealthReportBody(summary: summary, now: now)],
+            ),
+            const SizedBox(height: 16),
             _SafetySection(home: home, link: current, now: now),
             const SizedBox(height: 16),
             FilledButton.icon(
@@ -136,6 +143,11 @@ class WellbeingSummaryView extends StatelessWidget {
                   footer: l10n.reportFooter(
                     DateFormat.yMMMd(locale).add_jm().format(now),
                   ),
+                  chartsTitle: l10n.healthReportCharts,
+                  charts: [
+                    for (final chart in healthCharts(summary, now))
+                      reportChartOf(l10n, locale, chart),
+                  ],
                   fileName:
                       'PulseChat-${name.replaceAll(RegExp(r'[^A-Za-z0-9]'), '')}'
                       '-${DateFormat('yyyyMMdd').format(now)}.pdf',

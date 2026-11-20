@@ -464,3 +464,32 @@ test("feedback: each user sends their own; nobody reads or changes it in the app
   await assertFails(updateDoc(doc(db(ELDER), "feedback/f1"), {rating: 5}));
   await assertFails(deleteDoc(doc(db(ELDER), "feedback/f1")));
 });
+
+test("messages: reactions, replies and deleting for everyone", async () => {
+  const path = `caregiver_links/${LINK}/chat_messages/m1`;
+  await seed({
+    [`caregiver_links/${LINK}`]: link("accepted"),
+    [path]: message(),
+  });
+
+  // A reply quotes the message it answers.
+  await assertSucceeds(setDoc(doc(db(CARER), `caregiver_links/${LINK}/chat_messages/m2`),
+    message({messageId: "m2", senderUserId: CARER, senderName: "Mei Ling",
+      receiverUserId: ELDER, messageText: "Hi Pa", replyToId: "m1",
+      replyToSender: "Ah Kow", replyToText: "Hello Mei Ling"})));
+
+  // Each person sets or removes only their own reaction.
+  await assertSucceeds(updateDoc(doc(db(CARER), path), {[`reactions.${CARER}`]: "❤️"}));
+  await assertSucceeds(updateDoc(doc(db(ELDER), path), {[`reactions.${ELDER}`]: "👍"}));
+  await assertFails(updateDoc(doc(db(CARER), path), {[`reactions.${ELDER}`]: ""}));
+  await assertFails(updateDoc(doc(db(STRANGER), path), {[`reactions.${STRANGER}`]: "👍"}));
+  await assertSucceeds(updateDoc(doc(db(CARER), path), {[`reactions.${CARER}`]: ""}));
+
+  // Only the sender deletes it for everyone, and only by emptying it.
+  await assertFails(updateDoc(doc(db(CARER), path),
+    {deleted: true, messageText: "", attachmentData: null}));
+  await assertFails(updateDoc(doc(db(ELDER), path),
+    {deleted: true, messageText: "something else"}));
+  await assertSucceeds(updateDoc(doc(db(ELDER), path),
+    {deleted: true, messageText: "", attachmentData: null}));
+});

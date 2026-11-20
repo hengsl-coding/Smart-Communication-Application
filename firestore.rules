@@ -234,6 +234,24 @@ service cloud.firestore {
         && resource.data.receiverUserId == request.auth.uid
         && changesOnly(['isRead', 'readAt', 'deliveryStatus'])
         && request.resource.data.isRead == true;
+
+      // Either person reacts with an emoji, changing only their own one.
+      allow update: if isMember()
+        && changesOnly(['reactions'])
+        && request.resource.data.reactions
+             .diff(resource.data.get('reactions', {}))
+             .affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.reactions[request.auth.uid] is string
+        && request.resource.data.reactions[request.auth.uid].size() <= 16;
+
+      // The sender deletes a message for everyone: text and attachment
+      // go, a "deleted" note stays.
+      allow update: if signedIn()
+        && resource.data.senderUserId == request.auth.uid
+        && changesOnly(['deleted', 'messageText', 'attachmentData'])
+        && request.resource.data.deleted == true
+        && request.resource.data.messageText == ''
+        && request.resource.data.get('attachmentData', null) == null;
     }
 
     // Voice and video calls between the two people of a caregiver link.

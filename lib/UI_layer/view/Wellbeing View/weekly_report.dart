@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
 import '../../viewmodel/Health ViewModel/health_viewmodel.dart';
 import '../Health View/health_view.dart';
+import 'health_charts.dart';
 import 'wellbeing_summary_view.dart';
 
 /// The weekly report's sections for [link]'s elderly user: reminders and
@@ -31,7 +32,13 @@ List<ReportSection> weeklyReportSections({
     for (final type in HealthType.values)
       ?summary.healthReadings.where((r) => r.type == type).firstOrNull,
   ];
+  final highlights = healthHighlightLines(
+    l10n,
+    HealthHighlights.of(summary, now),
+  );
   return [
+    if (highlights.isNotEmpty)
+      (heading: l10n.healthReportHighlights, lines: highlights),
     (
       heading: l10n.reportReminders,
       lines: [

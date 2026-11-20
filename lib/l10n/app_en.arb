@@ -2178,5 +2178,134 @@
   "feedbackPrivacy": "Sent with your account, language and whether you are an elderly user or a caregiver, so the team can understand it. It is never shared with your family.",
   "confirmFeedback": "Sorry it didn't work well for you. Would you like to tell us what went wrong?",
   "openingFeedback": "Opening the feedback form.",
-  "spokenLast": "Said just now"
+  "spokenLast": "Said just now",
+  "remindersBannerEmpty": "No reminders coming up · Tap to add one",
+  "messageOptionsHint": "show options: react, reply, copy, check for scam and more",
+  "messageCopy": "Copy",
+  "messageCopied": "Copied. To paste, press and hold the message box, then tap Paste.",
+  "messageSelectText": "Select part of the text",
+  "messageScamCheckDetail": "Not sure about this message? Check it now.",
+  "messageReply": "Reply",
+  "messageForward": "Forward",
+  "messageShare": "Share",
+  "messageInfo": "Message info",
+  "messageDelete": "Delete",
+  "messageActionFailed": "That did not work. Check the internet and try again.",
+  "messageForwardTo": "Forward to",
+  "messageForwarded": "Forwarded to {name}",
+  "@messageForwarded": {"placeholders": {"name": {"type": "String"}}},
+  "messageInfoSent": "Sent",
+  "messageInfoReceived": "Received",
+  "messageInfoNotRead": "Not read yet",
+  "messageDeleteTitle": "Delete for everyone?",
+  "messageDeleteBody": "The message will be removed for both of you, and \"This message was deleted\" is shown instead.",
+  "messageDeleted": "This message was deleted",
+  "messageDeletedByYou": "You deleted this message",
+  "messageForwardedLabel": "Forwarded",
+  "messageReactions": "Reactions: {emojis}",
+  "@messageReactions": {"placeholders": {"emojis": {"type": "String"}}},
+  "messageRemoveReaction": "remove your reaction",
+  "replyYou": "You",
+  "replyingTo": "Replying to {name}",
+  "@replyingTo": {"placeholders": {"name": {"type": "String"}}},
+  "cancelReply": "Cancel reply",
+  "screenTimeTitle": "Screen time",
+  "screenTimeIntro": "See how long you use the phone each day, and how much time you spend away from the screen.",
+  "screenTimeAllow": "Turn on screen time",
+  "screenTimeAllowHint": "Your phone opens \"Usage access\". Tap PulseChat, switch it on, then come back.",
+  "screenTimeOnToday": "On the screen today",
+  "screenTimeOffToday": "Away from the screen today (7 am – 10 pm)",
+  "screenTimeLegendOn": "on screen",
+  "screenTimeLegendOff": "away from the screen",
+  "screenTimeBalanced": "Good balance. Keep taking breaks away from the screen.",
+  "screenTimeHigh": "That is a lot of screen time today. Rest your eyes for a few minutes every hour, or take a short walk.",
+  "screenTimeLateNight": "You used the phone late last night. Putting it away by 10 pm helps you sleep better.",
+  "screenTimeFailed": "Screen time could not be read right now. Try again later.",
+  "screenTimeRefresh": "Refresh",
+  "healthReportTitle": "Health report",
+  "healthReportButton": "My health report",
+  "healthReportButtonHint": "Steps, sleep, screen time, food and readings in charts, to share with family or a doctor.",
+  "healthReportIntro": "Everything from your Health tab in one place. Family who you share your well-being with also see these charts.",
+  "healthReportEmpty": "No health data yet. Count your steps, log your sleep or add a reading on the Health tab.",
+  "healthReportHighlights": "This week",
+  "healthReportCharts": "Charts",
+  "healthReportShare": "Share as PDF",
+  "healthReportPdfName": "Health report",
+  "healthReportLast7": "Last 7 days",
+  "healthReportLast14": "Last 14 days",
+  "healthReportAvgSteps": "Average steps: {steps} a day",
+  "@healthReportAvgSteps": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "healthReportAvgSleep": "Average sleep: {length} a night",
+  "@healthReportAvgSleep": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "healthReportAvgScreen": "Average screen time: {length} a day",
+  "@healthReportAvgScreen": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "healthReportLateNight": "Days with phone use late at night: {count}",
+  "@healthReportLateNight": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthReportOutOfRange": "Readings outside the usual range: {count}",
+  "@healthReportOutOfRange": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthReportUrgent": "Readings that need a doctor soon: {count}",
+  "@healthReportUrgent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthReportAllNormal": "All health readings were in the usual range.",
+  "healthChartSteps": "Steps each day",
+  "healthChartSleep": "Sleep each night (hours)",
+  "healthChartScreen": "Screen time each day (hours)",
+  "healthChartCalories": "Food eaten each day (kcal)",
+  "healthChartReading": "{type} ({unit})",
+  "@healthChartReading": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "healthSeriesSystolic": "Top number",
+  "healthSeriesDiastolic": "Bottom number",
+  "healthSeriesKcal": "kcal eaten",
+  "healthChartHighFrom": "High from {value}",
+  "@healthChartHighFrom": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }

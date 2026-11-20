@@ -59,6 +59,9 @@ class MessageRepository {
     String? attachmentName,
     Uint8List? attachmentBytes,
     Duration? audioDuration,
+    ChatMessage? replyTo,
+    String? replyPreview,
+    bool forwarded = false,
   }) async {
     if (attachmentBytes != null &&
         attachmentBytes.length > maxAttachmentBytes) {
@@ -87,6 +90,12 @@ class MessageRepository {
       audioDurationMs: attachmentBytes == null || audioDuration == null
           ? null
           : audioDuration.inMilliseconds,
+      replyToId: replyTo?.messageId,
+      replyToSender: replyTo?.senderName,
+      replyToText: replyTo == null
+          ? null
+          : _short(replyPreview ?? replyTo.messageText),
+      forwarded: forwarded,
     );
     try {
       // Offline, the write is queued and completes later; the message
@@ -116,6 +125,35 @@ class MessageRepository {
                 ChatMessage.fromMap(r.data, isPending: r.pending),
             ]..sort((a, b) => a.sentAt.compareTo(b.sentAt)),
           );
+
+  static String _short(String text) =>
+      text.length > 200 ? '${text.substring(0, 200)}…' : text;
+
+  Future<void> _update(ChatMessage message, Map<String, dynamic> data) async {
+    try {
+      // Offline, Firestore queues the change and shows it straight away.
+      await cloudDatabaseService
+          .updateDocument('${_path(message.linkId)}/${message.messageId}', data)
+          .timeout(const Duration(seconds: 5));
+    } on TimeoutException {
+      // Queued by Firestore.
+    } catch (e) {
+      throw MessageException(e);
+    }
+  }
+
+  /// [userId] reacts to [message] with [emoji]; an empty [emoji] takes the
+  /// reaction away.
+  Future<void> react(ChatMessage message, String userId, String emoji) =>
+      _update(message, {'reactions.$userId': emoji});
+
+  /// The sender deletes [message] for both people: its text and
+  /// attachment are removed and "This message was deleted" is shown.
+  Future<void> deleteForEveryone(ChatMessage message) => _update(message, {
+    'deleted': true,
+    'messageText': '',
+    'attachmentData': null,
+  });
 
   /// Marks [messages] received by the signed-in user as read.
   Future<void> markRead(Iterable<ChatMessage> messages) async {

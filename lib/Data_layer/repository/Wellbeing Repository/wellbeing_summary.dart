@@ -63,6 +63,36 @@ class ReminderEntry {
   };
 }
 
+/// Screen time on one day (from the Health tab): minutes with the screen
+/// on, away from it during the waking hours, and late at night.
+class ScreenTimeEntry {
+  const ScreenTimeEntry({
+    required this.day,
+    required this.onMinutes,
+    required this.offMinutes,
+    this.lateNightMinutes = 0,
+  });
+
+  factory ScreenTimeEntry.fromMap(Map<String, dynamic> map) => ScreenTimeEntry(
+    day: DateTime.parse(map['day'] as String),
+    onMinutes: (map['onMinutes'] as num?)?.toInt() ?? 0,
+    offMinutes: (map['offMinutes'] as num?)?.toInt() ?? 0,
+    lateNightMinutes: (map['lateNightMinutes'] as num?)?.toInt() ?? 0,
+  );
+
+  final DateTime day;
+  final int onMinutes;
+  final int offMinutes;
+  final int lateNightMinutes;
+
+  Map<String, dynamic> toMap() => {
+    'day': DateTime(day.year, day.month, day.day).toIso8601String(),
+    'onMinutes': onMinutes,
+    'offMinutes': offMinutes,
+    'lateNightMinutes': lateNightMinutes,
+  };
+}
+
 /// The well-being summary an elderly user shares with caregivers they
 /// allow: the last week's moods (from the well-being chat, without the
 /// text), reminders done or missed, and when they last used the app.
@@ -78,6 +108,7 @@ class WellbeingSummary {
     this.checkInHour,
     this.healthReadings = const [],
     this.activity = const [],
+    this.screenTime = const [],
   });
 
   /// How far back the summary looks.
@@ -101,6 +132,7 @@ class WellbeingSummary {
     int? checkInHour,
     List<HealthReading> healthReadings = const [],
     List<DailyActivity> activity = const [],
+    List<ScreenTimeEntry> screenTime = const [],
     required List<ChatbotRecord> chatbotRecords,
     required List<Reminder> reminders,
     required List<ReminderOccurrence> occurrences,
@@ -160,6 +192,7 @@ class WellbeingSummary {
       checkInHour: checkInHour,
       healthReadings: healthReadings,
       activity: activity,
+      screenTime: screenTime,
       moods: moods.take(_maxMoods).toList(),
       reminders: entries.take(_maxReminders).toList(),
     );
@@ -179,6 +212,10 @@ class WellbeingSummary {
         activity: [
           for (final a in (map['activity'] as List? ?? const []))
             DailyActivity.fromMap(Map<String, dynamic>.from(a as Map)),
+        ],
+        screenTime: [
+          for (final s in (map['screenTime'] as List? ?? const []))
+            ScreenTimeEntry.fromMap(Map<String, dynamic>.from(s as Map)),
         ],
         moods: [
           for (final m in (map['moods'] as List? ?? const []))
@@ -205,6 +242,19 @@ class WellbeingSummary {
   /// Steps, sleep and calories eaten per day for the last week, oldest
   /// first (from the Health tab).
   final List<DailyActivity> activity;
+
+  /// Screen time per day for the last week, oldest first.
+  final List<ScreenTimeEntry> screenTime;
+
+  /// Screen time on [day], if shared.
+  ScreenTimeEntry? screenTimeOn(DateTime day) => screenTime
+      .where(
+        (s) =>
+            s.day.year == day.year &&
+            s.day.month == day.month &&
+            s.day.day == day.day,
+      )
+      .firstOrNull;
 
   /// Today's activity, if shared.
   DailyActivity? activityOn(DateTime day) => activity
@@ -254,6 +304,7 @@ class WellbeingSummary {
     'checkInHour': checkInHour,
     'healthReadings': [for (final h in healthReadings) h.toMap()],
     'activity': [for (final a in activity) a.toMap()],
+    'screenTime': [for (final s in screenTime) s.toMap()],
     'moods': [for (final m in moods) m.toMap()],
     'reminders': [for (final r in reminders) r.toMap()],
   };

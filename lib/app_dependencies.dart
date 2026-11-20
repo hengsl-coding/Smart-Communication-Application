@@ -50,6 +50,10 @@ import 'External_services/Battery/battery.dart';
 import 'External_services/Gemini/gemini.dart';
 import 'External_services/Health Connect/health_connect.dart';
 import 'External_services/Pedometer/pedometer.dart';
+import 'External_services/Usage Stats/us.dart';
+import 'Data_layer/service/Screen Time Service/screen_time.dart';
+import 'UI_layer/viewmodel/Screen Time ViewModel/screen_time_viewmodel.dart';
+import 'UI_layer/viewmodel/Health Report ViewModel/health_report_viewmodel.dart';
 import 'Data_layer/service/Activity Service/activity.dart';
 import 'UI_layer/viewmodel/Daily Health ViewModel/daily_health_viewmodel.dart';
 import 'External_services/Live Updates/live_updates.dart';
@@ -158,6 +162,7 @@ class AppDependencies {
     CallScreeningExternal? callScreeningExternal,
     BatteryExternal? batteryExternal,
     PedometerExternal? pedometerExternal,
+    UsageStatsExternal? usageStatsExternal,
     HealthConnectExternal? healthConnectExternal,
     this.firebaseExternal,
     Duration wellbeingPublishDelay = const Duration(seconds: 3),
@@ -523,6 +528,13 @@ class AppDependencies {
           userProfileViewModel.preferredName ?? authViewModel.currentUser?.name,
       isLow: medicineStockViewModel.isLow,
     );
+    screenTimeViewModel = ScreenTimeViewModel(
+      ScreenTimeService(usageStatsExternal ?? UsageStatsExternal()),
+      share: wellbeingSharingViewModel.updateScreenTime,
+    );
+    healthReportViewModel = HealthReportViewModel(
+      summary: wellbeingSharingViewModel.currentSummary,
+    );
     dailyHealthViewModel = DailyHealthViewModel(
       repository: DailyHealthRepository(localDatabaseService),
       steps: StepCounterService(pedometerExternal ?? PedometerExternal()),
@@ -598,6 +610,7 @@ class AppDependencies {
     CallScreeningExternal? callScreeningExternal,
     GeminiExternal? geminiExternal,
     PedometerExternal? pedometerExternal,
+    UsageStatsExternal? usageStatsExternal,
     HealthConnectExternal? healthConnectExternal,
     bool connectFirebase = true,
   }) async {
@@ -627,6 +640,7 @@ class AppDependencies {
       callScreeningExternal: callScreeningExternal,
       geminiExternal: geminiExternal,
       pedometerExternal: pedometerExternal,
+      usageStatsExternal: usageStatsExternal,
       healthConnectExternal: healthConnectExternal,
       firebaseExternal: firebase,
     );
@@ -667,6 +681,12 @@ class AppDependencies {
   /// The elderly user's health readings.
   late final HealthViewModel healthViewModel;
   late final DailyHealthViewModel dailyHealthViewModel;
+
+  /// Screen time on the Health tab.
+  late final ScreenTimeViewModel screenTimeViewModel;
+
+  /// The elderly user's health report (charts and PDF).
+  late final HealthReportViewModel healthReportViewModel;
   late final MorningBriefingViewModel morningBriefingViewModel;
 
   /// Agreement to the privacy notice.

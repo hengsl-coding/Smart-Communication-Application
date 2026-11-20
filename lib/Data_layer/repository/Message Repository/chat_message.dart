@@ -27,6 +27,12 @@ class ChatMessage {
     this.attachmentSize,
     this.audioDurationMs,
     this.isPending = false,
+    this.replyToId,
+    this.replyToSender,
+    this.replyToText,
+    this.forwarded = false,
+    this.deleted = false,
+    this.reactions = const {},
   });
 
   factory ChatMessage.fromMap(
@@ -54,6 +60,17 @@ class ChatMessage {
     attachmentSize: (map['attachmentSize'] as num?)?.toInt(),
     audioDurationMs: (map['audioDurationMs'] as num?)?.toInt(),
     isPending: isPending,
+    replyToId: map['replyToId'] as String?,
+    replyToSender: map['replyToSender'] as String?,
+    replyToText: map['replyToText'] as String?,
+    forwarded: map['forwarded'] as bool? ?? false,
+    deleted: map['deleted'] as bool? ?? false,
+    reactions: {
+      if (map['reactions'] case final Map<dynamic, dynamic> reactions)
+        for (final entry in reactions.entries)
+          if (entry.value case final String emoji when emoji.isNotEmpty)
+            entry.key.toString(): emoji,
+    },
   );
 
   final String messageId;
@@ -89,6 +106,23 @@ class ChatMessage {
 
   /// Length of a voice message, in milliseconds.
   final int? audioDurationMs;
+
+  /// The message this one answers (a quote shown above it), as in
+  /// familiar chat apps.
+  final String? replyToId;
+  final String? replyToSender;
+  final String? replyToText;
+
+  /// Passed on from another conversation.
+  final bool forwarded;
+
+  /// Deleted for everyone by its sender: only a note stays.
+  final bool deleted;
+
+  /// Emoji reactions, by user id.
+  final Map<String, String> reactions;
+
+  bool get isReply => replyToId != null;
 
   bool get isPhoto => attachmentType == AttachmentType.image;
   bool get isFile => attachmentType == AttachmentType.file;
@@ -130,5 +164,11 @@ class ChatMessage {
       'attachmentSize': attachmentSize,
       if (audioDurationMs != null) 'audioDurationMs': audioDurationMs,
     },
+    if (replyToId != null) ...{
+      'replyToId': replyToId,
+      'replyToSender': replyToSender,
+      'replyToText': replyToText,
+    },
+    if (forwarded) 'forwarded': true,
   };
 }

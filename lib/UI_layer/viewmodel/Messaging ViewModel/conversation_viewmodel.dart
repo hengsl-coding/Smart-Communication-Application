@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Call Repository/call.dart';
+import '../../../External_services/Share/share.dart';
 import '../../../Data_layer/service/Picker Service/picker.dart';
 import '../../../Data_layer/service/Voice Message Service/voice_message.dart';
 import '../Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
@@ -29,7 +30,8 @@ class ConversationViewModel extends ChangeNotifier {
     this._voiceMessages,
     this._calls,
     this._now = DateTime.now,
-  }) {
+    ShareExternal? share,
+  }) : _share = share ?? ShareExternal() {
     final repository = _messaging.repository!;
     _messaging.setOpenConversation(conversation.link.linkId);
     _subscription = repository
@@ -65,6 +67,16 @@ class ConversationViewModel extends ChangeNotifier {
 
   /// Voice and video calls of this link; `null` where unavailable.
   final CallRepository? _calls;
+
+  /// The phone's share sheet.
+  final ShareExternal _share;
+
+  ChatMessage? _replyingTo;
+  String _replyPreview = '';
+
+  /// The message being answered (shown above the message bar).
+  ChatMessage? get replyingTo => _replyingTo;
+  String get replyPreview => _replyPreview;
   final DateTime Function() _now;
   StreamSubscription<List<CallRecord>>? _callSubscription;
   List<CallRecord> _callHistory = const [];
@@ -162,7 +174,10 @@ class ConversationViewModel extends ChangeNotifier {
         senderName: _messaging.userName,
         text: text,
         viaVoice: viaVoice,
+        replyTo: _replyingTo,
+        replyPreview: _replyPreview,
       );
+      _replyingTo = null;
       return true;
     } on MessageException catch (e) {
       debugPrint('Send failed: $e');
@@ -365,7 +380,10 @@ class ConversationViewModel extends ChangeNotifier {
         attachmentName: name,
         attachmentBytes: bytes,
         audioDuration: audioDuration,
+        replyTo: _replyingTo,
+        replyPreview: _replyPreview,
       );
+      _replyingTo = null;
       return AttachResult.sent;
     } on MessageException catch (e) {
       debugPrint('Attachment not sent: $e');
@@ -397,6 +415,115 @@ class ConversationViewModel extends ChangeNotifier {
       if (message.messageText.isNotEmpty) message.messageText,
     ].join('. ');
     _voice.speak(text, priority: SpeechPriority.message);
+  }
+
+  // ---------------------------------------------------------------------
+  // The long-press menu: reply, react, forward, share and delete, as in
+  // familiar chat apps.
+
+  /// Answers [message]; [preview] is how it is quoted ("Photo" for a
+  /// photo without text).
+  void startReply(ChatMessage message, {required String preview}) {
+    _replyingTo = message;
+    _replyPreview = preview;
+    notifyListeners();
+  }
+
+  void cancelReply() {
+    if (_replyingTo == null) return;
+    _replyingTo = null;
+    notifyListeners();
+  }
+
+  /// This user's reaction to [message], if any.
+  String? myReaction(ChatMessage message) => message.reactions[myUserId];
+
+  /// Reacts with [emoji]; the same emoji again takes it away.
+  Future<bool> react(ChatMessage message, String emoji) async {
+    final repository = _messaging.repository;
+    if (repository == null || !canSend) return false;
+    final next = myReaction(message) == emoji ? '' : emoji;
+    try {
+      await repository.react(message, myUserId, next);
+      return true;
+    } on MessageException catch (e) {
+      debugPrint('Reaction not saved: $e');
+      return false;
+    }
+  }
+
+  /// Deletes the user's own [message] for both people.
+  Future<bool> deleteForEveryone(ChatMessage message) async {
+    final repository = _messaging.repository;
+    if (repository == null || !isMine(message) || message.deleted) {
+      return false;
+    }
+    try {
+      await repository.deleteForEveryone(message);
+      if (_replyingTo?.messageId == message.messageId) cancelReply();
+      return true;
+    } on MessageException catch (e) {
+      debugPrint('Message not deleted: $e');
+      return false;
+    }
+  }
+
+  /// The other conversations [message] can be forwarded to.
+  List<Conversation> get forwardTargets => [
+    for (final c in _messaging.conversations)
+      if (c.link.linkId != conversation.link.linkId && c.link.isAccepted) c,
+  ];
+
+  /// Sends a copy of [message] (text and attachment) to [target], marked
+  /// as forwarded.
+  Future<bool> forward(ChatMessage message, Conversation target) async {
+    final repository = _messaging.repository;
+    if (repository == null || message.deleted) return false;
+    try {
+      await repository.send(
+        target.link,
+        senderUserId: myUserId,
+        senderName: _messaging.userName,
+        text: message.messageText,
+        attachmentType: message.attachmentType,
+        attachmentName: message.attachmentName,
+        attachmentBytes: message.attachmentBytes,
+        audioDuration: message.isVoice ? message.audioDuration : null,
+        forwarded: true,
+      );
+      return true;
+    } on MessageException catch (e) {
+      debugPrint('Not forwarded: $e');
+      return false;
+    }
+  }
+
+  /// Opens the phone's share sheet with [message]'s photo or file, or its
+  /// text.
+  Future<bool> share(ChatMessage message) async {
+    final bytes = message.attachmentBytes;
+    try {
+      if (bytes != null) {
+        await _share.shareFile(
+          bytes,
+          name: message.attachmentName ??
+              (message.isVoice ? 'voice.m4a' : 'photo.jpg'),
+          mimeType: message.isPhoto
+              ? 'image/jpeg'
+              : message.isVoice
+              ? 'audio/mp4'
+              : 'application/octet-stream',
+        );
+      } else if (message.messageText.isNotEmpty) {
+        await _share.shareText(message.messageText);
+      } else {
+        return false;
+      }
+      return true;
+    } catch (e) {
+      debugPrint('Not shared: $e');
+      return false;
+    }
   }
 
   @override

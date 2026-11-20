@@ -46,6 +46,7 @@ class WellbeingSharingViewModel {
   int? _checkInHour;
   List<HealthReading> _health = const [];
   List<DailyActivity> _activity = const [];
+  List<ScreenTimeEntry> _screenTime = const [];
   DateTime? _publishedActiveAt;
   bool _published = false;
   List<ChatbotRecord> _chats = const [];
@@ -115,6 +116,34 @@ class WellbeingSharingViewModel {
     _schedule();
   }
 
+  /// Screen time of the last week, published with the summary.
+  void updateScreenTime(List<ScreenTimeEntry> week) {
+    _screenTime = week;
+    _schedule();
+  }
+
+  /// The summary as it stands now, for the elderly user's own report.
+  /// `null` before an elderly user is signed in.
+  WellbeingSummary? currentSummary() {
+    final userId = _userId;
+    if (userId == null) return null;
+    return _build(userId);
+  }
+
+  WellbeingSummary _build(String userId) => WellbeingSummary.build(
+    elderlyUserId: userId,
+    now: _clock(),
+    lastActiveAt: _lastActiveAt,
+    lastCheckInAt: _lastCheckInAt,
+    checkInHour: _checkInHour,
+    healthReadings: _health,
+    activity: _activity,
+    screenTime: _screenTime,
+    chatbotRecords: _chats,
+    reminders: _reminderList,
+    occurrences: _occurrences,
+  );
+
   /// Recent health readings, published with the summary.
   void updateHealth(List<HealthReading> recent) {
     _health = recent;
@@ -149,18 +178,7 @@ class WellbeingSharingViewModel {
     final userId = _userId;
     final repository = _repository;
     if (userId == null || repository == null || !_isSharing()) return;
-    final summary = WellbeingSummary.build(
-      elderlyUserId: userId,
-      now: _clock(),
-      lastActiveAt: _lastActiveAt,
-      lastCheckInAt: _lastCheckInAt,
-      checkInHour: _checkInHour,
-      healthReadings: _health,
-      activity: _activity,
-      chatbotRecords: _chats,
-      reminders: _reminderList,
-      occurrences: _occurrences,
-    );
+    final summary = _build(userId);
     await _safely(() => repository.publish(summary));
     _published = true;
     _publishedActiveAt = _lastActiveAt;

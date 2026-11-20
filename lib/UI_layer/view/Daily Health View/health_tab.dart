@@ -10,6 +10,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Daily Health ViewModel/daily_health_viewmodel.dart';
 import '../../viewmodel/Health ViewModel/health_viewmodel.dart';
+import '../../viewmodel/Screen Time ViewModel/screen_time_viewmodel.dart';
+import '../Health Report View/health_report_view.dart';
 import '../Health View/health_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/dialog_controllers.dart';
@@ -40,7 +42,8 @@ const List<QuickFood> quickFoods = [
 String sleepLengthText(AppLocalizations l10n, Duration length) =>
     l10n.sleepLength(length.inHours, length.inMinutes % 60);
 
-/// The Health tab: steps, sleep, food and calories, and the health
+/// The Health tab: steps, sleep, screen time, food and calories, and the
+/// health
 /// readings, for today and the last week. Daily totals reach caregivers
 /// only when well-being sharing is on.
 class HealthTab extends StatelessWidget {
@@ -55,8 +58,10 @@ class HealthTab extends StatelessWidget {
         // Room below for the AI Assistant button.
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 150),
         children: [
+          const _ReportButton(),
           const _StepsCard(),
           const _SleepCard(),
+          const _ScreenTimeCard(),
           const _FoodCard(),
           SectionHeader(
             l10n.readingsSectionTitle,
@@ -73,6 +78,62 @@ class HealthTab extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Opens the health report: all of this tab's data in charts, to share.
+class _ReportButton extends StatelessWidget {
+  const _ReportButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      color: AppTheme.navy,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => openHealthReport(Navigator.of(context)),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              const IconBadge(
+                icon: Icons.insights_rounded,
+                color: AppTheme.teal,
+                size: 44,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.healthReportButton,
+                      style: const TextStyle(
+                        fontFamily: AppTheme.displayFont,
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.healthReportButtonHint,
+                      style: const TextStyle(
+                        color: AppTheme.headerMuted,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: Colors.white),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -304,6 +365,291 @@ class _WeekBars extends StatelessWidget {
                             ),
                             child: const SizedBox(width: double.infinity),
                           ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        DateFormat.E(locale).format(d.day).substring(0, 1),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Screen time: how long the phone's screen was on today, how long the
+/// user spent away from it during the day, the last week, and a gentle
+/// note. Android needs "Usage access" turned on once for this.
+class _ScreenTimeCard extends StatefulWidget {
+  const _ScreenTimeCard();
+
+  @override
+  State<_ScreenTimeCard> createState() => _ScreenTimeCardState();
+}
+
+class _ScreenTimeCardState extends State<_ScreenTimeCard> {
+  static const _onColour = Color(0xFF7B4FD6);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<ScreenTimeViewModel?>()?.start();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final screen = context.watch<ScreenTimeViewModel?>();
+    if (screen == null) return const SizedBox.shrink();
+    final today = screen.today;
+    return _TabCard(
+      icon: Icons.phone_android_rounded,
+      colour: _onColour,
+      title: l10n.screenTimeTitle,
+      trailing: screen.hasAccess
+          ? IconButton(
+              tooltip: l10n.screenTimeRefresh,
+              onPressed: screen.isLoading ? null : screen.refresh,
+              icon: const Icon(Icons.refresh_rounded),
+            )
+          : null,
+      children: [
+        if (!screen.hasAccess) ...[
+          Text(l10n.screenTimeIntro, style: const TextStyle(fontSize: 17)),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: screen.requestAccess,
+            icon: const Icon(Icons.lock_open_rounded),
+            label: Text(l10n.screenTimeAllow),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.screenTimeAllowHint,
+            style: const TextStyle(fontSize: 15, color: AppTheme.mutedText),
+          ),
+        ] else if (today == null)
+          screen.failed
+              ? Text(l10n.screenTimeFailed, style: const TextStyle(fontSize: 17))
+              : const LinearProgressIndicator()
+        else ...[
+          Row(
+            children: [
+              Expanded(
+                child: _ScreenStat(
+                  icon: Icons.phone_android_rounded,
+                  colour: _onColour,
+                  value: sleepLengthText(l10n, today.onScreen),
+                  label: l10n.screenTimeOnToday,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _ScreenStat(
+                  icon: Icons.park_rounded,
+                  colour: AppTheme.safeGreen,
+                  value: sleepLengthText(l10n, today.offScreen),
+                  label: l10n.screenTimeOffToday,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          _ScreenWeekBars(days: screen.week, onColour: _onColour),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 16,
+            children: [
+              for (final (colour, label) in [
+                (_onColour, l10n.screenTimeLegendOn),
+                (AppTheme.safeGreen, l10n.screenTimeLegendOff),
+              ])
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: colour,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(label, style: const TextStyle(fontSize: 15)),
+                  ],
+                ),
+            ],
+          ),
+          if (screen.advice case final advice?) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: advice == ScreenTimeAdvice.balanced
+                    ? const Color(0xFFE6F6EC)
+                    : AppTheme.orangeSurface,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    switch (advice) {
+                      ScreenTimeAdvice.balanced => Icons.thumb_up_rounded,
+                      ScreenTimeAdvice.high => Icons.visibility_rounded,
+                      ScreenTimeAdvice.lateNight => Icons.bedtime_rounded,
+                    },
+                    color: advice == ScreenTimeAdvice.balanced
+                        ? AppTheme.safeGreen
+                        : AppTheme.orangeDark,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      switch (advice) {
+                        ScreenTimeAdvice.balanced => l10n.screenTimeBalanced,
+                        ScreenTimeAdvice.high => l10n.screenTimeHigh,
+                        ScreenTimeAdvice.lateNight => l10n.screenTimeLateNight,
+                      },
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: AppTheme.navy,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+/// One number of the screen-time card: "2 h 15 min" and what it is.
+class _ScreenStat extends StatelessWidget {
+  const _ScreenStat({
+    required this.icon,
+    required this.colour,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final Color colour;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: colour.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, color: colour),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: const TextStyle(
+            fontFamily: AppTheme.displayFont,
+            color: AppTheme.navy,
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        Text(label, style: const TextStyle(fontSize: 15)),
+      ],
+    ),
+  );
+}
+
+/// Seven days, each with two bars: time on the screen and time away from
+/// it during the waking hours.
+class _ScreenWeekBars extends StatelessWidget {
+  const _ScreenWeekBars({required this.days, required this.onColour});
+
+  final List<ScreenTimeDay> days;
+  final Color onColour;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
+    final top = days.fold<int>(
+      1,
+      (m, d) => math.max(
+        m,
+        math.max(d.onScreen.inMinutes, d.offScreen.inMinutes),
+      ),
+    );
+    Widget bar(Duration length, Color colour) => Flexible(
+      child: FractionallySizedBox(
+        heightFactor: math.max(length.inMinutes / top, 0.02),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colour,
+            borderRadius: BorderRadius.circular(3),
+          ),
+          child: const SizedBox(width: double.infinity),
+        ),
+      ),
+    );
+    return Semantics(
+      label: [
+        for (final d in days)
+          '${DateFormat.EEEE(locale).format(d.day)}: '
+              '${sleepLengthText(l10n, d.onScreen)} ${l10n.screenTimeLegendOn}, '
+              '${sleepLengthText(l10n, d.offScreen)} ${l10n.screenTimeLegendOff}',
+      ].join('; '),
+      excludeSemantics: true,
+      child: SizedBox(
+        height: 100,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final d in days)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [bar(d.onScreen, onColour)],
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  bar(d.offScreen, AppTheme.safeGreen),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 4),

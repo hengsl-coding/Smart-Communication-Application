@@ -6409,6 +6409,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Said just now'**
   String get spokenLast;
+
+  /// No description provided for @remindersBannerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders coming up · Tap to add one'**
+  String get remindersBannerEmpty;
+
+  /// No description provided for @messageOptionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'show options: react, reply, copy, check for scam and more'**
+  String get messageOptionsHint;
+
+  /// No description provided for @messageCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get messageCopy;
+
+  /// No description provided for @messageCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied. To paste, press and hold the message box, then tap Paste.'**
+  String get messageCopied;
+
+  /// No description provided for @messageSelectText.
+  ///
+  /// In en, this message translates to:
+  /// **'Select part of the text'**
+  String get messageSelectText;
+
+  /// No description provided for @messageScamCheckDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure about this message? Check it now.'**
+  String get messageScamCheckDetail;
+
+  /// No description provided for @messageReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get messageReply;
+
+  /// No description provided for @messageForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get messageForward;
+
+  /// No description provided for @messageShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get messageShare;
+
+  /// No description provided for @messageInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Message info'**
+  String get messageInfo;
+
+  /// No description provided for @messageDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get messageDelete;
+
+  /// No description provided for @messageActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Check the internet and try again.'**
+  String get messageActionFailed;
+
+  /// No description provided for @messageForwardTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward to'**
+  String get messageForwardTo;
+
+  /// No description provided for @messageForwarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded to {name}'**
+  String messageForwarded(String name);
+
+  /// No description provided for @messageInfoSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get messageInfoSent;
+
+  /// No description provided for @messageInfoReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get messageInfoReceived;
+
+  /// No description provided for @messageInfoNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Not read yet'**
+  String get messageInfoNotRead;
+
+  /// No description provided for @messageDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for everyone?'**
+  String get messageDeleteTitle;
+
+  /// No description provided for @messageDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The message will be removed for both of you, and \"This message was deleted\" is shown instead.'**
+  String get messageDeleteBody;
+
+  /// No description provided for @messageDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This message was deleted'**
+  String get messageDeleted;
+
+  /// No description provided for @messageDeletedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You deleted this message'**
+  String get messageDeletedByYou;
+
+  /// No description provided for @messageForwardedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded'**
+  String get messageForwardedLabel;
+
+  /// No description provided for @messageReactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactions: {emojis}'**
+  String messageReactions(String emojis);
+
+  /// No description provided for @messageRemoveReaction.
+  ///
+  /// In en, this message translates to:
+  /// **'remove your reaction'**
+  String get messageRemoveReaction;
+
+  /// No description provided for @replyYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get replyYou;
+
+  /// No description provided for @replyingTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to {name}'**
+  String replyingTo(String name);
+
+  /// No description provided for @cancelReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reply'**
+  String get cancelReply;
+
+  /// No description provided for @screenTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen time'**
+  String get screenTimeTitle;
+
+  /// No description provided for @screenTimeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'See how long you use the phone each day, and how much time you spend away from the screen.'**
+  String get screenTimeIntro;
+
+  /// No description provided for @screenTimeAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on screen time'**
+  String get screenTimeAllow;
+
+  /// No description provided for @screenTimeAllowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone opens \"Usage access\". Tap PulseChat, switch it on, then come back.'**
+  String get screenTimeAllowHint;
+
+  /// No description provided for @screenTimeOnToday.
+  ///
+  /// In en, this message translates to:
+  /// **'On the screen today'**
+  String get screenTimeOnToday;
+
+  /// No description provided for @screenTimeOffToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Away from the screen today (7 am – 10 pm)'**
+  String get screenTimeOffToday;
+
+  /// No description provided for @screenTimeLegendOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on screen'**
+  String get screenTimeLegendOn;
+
+  /// No description provided for @screenTimeLegendOff.
+  ///
+  /// In en, this message translates to:
+  /// **'away from the screen'**
+  String get screenTimeLegendOff;
+
+  /// No description provided for @screenTimeBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Good balance. Keep taking breaks away from the screen.'**
+  String get screenTimeBalanced;
+
+  /// No description provided for @screenTimeHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'That is a lot of screen time today. Rest your eyes for a few minutes every hour, or take a short walk.'**
+  String get screenTimeHigh;
+
+  /// No description provided for @screenTimeLateNight.
+  ///
+  /// In en, this message translates to:
+  /// **'You used the phone late last night. Putting it away by 10 pm helps you sleep better.'**
+  String get screenTimeLateNight;
+
+  /// No description provided for @screenTimeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen time could not be read right now. Try again later.'**
+  String get screenTimeFailed;
+
+  /// No description provided for @screenTimeRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get screenTimeRefresh;
+
+  /// No description provided for @healthReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health report'**
+  String get healthReportTitle;
+
+  /// No description provided for @healthReportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'My health report'**
+  String get healthReportButton;
+
+  /// No description provided for @healthReportButtonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps, sleep, screen time, food and readings in charts, to share with family or a doctor.'**
+  String get healthReportButtonHint;
+
+  /// No description provided for @healthReportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything from your Health tab in one place. Family who you share your well-being with also see these charts.'**
+  String get healthReportIntro;
+
+  /// No description provided for @healthReportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No health data yet. Count your steps, log your sleep or add a reading on the Health tab.'**
+  String get healthReportEmpty;
+
+  /// No description provided for @healthReportHighlights.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get healthReportHighlights;
+
+  /// No description provided for @healthReportCharts.
+  ///
+  /// In en, this message translates to:
+  /// **'Charts'**
+  String get healthReportCharts;
+
+  /// No description provided for @healthReportShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as PDF'**
+  String get healthReportShare;
+
+  /// No description provided for @healthReportPdfName.
+  ///
+  /// In en, this message translates to:
+  /// **'Health report'**
+  String get healthReportPdfName;
+
+  /// No description provided for @healthReportLast7.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get healthReportLast7;
+
+  /// No description provided for @healthReportLast14.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 14 days'**
+  String get healthReportLast14;
+
+  /// No description provided for @healthReportAvgSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Average steps: {steps} a day'**
+  String healthReportAvgSteps(String steps);
+
+  /// No description provided for @healthReportAvgSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Average sleep: {length} a night'**
+  String healthReportAvgSleep(String length);
+
+  /// No description provided for @healthReportAvgScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Average screen time: {length} a day'**
+  String healthReportAvgScreen(String length);
+
+  /// No description provided for @healthReportLateNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with phone use late at night: {count}'**
+  String healthReportLateNight(int count);
+
+  /// No description provided for @healthReportOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings outside the usual range: {count}'**
+  String healthReportOutOfRange(int count);
+
+  /// No description provided for @healthReportUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings that need a doctor soon: {count}'**
+  String healthReportUrgent(int count);
+
+  /// No description provided for @healthReportAllNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'All health readings were in the usual range.'**
+  String get healthReportAllNormal;
+
+  /// No description provided for @healthChartSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps each day'**
+  String get healthChartSteps;
+
+  /// No description provided for @healthChartSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep each night (hours)'**
+  String get healthChartSleep;
+
+  /// No description provided for @healthChartScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen time each day (hours)'**
+  String get healthChartScreen;
+
+  /// No description provided for @healthChartCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Food eaten each day (kcal)'**
+  String get healthChartCalories;
+
+  /// No description provided for @healthChartReading.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} ({unit})'**
+  String healthChartReading(String type, String unit);
+
+  /// No description provided for @healthSeriesSystolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Top number'**
+  String get healthSeriesSystolic;
+
+  /// No description provided for @healthSeriesDiastolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom number'**
+  String get healthSeriesDiastolic;
+
+  /// No description provided for @healthSeriesKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'kcal eaten'**
+  String get healthSeriesKcal;
+
+  /// No description provided for @healthChartHighFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'High from {value}'**
+  String healthChartHighFrom(String value);
 }
 
 class _AppLocalizationsDelegate

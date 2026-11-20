@@ -109,7 +109,7 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
     final tabs = [
       _ChatsTab(onOpen: _open, onSos: _sos),
       const ContactListView(),
-      const ReminderListView(),
+      // Reminders open from the reminder bar on the home page.
       const HealthTab(),
       const SettingsView(),
     ];
@@ -160,11 +160,6 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
             icon: const Icon(Icons.contacts_outlined),
             selectedIcon: const Icon(Icons.contacts_rounded),
             label: l10n.tileContacts,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.medication_outlined),
-            selectedIcon: const Icon(Icons.medication_rounded),
-            label: l10n.tileReminders,
           ),
           NavigationDestination(
             icon: const Icon(Icons.favorite_outline_rounded),
@@ -282,13 +277,13 @@ class _ChatsTab extends StatelessWidget {
                   ),
                 ],
               ),
-              if (next != null) ...[
-                const SizedBox(height: 12),
-                _NextReminderBanner(
-                  slot: next,
-                  onTap: () => onOpen(const ReminderListView()),
-                ),
-              ],
+              // Always here: the way into the reminders (there is no
+              // Reminders tab).
+              const SizedBox(height: 12),
+              _NextReminderBanner(
+                slot: next,
+                onTap: () => onOpen(const ReminderListView()),
+              ),
             ],
           ),
         ),
@@ -405,16 +400,18 @@ class _ChatsTab extends StatelessWidget {
   }
 }
 
-/// Orange "Medicine in …" card of the header.
+/// Orange "Medicine in …" card of the header, and the way into the
+/// reminders. With nothing coming up it says so and still opens them.
 class _NextReminderBanner extends StatelessWidget {
   const _NextReminderBanner({required this.slot, required this.onTap});
 
-  final ReminderSlot slot;
+  final ReminderSlot? slot;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final slot = this.slot;
     // Its own TalkBack item, not merged into the header.
     return Semantics(
       container: true,
@@ -436,7 +433,9 @@ class _NextReminderBanner extends StatelessWidget {
             child: Row(
               children: [
                 IconBadge(
-                  icon: ReminderText.icon(slot.reminder.category),
+                  icon: slot == null
+                      ? Icons.medication_rounded
+                      : ReminderText.icon(slot.reminder.category),
                   color: AppTheme.reminders.accent,
                   size: 36,
                 ),
@@ -446,7 +445,7 @@ class _NextReminderBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        slot.reminder.title,
+                        slot?.reminder.title ?? l10n.tileReminders,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -456,8 +455,10 @@ class _NextReminderBanner extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${l10n.nextReminderTitle} · '
-                        '${ReminderText.when(context, slot.scheduledAt)}',
+                        slot == null
+                            ? l10n.remindersBannerEmpty
+                            : '${l10n.nextReminderTitle} · '
+                                  '${ReminderText.when(context, slot.scheduledAt)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

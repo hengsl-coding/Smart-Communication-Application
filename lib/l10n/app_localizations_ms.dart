@@ -3714,4 +3714,244 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get spokenLast => 'Baru disebut';
+
+  @override
+  String get remindersBannerEmpty =>
+      'Tiada peringatan akan datang · Ketik untuk menambah';
+
+  @override
+  String get messageOptionsHint =>
+      'tunjukkan pilihan: reaksi, balas, salin, semak penipuan dan lain-lain';
+
+  @override
+  String get messageCopy => 'Salin';
+
+  @override
+  String get messageCopied =>
+      'Disalin. Untuk tampal, tekan lama kotak mesej, kemudian ketik Tampal.';
+
+  @override
+  String get messageSelectText => 'Pilih sebahagian teks';
+
+  @override
+  String get messageScamCheckDetail =>
+      'Ragu-ragu tentang mesej ini? Semak sekarang.';
+
+  @override
+  String get messageReply => 'Balas';
+
+  @override
+  String get messageForward => 'Kirim semula';
+
+  @override
+  String get messageShare => 'Kongsi';
+
+  @override
+  String get messageInfo => 'Maklumat mesej';
+
+  @override
+  String get messageDelete => 'Padam';
+
+  @override
+  String get messageActionFailed =>
+      'Tidak berjaya. Semak internet dan cuba lagi.';
+
+  @override
+  String get messageForwardTo => 'Kirim semula kepada';
+
+  @override
+  String messageForwarded(String name) {
+    return 'Dikirim semula kepada $name';
+  }
+
+  @override
+  String get messageInfoSent => 'Dihantar';
+
+  @override
+  String get messageInfoReceived => 'Diterima';
+
+  @override
+  String get messageInfoNotRead => 'Belum dibaca';
+
+  @override
+  String get messageDeleteTitle => 'Padam untuk semua?';
+
+  @override
+  String get messageDeleteBody =>
+      'Mesej akan dibuang untuk anda berdua, dan \"Mesej ini telah dipadam\" akan dipaparkan.';
+
+  @override
+  String get messageDeleted => 'Mesej ini telah dipadam';
+
+  @override
+  String get messageDeletedByYou => 'Anda telah memadam mesej ini';
+
+  @override
+  String get messageForwardedLabel => 'Dikirim semula';
+
+  @override
+  String messageReactions(String emojis) {
+    return 'Reaksi: $emojis';
+  }
+
+  @override
+  String get messageRemoveReaction => 'buang reaksi anda';
+
+  @override
+  String get replyYou => 'Anda';
+
+  @override
+  String replyingTo(String name) {
+    return 'Membalas $name';
+  }
+
+  @override
+  String get cancelReply => 'Batal balas';
+
+  @override
+  String get screenTimeTitle => 'Masa skrin';
+
+  @override
+  String get screenTimeIntro =>
+      'Lihat berapa lama anda menggunakan telefon setiap hari, dan berapa lama anda berehat daripada skrin.';
+
+  @override
+  String get screenTimeAllow => 'Hidupkan masa skrin';
+
+  @override
+  String get screenTimeAllowHint =>
+      'Telefon akan membuka \"Akses penggunaan\". Ketik PulseChat, hidupkannya, kemudian kembali.';
+
+  @override
+  String get screenTimeOnToday => 'Di skrin hari ini';
+
+  @override
+  String get screenTimeOffToday =>
+      'Jauh dari skrin hari ini (7 pagi – 10 malam)';
+
+  @override
+  String get screenTimeLegendOn => 'di skrin';
+
+  @override
+  String get screenTimeLegendOff => 'jauh dari skrin';
+
+  @override
+  String get screenTimeBalanced =>
+      'Imbangan yang baik. Teruskan berehat daripada skrin.';
+
+  @override
+  String get screenTimeHigh =>
+      'Banyak masa di skrin hari ini. Rehatkan mata beberapa minit setiap jam, atau berjalan sebentar.';
+
+  @override
+  String get screenTimeLateNight =>
+      'Anda menggunakan telefon lewat malam tadi. Simpan telefon sebelum 10 malam supaya tidur lebih lena.';
+
+  @override
+  String get screenTimeFailed =>
+      'Masa skrin tidak dapat dibaca sekarang. Cuba lagi nanti.';
+
+  @override
+  String get screenTimeRefresh => 'Muat semula';
+
+  @override
+  String get healthReportTitle => 'Laporan kesihatan';
+
+  @override
+  String get healthReportButton => 'Laporan kesihatan saya';
+
+  @override
+  String get healthReportButtonHint =>
+      'Langkah, tidur, masa skrin, makanan dan bacaan dalam carta, untuk dikongsi dengan keluarga atau doktor.';
+
+  @override
+  String get healthReportIntro =>
+      'Semua daripada tab Kesihatan anda di satu tempat. Keluarga yang anda kongsikan kesejahteraan anda juga melihat carta ini.';
+
+  @override
+  String get healthReportEmpty =>
+      'Belum ada data kesihatan. Kira langkah, catat tidur atau tambah bacaan di tab Kesihatan.';
+
+  @override
+  String get healthReportHighlights => 'Minggu ini';
+
+  @override
+  String get healthReportCharts => 'Carta';
+
+  @override
+  String get healthReportShare => 'Kongsi sebagai PDF';
+
+  @override
+  String get healthReportPdfName => 'Laporan kesihatan';
+
+  @override
+  String get healthReportLast7 => '7 hari lepas';
+
+  @override
+  String get healthReportLast14 => '14 hari lepas';
+
+  @override
+  String healthReportAvgSteps(String steps) {
+    return 'Purata langkah: $steps sehari';
+  }
+
+  @override
+  String healthReportAvgSleep(String length) {
+    return 'Purata tidur: $length semalam';
+  }
+
+  @override
+  String healthReportAvgScreen(String length) {
+    return 'Purata masa skrin: $length sehari';
+  }
+
+  @override
+  String healthReportLateNight(int count) {
+    return 'Hari menggunakan telefon lewat malam: $count';
+  }
+
+  @override
+  String healthReportOutOfRange(int count) {
+    return 'Bacaan di luar julat biasa: $count';
+  }
+
+  @override
+  String healthReportUrgent(int count) {
+    return 'Bacaan yang perlu berjumpa doktor segera: $count';
+  }
+
+  @override
+  String get healthReportAllNormal =>
+      'Semua bacaan kesihatan dalam julat biasa.';
+
+  @override
+  String get healthChartSteps => 'Langkah setiap hari';
+
+  @override
+  String get healthChartSleep => 'Tidur setiap malam (jam)';
+
+  @override
+  String get healthChartScreen => 'Masa skrin setiap hari (jam)';
+
+  @override
+  String get healthChartCalories => 'Makanan dimakan setiap hari (kcal)';
+
+  @override
+  String healthChartReading(String type, String unit) {
+    return '$type ($unit)';
+  }
+
+  @override
+  String get healthSeriesSystolic => 'Nombor atas';
+
+  @override
+  String get healthSeriesDiastolic => 'Nombor bawah';
+
+  @override
+  String get healthSeriesKcal => 'kcal dimakan';
+
+  @override
+  String healthChartHighFrom(String value) {
+    return 'Tinggi dari $value';
+  }
 }

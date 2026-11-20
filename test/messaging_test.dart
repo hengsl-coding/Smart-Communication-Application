@@ -384,6 +384,24 @@ void main() {
       expect(find.byTooltip('Video call'), findsOneWidget);
       expect(find.byTooltip('Voice call'), findsOneWidget);
 
+      // Long-press a received message: reactions, the scam check, reply,
+      // copy and more, next to the message as in WhatsApp.
+      await tester.longPress(find.textContaining('Your account is blocked'));
+      await tester.pumpAndSettle();
+      expect(find.text('👍'), findsOneWidget);
+      expect(find.text('Check for scam'), findsOneWidget);
+      expect(find.text('Copy'), findsOneWidget);
+      expect(find.text('Message info'), findsOneWidget);
+      // Not one's own message: no Delete.
+      expect(find.text('Delete'), findsNothing);
+      await tester.tap(find.text('Reply'));
+      await tester.pumpAndSettle();
+      expect(find.text('Copy'), findsNothing);
+      expect(find.textContaining('Replying to'), findsOneWidget);
+      await tester.tap(find.byTooltip('Cancel reply'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Replying to'), findsNothing);
+
       // The round button records voice messages; the small microphone
       // in the bar turns speech into text for review, and Send sends it.
       expect(find.byTooltip('Record a voice message'), findsOneWidget);
@@ -1003,6 +1021,53 @@ void main() {
       ]);
       expect(chat.callHistory.last.wasAnswered, isFalse);
       chat.dispose();
+    });
+  });
+
+  group('Message menu', () {
+    test('reply, react and delete for everyone', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final carerChat = caregiver.app.createConversationViewModel(
+        caregiver.app.messagingViewModel.conversations.single,
+      );
+      final elderChat = elderly.app.createConversationViewModel(
+        elderly.app.messagingViewModel.conversations.single,
+      );
+      await settle();
+      expect(await carerChat.send('Have you eaten?'), isTrue);
+      await settle();
+
+      // Ah Kow answers that message.
+      final question = elderChat.messages.single;
+      elderChat.startReply(question, preview: question.messageText);
+      expect(elderChat.replyingTo, same(question));
+      expect(await elderChat.send('Yes, rice'), isTrue);
+      await settle();
+      expect(elderChat.replyingTo, isNull);
+      final answer = carerChat.messages.last;
+      expect(answer.replyToId, question.messageId);
+      expect(answer.replyToText, 'Have you eaten?');
+
+      // Mei Ling reacts, then taps the same emoji again to take it away.
+      expect(await carerChat.react(answer, '❤️'), isTrue);
+      await settle();
+      expect(elderChat.messages.last.reactions.values, ['❤️']);
+      expect(await carerChat.react(carerChat.messages.last, '❤️'), isTrue);
+      await settle();
+      expect(elderChat.messages.last.reactions, isEmpty);
+
+      // Only the sender deletes for everyone; a note stays.
+      expect(await carerChat.deleteForEveryone(answer), isFalse);
+      expect(
+        await elderChat.deleteForEveryone(elderChat.messages.last),
+        isTrue,
+      );
+      await settle();
+      expect(carerChat.messages.last.deleted, isTrue);
+      expect(carerChat.messages.last.messageText, isEmpty);
+
+      carerChat.dispose();
+      elderChat.dispose();
     });
   });
 }

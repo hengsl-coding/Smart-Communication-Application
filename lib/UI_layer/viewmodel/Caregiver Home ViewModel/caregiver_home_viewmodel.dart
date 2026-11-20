@@ -47,6 +47,8 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     required List<ReportSection> sections,
     required String footer,
     required String fileName,
+    String chartsTitle = '',
+    List<ReportChart> charts = const [],
   }) async {
     try {
       final bytes = await _reports.build(
@@ -54,6 +56,8 @@ class CaregiverHomeViewModel extends ChangeNotifier {
         subtitle: subtitle,
         sections: sections,
         footer: footer,
+        chartsTitle: chartsTitle,
+        charts: charts,
       );
       return await _reports.share(bytes, fileName);
     } catch (e) {

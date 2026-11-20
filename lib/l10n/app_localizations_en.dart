@@ -3707,4 +3707,242 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spokenLast => 'Said just now';
+
+  @override
+  String get remindersBannerEmpty => 'No reminders coming up · Tap to add one';
+
+  @override
+  String get messageOptionsHint =>
+      'show options: react, reply, copy, check for scam and more';
+
+  @override
+  String get messageCopy => 'Copy';
+
+  @override
+  String get messageCopied =>
+      'Copied. To paste, press and hold the message box, then tap Paste.';
+
+  @override
+  String get messageSelectText => 'Select part of the text';
+
+  @override
+  String get messageScamCheckDetail =>
+      'Not sure about this message? Check it now.';
+
+  @override
+  String get messageReply => 'Reply';
+
+  @override
+  String get messageForward => 'Forward';
+
+  @override
+  String get messageShare => 'Share';
+
+  @override
+  String get messageInfo => 'Message info';
+
+  @override
+  String get messageDelete => 'Delete';
+
+  @override
+  String get messageActionFailed =>
+      'That did not work. Check the internet and try again.';
+
+  @override
+  String get messageForwardTo => 'Forward to';
+
+  @override
+  String messageForwarded(String name) {
+    return 'Forwarded to $name';
+  }
+
+  @override
+  String get messageInfoSent => 'Sent';
+
+  @override
+  String get messageInfoReceived => 'Received';
+
+  @override
+  String get messageInfoNotRead => 'Not read yet';
+
+  @override
+  String get messageDeleteTitle => 'Delete for everyone?';
+
+  @override
+  String get messageDeleteBody =>
+      'The message will be removed for both of you, and \"This message was deleted\" is shown instead.';
+
+  @override
+  String get messageDeleted => 'This message was deleted';
+
+  @override
+  String get messageDeletedByYou => 'You deleted this message';
+
+  @override
+  String get messageForwardedLabel => 'Forwarded';
+
+  @override
+  String messageReactions(String emojis) {
+    return 'Reactions: $emojis';
+  }
+
+  @override
+  String get messageRemoveReaction => 'remove your reaction';
+
+  @override
+  String get replyYou => 'You';
+
+  @override
+  String replyingTo(String name) {
+    return 'Replying to $name';
+  }
+
+  @override
+  String get cancelReply => 'Cancel reply';
+
+  @override
+  String get screenTimeTitle => 'Screen time';
+
+  @override
+  String get screenTimeIntro =>
+      'See how long you use the phone each day, and how much time you spend away from the screen.';
+
+  @override
+  String get screenTimeAllow => 'Turn on screen time';
+
+  @override
+  String get screenTimeAllowHint =>
+      'Your phone opens \"Usage access\". Tap PulseChat, switch it on, then come back.';
+
+  @override
+  String get screenTimeOnToday => 'On the screen today';
+
+  @override
+  String get screenTimeOffToday => 'Away from the screen today (7 am – 10 pm)';
+
+  @override
+  String get screenTimeLegendOn => 'on screen';
+
+  @override
+  String get screenTimeLegendOff => 'away from the screen';
+
+  @override
+  String get screenTimeBalanced =>
+      'Good balance. Keep taking breaks away from the screen.';
+
+  @override
+  String get screenTimeHigh =>
+      'That is a lot of screen time today. Rest your eyes for a few minutes every hour, or take a short walk.';
+
+  @override
+  String get screenTimeLateNight =>
+      'You used the phone late last night. Putting it away by 10 pm helps you sleep better.';
+
+  @override
+  String get screenTimeFailed =>
+      'Screen time could not be read right now. Try again later.';
+
+  @override
+  String get screenTimeRefresh => 'Refresh';
+
+  @override
+  String get healthReportTitle => 'Health report';
+
+  @override
+  String get healthReportButton => 'My health report';
+
+  @override
+  String get healthReportButtonHint =>
+      'Steps, sleep, screen time, food and readings in charts, to share with family or a doctor.';
+
+  @override
+  String get healthReportIntro =>
+      'Everything from your Health tab in one place. Family who you share your well-being with also see these charts.';
+
+  @override
+  String get healthReportEmpty =>
+      'No health data yet. Count your steps, log your sleep or add a reading on the Health tab.';
+
+  @override
+  String get healthReportHighlights => 'This week';
+
+  @override
+  String get healthReportCharts => 'Charts';
+
+  @override
+  String get healthReportShare => 'Share as PDF';
+
+  @override
+  String get healthReportPdfName => 'Health report';
+
+  @override
+  String get healthReportLast7 => 'Last 7 days';
+
+  @override
+  String get healthReportLast14 => 'Last 14 days';
+
+  @override
+  String healthReportAvgSteps(String steps) {
+    return 'Average steps: $steps a day';
+  }
+
+  @override
+  String healthReportAvgSleep(String length) {
+    return 'Average sleep: $length a night';
+  }
+
+  @override
+  String healthReportAvgScreen(String length) {
+    return 'Average screen time: $length a day';
+  }
+
+  @override
+  String healthReportLateNight(int count) {
+    return 'Days with phone use late at night: $count';
+  }
+
+  @override
+  String healthReportOutOfRange(int count) {
+    return 'Readings outside the usual range: $count';
+  }
+
+  @override
+  String healthReportUrgent(int count) {
+    return 'Readings that need a doctor soon: $count';
+  }
+
+  @override
+  String get healthReportAllNormal =>
+      'All health readings were in the usual range.';
+
+  @override
+  String get healthChartSteps => 'Steps each day';
+
+  @override
+  String get healthChartSleep => 'Sleep each night (hours)';
+
+  @override
+  String get healthChartScreen => 'Screen time each day (hours)';
+
+  @override
+  String get healthChartCalories => 'Food eaten each day (kcal)';
+
+  @override
+  String healthChartReading(String type, String unit) {
+    return '$type ($unit)';
+  }
+
+  @override
+  String get healthSeriesSystolic => 'Top number';
+
+  @override
+  String get healthSeriesDiastolic => 'Bottom number';
+
+  @override
+  String get healthSeriesKcal => 'kcal eaten';
+
+  @override
+  String healthChartHighFrom(String value) {
+    return 'High from $value';
+  }
 }

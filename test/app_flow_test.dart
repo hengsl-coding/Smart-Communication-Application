@@ -136,6 +136,8 @@ void main() {
     await pumpApp(tester);
     await registerElderlyWithContact(tester);
 
+    // No Reminders tab: the reminder bar on the home page opens them.
+    expect(find.text('No reminders coming up · Tap to add one'), findsOneWidget);
     await tester.ensureVisible(find.text('Reminders'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Reminders'));
@@ -166,7 +168,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(tts.spoken.last, startsWith('Medication reminder: Blood pressure'));
 
-    await tester.tap(find.text('Chats'));
+    // Back to the home page: the reminder bar shows it next.
+    await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.textContaining('Next reminder ·'), findsOneWidget);
     await signOut(tester);
