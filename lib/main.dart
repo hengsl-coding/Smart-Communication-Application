@@ -160,7 +160,9 @@ class _AppFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final voice = context.watch<VoiceAssistanceViewModel>();
-    final barBelow = voice.isSpeaking || voice.showUnavailableNotice;
+    // The panel stays after speech ends ("Said just now"); while it is
+    // shown it takes the bottom inset, so the page must not add it again.
+    final barBelow = voice.showPanel || voice.showUnavailableNotice;
 
     // The profile's text size applies on top of the phone's font size.
     final media = MediaQuery.of(context);

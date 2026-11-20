@@ -363,21 +363,21 @@ abstract final class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         // Compact: the icon and its label, without empty space below.
-        height: 62,
+        height: 56,
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         indicatorColor: tealSurface,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
             fontFamily: AppTheme.displayFont,
-            fontSize: 14,
+            fontSize: 13,
             fontWeight: FontWeight.w800,
             color: states.contains(WidgetState.selected) ? tealDark : mutedText,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            size: 25,
+            size: 24,
             color: states.contains(WidgetState.selected) ? tealDark : mutedText,
           ),
         ),
