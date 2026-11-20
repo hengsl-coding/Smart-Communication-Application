@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Check In ViewModel/check_in_viewmodel.dart';
+import '../Shared Widgets/motion.dart';
 
 /// The daily check-in on the elderly home screen: a big "I'm OK today"
 /// button until they have checked in, then a short "Checked in at 9:12".
@@ -14,8 +15,18 @@ class CheckInCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final checkIn = context.watch<CheckInViewModel>();
+    // The button turns into the confirmation with a crossfade.
+    return SmoothSwitch(
+      child: KeyedSubtree(
+        key: ValueKey(checkIn.checkedInToday),
+        child: _content(context, checkIn),
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context, CheckInViewModel checkIn) {
+    final l10n = context.l10n;
     if (checkIn.userId == null || !checkIn.isEnabled) {
       return const SizedBox.shrink();
     }

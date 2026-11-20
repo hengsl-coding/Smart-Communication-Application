@@ -30,6 +30,7 @@ import '../Smart Reminder View/reminder_alert_view.dart';
 import '../Smart Reminder View/reminder_list_view.dart';
 import '../Smart Reminder View/reminder_text.dart';
 import '../Smart Reminder View/widgets/due_reminder_card.dart';
+import '../Shared Widgets/motion.dart';
 import 'widgets/sos_hold_button.dart';
 
 /// Elderly home (design frame 05): bottom navigation with Chats, Contacts,
@@ -123,7 +124,7 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
       ),
       body: Stack(
         children: [
-          IndexedStack(index: _tab, children: tabs),
+          FadeIndexedStack(index: _tab, children: tabs),
           // The AI Assistant on every tab: one place to talk or ask for a
           // task.
           Positioned(
@@ -544,16 +545,19 @@ class _QuickTile extends StatelessWidget {
                 ),
                 if (status != null) ...[
                   const SizedBox(height: 2),
-                  Text(
-                    status!,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppTheme.mutedText,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      height: 1.15,
+                  SmoothSwitch(
+                    child: Text(
+                      status!,
+                      key: ValueKey(status),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppTheme.mutedText,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        height: 1.15,
+                      ),
                     ),
                   ),
                 ],

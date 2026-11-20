@@ -148,6 +148,12 @@ abstract final class AppTheme {
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(r));
 
     return base.copyWith(
+      // Screens slide and fade in gently (Android's modern transition).
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        },
+      ),
       scaffoldBackgroundColor: highContrast ? Colors.white : surface,
       textTheme: text.copyWith(
         displaySmall: display(text.displaySmall),

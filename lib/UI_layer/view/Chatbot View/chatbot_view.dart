@@ -14,6 +14,7 @@ import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/chat_widgets.dart';
 import '../Speech Input View/speech_input_panel.dart';
+import '../Shared Widgets/motion.dart';
 import 'command_destination.dart';
 
 /// Opens the AI Assistant; [opening] is sent straight away, as if the user
@@ -180,42 +181,54 @@ class _ChatbotViewState extends State<ChatbotView> {
 
     // Chat replies and tasks, oldest first, each with when it happened.
     final latest = messages.isEmpty ? null : messages.last;
+    // Only what just arrived animates, not older messages scrolled back.
+    final shownAt = DateTime.now();
+    bool isNew(DateTime at) =>
+        shownAt.difference(at) < const Duration(seconds: 3);
     final timeline = <(DateTime, Widget)>[
       for (final record in messages)
         (
           record.createdAt,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Bubble(
-                text: record.userMessage,
-                fromUser: true,
-                at: record.createdAt,
-              ),
-              _Bubble(
-                text: record.reply.text,
-                fromUser: false,
-                at: record.createdAt,
-              ),
-              // Safeguards stay under the latest reply only.
-              if (record == latest) _Safeguards(record.reply),
-            ],
+          Appear(
+            key: ValueKey('record-${record.recordId}'),
+            animate: isNew(record.createdAt),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Bubble(
+                  text: record.userMessage,
+                  fromUser: true,
+                  at: record.createdAt,
+                ),
+                _Bubble(
+                  text: record.reply.text,
+                  fromUser: false,
+                  at: record.createdAt,
+                ),
+                // Safeguards stay under the latest reply only.
+                if (record == latest) _Safeguards(record.reply),
+              ],
+            ),
           ),
         ),
       for (final (i, turn) in assistant.turns.indexed)
         (
           turn.at,
-          _CommandCard(
-            turn: turn,
-            // Several tasks from one message: the message is shown once.
-            showMessage: !_sameMessage(
-              i == 0 ? null : assistant.turns[i - 1],
-              turn,
+          Appear(
+            key: ValueKey('turn-${turn.command.request.requestId}'),
+            animate: isNew(turn.at),
+            child: _CommandCard(
+              turn: turn,
+              // Several tasks from one message: the message is shown once.
+              showMessage: !_sameMessage(
+                i == 0 ? null : assistant.turns[i - 1],
+                turn,
+              ),
+              busy: assistant.isBusy,
+              onConfirm: () => _confirm(assistant, turn),
+              onCancel: () => assistant.cancel(turn),
+              onChoice: (index) => _choose(assistant, turn, index),
             ),
-            busy: assistant.isBusy,
-            onConfirm: () => _confirm(assistant, turn),
-            onCancel: () => assistant.cancel(turn),
-            onChoice: (index) => _choose(assistant, turn, index),
           ),
         ),
     ]..sort((a, b) => a.$1.compareTo(b.$1));

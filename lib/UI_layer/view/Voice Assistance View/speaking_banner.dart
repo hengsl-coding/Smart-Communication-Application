@@ -5,6 +5,7 @@ import '../../../app_theme.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
+import '../Shared Widgets/motion.dart';
 
 /// Shown below every screen while the app is speaking, with Stop and Replay
 /// (FR5.6, FR5.7), or when spoken output is unavailable (UC-05 E1). Styled
@@ -13,7 +14,15 @@ class SpeakingBanner extends StatelessWidget {
   const SpeakingBanner({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AnimatedSize(
+    // Grows and shrinks smoothly instead of popping in and out.
+    duration: Motion.of(context, Motion.short),
+    curve: Motion.curve,
+    alignment: Alignment.topCenter,
+    child: _panel(context),
+  );
+
+  Widget _panel(BuildContext context) {
     final voice = context.watch<VoiceAssistanceViewModel>();
     final l10n = context.l10n;
 

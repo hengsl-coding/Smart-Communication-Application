@@ -16,6 +16,7 @@ import '../Health View/health_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/dialog_controllers.dart';
 import '../Shared Widgets/feature_widgets.dart';
+import '../Shared Widgets/motion.dart';
 
 /// A food choice with typical calories for one serving (rounded; a guide).
 typedef QuickFood = ({String en, String ms, int kcal});
@@ -212,33 +213,47 @@ class _StepsCard extends StatelessWidget {
         onPressed: () => _editGoal(context, health),
       ),
       children: [
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: number.format(steps),
-                style: const TextStyle(
-                  fontFamily: AppTheme.displayFont,
-                  color: AppTheme.navy,
-                  fontSize: 40,
-                  fontWeight: FontWeight.w800,
+        // Counts up to today's steps.
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: steps.toDouble()),
+          duration: Motion.of(context, Motion.long),
+          curve: Motion.curve,
+          builder: (context, shown, _) => Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: number.format(shown.round()),
+                  style: const TextStyle(
+                    fontFamily: AppTheme.displayFont,
+                    color: AppTheme.navy,
+                    fontSize: 40,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-              TextSpan(
-                text: '  ${l10n.stepsTodayLabel}',
-                style: const TextStyle(fontSize: 18),
-              ),
-            ],
+                TextSpan(
+                  text: '  ${l10n.stepsTodayLabel}',
+                  style: const TextStyle(fontSize: 18),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 8),
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
-          child: LinearProgressIndicator(
-            value: goal == 0 ? 0 : math.min(steps / goal, 1),
-            minHeight: 12,
-            color: reached ? AppTheme.safeGreen : AppTheme.teal,
-            backgroundColor: AppTheme.border,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(
+              begin: 0,
+              end: goal == 0 ? 0 : math.min(steps / goal, 1),
+            ),
+            duration: Motion.of(context, Motion.long),
+            curve: Motion.curve,
+            builder: (context, value, _) => LinearProgressIndicator(
+              value: value,
+              minHeight: 12,
+              color: reached ? AppTheme.safeGreen : AppTheme.teal,
+              backgroundColor: AppTheme.border,
+            ),
           ),
         ),
         const SizedBox(height: 6),
@@ -348,10 +363,20 @@ class _WeekBars extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Flexible(
-                        child: FractionallySizedBox(
-                          heightFactor: top == 0
-                              ? 0.02
-                              : math.max(d.steps / top, 0.02),
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween(
+                            begin: 0.02,
+                            end: top == 0
+                                ? 0.02
+                                : math.max(d.steps / top, 0.02),
+                          ),
+                          duration: Motion.of(context, Motion.long),
+                          curve: Motion.curve,
+                          builder: (context, factor, bar) =>
+                              FractionallySizedBox(
+                                heightFactor: factor,
+                                child: bar,
+                              ),
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               color: d.steps >= goal
@@ -440,7 +465,10 @@ class _ScreenTimeCardState extends State<_ScreenTimeCard> {
           ),
         ] else if (today == null)
           screen.failed
-              ? Text(l10n.screenTimeFailed, style: const TextStyle(fontSize: 17))
+              ? Text(
+                  l10n.screenTimeFailed,
+                  style: const TextStyle(fontSize: 17),
+                )
               : const LinearProgressIndicator()
         else ...[
           Row(
@@ -593,10 +621,8 @@ class _ScreenWeekBars extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final top = days.fold<int>(
       1,
-      (m, d) => math.max(
-        m,
-        math.max(d.onScreen.inMinutes, d.offScreen.inMinutes),
-      ),
+      (m, d) =>
+          math.max(m, math.max(d.onScreen.inMinutes, d.offScreen.inMinutes)),
     );
     Widget bar(Duration length, Color colour) => Flexible(
       child: FractionallySizedBox(
