@@ -3746,6 +3746,84 @@ abstract class AppLocalizations {
   /// **'Recording. Tap send when you finish.'**
   String get recordingVoiceHint;
 
+  /// No description provided for @holdToTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to talk'**
+  String get holdToTalk;
+
+  /// No description provided for @holdToTalkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold down and speak. Let go to send. Slide left to cancel, or right to turn it into text.'**
+  String get holdToTalkHint;
+
+  /// No description provided for @releaseToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to send'**
+  String get releaseToSend;
+
+  /// No description provided for @releaseToCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to cancel'**
+  String get releaseToCancel;
+
+  /// No description provided for @releaseToConvert.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to convert to text'**
+  String get releaseToConvert;
+
+  /// No description provided for @convertToText.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert to text'**
+  String get convertToText;
+
+  /// No description provided for @convertingVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning your voice into text…'**
+  String get convertingVoice;
+
+  /// No description provided for @convertFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t turn it into text.'**
+  String get convertFailed;
+
+  /// No description provided for @convertNothingHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'No words were heard. Please try again.'**
+  String get convertNothingHeard;
+
+  /// No description provided for @sendAsVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Send as voice'**
+  String get sendAsVoice;
+
+  /// No description provided for @holdLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the button down while you speak.'**
+  String get holdLonger;
+
+  /// No description provided for @switchToVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to hold to talk'**
+  String get switchToVoice;
+
+  /// No description provided for @switchToKeyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to keyboard'**
+  String get switchToKeyboard;
+
   /// No description provided for @deleteRecordingButton.
   ///
   /// In en, this message translates to:
@@ -6169,6 +6247,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove {name}'**
   String foodRemove(Object name);
+
+  /// No description provided for @foodPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of your food'**
+  String get foodPhoto;
+
+  /// No description provided for @foodPhotoGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get foodPhotoGallery;
+
+  /// No description provided for @foodPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini AI guesses the food and calories. You check it before it is saved.'**
+  String get foodPhotoHint;
+
+  /// No description provided for @foodPhotoWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini is looking at your food…'**
+  String get foodPhotoWorking;
+
+  /// No description provided for @foodPhotoReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this right?'**
+  String get foodPhotoReviewTitle;
+
+  /// No description provided for @foodPhotoReviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A guess from Gemini AI, not exact. Change anything that is wrong.'**
+  String get foodPhotoReviewNote;
+
+  /// No description provided for @foodPhotoTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {kcal} kcal'**
+  String foodPhotoTotal(Object kcal);
+
+  /// No description provided for @foodPhotoNotFood.
+  ///
+  /// In en, this message translates to:
+  /// **'No food or drink was found in the photo. Please try again.'**
+  String get foodPhotoNotFood;
+
+  /// No description provided for @foodPhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check the photo. Please try again, or add the food yourself.'**
+  String get foodPhotoFailed;
+
+  /// No description provided for @foodPhotoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {kcal} kcal.'**
+  String foodPhotoSaved(Object kcal);
 
   /// No description provided for @fromHealthConnect.
   ///

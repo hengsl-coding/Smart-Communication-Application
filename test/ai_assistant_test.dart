@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/Data_layer/repository/Chatbot Repository/chatbot_record.dart';
@@ -26,6 +28,7 @@ class _ScriptedGemini extends GeminiExternal {
     required String system,
     required String prompt,
     required Map<String, Object?> schema,
+    ({String mimeType, Uint8List bytes})? media,
   }) async {
     systems.add(system);
     prompts.add(prompt);

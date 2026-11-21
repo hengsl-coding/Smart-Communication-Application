@@ -2114,6 +2114,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordingVoiceHint => 'Recording. Tap send when you finish.';
 
   @override
+  String get holdToTalk => 'Hold to talk';
+
+  @override
+  String get holdToTalkHint =>
+      'Hold down and speak. Let go to send. Slide left to cancel, or right to turn it into text.';
+
+  @override
+  String get releaseToSend => 'Release to send';
+
+  @override
+  String get releaseToCancel => 'Release to cancel';
+
+  @override
+  String get releaseToConvert => 'Release to convert to text';
+
+  @override
+  String get convertToText => 'Convert to text';
+
+  @override
+  String get convertingVoice => 'Turning your voice into text…';
+
+  @override
+  String get convertFailed => 'Couldn\'t turn it into text.';
+
+  @override
+  String get convertNothingHeard => 'No words were heard. Please try again.';
+
+  @override
+  String get sendAsVoice => 'Send as voice';
+
+  @override
+  String get holdLonger => 'Hold the button down while you speak.';
+
+  @override
+  String get switchToVoice => 'Switch to hold to talk';
+
+  @override
+  String get switchToKeyboard => 'Switch to keyboard';
+
+  @override
   String get deleteRecordingButton => 'Delete recording';
 
   @override
@@ -3568,6 +3608,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String foodRemove(Object name) {
     return 'Remove $name';
+  }
+
+  @override
+  String get foodPhoto => 'Take a photo of your food';
+
+  @override
+  String get foodPhotoGallery => 'Choose a photo';
+
+  @override
+  String get foodPhotoHint =>
+      'Gemini AI guesses the food and calories. You check it before it is saved.';
+
+  @override
+  String get foodPhotoWorking => 'Gemini is looking at your food…';
+
+  @override
+  String get foodPhotoReviewTitle => 'Is this right?';
+
+  @override
+  String get foodPhotoReviewNote =>
+      'A guess from Gemini AI, not exact. Change anything that is wrong.';
+
+  @override
+  String foodPhotoTotal(Object kcal) {
+    return 'Total: $kcal kcal';
+  }
+
+  @override
+  String get foodPhotoNotFood =>
+      'No food or drink was found in the photo. Please try again.';
+
+  @override
+  String get foodPhotoFailed =>
+      'Couldn\'t check the photo. Please try again, or add the food yourself.';
+
+  @override
+  String foodPhotoSaved(Object kcal) {
+    return 'Added $kcal kcal.';
   }
 
   @override

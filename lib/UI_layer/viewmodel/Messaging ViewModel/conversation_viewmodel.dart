@@ -16,6 +16,9 @@ enum AttachResult { sent, cancelled, tooLarge, failed }
 /// Result of starting a voice message.
 enum RecordStartResult { started, permissionDenied, failed }
 
+/// Result of turning a held recording into text.
+enum ConvertResult { converted, nothingHeard, tooShort, failed }
+
 /// One open conversation (Heng Siang Lun, Figure 4.5.9): the messages and
 /// call history, sending typed or dictated text, photos, files and voice
 /// messages, playing voice messages, reading a message aloud, and marking
@@ -31,6 +34,7 @@ class ConversationViewModel extends ChangeNotifier {
     this._calls,
     this._now = DateTime.now,
     ShareExternal? share,
+    this._transcribe,
   }) : _share = share ?? ShareExternal() {
     final repository = _messaging.repository!;
     _messaging.setOpenConversation(conversation.link.linkId);
@@ -44,15 +48,12 @@ class ConversationViewModel extends ChangeNotifier {
             notifyListeners();
           },
         );
-    _callSubscription = _calls
-        ?.watchHistory(conversation.link.linkId)
-        .listen(
-          (calls) {
-            _callHistory = calls;
-            notifyListeners();
-          },
-          onError: (Object e) => debugPrint('Call history unavailable: $e'),
-        );
+    _callSubscription = _calls?.watchHistory(conversation.link.linkId).listen((
+      calls,
+    ) {
+      _callHistory = calls;
+      notifyListeners();
+    }, onError: (Object e) => debugPrint('Call history unavailable: $e'));
   }
 
   final Conversation conversation;
@@ -70,6 +71,11 @@ class ConversationViewModel extends ChangeNotifier {
 
   /// The phone's share sheet.
   final ShareExternal _share;
+
+  /// Writes out a recording ("Convert to text" when holding to talk):
+  /// the words, an empty string when nothing was said, `null` when it
+  /// could not be done. `null` where unavailable (no Gemini key).
+  final Future<String?> Function(Uint8List recording)? _transcribe;
 
   ChatMessage? _replyingTo;
   String _replyPreview = '';
@@ -93,6 +99,14 @@ class ConversationViewModel extends ChangeNotifier {
   DateTime? _recordingStartedAt;
   Duration _recorded = Duration.zero;
   Timer? _recordingTimer;
+  double _soundLevel = 0;
+  bool _readingLevel = false;
+
+  // Turning a recording into text, and the recording kept meanwhile so it
+  // can still be sent as a voice message if that fails.
+  bool _isConverting = false;
+  Uint8List? _pendingVoice;
+  Duration _pendingLength = Duration.zero;
 
   // Playing a voice message (one at a time).
   String? _playingId;
@@ -138,6 +152,24 @@ class ConversationViewModel extends ChangeNotifier {
 
   /// How long the current recording is.
   Duration get recordedDuration => _recorded;
+
+  /// The recording so far is too short to send (a tap by mistake).
+  bool get recordingTooShort =>
+      _isRecording &&
+      _now().difference(_recordingStartedAt!) < VoiceMessageService.minLength;
+
+  /// How loud the recording is now, 0 (silent) to 1 (loud).
+  double get soundLevel => _soundLevel;
+
+  /// Whether a held recording can be turned into text.
+  bool get canConvertToText => _transcribe != null;
+
+  /// A recording is being turned into text.
+  bool get isConverting => _isConverting;
+
+  /// A recording that could not be turned into text is kept, so it can
+  /// still be sent as a voice message.
+  bool get hasPendingVoice => _pendingVoice != null;
 
   /// Whether [message] is the voice message now playing (not paused).
   bool isPlaying(ChatMessage message) =>
@@ -245,8 +277,11 @@ class ConversationViewModel extends ChangeNotifier {
     _isRecording = true;
     _recordingStartedAt = _now();
     _recorded = Duration.zero;
+    _soundLevel = 0;
+    _pendingVoice = null;
     _recordingTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {
       _recorded = _now().difference(_recordingStartedAt!);
+      unawaited(_readLevel());
       notifyListeners();
       // At the limit the message is sent, as other chat apps do.
       if (_recorded >= VoiceMessageService.maxLength) {
@@ -293,10 +328,86 @@ class ConversationViewModel extends ChangeNotifier {
     );
   }
 
+  /// Stops holding to talk and turns the recording into text for the
+  /// message bar. A recording too short to hold words is thrown away. If
+  /// it cannot be turned into text, it is kept so it can still be sent as
+  /// a voice message ([sendPendingVoice]).
+  Future<({ConvertResult result, String text})> convertRecordingToText() async {
+    const nothing = (result: ConvertResult.failed, text: '');
+    final transcribe = _transcribe;
+    if (!_isRecording || transcribe == null) return nothing;
+    final length = _now().difference(_recordingStartedAt!);
+    _endRecording();
+    final Uint8List? bytes;
+    try {
+      bytes = await _voiceMessages?.stopRecording();
+    } catch (e) {
+      debugPrint('Recording not stopped: $e');
+      return nothing;
+    }
+    if (bytes == null || bytes.isEmpty) return nothing;
+    if (length < VoiceMessageService.minLength) {
+      return (result: ConvertResult.tooShort, text: '');
+    }
+    _pendingVoice = bytes;
+    _pendingLength = length > VoiceMessageService.maxLength
+        ? VoiceMessageService.maxLength
+        : length;
+    _isConverting = true;
+    notifyListeners();
+    String? text;
+    try {
+      text = await transcribe(bytes);
+    } catch (e) {
+      debugPrint('Voice not converted: $e');
+    }
+    _isConverting = false;
+    if (_disposed) return nothing;
+    if (text == null) {
+      notifyListeners();
+      return nothing;
+    }
+    _pendingVoice = null;
+    notifyListeners();
+    return text.isEmpty
+        ? (result: ConvertResult.nothingHeard, text: '')
+        : (result: ConvertResult.converted, text: text);
+  }
+
+  /// Sends the recording that could not be turned into text.
+  Future<AttachResult> sendPendingVoice() async {
+    final bytes = _pendingVoice;
+    if (bytes == null) return AttachResult.cancelled;
+    _pendingVoice = null;
+    return _sendAttachment(
+      AttachmentType.audio,
+      'voice.m4a',
+      bytes,
+      audioDuration: _pendingLength,
+    );
+  }
+
+  /// Forgets the recording that could not be turned into text.
+  void discardPendingVoice() => _pendingVoice = null;
+
+  Future<void> _readLevel() async {
+    if (_readingLevel) return;
+    _readingLevel = true;
+    try {
+      final level = await _voiceMessages?.level();
+      if (level != null && _isRecording) _soundLevel = level;
+    } catch (_) {
+      // The bars just stay still.
+    } finally {
+      _readingLevel = false;
+    }
+  }
+
   void _endRecording() {
     _recordingTimer?.cancel();
     _recordingTimer = null;
     _isRecording = false;
+    _soundLevel = 0;
     if (!_disposed) notifyListeners();
   }
 
@@ -506,7 +617,8 @@ class ConversationViewModel extends ChangeNotifier {
       if (bytes != null) {
         await _share.shareFile(
           bytes,
-          name: message.attachmentName ??
+          name:
+              message.attachmentName ??
               (message.isVoice ? 'voice.m4a' : 'photo.jpg'),
           mimeType: message.isPhoto
               ? 'image/jpeg'

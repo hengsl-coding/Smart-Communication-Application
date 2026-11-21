@@ -5,10 +5,17 @@ import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Daily Health Repository/daily_health.dart';
 import '../../../Data_layer/service/Activity Service/activity.dart';
+import '../../../Data_layer/service/Food Photo Service/food_photo.dart';
+import '../../../Data_layer/service/Picker Service/picker.dart';
 
 export '../../../Data_layer/repository/Daily Health Repository/daily_health.dart';
 export '../../../Data_layer/service/Activity Service/activity.dart'
     show HealthConnectStatus;
+export '../../../Data_layer/service/Food Photo Service/food_photo.dart'
+    show FoodGuess, FoodPhotoEstimate;
+
+/// Result of taking a photo of a meal for its calories.
+enum FoodPhotoResult { estimated, notFood, cancelled, failed }
 
 /// The Health tab for the signed-in elderly user: steps, sleep and food
 /// (with calories) for today and the last week.
@@ -29,7 +36,70 @@ class DailyHealthViewModel extends ChangeNotifier {
     required this._healthConnect,
     this._share,
     this._clock = DateTime.now,
+    this._pickers,
+    this._estimateFood,
   });
+
+  /// The camera and gallery; `null` where unavailable.
+  final PickerService? _pickers;
+
+  /// Gemini's calorie estimate for a meal photo (`null` when it could
+  /// not answer); `null` where unavailable (no Gemini key).
+  final Future<FoodPhotoEstimate?> Function(Uint8List photo)? _estimateFood;
+
+  bool _estimatingFood = false;
+
+  /// Whether a meal photo can be turned into calories.
+  bool get canEstimateFood => _pickers != null && _estimateFood != null;
+
+  /// Gemini is looking at a meal photo.
+  bool get estimatingFood => _estimatingFood;
+
+  /// Takes (or chooses) a photo of a meal and asks Gemini what is in it
+  /// and how many calories. Nothing is saved: the user checks the guess
+  /// first and saves it with [addFoods]. The photo is not kept.
+  Future<({FoodPhotoResult result, FoodPhotoEstimate? estimate})>
+  estimateFoodPhoto({required bool fromCamera}) async {
+    const failed = (result: FoodPhotoResult.failed, estimate: null);
+    final pickers = _pickers;
+    final estimateFood = _estimateFood;
+    if (pickers == null || estimateFood == null || _estimatingFood) {
+      return failed;
+    }
+    final Uint8List? photo;
+    try {
+      photo = await pickers.pickChatPhoto(fromCamera: fromCamera);
+    } catch (e) {
+      debugPrint('No food photo: $e');
+      return failed;
+    }
+    if (photo == null) {
+      return (result: FoodPhotoResult.cancelled, estimate: null);
+    }
+    _estimatingFood = true;
+    notifyListeners();
+    FoodPhotoEstimate? estimate;
+    try {
+      estimate = await estimateFood(photo);
+    } catch (e) {
+      debugPrint('Food photo not estimated: $e');
+    }
+    _estimatingFood = false;
+    notifyListeners();
+    if (estimate == null) return failed;
+    if (!estimate.isFood) {
+      return (result: FoodPhotoResult.notFood, estimate: estimate);
+    }
+    return (result: FoodPhotoResult.estimated, estimate: estimate);
+  }
+
+  /// Saves the foods from a checked photo estimate, one entry each.
+  Future<void> addFoods(List<FoodGuess> foods) async {
+    final at = _clock();
+    for (final f in foods) {
+      await addFood(f.name, f.kcal, at: at);
+    }
+  }
 
   final DailyHealthRepository _repository;
   final StepCounterService _steps;

@@ -463,6 +463,12 @@ class FakeAudioRecorderExternal implements AudioRecorderExternal {
     isRecording = false;
     cancelled++;
   }
+
+  /// How loud the microphone is while recording.
+  double soundLevel = 0.5;
+
+  @override
+  Future<double?> level() async => isRecording ? soundLevel : null;
 }
 
 /// Simulated audio player: records what it plays; [report] and [finish]

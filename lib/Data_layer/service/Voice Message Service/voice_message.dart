@@ -34,6 +34,9 @@ class VoiceMessageService {
 
   Future<void> cancelRecording() async => recorder?.cancel();
 
+  /// How loud the recording is now (0 to 1); `null` when unknown.
+  Future<double?> level() async => recorder?.level();
+
   Future<void> play(
     Uint8List bytes, {
     required void Function(Duration position) onPosition,

@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_communication_app/Data_layer/service/Activity Service/activity.dart';
+import 'package:smart_communication_app/Data_layer/service/Food Photo Service/food_photo.dart';
+import 'package:smart_communication_app/Data_layer/service/Picker Service/picker.dart';
+import 'package:smart_communication_app/External_services/Gemini/gemini.dart';
 import 'package:smart_communication_app/Data_layer/repository/Wellbeing Repository/wellbeing.dart';
 import 'package:smart_communication_app/External_services/Health Connect/health_connect.dart';
 import 'package:smart_communication_app/External_services/Pedometer/pedometer.dart';
@@ -360,5 +364,183 @@ void main() {
       expect(tester.takeException(), isNull);
       health.dispose();
     });
+  }
+
+  group('Food photo', () {
+    test('Gemini reads the photo; checked foods are saved', () async {
+      final picker = FakeImagePickerExternal();
+      FoodPhotoEstimate? answer = const FoodPhotoEstimate(
+        isFood: true,
+        items: [
+          FoodGuess(name: 'Nasi lemak', kcal: 650),
+          FoodGuess(name: 'Teh tarik', kcal: 150),
+        ],
+      );
+      final seen = <Uint8List>[];
+      final health = DailyHealthViewModel(
+        repository: DailyHealthRepository(await createTestDatabase()),
+        steps: StepCounterService(FakePedometerExternal()),
+        healthConnect: HealthConnectService(FakeHealthConnectExternal()),
+        clock: () => DateTime(2030, 1, 7, 8),
+        pickers: PickerService(images: picker),
+        estimateFood: (photo) async {
+          seen.add(photo);
+          return answer;
+        },
+      );
+      await health.attachUser('elder-1');
+      expect(health.canEstimateFood, isTrue);
+
+      // A guess comes back; nothing is saved until it is checked.
+      final first = await health.estimateFoodPhoto(fromCamera: true);
+      expect(first.result, FoodPhotoResult.estimated);
+      expect(first.estimate!.totalKcal, 800);
+      expect(picker.lastFromCamera, isTrue);
+      expect(seen.single, picker.nextChatPhoto);
+      expect(health.foodToday, isEmpty);
+      expect(health.estimatingFood, isFalse);
+
+      // The user keeps the rice only.
+      await health.addFoods([first.estimate!.items.first]);
+      expect(health.kcalToday, 650);
+      expect(health.foodToday.single.name, 'Nasi lemak');
+
+      // Not food, Gemini unreachable, and no photo taken.
+      answer = const FoodPhotoEstimate(isFood: false, items: []);
+      expect(
+        (await health.estimateFoodPhoto(fromCamera: false)).result,
+        FoodPhotoResult.notFood,
+      );
+      answer = null;
+      expect(
+        (await health.estimateFoodPhoto(fromCamera: true)).result,
+        FoodPhotoResult.failed,
+      );
+      picker.nextChatPhoto = null;
+      expect(
+        (await health.estimateFoodPhoto(fromCamera: true)).result,
+        FoodPhotoResult.cancelled,
+      );
+      expect(health.kcalToday, 650);
+      health.dispose();
+    });
+
+    testWidgets('the guess is checked, corrected and saved', (tester) async {
+      final health = DailyHealthViewModel(
+        repository: DailyHealthRepository(await createTestDatabase()),
+        steps: StepCounterService(FakePedometerExternal()),
+        healthConnect: HealthConnectService(FakeHealthConnectExternal()),
+        pickers: PickerService(images: FakeImagePickerExternal()),
+        estimateFood: (_) async => const FoodPhotoEstimate(
+          isFood: true,
+          items: [
+            FoodGuess(name: 'Nasi lemak', kcal: 650),
+            FoodGuess(name: 'Teh tarik', kcal: 150),
+          ],
+        ),
+      );
+      await health.attachUser('elder-1');
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: health,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => takeFoodPhoto(context, fromCamera: true),
+                  child: const Text('photo'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('photo'));
+      await tester.pumpAndSettle();
+
+      // Gemini's guess, with the total.
+      expect(find.text('Is this right?'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Nasi lemak'), findsOneWidget);
+      expect(find.text('Total: 800 kcal'), findsOneWidget);
+
+      // Take away the drink and make the rice a smaller plate.
+      await tester.tap(find.byTooltip('Remove Teh tarik'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, '650'), '500');
+      await tester.pumpAndSettle();
+      expect(find.text('Total: 500 kcal'), findsOneWidget);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(health.foodToday.single.name, 'Nasi lemak');
+      expect(health.kcalToday, 500);
+      expect(find.text('Added 500 kcal.'), findsOneWidget);
+      health.dispose();
+    });
+
+    test('without a Gemini key there is no photo button', () async {
+      final health = DailyHealthViewModel(
+        repository: DailyHealthRepository(await createTestDatabase()),
+        steps: StepCounterService(FakePedometerExternal()),
+        healthConnect: HealthConnectService(FakeHealthConnectExternal()),
+        pickers: PickerService(images: FakeImagePickerExternal()),
+      );
+      expect(health.canEstimateFood, isFalse);
+      health.dispose();
+    });
+
+    test('the service sends the photo and reads a sensible answer', () async {
+      final gemini = _PhotoGemini({
+        'isFood': true,
+        'items': [
+          {'name': 'Roti canai', 'kcal': 300},
+          {'name': '', 'kcal': 100},
+          {'name': 'Mystery', 'kcal': 99999},
+          {'name': 'Kopi O', 'kcal': 60.4},
+        ],
+      });
+      final service = FoodPhotoService(gemini);
+      final photo = Uint8List.fromList([0xFF, 0xD8, 1, 2]);
+      final estimate = await service.estimate(photo, languageCode: 'ms');
+      expect(gemini.media?.mimeType, 'image/jpeg');
+      expect(gemini.media?.bytes, photo);
+      expect(gemini.prompt, contains('Malay'));
+      // Blank names and impossible amounts are left out.
+      expect(
+        [for (final f in estimate!.items) f.name],
+        ['Roti canai', 'Kopi O'],
+      );
+      expect(estimate.totalKcal, 360);
+
+      gemini.answer = {'isFood': false, 'items': <Object>[]};
+      expect((await service.estimate(photo))!.isFood, isFalse);
+      gemini.answer = null;
+      expect(await service.estimate(photo), isNull);
+    });
+  });
+}
+
+/// Gemini answering a photo with a fixed reply (`null`: unreachable).
+class _PhotoGemini extends GeminiExternal {
+  _PhotoGemini(this.answer) : super(apiKeys: const ['test-key']);
+
+  Map<String, dynamic>? answer;
+  String? prompt;
+  ({String mimeType, Uint8List bytes})? media;
+
+  @override
+  Future<Map<String, dynamic>> generateJson({
+    required String system,
+    required String prompt,
+    required Map<String, Object?> schema,
+    ({String mimeType, Uint8List bytes})? media,
+  }) async {
+    this.prompt = prompt;
+    this.media = media;
+    final reply = answer;
+    if (reply == null) throw const GeminiException('HTTP 503');
+    return reply;
   }
 }

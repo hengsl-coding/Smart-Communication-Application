@@ -58,10 +58,14 @@ class GeminiExternal {
   /// Asks Gemini [prompt] with the [system] instruction and returns the
   /// answer, which follows [schema] (an OpenAPI-style object schema).
   /// Throws [GeminiException] when no model could answer.
+  ///
+  /// [media] adds a file to the question (for example a voice recording,
+  /// with its MIME type), sent inline with the prompt.
   Future<Map<String, dynamic>> generateJson({
     required String system,
     required String prompt,
     required Map<String, Object?> schema,
+    ({String mimeType, Uint8List bytes})? media,
   }) async {
     if (!isConfigured) throw const GeminiException('No API key');
     final body = jsonEncode({
@@ -75,6 +79,13 @@ class GeminiExternal {
           'role': 'user',
           'parts': [
             {'text': prompt},
+            if (media != null)
+              {
+                'inline_data': {
+                  'mime_type': media.mimeType,
+                  'data': base64Encode(media.bytes),
+                },
+              },
           ],
         },
       ],

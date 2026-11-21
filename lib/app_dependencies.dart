@@ -29,6 +29,8 @@ import 'External_services/Text To Speech/tts.dart';
 
 import 'Data_layer/service/AI Scam Service/ai_scam.dart';
 import 'Data_layer/service/AI Assistant Service/ai_assistant.dart';
+import 'Data_layer/service/Voice Transcription Service/voice_transcription.dart';
+import 'Data_layer/service/Food Photo Service/food_photo.dart';
 import 'Data_layer/service/Battery Service/battery.dart';
 import 'Data_layer/service/Live Update Service/live_update.dart';
 import 'Data_layer/service/Local Database Service/local_database.dart';
@@ -173,6 +175,9 @@ class AppDependencies {
       recorder: audioRecorderExternal ?? AudioRecorderExternal(),
       player: audioPlayerExternal ?? AudioPlayerExternal(),
     );
+    _voiceTranscription = geminiExternal == null
+        ? VoiceTranscriptionService.standard()
+        : VoiceTranscriptionService(geminiExternal);
     _backgroundMonitoringService = BackgroundMonitoringService(
       foregroundServiceExternal ?? ForegroundServiceExternal(),
     );
@@ -562,6 +567,9 @@ class AppDependencies {
     healthReportViewModel = HealthReportViewModel(
       summary: wellbeingSharingViewModel.currentSummary,
     );
+    final foodPhotos = geminiExternal == null
+        ? FoodPhotoService.standard()
+        : FoodPhotoService(geminiExternal);
     dailyHealthViewModel = DailyHealthViewModel(
       repository: DailyHealthRepository(localDatabaseService),
       steps: StepCounterService(pedometerExternal ?? PedometerExternal()),
@@ -569,6 +577,13 @@ class AppDependencies {
         healthConnectExternal ?? HealthConnectExternal(),
       ),
       share: wellbeingSharingViewModel.updateActivity,
+      pickers: _pickers,
+      estimateFood: foodPhotos.isAvailable
+          ? (photo) => foodPhotos.estimate(
+              photo,
+              languageCode: languageViewModel.language.code,
+            )
+          : null,
     );
     healthViewModel = HealthViewModel(
       HealthRepository(localDatabaseService),
@@ -734,6 +749,7 @@ class AppDependencies {
   late final ProfilePhotoViewModel profilePhotoViewModel;
   late final PickerService _pickers;
   late final VoiceMessageService _voiceMessages;
+  late final VoiceTranscriptionService _voiceTranscription;
   late final SpeechInputViewModel speechInputViewModel;
   late final ChatbotViewModel chatbotViewModel;
 
@@ -813,6 +829,9 @@ class AppDependencies {
     pickers: _pickers,
     voiceMessages: _voiceMessages,
     calls: _callRepository,
+    transcribe: _voiceTranscription.isAvailable
+        ? _voiceTranscription.transcribe
+        : null,
   );
 
   CalibrationViewModel createCalibrationViewModel() => CalibrationViewModel(

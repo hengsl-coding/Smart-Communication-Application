@@ -18,6 +18,7 @@ import '../../viewmodel/Speech Input ViewModel/speech_input_viewmodel.dart';
 import '../Scam Check View/scam_check_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/chat_widgets.dart';
+import '../Shared Widgets/haptics.dart';
 import '../Speech Input View/speech_input_panel.dart';
 
 Future<void> openConversationView(
@@ -62,6 +63,17 @@ class _ConversationViewState extends State<ConversationView> {
 
   /// The attach sheet is open over this screen.
   bool _sheetOpen = false;
+
+  /// The message bar shows "Hold to talk" instead of the text field, as
+  /// in WeChat (the button on the left switches).
+  bool _voiceMode = false;
+
+  /// A finger is on "Hold to talk", and where it is now.
+  bool _holding = false;
+  _HoldZone _zone = _HoldZone.send;
+  Future<bool>? _holdStarting;
+  final _cancelKey = GlobalKey();
+  final _convertKey = GlobalKey();
 
   @override
   void initState() {
@@ -249,6 +261,150 @@ class _ConversationViewState extends State<ConversationView> {
 
   Future<void> _sendRecording() async =>
       _report(await context.read<ConversationViewModel>().sendRecording());
+
+  /// The button on the left of the message bar: "Hold to talk" or the
+  /// keyboard.
+  void _toggleVoiceMode() {
+    Haptics.select();
+    setState(() => _voiceMode = !_voiceMode);
+    if (_voiceMode) {
+      _focus.unfocus();
+    } else {
+      _focus.requestFocus();
+    }
+  }
+
+  /// A finger went down on "Hold to talk": recording starts at once.
+  void _holdDown(PointerDownEvent event) {
+    final conversation = context.read<ConversationViewModel>();
+    if (_holding || conversation.isSending || conversation.isConverting) {
+      return;
+    }
+    Haptics.select();
+    setState(() {
+      _holding = true;
+      _zone = _HoldZone.send;
+    });
+    _holdStarting = _beginHold();
+  }
+
+  Future<bool> _beginHold() async {
+    final l10n = context.l10n;
+    final speech = context.read<SpeechInputViewModel>();
+    final conversation = context.read<ConversationViewModel>();
+    if (speech.isListening) await speech.stop();
+    final result = await conversation.startRecording();
+    if (!mounted) return false;
+    switch (result) {
+      case RecordStartResult.started:
+        return true;
+      case RecordStartResult.permissionDenied:
+        showAppSnackBar(context, l10n.micPermissionNeeded, isError: true);
+      case RecordStartResult.failed:
+        showAppSnackBar(context, l10n.recordingFailed, isError: true);
+    }
+    setState(() => _holding = false);
+    return false;
+  }
+
+  /// The finger slides: over Cancel, over Convert to text, or elsewhere
+  /// (send).
+  void _holdMove(PointerMoveEvent event) {
+    if (!_holding) return;
+    final zone = _isOver(_cancelKey, event.position)
+        ? _HoldZone.cancel
+        : _isOver(_convertKey, event.position)
+        ? _HoldZone.convert
+        : _HoldZone.send;
+    if (zone == _zone) return;
+    Haptics.tick();
+    setState(() => _zone = zone);
+  }
+
+  /// Whether [position] is on (or close to) the circle with [key].
+  static bool _isOver(GlobalKey key, Offset position) {
+    final box = key.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return false;
+    final rect = box.localToGlobal(Offset.zero) & box.size;
+    return rect.inflate(28).contains(position);
+  }
+
+  /// The finger was lifted: send, cancel or turn it into text, by where
+  /// it was. A lost touch (a dialog opened) cancels.
+  Future<void> _holdUp({bool lost = false}) async {
+    if (!_holding) return;
+    final l10n = context.l10n;
+    final conversation = context.read<ConversationViewModel>();
+    final zone = lost ? _HoldZone.cancel : _zone;
+    final started = await (_holdStarting ?? Future.value(false));
+    _holdStarting = null;
+    if (!mounted) return;
+    setState(() => _holding = false);
+    // Not started, or already sent at the two-minute limit.
+    if (!started || !conversation.isRecording) return;
+    if (zone == _HoldZone.cancel) {
+      Haptics.tick();
+      await conversation.cancelRecording();
+      return;
+    }
+    if (conversation.recordingTooShort) {
+      await conversation.cancelRecording();
+      if (mounted) showAppSnackBar(context, l10n.holdLonger);
+      return;
+    }
+    if (zone == _HoldZone.convert) {
+      await _convert();
+    } else {
+      Haptics.confirm();
+      await _sendRecording();
+    }
+  }
+
+  /// "Convert to text": the words go into the message bar to check
+  /// before sending. If that fails, the recording can still be sent.
+  Future<void> _convert() async {
+    final l10n = context.l10n;
+    final conversation = context.read<ConversationViewModel>();
+    final messenger = ScaffoldMessenger.of(context);
+    final outcome = await conversation.convertRecordingToText();
+    if (!mounted) return;
+    switch (outcome.result) {
+      case ConvertResult.converted:
+        setState(() => _voiceMode = false);
+        _dictate(outcome.text);
+        _controller.selection = TextSelection.collapsed(
+          offset: _controller.text.length,
+        );
+        _focus.requestFocus();
+      case ConvertResult.nothingHeard:
+        showAppSnackBar(context, l10n.convertNothingHeard, isError: true);
+      case ConvertResult.tooShort:
+        showAppSnackBar(context, l10n.holdLonger);
+      case ConvertResult.failed:
+        if (!conversation.hasPendingVoice) {
+          showAppSnackBar(context, l10n.convertFailed, isError: true);
+          return;
+        }
+        messenger.hideCurrentSnackBar();
+        final closed = messenger
+            .showSnackBar(
+              SnackBar(
+                content: Text(l10n.convertFailed),
+                duration: const Duration(seconds: 8),
+                action: SnackBarAction(
+                  label: l10n.sendAsVoice,
+                  onPressed: () async =>
+                      _report(await conversation.sendPendingVoice()),
+                ),
+              ),
+            )
+            .closed;
+        final reason = await closed;
+        if (reason != SnackBarClosedReason.action) {
+          conversation.discardPendingVoice();
+        }
+    }
+  }
 
   /// Rings the other person (video or voice), as in other chat apps.
   Future<void> _call({required bool video}) async {
@@ -538,13 +694,12 @@ class _ConversationViewState extends State<ConversationView> {
   }
 
   /// Messages and calls, newest first (the list grows upwards).
-  static List<_Item> _timeline(ConversationViewModel conversation) =>
-      <_Item>[
-        for (final m in conversation.messages)
-          (at: m.sentAt, message: m, call: null),
-        for (final c in conversation.callHistory)
-          (at: c.createdAt, message: null, call: c),
-      ]..sort((a, b) => b.at.compareTo(a.at));
+  static List<_Item> _timeline(ConversationViewModel conversation) => <_Item>[
+    for (final m in conversation.messages)
+      (at: m.sentAt, message: m, call: null),
+    for (final c in conversation.callHistory)
+      (at: c.createdAt, message: null, call: c),
+  ]..sort((a, b) => b.at.compareTo(a.at));
 
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
@@ -557,14 +712,6 @@ class _ConversationViewState extends State<ConversationView> {
     final speechProblem = speech.failure == null
         ? null
         : SpeechInputPanel.messageFor(l10n, speech);
-    final timeline = _timeline(conversation);
-    final locale = Localizations.localeOf(context).languageCode;
-    final calls = context.watch<CallViewModel?>();
-    final canCall =
-        calls != null &&
-        calls.isAvailable &&
-        conversation.canSend &&
-        !calls.isActive;
 
     final onTop = (ModalRoute.of(context)?.isCurrent ?? false) || _sheetOpen;
     if (ConversationView.isOnTop.value != onTop) {
@@ -573,6 +720,43 @@ class _ConversationViewState extends State<ConversationView> {
       });
     }
 
+    return Stack(
+      children: [
+        _buildScaffold(context, conversation, speech, speechProblem),
+        // Holding to talk: the screen dims with the sound bubble, Cancel
+        // and Convert to text, as in WeChat.
+        if (_holding && conversation.isRecording)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: _HoldOverlay(
+                zone: _zone,
+                length: conversation.recordedDuration,
+                level: conversation.soundLevel,
+                canConvert: conversation.canConvertToText,
+                cancelKey: _cancelKey,
+                convertKey: _convertKey,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildScaffold(
+    BuildContext context,
+    ConversationViewModel conversation,
+    SpeechInputViewModel speech,
+    String? speechProblem,
+  ) {
+    final l10n = context.l10n;
+    final timeline = _timeline(conversation);
+    final locale = Localizations.localeOf(context).languageCode;
+    final calls = context.watch<CallViewModel?>();
+    final canCall =
+        calls != null &&
+        calls.isAvailable &&
+        conversation.canSend &&
+        !calls.isActive;
     return Scaffold(
       backgroundColor: ChatStyle.background,
       appBar: AppBar(
@@ -657,7 +841,8 @@ class _ConversationViewState extends State<ConversationView> {
                               )
                             : _CallEntry(
                                 call: call!,
-                                mine: call.callerUserId == conversation.myUserId,
+                                mine:
+                                    call.callerUserId == conversation.myUserId,
                                 onCallBack: canCall
                                     ? () => _call(video: call.video)
                                     : null,
@@ -690,6 +875,30 @@ class _ConversationViewState extends State<ConversationView> {
             ),
             if (conversation.isSending)
               const LinearProgressIndicator(minHeight: 3),
+            if (conversation.isConverting)
+              Container(
+                width: double.infinity,
+                color: Colors.white,
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                child: Row(
+                  children: [
+                    const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          l10n.convertingVoice,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             if (speech.isListening || speechProblem != null)
               Container(
                 width: double.infinity,
@@ -712,7 +921,7 @@ class _ConversationViewState extends State<ConversationView> {
                 padding: const EdgeInsets.all(16),
                 child: Text(l10n.messagesLinkEnded),
               )
-            else if (conversation.isRecording)
+            else if (conversation.isRecording && !_holding)
               _RecordingBar(
                 length: conversation.recordedDuration,
                 onDelete: conversation.cancelRecording,
@@ -731,7 +940,20 @@ class _ConversationViewState extends State<ConversationView> {
                 controller: _controller,
                 focusNode: _focus,
                 listening: speech.isListening,
-                busy: conversation.isSending,
+                busy: conversation.isSending || conversation.isConverting,
+                voiceMode: _voiceMode && conversation.canRecordVoice,
+                onToggleMode: conversation.canRecordVoice
+                    ? _toggleVoiceMode
+                    : null,
+                holdBar: _HoldToTalkBar(
+                  holding: _holding,
+                  onDown: _holdDown,
+                  onMove: _holdMove,
+                  onUp: (_) => _holdUp(),
+                  onLost: (_) => _holdUp(lost: true),
+                  // TalkBack: a double tap records with the Send button.
+                  onTap: _startRecording,
+                ),
                 onChanged: () => _dictated = false,
                 onAttach: _attach,
                 onCamera: _camera,
@@ -791,9 +1013,8 @@ class _CallEntry extends StatelessWidget {
         : mine
         ? l10n.callLogNoAnswer
         : null;
-    final time = DateFormat.jm(
-      Localizations.localeOf(context).languageCode,
-    ).format(call.createdAt);
+    final time = DateFormat.jm(Localizations.localeOf(context).languageCode)
+        .format(call.createdAt);
     // On my teal bubble everything is white; on theirs, green when it went
     // through and red when it was missed or not answered.
     final background = mine ? AppTheme.tealDark : Colors.white;
@@ -902,7 +1123,18 @@ class _Composer extends StatelessWidget {
     required this.onCamera,
     required this.onVoice,
     required this.onSend,
+    required this.voiceMode,
+    required this.onToggleMode,
+    required this.holdBar,
   });
+
+  /// "Hold to talk" is shown instead of the text field.
+  final bool voiceMode;
+
+  /// The button on the left that switches; `null` hides it.
+  final VoidCallback? onToggleMode;
+
+  final Widget holdBar;
 
   final TextEditingController controller;
   final FocusNode focusNode;
@@ -921,11 +1153,49 @@ class _Composer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final toggle = onToggleMode == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: IconButton(
+              tooltip: voiceMode ? l10n.switchToKeyboard : l10n.switchToVoice,
+              iconSize: 30,
+              color: AppTheme.navy,
+              style: IconButton.styleFrom(minimumSize: const Size(48, 60)),
+              onPressed: onToggleMode,
+              icon: Icon(
+                voiceMode
+                    ? Icons.keyboard_alt_outlined
+                    : Icons.keyboard_voice_outlined,
+              ),
+            ),
+          );
+    if (voiceMode) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(4, 6, 8, 8),
+        child: Row(
+          children: [
+            ?toggle,
+            Expanded(child: holdBar),
+            const SizedBox(width: 4),
+            IconButton(
+              tooltip: l10n.attachTooltip,
+              iconSize: 32,
+              color: AppTheme.navy,
+              style: IconButton.styleFrom(minimumSize: const Size(52, 60)),
+              onPressed: busy ? null : onAttach,
+              icon: const Icon(Icons.add_circle_outline_rounded),
+            ),
+          ],
+        ),
+      );
+    }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+      padding: EdgeInsets.fromLTRB(toggle == null ? 8 : 4, 6, 8, 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
+          ?toggle,
           Expanded(
             child: Container(
               decoration: BoxDecoration(
@@ -1029,6 +1299,329 @@ class _Composer extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Where the finger is while holding to talk.
+enum _HoldZone { send, cancel, convert }
+
+/// The wide "Hold to talk" bar (WeChat style): recording starts the moment
+/// a finger touches it and ends when it is lifted. With TalkBack a double
+/// tap starts a recording that is sent with the Send button instead.
+class _HoldToTalkBar extends StatelessWidget {
+  const _HoldToTalkBar({
+    required this.holding,
+    required this.onDown,
+    required this.onMove,
+    required this.onUp,
+    required this.onLost,
+    required this.onTap,
+  });
+
+  final bool holding;
+  final PointerDownEventListener onDown;
+  final PointerMoveEventListener onMove;
+  final PointerUpEventListener onUp;
+  final PointerCancelEventListener onLost;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Semantics(
+      button: true,
+      label: l10n.holdToTalk,
+      hint: l10n.holdToTalkHint,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: onDown,
+        onPointerMove: onMove,
+        onPointerUp: onUp,
+        onPointerCancel: onLost,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          height: 60,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: holding ? const Color(0xFFDCE3E1) : Colors.white,
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: const [
+              BoxShadow(color: Color(0x14000000), blurRadius: 4),
+            ],
+          ),
+          child: Text(
+            holding ? l10n.releaseToSend : l10n.holdToTalk,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppTheme.navy,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Over the whole screen while holding to talk: the screen dims, a bubble
+/// shows sound bars that move with the voice and the length so far, with
+/// Cancel on the left and Convert to text on the right. The circle under
+/// the finger grows and turns white, and the words at the bottom say what
+/// letting go will do.
+class _HoldOverlay extends StatelessWidget {
+  const _HoldOverlay({
+    required this.zone,
+    required this.length,
+    required this.level,
+    required this.canConvert,
+    required this.cancelKey,
+    required this.convertKey,
+  });
+
+  final _HoldZone zone;
+  final Duration length;
+  final double level;
+  final bool canConvert;
+  final GlobalKey cancelKey;
+  final GlobalKey convertKey;
+
+  /// The shape of the bars, so they look like a voice and not a block.
+  static const List<double> _shape = [
+    0.35,
+    0.6,
+    0.9,
+    0.55,
+    1,
+    0.7,
+    0.45,
+    0.8,
+    0.5,
+    0.95,
+    0.6,
+    0.4,
+    0.75,
+    0.5,
+    0.3,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final quick = reduce ? Duration.zero : const Duration(milliseconds: 160);
+    final width = MediaQuery.sizeOf(context).width;
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final (bubble, label) = switch (zone) {
+      _HoldZone.send => (AppTheme.tealDark, l10n.releaseToSend),
+      _HoldZone.cancel => (AppTheme.sosRed, l10n.releaseToCancel),
+      _HoldZone.convert => (Colors.white, l10n.releaseToConvert),
+    };
+    final barColour = zone == _HoldZone.convert ? AppTheme.navy : Colors.white;
+    // The bars move every 200 ms with how loud the voice is.
+    final phase = length.inMilliseconds ~/ 200;
+
+    Widget circle({
+      required GlobalKey key,
+      required IconData icon,
+      required String text,
+      required bool active,
+    }) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          text,
+          style: TextStyle(
+            color: active ? Colors.white : Colors.white70,
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox.square(
+          dimension: 92,
+          child: Center(
+            child: AnimatedContainer(
+              key: key,
+              duration: quick,
+              width: active ? 92 : 72,
+              height: active ? 92 : 72,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: active ? Colors.white : const Color(0x55FFFFFF),
+              ),
+              child: Icon(
+                icon,
+                size: active ? 40 : 32,
+                color: active ? AppTheme.navy : Colors.white,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Material(
+        type: MaterialType.transparency,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: quick,
+          builder: (context, t, child) => Opacity(opacity: t, child: child),
+          child: ColoredBox(
+            color: const Color(0xB3000000),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                // The sound bubble, with its little tail.
+                AnimatedContainer(
+                  duration: quick,
+                  width: zone == _HoldZone.convert ? width * 0.8 : 220,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 18,
+                  ),
+                  decoration: BoxDecoration(
+                    color: bubble,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        height: 44,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (var i = 0; i < _shape.length; i++)
+                              AnimatedContainer(
+                                duration: reduce
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 190),
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 2,
+                                ),
+                                width: 5,
+                                height:
+                                    6 +
+                                    38 *
+                                        level *
+                                        _shape[(i + phase) % _shape.length],
+                                decoration: BoxDecoration(
+                                  color: barColour,
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        formatVoiceLength(length),
+                        style: TextStyle(
+                          color: barColour,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                CustomPaint(
+                  size: const Size(20, 10),
+                  painter: _TailPainter(bubble),
+                ),
+                const SizedBox(height: 40),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      circle(
+                        key: cancelKey,
+                        icon: Icons.close_rounded,
+                        text: l10n.cancelButton,
+                        active: zone == _HoldZone.cancel,
+                      ),
+                      if (canConvert)
+                        circle(
+                          key: convertKey,
+                          icon: Icons.text_fields_rounded,
+                          text: l10n.convertToText,
+                          active: zone == _HoldZone.convert,
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                // The dome over the bar: lit while letting go will send.
+                AnimatedContainer(
+                  duration: quick,
+                  width: double.infinity,
+                  height: 110 + bottom,
+                  padding: EdgeInsets.only(bottom: bottom),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: zone == _HoldZone.send
+                        ? const Color(0xFFE8EEEC)
+                        : const Color(0x40FFFFFF),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.elliptical(width, 90),
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.graphic_eq_rounded,
+                    size: 40,
+                    color: zone == _HoldZone.send
+                        ? AppTheme.tealDark
+                        : Colors.white70,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The small point under the sound bubble.
+class _TailPainter extends CustomPainter {
+  const _TailPainter(this.colour);
+
+  final Color colour;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = colour);
+  }
+
+  @override
+  bool shouldRepaint(_TailPainter old) => old.colour != colour;
 }
 
 /// While a voice message is recording: a bin to throw it away, a red dot
@@ -1233,256 +1826,270 @@ class _MessageBubble extends StatelessWidget {
       // more, as in WhatsApp.
       child: Builder(
         builder: (bubble) => Semantics(
-        onLongPressHint: deleted ? null : l10n.messageOptionsHint,
-        child: GestureDetector(
-        onLongPress: deleted
-            ? null
-            : () {
-                HapticFeedback.mediumImpact();
-                final box = bubble.findRenderObject() as RenderBox?;
-                if (box == null || !box.hasSize) return;
-                onOptions(box.localToGlobal(Offset.zero) & box.size);
-              },
-        child: Column(
-        crossAxisAlignment:
-            mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-        Container(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width * 0.82,
-        ),
-        margin: const EdgeInsets.symmetric(vertical: 3),
-        padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
-        decoration: BoxDecoration(
-          color: mine ? AppTheme.tealDark : Colors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(mine ? 18 : 4),
-            topRight: Radius.circular(mine ? 4 : 18),
-            bottomLeft: const Radius.circular(18),
-            bottomRight: const Radius.circular(18),
-          ),
-          boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 2)],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (deleted)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.block_rounded, size: 20, color: faint),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        mine ? l10n.messageDeletedByYou : l10n.messageDeleted,
-                        style: textTheme.titleMedium?.copyWith(
-                          color: faint,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            if (message.forwarded && !deleted)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.shortcut_rounded, size: 16, color: faint),
-                    const SizedBox(width: 4),
-                    Text(
-                      l10n.messageForwardedLabel,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontStyle: FontStyle.italic,
-                        color: faint,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            if (message.isReply && !deleted)
-              _QuoteBox(
-                sender: _quotedIsMine(conversation)
-                    ? l10n.replyYou
-                    : message.replyToSender ?? '',
-                text: message.replyToText ?? '',
-                mine: mine,
-              ),
-            if (message.isPhoto && bytes != null)
-              _PhotoThumb(bytes: bytes)
-            else if (message.isFile && !deleted)
-              _FileCard(message: message, mine: mine)
-            else if (message.isVoice && !deleted)
-              _VoiceMessageCard(message: message, mine: mine),
-            if (message.messageText.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-                child: Text(
-                  message.messageText,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: foreground,
-                    fontWeight: FontWeight.w500,
+          onLongPressHint: deleted ? null : l10n.messageOptionsHint,
+          child: GestureDetector(
+            onLongPress: deleted
+                ? null
+                : () {
+                    HapticFeedback.mediumImpact();
+                    final box = bubble.findRenderObject() as RenderBox?;
+                    if (box == null || !box.hasSize) return;
+                    onOptions(box.localToGlobal(Offset.zero) & box.size);
+                  },
+            child: Column(
+              crossAxisAlignment: mine
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.82,
                   ),
-                ),
-              ),
-            if (risk != null && !deleted)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-                child: Semantics(
-                  container: true,
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: risk == ScamRiskLevel.high
-                          ? AppTheme.sosRed
-                          : Colors.deepOrange.shade900,
-                      borderRadius: BorderRadius.circular(10),
+                  margin: const EdgeInsets.symmetric(vertical: 3),
+                  padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
+                  decoration: BoxDecoration(
+                    color: mine ? AppTheme.tealDark : Colors.white,
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(mine ? 18 : 4),
+                      topRight: Radius.circular(mine ? 4 : 18),
+                      bottomLeft: const Radius.circular(18),
+                      bottomRight: const Radius.circular(18),
                     ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.gpp_maybe, color: Colors.white),
-                        const SizedBox(width: 8),
-                        Expanded(
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x14000000), blurRadius: 2),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (deleted)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.block_rounded, size: 20, color: faint),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  mine
+                                      ? l10n.messageDeletedByYou
+                                      : l10n.messageDeleted,
+                                  style: textTheme.titleMedium?.copyWith(
+                                    color: faint,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      if (message.forwarded && !deleted)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.shortcut_rounded,
+                                size: 16,
+                                color: faint,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                l10n.messageForwardedLabel,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontStyle: FontStyle.italic,
+                                  color: faint,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      if (message.isReply && !deleted)
+                        _QuoteBox(
+                          sender: _quotedIsMine(conversation)
+                              ? l10n.replyYou
+                              : message.replyToSender ?? '',
+                          text: message.replyToText ?? '',
+                          mine: mine,
+                        ),
+                      if (message.isPhoto && bytes != null)
+                        _PhotoThumb(bytes: bytes)
+                      else if (message.isFile && !deleted)
+                        _FileCard(message: message, mine: mine)
+                      else if (message.isVoice && !deleted)
+                        _VoiceMessageCard(message: message, mine: mine),
+                      if (message.messageText.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
                           child: Text(
-                            risk == ScamRiskLevel.high
-                                ? l10n.messageScamHigh
-                                : l10n.messageScamMedium,
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: Colors.white,
+                            message.messageText,
+                            style: textTheme.titleMedium?.copyWith(
+                              color: foreground,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            // Bottom line: speaker and scam check (received), then the time
-            // and ticks, as in other chat apps.
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!mine && !deleted) ...[
-                  IconButton(
-                    tooltip: l10n.readAloudButton,
-                    color: AppTheme.tealDark,
-                    iconSize: 24,
-                    onPressed: () => conversation.readAloud(
-                      message,
-                      describe: message.spokenAttachment(l10n),
-                    ),
-                    icon: const Icon(Icons.volume_up_rounded),
-                  ),
-                  if (message.messageText.isNotEmpty)
-                    IconButton(
-                      tooltip: l10n.checkForScamButton,
-                      color: AppTheme.tealDark,
-                      iconSize: 24,
-                      onPressed: () => openScamCheckView(
-                        Navigator.of(context),
-                        message: message.messageText,
-                        sender: message.senderName,
+                      if (risk != null && !deleted)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                          child: Semantics(
+                            container: true,
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: risk == ScamRiskLevel.high
+                                    ? AppTheme.sosRed
+                                    : Colors.deepOrange.shade900,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.gpp_maybe,
+                                    color: Colors.white,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      risk == ScamRiskLevel.high
+                                          ? l10n.messageScamHigh
+                                          : l10n.messageScamMedium,
+                                      style: textTheme.bodyLarge?.copyWith(
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      // Bottom line: speaker and scam check (received), then the time
+                      // and ticks, as in other chat apps.
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (!mine && !deleted) ...[
+                            IconButton(
+                              tooltip: l10n.readAloudButton,
+                              color: AppTheme.tealDark,
+                              iconSize: 24,
+                              onPressed: () => conversation.readAloud(
+                                message,
+                                describe: message.spokenAttachment(l10n),
+                              ),
+                              icon: const Icon(Icons.volume_up_rounded),
+                            ),
+                            if (message.messageText.isNotEmpty)
+                              IconButton(
+                                tooltip: l10n.checkForScamButton,
+                                color: AppTheme.tealDark,
+                                iconSize: 24,
+                                onPressed: () => openScamCheckView(
+                                  Navigator.of(context),
+                                  message: message.messageText,
+                                  sender: message.senderName,
+                                ),
+                                icon: const Icon(Icons.gpp_maybe_rounded),
+                              ),
+                            const SizedBox(width: 8),
+                          ] else
+                            const SizedBox(width: 40),
+                          if (message.viaVoice)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 4),
+                              child: Icon(
+                                Icons.mic_rounded,
+                                size: 16,
+                                color: faint,
+                                semanticLabel: l10n.messageViaVoice,
+                              ),
+                            ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(4, 6, 8, 4),
+                            child: Text(
+                              time,
+                              style: TextStyle(fontSize: 14, color: faint),
+                            ),
+                          ),
+                          if (mine)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              // Clock while still on this phone (no internet), then
+                              // sent, then read, as in familiar chat apps.
+                              child: Icon(
+                                message.isPending
+                                    ? Icons.schedule_rounded
+                                    : message.isRead
+                                    ? Icons.done_all_rounded
+                                    : Icons.done_rounded,
+                                size: 20,
+                                color: message.isRead && !message.isPending
+                                    ? const Color(0xFF9EE6FF)
+                                    : faint,
+                                semanticLabel: message.isPending
+                                    ? l10n.messagePending
+                                    : message.isRead
+                                    ? l10n.messageRead
+                                    : l10n.messageSent,
+                              ),
+                            ),
+                        ],
                       ),
-                      icon: const Icon(Icons.gpp_maybe_rounded),
-                    ),
-                  const SizedBox(width: 8),
-                ] else
-                  const SizedBox(width: 40),
-                if (message.viaVoice)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 4),
-                    child: Icon(
-                      Icons.mic_rounded,
-                      size: 16,
-                      color: faint,
-                      semanticLabel: l10n.messageViaVoice,
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 6, 8, 4),
-                  child: Text(
-                    time,
-                    style: TextStyle(fontSize: 14, color: faint),
+                    ],
                   ),
                 ),
-                if (mine)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    // Clock while still on this phone (no internet), then
-                    // sent, then read, as in familiar chat apps.
-                    child: Icon(
-                      message.isPending
-                          ? Icons.schedule_rounded
-                          : message.isRead
-                          ? Icons.done_all_rounded
-                          : Icons.done_rounded,
-                      size: 20,
-                      color: message.isRead && !message.isPending
-                          ? const Color(0xFF9EE6FF)
-                          : faint,
-                      semanticLabel: message.isPending
-                          ? l10n.messagePending
-                          : message.isRead
-                          ? l10n.messageRead
-                          : l10n.messageSent,
+                // Reactions, as a small pill under the bubble.
+                if (emojis.isNotEmpty)
+                  Transform.translate(
+                    offset: const Offset(0, -6),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Material(
+                        color: Colors.white,
+                        elevation: 1,
+                        shape: const StadiumBorder(
+                          side: BorderSide(color: Color(0xFFE3E3E3)),
+                        ),
+                        child: InkWell(
+                          customBorder: const StadiumBorder(),
+                          onTap: myReaction == null ? null : onReactionTap,
+                          child: Semantics(
+                            label: l10n.messageReactions(emojis.join(' ')),
+                            hint: myReaction == null
+                                ? null
+                                : l10n.messageRemoveReaction,
+                            excludeSemantics: true,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              child: Text(
+                                [
+                                  emojis.join(),
+                                  if (message.reactions.length > 1)
+                                    '${message.reactions.length}',
+                                ].join(' '),
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  color: AppTheme.navy,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
               ],
             ),
-          ],
-        ),
-        ),
-        // Reactions, as a small pill under the bubble.
-        if (emojis.isNotEmpty)
-          Transform.translate(
-            offset: const Offset(0, -6),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Material(
-                color: Colors.white,
-                elevation: 1,
-                shape: const StadiumBorder(
-                  side: BorderSide(color: Color(0xFFE3E3E3)),
-                ),
-                child: InkWell(
-                  customBorder: const StadiumBorder(),
-                  onTap: myReaction == null ? null : onReactionTap,
-                  child: Semantics(
-                    label: l10n.messageReactions(emojis.join(' ')),
-                    hint: myReaction == null ? null : l10n.messageRemoveReaction,
-                    excludeSemantics: true,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      child: Text(
-                        [
-                          emojis.join(),
-                          if (message.reactions.length > 1)
-                            '${message.reactions.length}',
-                        ].join(' '),
-                        style: const TextStyle(
-                          fontSize: 17,
-                          color: AppTheme.navy,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
           ),
-        ],
-        ),
-        ),
         ),
       ),
     );
@@ -1756,8 +2363,7 @@ class _MessageMenu extends StatelessWidget {
                                             fontWeight: item.colour == null
                                                 ? FontWeight.w500
                                                 : FontWeight.w700,
-                                            color:
-                                                item.colour ?? AppTheme.navy,
+                                            color: item.colour ?? AppTheme.navy,
                                           ),
                                         ),
                                       ),
@@ -1886,7 +2492,9 @@ class _VoiceMessageCard extends StatelessWidget {
                 showAppSnackBar(context, l10n.voicePlayFailed, isError: true);
               }
             },
-            icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
+            icon: Icon(
+              playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(

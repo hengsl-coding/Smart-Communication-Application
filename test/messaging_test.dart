@@ -434,6 +434,66 @@ void main() {
       await elderly.app.authViewModel.logout();
       await tester.pumpAndSettle();
     });
+
+    testWidgets('switch, hold, slide to cancel, a quick tap, back to typing', (
+      tester,
+    ) async {
+      final elderly = await pumpElderly(tester, firestore);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ElderlyHomeView),
+          matching: find.text('Mei Ling'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The button on the left swaps the text field for "Hold to talk".
+      await tester.tap(find.byTooltip('Switch to hold to talk'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hold to talk'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+
+      // Holding records at once: the screen dims with Cancel.
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Hold to talk')),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(elderly.recorder.isRecording, isTrue);
+      expect(find.text('Release to send'), findsWidgets);
+      expect(find.text('Cancel'), findsOneWidget);
+      // No Gemini key in tests: no Convert to text.
+      expect(find.text('Convert to text'), findsNothing);
+
+      // Slide onto Cancel and let go: nothing is sent.
+      await gesture.moveTo(tester.getCenter(find.byIcon(Icons.close_rounded)));
+      await tester.pump();
+      expect(find.text('Release to cancel'), findsOneWidget);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(elderly.recorder.cancelled, 1);
+      expect(find.text('Release to cancel'), findsNothing);
+      expect(find.text('Hold to talk'), findsOneWidget);
+
+      // A quick tap is too short to send.
+      final tap = await tester.startGesture(
+        tester.getCenter(find.text('Hold to talk')),
+      );
+      await tester.pump();
+      await tap.up();
+      await tester.pumpAndSettle();
+      expect(elderly.recorder.cancelled, 2);
+      expect(find.text('Hold the button down while you speak.'), findsOne);
+
+      // Back to the keyboard (once the note has gone).
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Switch to keyboard'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+      await elderly.app.authViewModel.logout();
+      await tester.pumpAndSettle();
+    });
   });
 
   group('Approving a caregiver request', () {
@@ -820,6 +880,77 @@ void main() {
       expect(open.playPosition(voice), Duration.zero);
 
       open.dispose();
+      sender.dispose();
+      await elderly.app.authViewModel.logout();
+      await caregiver.app.authViewModel.logout();
+    });
+  });
+
+  group('Convert to text', () {
+    test('words for the message bar; kept as voice when it fails', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final recorder = FakeAudioRecorderExternal();
+      var now = DateTime(2030, 1, 1, 9);
+      String? words = 'Saya sudah makan';
+      final heard = <Uint8List>[];
+      final sender = ConversationViewModel(
+        conversation: caregiver.app.messagingViewModel.conversations.single,
+        messaging: caregiver.app.messagingViewModel,
+        voice: caregiver.app.voiceAssistanceViewModel,
+        voiceMessages: VoiceMessageService(recorder: recorder),
+        now: () => now,
+        transcribe: (bytes) async {
+          heard.add(bytes);
+          return words;
+        },
+      );
+      await settle();
+      expect(sender.canConvertToText, isTrue);
+
+      // The words come back for the message bar; nothing is sent.
+      await sender.startRecording();
+      now = now.add(const Duration(seconds: 3));
+      final converted = await sender.convertRecordingToText();
+      expect(converted.result, ConvertResult.converted);
+      expect(converted.text, 'Saya sudah makan');
+      expect(heard, [recorder.recording]);
+      expect(sender.hasPendingVoice, isFalse);
+      expect(sender.isRecording, isFalse);
+
+      // Too short: Gemini is not asked.
+      await sender.startRecording();
+      now = now.add(const Duration(milliseconds: 300));
+      expect(sender.recordingTooShort, isTrue);
+      expect(
+        (await sender.convertRecordingToText()).result,
+        ConvertResult.tooShort,
+      );
+      expect(heard, hasLength(1));
+
+      // Nothing said.
+      words = '';
+      await sender.startRecording();
+      now = now.add(const Duration(seconds: 2));
+      expect(
+        (await sender.convertRecordingToText()).result,
+        ConvertResult.nothingHeard,
+      );
+
+      // Gemini unreachable: the recording is kept and can still be sent.
+      words = null;
+      await sender.startRecording();
+      now = now.add(const Duration(seconds: 4));
+      expect(
+        (await sender.convertRecordingToText()).result,
+        ConvertResult.failed,
+      );
+      expect(sender.hasPendingVoice, isTrue);
+      expect(await sender.sendPendingVoice(), AttachResult.sent);
+      expect(sender.hasPendingVoice, isFalse);
+      await settle();
+      final voice = sender.messages.singleWhere((m) => m.isVoice);
+      expect(voice.audioDuration, const Duration(seconds: 4));
+
       sender.dispose();
       await elderly.app.authViewModel.logout();
       await caregiver.app.authViewModel.logout();

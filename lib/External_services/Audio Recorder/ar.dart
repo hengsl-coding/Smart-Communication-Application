@@ -22,8 +22,7 @@ class AudioRecorderExternal {
   Future<void> start() async {
     final folder = Directory('${Directory.systemTemp.path}/voice_messages');
     await folder.create(recursive: true);
-    final path =
-        '${folder.path}/${DateTime.now().millisecondsSinceEpoch}.m4a';
+    final path = '${folder.path}/${DateTime.now().millisecondsSinceEpoch}.m4a';
     _path = path;
     await _instance.start(
       const RecordConfig(
@@ -46,6 +45,17 @@ class AudioRecorderExternal {
     final bytes = await file.readAsBytes();
     await file.delete();
     return bytes;
+  }
+
+  /// How loud the microphone is right now, from 0 (silent) to 1 (loud);
+  /// `null` when nothing is recording. Drives the sound bars.
+  Future<double?> level() async {
+    final recorder = _recorder;
+    if (recorder == null || _path == null) return null;
+    final decibels = (await recorder.getAmplitude()).current;
+    if (decibels.isNaN) return 0;
+    // Speech is roughly -50 dBFS (quiet) to 0 dBFS (loud).
+    return ((decibels + 50) / 50).clamp(0.0, 1.0);
   }
 
   /// Stops without keeping anything.

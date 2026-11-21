@@ -2124,6 +2124,46 @@ class AppLocalizationsMs extends AppLocalizations {
       'Sedang merakam. Tekan hantar apabila selesai.';
 
   @override
+  String get holdToTalk => 'Tekan dan cakap';
+
+  @override
+  String get holdToTalkHint =>
+      'Tekan lama dan bercakap. Lepaskan untuk hantar. Leret ke kiri untuk batal, atau ke kanan untuk tukar kepada teks.';
+
+  @override
+  String get releaseToSend => 'Lepaskan untuk hantar';
+
+  @override
+  String get releaseToCancel => 'Lepaskan untuk batal';
+
+  @override
+  String get releaseToConvert => 'Lepaskan untuk tukar kepada teks';
+
+  @override
+  String get convertToText => 'Tukar kepada teks';
+
+  @override
+  String get convertingVoice => 'Menukar suara anda kepada teks…';
+
+  @override
+  String get convertFailed => 'Tidak dapat menukar kepada teks.';
+
+  @override
+  String get convertNothingHeard => 'Tiada perkataan didengar. Sila cuba lagi.';
+
+  @override
+  String get sendAsVoice => 'Hantar sebagai suara';
+
+  @override
+  String get holdLonger => 'Tekan dan tahan butang semasa bercakap.';
+
+  @override
+  String get switchToVoice => 'Tukar kepada tekan dan cakap';
+
+  @override
+  String get switchToKeyboard => 'Tukar kepada papan kekunci';
+
+  @override
   String get deleteRecordingButton => 'Padam rakaman';
 
   @override
@@ -3575,6 +3615,44 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String foodRemove(Object name) {
     return 'Buang $name';
+  }
+
+  @override
+  String get foodPhoto => 'Ambil gambar makanan anda';
+
+  @override
+  String get foodPhotoGallery => 'Pilih gambar';
+
+  @override
+  String get foodPhotoHint =>
+      'Gemini AI meneka makanan dan kalori. Anda semak dahulu sebelum disimpan.';
+
+  @override
+  String get foodPhotoWorking => 'Gemini sedang melihat makanan anda…';
+
+  @override
+  String get foodPhotoReviewTitle => 'Betulkah ini?';
+
+  @override
+  String get foodPhotoReviewNote =>
+      'Tekaan daripada Gemini AI, bukan tepat. Ubah apa-apa yang salah.';
+
+  @override
+  String foodPhotoTotal(Object kcal) {
+    return 'Jumlah: $kcal kcal';
+  }
+
+  @override
+  String get foodPhotoNotFood =>
+      'Tiada makanan atau minuman dijumpai dalam gambar. Sila cuba lagi.';
+
+  @override
+  String get foodPhotoFailed =>
+      'Gambar tidak dapat disemak. Sila cuba lagi, atau tambah makanan sendiri.';
+
+  @override
+  String foodPhotoSaved(Object kcal) {
+    return '$kcal kcal ditambah.';
   }
 
   @override
