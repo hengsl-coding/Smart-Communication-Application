@@ -639,6 +639,15 @@ class FakeCallMediaExternal implements CallMediaExternal {
     cameraOn = on;
   }
 
+  /// Each time the camera was turned on (true) or off (false) mid-call.
+  final videoChanges = <bool>[];
+
+  @override
+  Future<void> setVideo(bool on) async {
+    videoChanges.add(on);
+    cameraOn = on;
+  }
+
   @override
   Future<void> switchCamera() async {
     cameraSwitches++;

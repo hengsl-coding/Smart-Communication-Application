@@ -14,14 +14,20 @@ import '../Shared Widgets/motion.dart';
 import '../Shared Widgets/more_info.dart';
 
 /// [message] and [sender] (e.g. from a received message) are filled in
-/// and checked straight away.
+/// and checked straight away; or the whole chat with one person
+/// ([conversation], from the chat's "Check this chat for scams").
 Future<void> openScamCheckView(
   NavigatorState navigator, {
   String? message,
   String? sender,
+  Conversation? conversation,
 }) => navigator.push(
   MaterialPageRoute<void>(
-    builder: (_) => ScamCheckView(message: message, sender: sender),
+    builder: (_) => ScamCheckView(
+      message: message,
+      sender: sender,
+      conversation: conversation,
+    ),
   ),
 );
 
@@ -38,10 +44,18 @@ Future<void> openScamCheckView(
 /// A single received message opened from a chat ("Check for scam") or the
 /// AI Assistant is checked straight away.
 class ScamCheckView extends StatefulWidget {
-  const ScamCheckView({super.key, this.message, this.sender});
+  const ScamCheckView({
+    super.key,
+    this.message,
+    this.sender,
+    this.conversation,
+  });
 
   final String? message;
   final String? sender;
+
+  /// A chat to check straight away (its result opens under it).
+  final Conversation? conversation;
 
   @override
   State<ScamCheckView> createState() => _ScamCheckViewState();
@@ -175,6 +189,26 @@ class _ScamCheckViewState extends State<ScamCheckView> {
       ..refreshCallWarnings();
     // Opened from a received message ("Check for scam") or the AI
     // Assistant: that message is checked straight away.
+    // Opened from a chat: that whole chat is checked straight away, with
+    // the latest messages (when it has any received).
+    final chat = widget.conversation;
+    if (chat != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final scam = context.read<ScamCheckViewModel>();
+        final current =
+            scam.conversations
+                .where((c) => c.link.linkId == chat.link.linkId)
+                .firstOrNull ??
+            chat;
+        if (current.lastIncoming != null) {
+          _checkChat(scam, current);
+        } else {
+          // Nothing received yet: the chat stays in view, Check greyed.
+          setState(() => _resultFor = current.otherUserId);
+        }
+      });
+    }
     final message = widget.message;
     if (message != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

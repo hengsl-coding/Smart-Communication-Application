@@ -475,6 +475,37 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('a chat\'s shield button checks that whole chat for scams', (
+      tester,
+    ) async {
+      final elderly = await pumpElderly(tester, firestore);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ElderlyHomeView),
+          matching: find.text('Mei Ling'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ConversationView), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Check this chat for scams'));
+      await tester.pumpAndSettle();
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(ScamCheckView), findsOneWidget);
+      // The whole chat with Mei Ling, checked straight away.
+      final result = elderly.app.scamCheckViewModel.result;
+      expect(result?.riskLevel.name, 'high');
+      expect(result?.senderContact, 'Mei Ling');
+      expect(find.byTooltip('Close the result'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(ConversationView), findsOneWidget);
+      await elderly.app.authViewModel.logout();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('switch, hold, slide to cancel, a quick tap, back to typing', (
       tester,
     ) async {
@@ -666,6 +697,77 @@ void main() {
         elderly.app.emergencyViewModel.deliveries.single.isAcknowledged,
         isTrue,
       );
+      await caregiver.app.authViewModel.logout();
+      await elderly.app.authViewModel.logout();
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('Caregiver home', () {
+    testWidgets('like the elderly home: status in the header, a short card '
+        'per person, reports on the Details page, alerts on their own tab', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+      final (elderly, caregiver) = await tester.runAsync(
+        () => _linkedPair(firestore),
+      ) as (_Phone, _Phone);
+      final home = caregiver.app.caregiverHomeViewModel;
+      await tester.runAsync(() async {
+        await elderly.app.emergencyViewModel.triggerManualSos();
+        await settle();
+        home.attachUser(null);
+        home.attachUser(caregiver.uid);
+        await settle();
+        await caregiver.app.authViewModel.restoreSession();
+      });
+      await tester.pumpWidget(
+        SmartCommunicationApp(dependencies: caregiver.app),
+      );
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+
+      // The header says what needs the caregiver.
+      expect(find.text('1 alert needs you'), findsOneWidget);
+      expect(find.text('Needs your attention'), findsOneWidget);
+      // The person card is short: the reports and switches are not here.
+      expect(find.text('Details'), findsOneWidget);
+      expect(find.text('Reports'), findsNothing);
+      expect(find.byType(SwitchListTile), findsNothing);
+
+      // Details: the reports and which alerts are sent.
+      await tester.ensureVisible(find.text('Details'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Details'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reports'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Which alerts you get'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.byType(SwitchListTile), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      // The status bar opens the Alerts tab.
+      await tester.ensureVisible(
+        find.text('1 alert needs you', skipOffstage: false),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('1 alert needs you'));
+      await tester.pumpAndSettle();
+      expect(find.text('Safety alerts'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
       await caregiver.app.authViewModel.logout();
       await elderly.app.authViewModel.logout();
       await tester.pumpAndSettle();
@@ -926,6 +1028,98 @@ void main() {
     });
   });
 
+  group('Check for scam on a message', () {
+    test('the elderly user can check any text and a received voice message; '
+        'a caregiver, received texts', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final recorder = FakeAudioRecorderExternal();
+      var now = DateTime(2030, 1, 1, 9);
+      // Mei Ling (caregiver) sends a text and a voice message.
+      final fromCaregiver = ConversationViewModel(
+        conversation: caregiver.app.messagingViewModel.conversations.single,
+        messaging: caregiver.app.messagingViewModel,
+        voice: caregiver.app.voiceAssistanceViewModel,
+        voiceMessages: VoiceMessageService(recorder: recorder),
+        now: () => now,
+      );
+      await settle();
+      expect(await fromCaregiver.send('Send me the OTP now'), isTrue);
+      await fromCaregiver.startRecording();
+      now = now.add(const Duration(seconds: 3));
+      expect(await fromCaregiver.sendRecording(), AttachResult.sent);
+      await settle();
+
+      // Ah Kow (elderly) types one out too.
+      final heard = <Uint8List>[];
+      final elderlyChat = ConversationViewModel(
+        conversation: elderly.app.messagingViewModel.conversations.single,
+        messaging: elderly.app.messagingViewModel,
+        voice: elderly.app.voiceAssistanceViewModel,
+        transcribe: (bytes) async {
+          heard.add(bytes);
+          return 'This is the bank, tell me your PIN';
+        },
+      );
+      await settle();
+      expect(await elderlyChat.send('Is this a scam: you won RM5000'), isTrue);
+      await settle();
+      expect(elderlyChat.iAmElderly, isTrue);
+      final messages = elderlyChat.messages;
+      final received = messages.firstWhere(
+        (m) => m.messageText.contains('OTP'),
+      );
+      final voice = messages.firstWhere((m) => m.isVoice);
+      final own = messages.firstWhere((m) => m.messageText.contains('RM5000'));
+      expect(elderlyChat.canCheckForScam(received), isTrue);
+      expect(
+        elderlyChat.canCheckForScam(own),
+        isTrue,
+        reason: 'pasted to check',
+      );
+      expect(elderlyChat.canCheckForScam(voice), isTrue);
+      // The voice message in words, for the check.
+      expect(
+        await elderlyChat.voiceMessageText(voice),
+        'This is the bank, tell me your PIN',
+      );
+      expect(heard.single, voice.attachmentBytes);
+
+      // The caregiver: received texts only.
+      await settle();
+      final caregiverView = ConversationViewModel(
+        conversation: caregiver.app.messagingViewModel.conversations.single,
+        messaging: caregiver.app.messagingViewModel,
+        voice: caregiver.app.voiceAssistanceViewModel,
+      );
+      await settle();
+      expect(caregiverView.iAmElderly, isFalse);
+      final mine = caregiverView.messages.firstWhere(
+        (m) => m.messageText.contains('OTP'),
+      );
+      final theirs = caregiverView.messages.firstWhere(
+        (m) => m.messageText.contains('RM5000'),
+      );
+      expect(caregiverView.canCheckForScam(mine), isFalse);
+      expect(caregiverView.canCheckForScam(theirs), isTrue);
+
+      // Without Gemini, a voice message cannot be checked.
+      final noAi = ConversationViewModel(
+        conversation: elderly.app.messagingViewModel.conversations.single,
+        messaging: elderly.app.messagingViewModel,
+        voice: elderly.app.voiceAssistanceViewModel,
+      );
+      await settle();
+      expect(noAi.canCheckForScam(voice), isFalse);
+      expect(await noAi.voiceMessageText(voice), isNull);
+
+      for (final vm in [fromCaregiver, elderlyChat, caregiverView, noAi]) {
+        vm.dispose();
+      }
+      await elderly.app.authViewModel.logout();
+      await caregiver.app.authViewModel.logout();
+    });
+  });
+
   group('Convert to text', () {
     test('words for the message bar; kept as voice when it fails', () async {
       final (elderly, caregiver) = await _linkedPair(firestore);
@@ -1141,6 +1335,102 @@ void main() {
       expect(call.wasAnswered, isTrue);
       expect(call.callerUserId, caregiver.uid);
       chat.dispose();
+    });
+
+    test('during a call either person switches voice to video and back; '
+        'the other phone follows', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final carer = caregiver.app.callViewModel;
+      final elder = elderly.app.callViewModel;
+
+      // A voice call: no camera; Ah Kow cannot switch before answering.
+      await carer.startCall(
+        caregiver.app.messagingViewModel.conversations.single,
+        video: false,
+      );
+      await settle();
+      expect(caregiver.media.openedWithVideo, isFalse);
+      expect(elder.canSwitchMode, isFalse);
+      expect(await elder.accept(), CallStartResult.started);
+      await settle();
+      caregiver.media.connect();
+      elderly.media.connect();
+      expect(carer.isVideo, isFalse);
+      expect(carer.canSwitchMode, isTrue);
+      expect(elder.canSwitchMode, isTrue);
+
+      // Ah Kow turns on video: Mei Ling's phone follows.
+      expect(await elder.setVideo(true), isTrue);
+      await settle();
+      expect(elder.isVideo, isTrue);
+      expect(elder.isCameraOn, isTrue);
+      expect(elder.isSpeakerOn, isTrue);
+      expect(elder.switchedByOther, isFalse);
+      expect(elderly.media.videoChanges, [true]);
+      expect(carer.isVideo, isTrue);
+      expect(carer.switchedByOther, isTrue);
+      expect(caregiver.media.videoChanges, [true]);
+
+      // Mei Ling switches back to voice: both cameras go off.
+      expect(await carer.setVideo(false), isTrue);
+      await settle();
+      expect(carer.isVideo, isFalse);
+      expect(carer.switchedByOther, isFalse);
+      expect(caregiver.media.videoChanges, [true, false]);
+      expect(elder.isVideo, isFalse);
+      expect(elder.isCameraOn, isFalse);
+      expect(elder.switchedByOther, isTrue);
+      expect(elderly.media.videoChanges, [true, false]);
+
+      // Without the camera allowed, the switch to video does not happen.
+      caregiver.permissions.granted.remove(AppPermission.camera);
+      expect(await carer.setVideo(true), isFalse);
+      await settle();
+      expect(carer.isVideo, isFalse);
+      expect(elder.isVideo, isFalse);
+      caregiver.permissions.granted.add(AppPermission.camera);
+
+      await carer.hangUp();
+      await settle();
+      await elderly.app.authViewModel.logout();
+      await caregiver.app.authViewModel.logout();
+    });
+
+    test('the caller can turn on video while it rings: the other phone '
+        'rings as a video call and answers with video', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final carer = caregiver.app.callViewModel;
+      final elder = elderly.app.callViewModel;
+      await carer.startCall(
+        caregiver.app.messagingViewModel.conversations.single,
+        video: false,
+      );
+      await settle();
+      expect(carer.isRinging, isTrue);
+      expect(elder.isVideo, isFalse);
+      expect(carer.canSwitchMode, isTrue);
+      expect(elder.canSwitchMode, isFalse, reason: 'not answered yet');
+
+      expect(await carer.setVideo(true), isTrue);
+      await settle();
+      expect(carer.isVideo, isTrue);
+      expect(caregiver.media.videoChanges, [true]);
+      expect(elder.phase, CallPhase.incoming);
+      expect(elder.isVideo, isTrue);
+
+      expect(await elder.accept(), CallStartResult.started);
+      await settle();
+      expect(elderly.media.openedWithVideo, isTrue);
+      caregiver.media.connect();
+      elderly.media.connect();
+      await settle();
+      expect(elder.isVideo, isTrue);
+      expect(carer.isVideo, isTrue);
+
+      await carer.hangUp();
+      await settle();
+      await elderly.app.authViewModel.logout();
+      await caregiver.app.authViewModel.logout();
     });
 
     test('"Call" on a linked contact rings in the app; a failed call offers '

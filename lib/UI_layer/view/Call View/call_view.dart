@@ -179,6 +179,22 @@ class _CallViewState extends State<CallView> {
                       ),
                     ),
                   ),
+                  // "Mei Ling turned on video" / "... switched to voice".
+                  if (call.switchedByOther && live) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      call.isVideo
+                          ? l10n.callOtherTurnedOnVideo(call.otherName)
+                          : l10n.callOtherSwitchedToVoice(call.otherName),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        shadows: shadow,
+                      ),
+                    ),
+                  ],
                   const Spacer(),
                   if (call.phase == CallPhase.incoming)
                     _IncomingButtons(
@@ -287,7 +303,8 @@ class _IncomingButtons extends StatelessWidget {
   }
 }
 
-/// During a call: microphone, speaker, camera (video calls) and end.
+/// During a call: microphone, voice ↔ video, speaker, camera (video
+/// calls) and end.
 class _CallButtons extends StatelessWidget {
   const _CallButtons({required this.call});
 
@@ -313,6 +330,30 @@ class _CallButtons extends StatelessWidget {
               foreground: call.isMicrophoneOn ? Colors.white : AppTheme.navy,
               onPressed: call.toggleMicrophone,
             ),
+            // Voice ↔ video, for both people (the caller also while it
+            // rings).
+            if (call.phase == CallPhase.connected ||
+                call.phase == CallPhase.connecting ||
+                call.isRinging)
+              _RoundButton(
+                icon: call.isVideo
+                    ? Icons.call_rounded
+                    : Icons.videocam_rounded,
+                label: call.isVideo ? l10n.callToVoice : l10n.callToVideo,
+                background: off,
+                onPressed: call.canSwitchMode
+                    ? () async {
+                        final switched = await call.setVideo(!call.isVideo);
+                        if (!switched && context.mounted) {
+                          showAppSnackBar(
+                            context,
+                            l10n.callPermissionNeeded,
+                            isError: true,
+                          );
+                        }
+                      }
+                    : null,
+              ),
             _RoundButton(
               icon: Icons.volume_up_rounded,
               label: l10n.callSpeaker,

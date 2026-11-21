@@ -52,7 +52,8 @@ class CallRecord {
   final String callerName;
   final String calleeUserId;
 
-  /// `true` for a video call, `false` for a voice call.
+  /// `true` for a video call, `false` for a voice call (either person
+  /// can switch during the call).
   final bool video;
   final CallStatus status;
   final DateTime createdAt;

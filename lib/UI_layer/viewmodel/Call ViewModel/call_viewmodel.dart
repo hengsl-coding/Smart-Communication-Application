@@ -110,6 +110,15 @@ class CallViewModel extends ChangeNotifier {
   bool _cameraOn = true;
   bool _frontCamera = true;
   bool _answerApplied = false;
+
+  /// This phone's camera has been started for the call.
+  bool _cameraStarted = false;
+
+  /// Turning the camera on or off is in progress.
+  bool _switching = false;
+
+  /// The other person switched voice ↔ video (shown on the call screen).
+  bool _switchedByOther = false;
   DateTime? _connectedAt;
   Duration _talkTime = Duration.zero;
   CallEndReason? _endReason;
@@ -150,6 +159,18 @@ class CallViewModel extends ChangeNotifier {
   bool get isSpeakerOn => _speakerOn;
   bool get isCameraOn => _cameraOn;
   bool get isFrontCamera => _frontCamera;
+
+  /// Voice ↔ video can be switched now: while talking, or by the caller
+  /// while it rings (the other phone then rings as a video call).
+  bool get canSwitchMode =>
+      _call != null &&
+      !_switching &&
+      (_phase == CallPhase.connected ||
+          _phase == CallPhase.connecting ||
+          (_phase == CallPhase.outgoing && _isCaller));
+
+  /// The other person made the last switch between voice and video.
+  bool get switchedByOther => _switchedByOther;
   CallEndReason? get endReason => _endReason;
   RTCVideoRenderer? get localView => _service.localView;
   RTCVideoRenderer? get remoteView => _service.remoteView;
@@ -270,6 +291,7 @@ class CallViewModel extends ChangeNotifier {
     _video = video;
     _speakerOn = video;
     _cameraOn = video;
+    _cameraStarted = video;
     _phase = CallPhase.outgoing;
     notifyListeners();
     await _voice.stop();
@@ -336,6 +358,7 @@ class CallViewModel extends ChangeNotifier {
     }
     _ringTimer?.cancel();
     _phase = CallPhase.connecting;
+    _cameraStarted = call.video;
     notifyListeners();
     try {
       await _service.open(
@@ -413,10 +436,70 @@ class CallViewModel extends ChangeNotifier {
   }
 
   void toggleCamera() {
-    if (!_video || !usesMicrophone) return;
+    if (!_video || !usesMicrophone || _switching) return;
+    if (!_cameraStarted) {
+      // Video was switched on by the other person without the camera
+      // being allowed: ask again, then start it.
+      unawaited(_startCamera());
+      return;
+    }
     _cameraOn = !_cameraOn;
     _service.setCameraOn(_cameraOn);
     notifyListeners();
+  }
+
+  Future<void> _startCamera() async {
+    if (!await _permissions.request(AppPermission.camera)) return;
+    if (!_video || _phase != CallPhase.connected) return;
+    await _applyMode(true);
+  }
+
+  /// Switches the call to video ([video]) or back to voice, on both
+  /// phones. `false` if it cannot now, or the camera is not allowed.
+  Future<bool> setVideo(bool video) async {
+    final call = _call;
+    final calls = _calls;
+    if (!canSwitchMode || call == null || calls == null) return false;
+    if (video == _video) return true;
+    if (video && !await _permissions.request(AppPermission.camera)) {
+      return false;
+    }
+    if (!canSwitchMode || _call?.callId != call.callId) return false;
+    _switchedByOther = false;
+    await _applyMode(video);
+    await _safely(() => calls.setVideo(call, video));
+    return true;
+  }
+
+  /// Turns this phone's camera (and speaker) on for video, off for voice.
+  Future<void> _applyMode(bool video, {bool camera = true}) async {
+    _switching = true;
+    _video = video;
+    _cameraOn = video && camera;
+    _speakerOn = video;
+    notifyListeners();
+    if (video && camera) {
+      await _safely(() => _service.setVideo(true));
+      _cameraStarted = true;
+    } else if (!video && _cameraStarted) {
+      await _safely(() => _service.setVideo(false));
+      _cameraStarted = false;
+    }
+    await _safely(() => _service.setSpeakerOn(video));
+    _switching = false;
+    if (!_disposed) notifyListeners();
+  }
+
+  /// The other phone switched voice ↔ video: this one follows. Its camera
+  /// starts only if the camera is allowed (the phone may ask).
+  Future<void> _followMode(bool video) async {
+    _switchedByOther = true;
+    if (!video) return _applyMode(false);
+    _switching = true;
+    final allowed = await _permissions.request(AppPermission.camera);
+    _switching = false;
+    if (_phase != CallPhase.connected) return;
+    await _applyMode(true, camera: allowed);
   }
 
   Future<void> switchCamera() async {
@@ -448,7 +531,15 @@ class CallViewModel extends ChangeNotifier {
     _call = record;
     switch (record.status) {
       case CallStatus.ringing:
-        break;
+        // The caller switched while it rings: "Incoming video call".
+        if (!_isCaller &&
+            _phase == CallPhase.incoming &&
+            record.video != _video) {
+          _video = record.video;
+          _speakerOn = record.video;
+          _cameraOn = record.video;
+          notifyListeners();
+        }
       case CallStatus.accepted:
         final answer = record.answer;
         if (_isCaller && !_answerApplied && answer != null) {
@@ -457,6 +548,12 @@ class CallViewModel extends ChangeNotifier {
           if (_phase == CallPhase.outgoing) _phase = CallPhase.connecting;
           notifyListeners();
           unawaited(_applyAnswer(answer));
+        }
+        // The other person switched between voice and video.
+        if (_phase == CallPhase.connected &&
+            !_switching &&
+            record.video != _video) {
+          unawaited(_followMode(record.video));
         }
       case CallStatus.declined:
         if (_isCaller) _finish(CallEndReason.declined);
@@ -531,6 +628,11 @@ class CallViewModel extends ChangeNotifier {
           );
           unawaited(_safely(() => _service.setSpeakerOn(_speakerOn)));
           notifyListeners();
+          // Switched while this phone was still connecting: follow now.
+          final record = _call;
+          if (record != null && !_switching && record.video != _video) {
+            unawaited(_followMode(record.video));
+          }
         }
       case CallLinkState.interrupted:
         // A weak signal for a moment is normal; give it time to recover.
@@ -619,6 +721,9 @@ class CallViewModel extends ChangeNotifier {
     _cameraOn = true;
     _frontCamera = true;
     _answerApplied = false;
+    _cameraStarted = false;
+    _switching = false;
+    _switchedByOther = false;
     _connectedAt = null;
     _talkTime = Duration.zero;
     _endReason = null;

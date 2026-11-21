@@ -143,6 +143,39 @@ class ConversationViewModel extends ChangeNotifier {
   String get myUserId => _messaging.userId ?? '';
   bool isMine(ChatMessage message) => message.senderUserId == myUserId;
 
+  /// The signed-in user is the elderly person of this chat.
+  bool get iAmElderly => conversation.link.elderlyUserId == myUserId;
+
+  /// Whether "Check for scam" is offered on [message]. A received text,
+  /// for everyone; for the elderly user also any text in the chat (one
+  /// they pasted or typed out to check) and a received voice message,
+  /// which is turned into words first.
+  bool canCheckForScam(ChatMessage message) {
+    if (message.deleted) return false;
+    final hasText = message.messageText.trim().isNotEmpty;
+    if (!iAmElderly) return hasText && !isMine(message);
+    if (hasText) return true;
+    return !isMine(message) &&
+        message.isVoice &&
+        message.attachmentBytes != null &&
+        canConvertToText;
+  }
+
+  /// A received voice message in words (Gemini), for the scam check;
+  /// `null` when it could not be done or nothing was said.
+  Future<String?> voiceMessageText(ChatMessage message) async {
+    final transcribe = _transcribe;
+    final bytes = message.attachmentBytes;
+    if (transcribe == null || bytes == null || !message.isVoice) return null;
+    try {
+      final text = (await transcribe(bytes))?.trim();
+      return text == null || text.isEmpty ? null : text;
+    } catch (e) {
+      debugPrint('Voice message not turned into text: $e');
+      return null;
+    }
+  }
+
   /// Messages can only be sent while the link is accepted.
   bool get canSend => conversation.link.isAccepted;
 

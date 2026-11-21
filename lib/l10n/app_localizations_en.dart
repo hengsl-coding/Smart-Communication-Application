@@ -139,6 +139,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get caregiverHomeTitle => 'Caregiver';
 
   @override
+  String get careNavHome => 'Home';
+
+  @override
+  String get careNavAlerts => 'Alerts';
+
+  @override
+  String get careAllWell => 'Everyone is OK';
+
+  @override
+  String careAlertsNeedYou(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alerts need you',
+      one: '1 alert needs you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get careTapToSee => 'Tap to see';
+
+  @override
+  String get careNeedsAttention => 'Needs your attention';
+
+  @override
+  String get careCall => 'Call';
+
+  @override
+  String get careChat => 'Chat';
+
+  @override
+  String get careDetails => 'Details';
+
+  @override
+  String get careReportsTitle => 'Reports';
+
+  @override
+  String careAlertsFor(String name) {
+    return 'Alerts for $name';
+  }
+
+  @override
+  String get careAlertSettings => 'Which alerts you get';
+
+  @override
+  String careNotSharing(String name) {
+    return '$name has not shared their well-being with you.';
+  }
+
+  @override
   String get caregiverHomeBody =>
       'Linked elderly users and their safety alerts will appear here once cloud sync is enabled.';
 
@@ -2769,6 +2820,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoCallButton => 'Video call';
 
   @override
+  String get callToVideo => 'Video';
+
+  @override
+  String get callToVoice => 'Voice only';
+
+  @override
+  String callOtherTurnedOnVideo(String name) {
+    return '$name turned on video';
+  }
+
+  @override
+  String callOtherSwitchedToVoice(String name) {
+    return '$name switched to voice';
+  }
+
+  @override
   String get voiceCallButton => 'Voice call';
 
   @override
@@ -3017,6 +3084,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scamCheckChatButton => 'Check';
+
+  @override
+  String get scamCheckThisChat => 'Check this chat for scams';
+
+  @override
+  String get scamVoiceConverting =>
+      'Turning the voice message into text to check it…';
+
+  @override
+  String get scamVoiceFailed =>
+      'Couldn\'t turn the voice message into text. Please try again.';
 
   @override
   String get scamSearchChats => 'Search a name';

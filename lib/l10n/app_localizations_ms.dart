@@ -141,6 +141,57 @@ class AppLocalizationsMs extends AppLocalizations {
   String get caregiverHomeTitle => 'Penjaga';
 
   @override
+  String get careNavHome => 'Utama';
+
+  @override
+  String get careNavAlerts => 'Amaran';
+
+  @override
+  String get careAllWell => 'Semua orang OK';
+
+  @override
+  String careAlertsNeedYou(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count amaran memerlukan anda',
+      one: '1 amaran memerlukan anda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get careTapToSee => 'Tekan untuk lihat';
+
+  @override
+  String get careNeedsAttention => 'Memerlukan perhatian anda';
+
+  @override
+  String get careCall => 'Panggil';
+
+  @override
+  String get careChat => 'Sembang';
+
+  @override
+  String get careDetails => 'Butiran';
+
+  @override
+  String get careReportsTitle => 'Laporan';
+
+  @override
+  String careAlertsFor(String name) {
+    return 'Amaran untuk $name';
+  }
+
+  @override
+  String get careAlertSettings => 'Amaran yang anda terima';
+
+  @override
+  String careNotSharing(String name) {
+    return '$name belum berkongsi kesejahteraan mereka dengan anda.';
+  }
+
+  @override
   String get caregiverHomeBody =>
       'Warga emas yang dipautkan dan amaran keselamatan mereka akan dipaparkan di sini selepas penyegerakan awan diaktifkan.';
 
@@ -2774,6 +2825,22 @@ class AppLocalizationsMs extends AppLocalizations {
   String get videoCallButton => 'Panggilan video';
 
   @override
+  String get callToVideo => 'Video';
+
+  @override
+  String get callToVoice => 'Suara sahaja';
+
+  @override
+  String callOtherTurnedOnVideo(String name) {
+    return '$name menghidupkan video';
+  }
+
+  @override
+  String callOtherSwitchedToVoice(String name) {
+    return '$name bertukar kepada panggilan suara';
+  }
+
+  @override
   String get voiceCallButton => 'Panggilan suara';
 
   @override
@@ -3022,6 +3089,17 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get scamCheckChatButton => 'Semak';
+
+  @override
+  String get scamCheckThisChat => 'Semak sembang ini untuk penipuan';
+
+  @override
+  String get scamVoiceConverting =>
+      'Menukar mesej suara kepada teks untuk disemak…';
+
+  @override
+  String get scamVoiceFailed =>
+      'Mesej suara tidak dapat ditukar kepada teks. Sila cuba lagi.';
 
   @override
   String get scamSearchChats => 'Cari nama';

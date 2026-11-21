@@ -58,9 +58,10 @@ class CallRepository {
     return call;
   }
 
-  Stream<CallRecord?> watch(String linkId, String callId) => cloudDatabaseService
-      .watchDocument(_doc(linkId, callId))
-      .map((data) => data == null ? null : CallRecord.fromMap(data));
+  Stream<CallRecord?> watch(String linkId, String callId) =>
+      cloudDatabaseService
+          .watchDocument(_doc(linkId, callId))
+          .map((data) => data == null ? null : CallRecord.fromMap(data));
 
   /// Calls to [userId] on [linkId] (the app shows those still ringing).
   Stream<List<CallRecord>> watchIncoming(String linkId, String userId) =>
@@ -84,6 +85,11 @@ class CallRepository {
         'answer': answer,
         'answeredAt': _clock().toIso8601String(),
       });
+
+  /// Either person switches the call to video or back to voice; the
+  /// other phone follows.
+  Future<void> setVideo(CallRecord call, bool video) => cloudDatabaseService
+      .updateDocument(_doc(call.linkId, call.callId), {'video': video});
 
   /// The callee refuses (or is already on another call).
   Future<void> decline(CallRecord call) => _finish(call, CallStatus.declined);

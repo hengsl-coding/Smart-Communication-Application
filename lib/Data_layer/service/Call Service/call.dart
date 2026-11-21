@@ -37,6 +37,7 @@ class CallService {
 
   void setMicrophoneOn(bool on) => media.setMicrophoneOn(on);
   void setCameraOn(bool on) => media.setCameraOn(on);
+  Future<void> setVideo(bool on) => media.setVideo(on);
   Future<void> switchCamera() => media.switchCamera();
   Future<void> setSpeakerOn(bool on) => media.setSpeakerOn(on);
 

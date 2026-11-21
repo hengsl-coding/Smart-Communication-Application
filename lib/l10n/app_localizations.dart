@@ -344,6 +344,84 @@ abstract class AppLocalizations {
   /// **'Caregiver'**
   String get caregiverHomeTitle;
 
+  /// No description provided for @careNavHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get careNavHome;
+
+  /// No description provided for @careNavAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get careNavAlerts;
+
+  /// No description provided for @careAllWell.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is OK'**
+  String get careAllWell;
+
+  /// No description provided for @careAlertsNeedYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 alert needs you} other{{count} alerts need you}}'**
+  String careAlertsNeedYou(int count);
+
+  /// No description provided for @careTapToSee.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see'**
+  String get careTapToSee;
+
+  /// No description provided for @careNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your attention'**
+  String get careNeedsAttention;
+
+  /// No description provided for @careCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get careCall;
+
+  /// No description provided for @careChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get careChat;
+
+  /// No description provided for @careDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get careDetails;
+
+  /// No description provided for @careReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get careReportsTitle;
+
+  /// No description provided for @careAlertsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts for {name}'**
+  String careAlertsFor(String name);
+
+  /// No description provided for @careAlertSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Which alerts you get'**
+  String get careAlertSettings;
+
+  /// No description provided for @careNotSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has not shared their well-being with you.'**
+  String careNotSharing(String name);
+
   /// No description provided for @caregiverHomeBody.
   ///
   /// In en, this message translates to:
@@ -4850,6 +4928,30 @@ abstract class AppLocalizations {
   /// **'Video call'**
   String get videoCallButton;
 
+  /// No description provided for @callToVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get callToVideo;
+
+  /// No description provided for @callToVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice only'**
+  String get callToVoice;
+
+  /// No description provided for @callOtherTurnedOnVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} turned on video'**
+  String callOtherTurnedOnVideo(String name);
+
+  /// No description provided for @callOtherSwitchedToVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} switched to voice'**
+  String callOtherSwitchedToVoice(String name);
+
   /// No description provided for @voiceCallButton.
   ///
   /// In en, this message translates to:
@@ -5305,6 +5407,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check'**
   String get scamCheckChatButton;
+
+  /// No description provided for @scamCheckThisChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this chat for scams'**
+  String get scamCheckThisChat;
+
+  /// No description provided for @scamVoiceConverting.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning the voice message into text to check it…'**
+  String get scamVoiceConverting;
+
+  /// No description provided for @scamVoiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t turn the voice message into text. Please try again.'**
+  String get scamVoiceFailed;
 
   /// No description provided for @scamSearchChats.
   ///

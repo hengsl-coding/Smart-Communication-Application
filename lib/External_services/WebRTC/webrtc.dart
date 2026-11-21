@@ -27,6 +27,17 @@ class CallMediaExternal {
 
   RTCPeerConnection? _peer;
   MediaStream? _local;
+
+  /// The other person's picture when their video arrives without a stream
+  /// (they turned their camera on during a voice call).
+  MediaStream? _remoteFallback;
+
+  static const Map<String, dynamic> _camera = {
+    'facingMode': 'user',
+    'width': {'ideal': 640},
+    'height': {'ideal': 480},
+    'frameRate': {'ideal': 24},
+  };
   bool _remoteSet = false;
   final List<RTCIceCandidate> _early = [];
 
@@ -62,14 +73,7 @@ class CallMediaExternal {
 
     final local = await navigator.mediaDevices.getUserMedia({
       'audio': {'echoCancellation': true, 'noiseSuppression': true},
-      'video': video
-          ? {
-              'facingMode': 'user',
-              'width': {'ideal': 640},
-              'height': {'ideal': 480},
-              'frameRate': {'ideal': 24},
-            }
-          : false,
+      'video': video ? _camera : false,
     });
     _local = local;
     if (video) localView.srcObject = local;
@@ -87,8 +91,20 @@ class CallMediaExternal {
         'sdpMLineIndex': candidate.sdpMLineIndex,
       });
     };
-    peer.onTrack = (event) {
-      if (event.streams.isNotEmpty) remoteView.srcObject = event.streams.first;
+    peer.onTrack = (event) async {
+      if (event.streams.isNotEmpty) {
+        // Their video's stream wins over an audio-only one.
+        if (event.track.kind == 'video' || remoteView.srcObject == null) {
+          remoteView.srcObject = event.streams.first;
+        }
+        return;
+      }
+      if (event.track.kind != 'video') return;
+      final fallback = _remoteFallback ??= await createLocalMediaStream(
+        'remote',
+      );
+      await fallback.addTrack(event.track, addToNative: true);
+      remoteView.srcObject = fallback;
     };
     peer.onIceConnectionState = (state) {
       switch (state) {
@@ -109,8 +125,21 @@ class CallMediaExternal {
   }
 
   /// The caller's offer: what this phone can send and receive.
+  ///
+  /// A voice call still makes room for video, so either phone can turn its
+  /// camera on later without setting the call up again.
   Future<Map<String, dynamic>> createOffer() async {
-    final offer = await _peer!.createOffer();
+    final peer = _peer!;
+    if (await _videoTransceiver() == null) {
+      await peer.addTransceiver(
+        kind: RTCRtpMediaType.RTCRtpMediaTypeVideo,
+        init: RTCRtpTransceiverInit(
+          direction: TransceiverDirection.SendRecv,
+          streams: [?_local],
+        ),
+      );
+    }
+    final offer = await peer.createOffer();
     await _peer!.setLocalDescription(offer);
     return {'sdp': offer.sdp, 'type': offer.type};
   }
@@ -118,6 +147,11 @@ class CallMediaExternal {
   /// The answer to the caller's [offer].
   Future<Map<String, dynamic>> answer(Map<String, dynamic> offer) async {
     await _setRemote(offer);
+    // A voice call: this phone may also send video later.
+    final video = await _videoTransceiver();
+    if (video != null && video.sender.track == null) {
+      await video.setDirection(TransceiverDirection.SendRecv);
+    }
     final answer = await _peer!.createAnswer();
     await _peer!.setLocalDescription(answer);
     return {'sdp': answer.sdp, 'type': answer.type};
@@ -156,15 +190,58 @@ class CallMediaExternal {
   }
 
   void setMicrophoneOn(bool on) {
-    for (final track in _local?.getAudioTracks() ?? const <MediaStreamTrack>[]) {
+    for (final track
+        in _local?.getAudioTracks() ?? const <MediaStreamTrack>[]) {
       track.enabled = on;
     }
   }
 
   void setCameraOn(bool on) {
-    for (final track in _local?.getVideoTracks() ?? const <MediaStreamTrack>[]) {
+    for (final track
+        in _local?.getVideoTracks() ?? const <MediaStreamTrack>[]) {
       track.enabled = on;
     }
+  }
+
+  /// Turns this phone's camera on or off during the call (voice ↔ video),
+  /// through the room for video made when the call was set up.
+  Future<void> setVideo(bool on) async {
+    final local = _local;
+    final video = await _videoTransceiver();
+    if (local == null || video == null) return;
+    if (on) {
+      if (local.getVideoTracks().isEmpty) {
+        final camera = await navigator.mediaDevices.getUserMedia({
+          'audio': false,
+          'video': _camera,
+        });
+        final track = camera.getVideoTracks().first;
+        await local.addTrack(track);
+        await video.sender.replaceTrack(track);
+      }
+      setCameraOn(true);
+      _localView?.srcObject = local;
+    } else {
+      await video.sender.replaceTrack(null);
+      for (final track in local.getVideoTracks()) {
+        await local.removeTrack(track);
+        await track.stop();
+      }
+      _localView?.srcObject = null;
+    }
+  }
+
+  /// The call's video channel, if there is one.
+  Future<RTCRtpTransceiver?> _videoTransceiver() async {
+    final peer = _peer;
+    if (peer == null) return null;
+    for (final transceiver in await peer.getTransceivers()) {
+      if (transceiver.receiver.track?.kind == 'video' ||
+          transceiver.sender.track?.kind == 'video') {
+        return transceiver;
+      }
+    }
+    return null;
   }
 
   Future<void> switchCamera() async {
@@ -178,8 +255,10 @@ class CallMediaExternal {
   Future<void> close() async {
     final peer = _peer;
     final local = _local;
+    final fallback = _remoteFallback;
     _peer = null;
     _local = null;
+    _remoteFallback = null;
     _remoteSet = false;
     _early.clear();
     _localView?.srcObject = null;
@@ -188,6 +267,7 @@ class CallMediaExternal {
       await track.stop();
     }
     await local?.dispose();
+    await fallback?.dispose();
     await peer?.close();
   }
 }

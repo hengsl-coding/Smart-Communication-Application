@@ -408,7 +408,7 @@ class _ConversationViewState extends State<ConversationView> {
     final hasText = text.isNotEmpty;
     final canShare = hasText || message.attachmentBytes != null;
     final items = <_MenuItem>[
-      if (!mine && hasText)
+      if (conversation.canCheckForScam(message))
         _MenuItem(
           'scam',
           Icons.gpp_maybe_rounded,
@@ -478,9 +478,21 @@ class _ConversationViewState extends State<ConversationView> {
     }
     switch (choice) {
       case 'scam':
+        var words = text;
+        // A voice message: in words first (Gemini), then checked.
+        if (words.trim().isEmpty && message.isVoice) {
+          showAppSnackBar(context, l10n.scamVoiceConverting);
+          words = await conversation.voiceMessageText(message) ?? '';
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          if (words.isEmpty) {
+            showAppSnackBar(context, l10n.scamVoiceFailed, isError: true);
+            return;
+          }
+        }
         await openScamCheckView(
           Navigator.of(context),
-          message: text,
+          message: words,
           sender: message.senderName,
         );
       case 'reply':
@@ -738,6 +750,16 @@ class _ConversationViewState extends State<ConversationView> {
           ],
         ),
         actions: [
+          // The whole chat with this person, checked for scams.
+          IconButton(
+            tooltip: l10n.scamCheckThisChat,
+            iconSize: 28,
+            onPressed: () => openScamCheckView(
+              Navigator.of(context),
+              conversation: conversation.conversation,
+            ),
+            icon: const Icon(Icons.gpp_maybe_rounded),
+          ),
           if (calls != null && calls.isAvailable && conversation.canSend) ...[
             IconButton(
               tooltip: l10n.videoCallButton,
