@@ -63,6 +63,17 @@ class DueReminderCard extends StatelessWidget {
               if (reminder.details != null)
                 Text(reminder.details!, style: textTheme.bodyMedium),
               const SizedBox(height: 12),
+              if (ReminderActions.canAskMealPhoto(context, slot)) ...[
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppTheme.orangeDark,
+                  ),
+                  onPressed: () => ReminderActions.mealPhoto(context, slot),
+                  icon: const Icon(Icons.photo_camera_rounded),
+                  label: Text(l10n.mealPhotoButton),
+                ),
+                const SizedBox(height: 8),
+              ],
               Row(
                 children: [
                   Expanded(

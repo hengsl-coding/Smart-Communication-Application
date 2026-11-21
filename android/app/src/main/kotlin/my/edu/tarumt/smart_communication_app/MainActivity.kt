@@ -3,6 +3,7 @@ package my.edu.tarumt.smart_communication_app
 import android.app.role.RoleManager
 import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -13,8 +14,50 @@ class MainActivity : FlutterFragmentActivity() {
     /** The answer to "requestRole", sent when the user has decided. */
     private var pendingRole: MethodChannel.Result? = null
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        showOverLockScreenFor(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        showOverLockScreenFor(intent)
+    }
+
+    /**
+     * A reminder ringing like an alarm opens the app from its notification
+     * (flutter_local_notifications' SELECT_NOTIFICATION): then, and only
+     * then, the reminder shows over the lock screen and turns the screen
+     * on, like a clock alarm. Anything else still needs the phone unlocked.
+     */
+    private fun showOverLockScreenFor(intent: Intent?) {
+        if (intent?.action != "SELECT_NOTIFICATION") return
+        setShowWhenLocked(true)
+        setTurnScreenOn(true)
+    }
+
+    /** Leaving the screen ends it: chats are never shown on a locked phone. */
+    override fun onStop() {
+        super.onStop()
+        setShowWhenLocked(false)
+        setTurnScreenOn(false)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // The reminder screen closed: back behind the lock screen, so going
+        // back to the app needs the phone unlocked (see lock_screen.dart).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "smart_communication/lock_screen")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "release" -> {
+                        setShowWhenLocked(false)
+                        setTurnScreenOn(false)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         // Countdown notification to the next reminder (see LiveUpdates.kt).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "smart_communication/live_updates")
             .setMethodCallHandler { call, result ->

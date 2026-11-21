@@ -26,6 +26,7 @@ import '../Shared Widgets/form_reveal.dart';
 import '../Voice Assistance View/voice_settings_section.dart';
 import '../../../app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
+import '../Shared Widgets/more_info.dart';
 
 /// Settings (Heng Siang Lun's User Profile Management, Figure 4.5.6,
 /// UC-05), opened from the Settings button on the Profile page: language,
@@ -514,9 +515,9 @@ class WakeWordSwitch extends StatelessWidget {
     return SwitchListTile(
       secondary: const Icon(Icons.record_voice_over_rounded),
       title: Text(l10n.wakeWordSwitch),
-      subtitle: Text(
-        wake.isAvailable ? l10n.wakeWordDetail : l10n.wakeWordNotSetUp,
-      ),
+      subtitle: wake.isAvailable
+          ? MoreInfo(summary: l10n.wakeWordShort, details: l10n.wakeWordDetail)
+          : Text(l10n.wakeWordNotSetUp),
       value: wake.isAvailable && wake.isEnabled,
       onChanged: wake.isAvailable
           ? (value) async {
@@ -546,7 +547,10 @@ class _CheckInSettings extends StatelessWidget {
       children: [
         SwitchListTile(
           title: Text(l10n.checkInSwitch),
-          subtitle: Text(l10n.checkInSwitchHint),
+          subtitle: MoreInfo(
+            summary: l10n.checkInShort,
+            details: l10n.checkInSwitchHint,
+          ),
           value: checkIn.isEnabled,
           onChanged: checkIn.setEnabled,
         ),
@@ -587,7 +591,10 @@ class _AiAssistantSwitch extends StatelessWidget {
     if (!assistant.aiAvailable) return const SizedBox.shrink();
     return SwitchListTile(
       title: Text(l10n.aiAssistantSwitch),
-      subtitle: Text(l10n.aiAssistantSwitchHint),
+      subtitle: MoreInfo(
+        summary: l10n.aiAssistantShort,
+        details: l10n.aiAssistantSwitchHint,
+      ),
       value: assistant.aiEnabled,
       onChanged: assistant.setAiEnabled,
     );

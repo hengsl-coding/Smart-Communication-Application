@@ -11,6 +11,7 @@ import '../../../Data_layer/repository/Contact Repository/phone_number.dart';
 import '../../../Data_layer/repository/Device Repository/registered_device.dart';
 import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
 import '../../../Data_layer/repository/Live Location Repository/live_location.dart';
+import '../Safe Zone ViewModel/outing_text.dart';
 import '../../../Data_layer/repository/Wellbeing Repository/wellbeing.dart';
 import '../../../Data_layer/service/Dialler Service/dialler.dart';
 import '../../../Data_layer/service/Map Service/map.dart';
@@ -245,6 +246,23 @@ class CaregiverHomeViewModel extends ChangeNotifier {
   /// Opens the copyright page of the map shown in an alert.
   Future<bool> openMapCopyright() => _mapService.openMapCopyright();
 
+  /// "I'm out": what [elderlyUserId] said they are doing, with where they
+  /// are, while it lasts; `null` otherwise.
+  LiveLocation? outingOf(String elderlyUserId) {
+    final live = _live[elderlyUserId];
+    final until = live?.outingUntil;
+    if (live == null || !live.isActive || live.outing == null) return null;
+    if (until != null && !DateTime.now().isBefore(until)) return null;
+    return live;
+  }
+
+  /// Opens where [elderlyUserId] is now in the phone's map app.
+  Future<bool> openLiveLocation(String elderlyUserId) async {
+    final live = _live[elderlyUserId];
+    if (live == null) return false;
+    return _mapService.openLocation(live.latitude, live.longitude);
+  }
+
   /// Alerts still needing attention.
   List<AlertDelivery> get openAlerts => alerts
       .where((a) => !a.isAcknowledged && a.eventResolvedAt == null)
@@ -417,9 +435,16 @@ class CaregiverHomeViewModel extends ChangeNotifier {
         SafetyEventType.fallEmergency => l10n.caregiverAlertFall(
           alert.elderlyName,
         ),
-        SafetyEventType.safeZoneExit => l10n.caregiverAlertSafeZone(
-          alert.elderlyName,
-        ),
+        // Said they are out (buying things, eating with friends…).
+        SafetyEventType.safeZoneExit => switch (OutingText.fromDetail(
+          alert.detail,
+        )) {
+          final outing? => l10n.caregiverAlertSafeZoneOuting(
+            alert.elderlyName,
+            OutingText.label(l10n, outing),
+          ),
+          null => l10n.caregiverAlertSafeZone(alert.elderlyName),
+        },
         SafetyEventType.missedMedication => l10n.caregiverAlertMedication(
           alert.elderlyName,
           alert.detail ?? '',

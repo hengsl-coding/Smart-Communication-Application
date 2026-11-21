@@ -1,7 +1,13 @@
 import '../../service/Cloud Database Service/cloud_database.dart';
 
+/// Why an elderly user is out, told to their caregivers ("I'm out"), so a
+/// trip to the shops or breakfast with friends is not mistaken for a
+/// worry.
+enum OutingKind { shopping, meal, clinic, exercise, visiting, prayer, other }
+
 /// Where an elderly user is now, shared only while they are outside their
-/// Safe Zone after an exit alert, or during an SOS or fall emergency (the
+/// Safe Zone after an exit alert, while they say they are out
+/// ([outing]), or during an SOS or fall emergency (the
 /// `live_locations/{elderlyUserId}` document). [isActive] turns false when
 /// that is over, so caregivers see the sharing has ended.
 class LiveLocation {
@@ -12,7 +18,19 @@ class LiveLocation {
     required this.updatedAt,
     this.accuracyMetres,
     this.isActive = true,
+    this.outing,
+    this.outingUntil,
+    this.placeName,
   });
+
+  /// What they said they are doing, if they did.
+  final OutingKind? outing;
+
+  /// Until when they expect to be out.
+  final DateTime? outingUntil;
+
+  /// The safe place they are at, if any (one of their other safe places).
+  final String? placeName;
 
   factory LiveLocation.fromMap(Map<String, dynamic> map) => LiveLocation(
     elderlyUserId: map['elderlyUserId'] as String,
@@ -21,6 +39,11 @@ class LiveLocation {
     accuracyMetres: (map['accuracyMetres'] as num?)?.toDouble(),
     updatedAt: DateTime.parse(map['updatedAt'] as String),
     isActive: map['isActive'] as bool? ?? false,
+    outing: OutingKind.values.where((k) => k.name == map['outing']).firstOrNull,
+    outingUntil: map['outingUntil'] == null
+        ? null
+        : DateTime.tryParse(map['outingUntil'] as String),
+    placeName: map['placeName'] as String?,
   );
 
   final String elderlyUserId;
@@ -37,11 +60,15 @@ class LiveLocation {
     'accuracyMetres': accuracyMetres,
     'updatedAt': updatedAt.toIso8601String(),
     'isActive': isActive,
+    // Always written, so an ended outing does not linger.
+    'outing': outing?.name,
+    'outingUntil': outingUntil?.toIso8601String(),
+    'placeName': placeName,
   };
 }
 
 /// Why the live location is being shared.
-enum LiveLocationReason { safeZone, emergency }
+enum LiveLocationReason { safeZone, emergency, outing }
 
 /// Live location while outside the Safe Zone or during an emergency. The
 /// elderly user's phone writes it; an accepted caregiver who receives their

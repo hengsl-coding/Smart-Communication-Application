@@ -26,6 +26,23 @@ abstract final class ReminderSchedule {
     return candidate.isAfter(now) ? _shift(start, (k - 1) * step) : candidate;
   }
 
+  /// When the reminder rings on [day] (any time that day), or `null` if it
+  /// does not ring then. Used by the calendar.
+  static DateTime? on(Reminder reminder, DateTime day) {
+    final start = reminder.startDateTime;
+    final date = DateTime(day.year, day.month, day.day);
+    final startDay = DateTime(start.year, start.month, start.day);
+    if (date.isBefore(startDay)) return null;
+    final step = _stepDays(reminder.recurrence);
+    final days = DateTime.utc(
+      date.year,
+      date.month,
+      date.day,
+    ).difference(DateTime.utc(start.year, start.month, start.day)).inDays;
+    final rings = step == null ? days == 0 : days % step == 0;
+    return rings ? _shift(start, days) : null;
+  }
+
   static int? _stepDays(ReminderRecurrence recurrence) => switch (recurrence) {
     ReminderRecurrence.once => null,
     ReminderRecurrence.daily => 1,

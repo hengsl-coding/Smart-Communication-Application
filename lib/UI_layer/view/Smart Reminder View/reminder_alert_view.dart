@@ -37,9 +37,19 @@ class ReminderAlertView extends StatefulWidget {
 }
 
 class _ReminderAlertViewState extends State<ReminderAlertView> {
+  late final ReminderViewModel _reminders;
+
+  @override
+  void dispose() {
+    // Opened over the lock screen by an alarm: back behind it now.
+    _reminders.alertClosed();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    _reminders = context.read<ReminderViewModel>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final slot = context.read<ReminderViewModel>().slotFor(
@@ -150,6 +160,20 @@ class _ReminderAlertViewState extends State<ReminderAlertView> {
             ],
             const SizedBox(height: 32),
             if (!isDone) ...[
+              // A meal: the photo first; it is marked Done once saved.
+              if (ReminderActions.canAskMealPhoto(context, slot)) ...[
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppTheme.orangeDark,
+                    minimumSize: const Size.fromHeight(72),
+                  ),
+                  onPressed: () =>
+                      _run(() => ReminderActions.mealPhoto(context, slot)),
+                  icon: const Icon(Icons.photo_camera_rounded, size: 32),
+                  label: Text(l10n.mealPhotoButton),
+                ),
+                const SizedBox(height: 12),
+              ],
               FilledButton.icon(
                 style: FilledButton.styleFrom(
                   backgroundColor: AppTheme.safeGreen,

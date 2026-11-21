@@ -18,6 +18,7 @@ import '../Shared Widgets/dialog_controllers.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../Shared Widgets/motion.dart';
 import '../Shared Widgets/haptics.dart';
+import '../Shared Widgets/more_info.dart';
 
 /// A food choice with typical calories for one serving (rounded; a guide).
 typedef QuickFood = ({String en, String ms, int kcal});
@@ -1445,147 +1446,472 @@ class _SleepCard extends StatelessWidget {
   }
 }
 
-/// "Take a photo of your food": Gemini guesses each food and its calories,
-/// and the user checks (and can correct or remove) them before saving.
-Future<void> takeFoodPhoto(
+/// "Take a photo of your food": Gemini names each food and its weight, the
+/// food table checks the calories, and the user checks (and can correct or
+/// remove) them on a full screen before saving. `true` when a meal was
+/// saved.
+Future<bool> takeFoodPhoto(
   BuildContext context, {
   required bool fromCamera,
+  bool retry = false,
 }) async {
   final l10n = context.l10n;
   final health = context.read<DailyHealthViewModel>();
-  final outcome = await health.estimateFoodPhoto(fromCamera: fromCamera);
-  if (!context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context);
+  final outcome = await health.estimateFoodPhoto(
+    fromCamera: fromCamera,
+    retry: retry,
+  );
+  if (!context.mounted) return false;
   switch (outcome.result) {
     case FoodPhotoResult.cancelled:
-      return;
+      return false;
     case FoodPhotoResult.notFood:
       showAppSnackBar(context, l10n.foodPhotoNotFood, isError: true);
-      return;
+      return false;
     case FoodPhotoResult.failed:
-      showAppSnackBar(context, l10n.foodPhotoFailed, isError: true);
-      return;
+      // The same photo can be checked again, without taking a new one.
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(l10n.foodPhotoFailed),
+            backgroundColor: Theme.of(context).colorScheme.error,
+            duration: const Duration(seconds: 8),
+            action: health.canRetryFoodPhoto
+                ? SnackBarAction(
+                    label: l10n.foodPhotoTryAgain,
+                    textColor: Colors.white,
+                    onPressed: () {
+                      if (context.mounted) {
+                        takeFoodPhoto(
+                          context,
+                          fromCamera: fromCamera,
+                          retry: true,
+                        );
+                      }
+                    },
+                  )
+                : null,
+          ),
+        );
+      return false;
     case FoodPhotoResult.estimated:
       break;
   }
-  final guesses = outcome.estimate!.items;
-  final names = [for (final g in guesses) TextEditingController(text: g.name)];
-  final kcals = [
-    for (final g in guesses) TextEditingController(text: '${g.kcal}'),
-  ];
-  final kept = List<bool>.filled(guesses.length, true);
+  Haptics.confirm();
+  final foods = await navigator.push<List<FoodGuess>>(
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => _FoodReviewPage(guesses: outcome.estimate!.items),
+    ),
+  );
+  if (foods == null || foods.isEmpty) return false;
+  await health.addFoods(foods);
+  if (!context.mounted) return true;
   final number = NumberFormat.decimalPattern(
     Localizations.localeOf(context).languageCode,
   );
-  List<FoodGuess> checked() => [
-    for (var i = 0; i < guesses.length; i++)
-      if (kept[i] &&
-          names[i].text.trim().isNotEmpty &&
-          int.tryParse(kcals[i].text.trim()) != null)
-        FoodGuess(
-          name: names[i].text.trim(),
-          kcal: int.parse(kcals[i].text.trim()),
+  showAppSnackBar(
+    context,
+    l10n.foodPhotoSaved(number.format(foods.fold(0, (sum, f) => sum + f.kcal))),
+  );
+  return true;
+}
+
+/// "Is this right?": each food on its own card, with plenty of room for
+/// its name, how it was checked against the food table, a choice between
+/// the table's and Gemini's calories when they differ, and the total with
+/// Save always at the bottom.
+class _FoodReviewPage extends StatefulWidget {
+  const _FoodReviewPage({required this.guesses});
+
+  final List<FoodGuess> guesses;
+
+  @override
+  State<_FoodReviewPage> createState() => _FoodReviewPageState();
+}
+
+class _FoodReviewPageState extends State<_FoodReviewPage> {
+  late final List<TextEditingController> _names = [
+    for (final g in widget.guesses) TextEditingController(text: g.name),
+  ];
+  late final List<TextEditingController> _kcals = [
+    for (final g in widget.guesses) TextEditingController(text: '${g.kcal}'),
+  ];
+  late final List<bool> _kept = List.filled(widget.guesses.length, true);
+
+  @override
+  void dispose() {
+    for (final c in [..._names, ..._kcals]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  /// The foods to save, as now on screen (with how each was checked).
+  List<FoodGuess> get _foods => [
+    for (var i = 0; i < widget.guesses.length; i++)
+      if (_kept[i] &&
+          _names[i].text.trim().isNotEmpty &&
+          int.tryParse(_kcals[i].text.trim()) != null)
+        widget.guesses[i].copyWith(
+          name: _names[i].text.trim(),
+          kcal: int.parse(_kcals[i].text.trim()),
         ),
   ];
-  Haptics.confirm();
-  final ok = await showDialogWithControllers<bool>(
-    context: context,
-    controllers: [...names, ...kcals],
-    builder: (dialogContext) => StatefulBuilder(
-      builder: (context, setState) {
-        final total = checked().fold(0, (sum, f) => sum + f.kcal);
-        return AlertDialog(
-          title: Text(l10n.foodPhotoReviewTitle),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.foodPhotoReviewNote,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    color: AppTheme.mutedText,
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final number = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).languageCode,
+    );
+    final foods = _foods;
+    final total = foods.fold(0, (sum, f) => sum + f.kcal);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.foodPhotoReviewTitle)),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 8)],
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    l10n.foodPhotoTotal(number.format(total)),
+                    style: const TextStyle(
+                      fontFamily: AppTheme.displayFont,
+                      color: AppTheme.navy,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-                for (var i = 0; i < guesses.length; i++)
-                  if (kept[i])
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: TextField(
-                              controller: names[i],
-                              textCapitalization: TextCapitalization.sentences,
-                              onChanged: (_) => setState(() {}),
-                              decoration: InputDecoration(
-                                labelText: l10n.foodName,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            flex: 2,
-                            child: TextField(
-                              controller: kcals[i],
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
-                              onChanged: (_) => setState(() {}),
-                              decoration: const InputDecoration(
-                                labelText: 'kcal',
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: l10n.foodRemove(names[i].text),
-                            onPressed: () => setState(() => kept[i] = false),
-                            icon: const Icon(Icons.close_rounded),
-                          ),
-                        ],
-                      ),
-                    ),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.foodPhotoTotal(number.format(total)),
-                  style: const TextStyle(
-                    color: AppTheme.navy,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
+              ),
+              const SizedBox(width: 12),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(132, 60)),
+                onPressed: foods.isEmpty
+                    ? null
+                    : () => Navigator.pop(context, foods),
+                icon: const Icon(Icons.check_rounded, size: 28),
+                label: Text(l10n.saveButton),
+              ),
+            ],
+          ),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppTheme.orangeSurface,
+              borderRadius: BorderRadius.circular(AppTheme.radius),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: AppTheme.orangeDark,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.foodPhotoReviewNote,
+                    style: const TextStyle(color: AppTheme.navy, fontSize: 16),
                   ),
                 ),
               ],
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(l10n.cancelButton),
-            ),
-            FilledButton(
-              onPressed: checked().isEmpty
-                  ? null
-                  : () => Navigator.pop(dialogContext, true),
-              child: Text(l10n.saveButton),
+          for (var i = 0; i < widget.guesses.length; i++)
+            if (_kept[i])
+              _ReviewFoodCard(
+                guess: widget.guesses[i],
+                name: _names[i],
+                kcal: _kcals[i],
+                onChanged: () => setState(() {}),
+                onRemove: () => setState(() => _kept[i] = false),
+              ),
+          if (widget.guesses.any((g) => g.reference != null)) ...[
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.menu_book_rounded,
+                  size: 18,
+                  color: AppTheme.mutedText,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.foodTableSource,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppTheme.mutedText,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
-        );
-      },
-    ),
-  );
-  final foods = checked();
-  if (ok != true || foods.isEmpty) return;
-  await health.addFoods(foods);
-  if (!context.mounted) return;
-  showAppSnackBar(
-    context,
-    l10n.foodPhotoSaved(number.format(foods.fold(0, (sum, f) => sum + f.kcal))),
-  );
+        ],
+      ),
+    );
+  }
 }
 
+/// One food to check: a coloured mark for how it was checked, its name
+/// across the whole width, the check in words, the choice when Gemini and
+/// the table differ, and its calories.
+class _ReviewFoodCard extends StatelessWidget {
+  const _ReviewFoodCard({
+    required this.guess,
+    required this.name,
+    required this.kcal,
+    required this.onChanged,
+    required this.onRemove,
+  });
+
+  final FoodGuess guess;
+  final TextEditingController name;
+  final TextEditingController kcal;
+  final VoidCallback onChanged;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final language = Localizations.localeOf(context).languageCode;
+    final reference = guess.reference?.nameIn(language) ?? '';
+    final grams = guess.grams ?? 0;
+    final chosen = int.tryParse(kcal.text.trim());
+    final (colour, icon, text) = switch (guess.check) {
+      FoodCheck.matches => (
+        AppTheme.safeGreen,
+        Icons.verified_rounded,
+        l10n.foodCheckMatches(reference, grams),
+      ),
+      FoodCheck.differs => (
+        AppTheme.orangeDark,
+        Icons.warning_amber_rounded,
+        l10n.foodCheckDiffers(reference, grams),
+      ),
+      FoodCheck.aiOnly => (
+        AppTheme.mutedText,
+        Icons.auto_awesome_rounded,
+        l10n.foodCheckAiOnly,
+      ),
+    };
+
+    void pick(int value) {
+      kcal.text = '$value';
+      onChanged();
+    }
+
+    return Card(
+      margin: const EdgeInsets.only(top: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+        side: BorderSide(color: colour.withValues(alpha: 0.45), width: 1.5),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 4, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colour.withValues(alpha: 0.14),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(icon, color: colour, size: 24),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: name,
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: (_) => onChanged(),
+                    style: const TextStyle(
+                      color: AppTheme.navy,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: l10n.foodName,
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: const UnderlineInputBorder(),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.foodRemove(name.text),
+                  onPressed: onRemove,
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: guess.check == FoodCheck.aiOnly
+                      ? AppTheme.mutedText
+                      : AppTheme.navy,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+            if (guess.check == FoodCheck.differs) ...[
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: Row(
+                  children: [
+                    if (guess.tableKcal case final table?)
+                      Expanded(
+                        child: _KcalChoice(
+                          icon: Icons.menu_book_rounded,
+                          label: l10n.foodCheckTable(table),
+                          selected: chosen == table,
+                          onTap: () => pick(table),
+                        ),
+                      ),
+                    const SizedBox(width: 10),
+                    if (guess.aiKcal case final ai?)
+                      Expanded(
+                        child: _KcalChoice(
+                          icon: Icons.auto_awesome_rounded,
+                          label: l10n.foodCheckGemini(ai),
+                          selected: chosen == ai,
+                          onTap: () => pick(ai),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: SizedBox(
+                  width: 150,
+                  child: TextField(
+                    controller: kcal,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onChanged: (_) => onChanged(),
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(
+                      color: AppTheme.navy,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: 'kcal',
+                      suffixText: 'kcal',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One of the two calorie values to choose from (the food table's or
+/// Gemini's): a big card, ticked and teal when chosen.
+class _KcalChoice extends StatelessWidget {
+  const _KcalChoice({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(14);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? AppTheme.tealSurface : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: selected ? AppTheme.tealDark : const Color(0xFFD5DEDC),
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 72),
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  selected ? Icons.check_circle_rounded : icon,
+                  color: selected ? AppTheme.tealDark : AppTheme.mutedText,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppTheme.navy,
+                    fontSize: 16,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Food and calories: how much was eaten today against a daily guide,
+/// the ways to add food (a photo first), today's food, and how often
+/// Gemini's photo estimates agreed with the food table.
 class _FoodCard extends StatelessWidget {
   const _FoodCard();
 
@@ -1598,56 +1924,94 @@ class _FoodCard extends StatelessWidget {
     final time = DateFormat.jm(locale);
     final food = health.foodToday;
     final burned = health.kcalBurnedToday;
+    final eaten = health.kcalToday;
+    final share = eaten / _kcalGuide;
+    final stats = health.foodCheckStats;
+    final busy = health.estimatingFood;
+
     return _TabCard(
       icon: Icons.restaurant_rounded,
       colour: AppTheme.orange,
       title: l10n.foodTitle,
       children: [
-        Text(
-          l10n.foodEaten(number.format(health.kcalToday)),
-          style: const TextStyle(
-            color: AppTheme.navy,
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
+        // Today against the daily guide.
+        Semantics(
+          label: l10n.foodEaten(number.format(eaten)),
+          excludeSemantics: true,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              CountUpText(
+                value: eaten,
+                format: number.format,
+                style: const TextStyle(
+                  fontFamily: AppTheme.displayFont,
+                  color: AppTheme.navy,
+                  fontSize: 36,
+                  fontWeight: FontWeight.w800,
+                  height: 1.1,
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Padding(
+                padding: EdgeInsets.only(bottom: 5),
+                child: Text(
+                  'kcal',
+                  style: TextStyle(
+                    color: AppTheme.navy,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        if (burned != null)
+        Text(
+          l10n.foodGuideOf(number.format(_kcalGuide)),
+          style: const TextStyle(color: AppTheme.mutedText, fontSize: 15),
+        ),
+        const SizedBox(height: 8),
+        ExcludeSemantics(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: share.clamp(0.0, 1.0)),
+              duration: Motion.of(context, Motion.long),
+              curve: Motion.curve,
+              builder: (context, value, _) => LinearProgressIndicator(
+                value: value,
+                minHeight: 12,
+                color: share > 1 ? AppTheme.sosRed : AppTheme.orange,
+                backgroundColor: AppTheme.orangeSurface,
+              ),
+            ),
+          ),
+        ),
+        if (burned != null) ...[
+          const SizedBox(height: 6),
           Text(
             '${l10n.foodBurned(number.format(burned))} · '
             '${l10n.fromHealthConnect}',
-            style: const TextStyle(fontSize: 16, color: AppTheme.mutedText),
+            style: const TextStyle(fontSize: 15, color: AppTheme.mutedText),
           ),
-        const SizedBox(height: 6),
-        if (food.isEmpty)
-          Text(l10n.foodNone, style: const TextStyle(fontSize: 16))
-        else
-          for (final f in food)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(f.name.isEmpty ? l10n.foodTitle : f.name),
-              subtitle: Text(
-                '${number.format(f.kcal)} kcal · ${time.format(f.at)}'
-                '${f.source == HealthSource.healthConnect ? ' · ${l10n.fromHealthConnect}' : ''}',
-              ),
-              trailing: f.source == HealthSource.manual
-                  ? IconButton(
-                      tooltip: l10n.foodRemove(f.name),
-                      icon: const Icon(Icons.delete_outline_rounded),
-                      onPressed: () => health.removeFood(f),
-                    )
-                  : null,
-            ),
-        const SizedBox(height: 8),
+        ],
+        const SizedBox(height: 16),
+        // Adding food: a photo first, then choosing one or typing it.
         if (health.canEstimateFood) ...[
           SmoothSwitch(
-            child: health.estimatingFood
-                ? Padding(
+            child: busy
+                ? Container(
                     key: const ValueKey('estimating'),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppTheme.orangeSurface,
+                      borderRadius: BorderRadius.circular(AppTheme.radius),
+                    ),
                     child: Row(
                       children: [
                         const SizedBox.square(
-                          dimension: 24,
+                          dimension: 26,
                           child: CircularProgressIndicator(strokeWidth: 3),
                         ),
                         const SizedBox(width: 14),
@@ -1656,59 +2020,157 @@ class _FoodCard extends StatelessWidget {
                             liveRegion: true,
                             child: Text(
                               l10n.foodPhotoWorking,
-                              style: const TextStyle(fontSize: 17),
+                              style: const TextStyle(
+                                color: AppTheme.navy,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),
                       ],
                     ),
                   )
-                : Column(
+                : FilledButton.icon(
                     key: const ValueKey('photo'),
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppTheme.orange,
-                        ),
-                        onPressed: () =>
-                            takeFoodPhoto(context, fromCamera: true),
-                        icon: const Icon(Icons.photo_camera_rounded),
-                        label: Text(l10n.foodPhoto),
-                      ),
-                      TextButton.icon(
-                        onPressed: () =>
-                            takeFoodPhoto(context, fromCamera: false),
-                        icon: const Icon(Icons.photo_library_rounded),
-                        label: Text(l10n.foodPhotoGallery),
-                      ),
-                      Text(
-                        l10n.foodPhotoHint,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          color: AppTheme.mutedText,
-                        ),
-                      ),
-                    ],
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppTheme.orange,
+                      minimumSize: const Size.fromHeight(64),
+                    ),
+                    onPressed: () => takeFoodPhoto(context, fromCamera: true),
+                    icon: const Icon(Icons.photo_camera_rounded, size: 28),
+                    label: Text(l10n.foodPhoto),
                   ),
           ),
-          const SizedBox(height: 12),
-        ],
-        // Typing it in stays, as the second choice next to a photo.
-        if (health.canEstimateFood)
-          OutlinedButton.icon(
-            onPressed: health.estimatingFood
-                ? null
-                : () => _addFood(context, health),
-            icon: const Icon(Icons.add_rounded),
-            label: Text(l10n.foodAdd),
-          )
-        else
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
+                  onPressed: busy
+                      ? null
+                      : () => takeFoodPhoto(context, fromCamera: false),
+                  icon: const Icon(Icons.photo_library_rounded),
+                  label: Text(l10n.foodPhotoGallery),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
+                  onPressed: busy ? null : () => _addFood(context, health),
+                  icon: const Icon(Icons.edit_rounded),
+                  label: Text(l10n.foodAddByName),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.foodPhotoHint,
+            style: const TextStyle(fontSize: 14, color: AppTheme.mutedText),
+          ),
+        ] else
           FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(60),
+            ),
             onPressed: () => _addFood(context, health),
             icon: const Icon(Icons.add_rounded),
             label: Text(l10n.foodAdd),
           ),
+        const SizedBox(height: 18),
+        // Today's food.
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.foodTodayTitle,
+            style: const TextStyle(
+              color: AppTheme.navy,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        if (food.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Text(
+              l10n.foodNone,
+              style: const TextStyle(fontSize: 16, color: AppTheme.mutedText),
+            ),
+          )
+        else
+          for (final f in food)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(10, 6, 0, 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFAF6F1),
+                  borderRadius: BorderRadius.circular(AppTheme.radius),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppTheme.orange.withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.restaurant_rounded,
+                        color: AppTheme.orangeDark,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            f.name.isEmpty ? l10n.foodTitle : f.name,
+                            style: const TextStyle(
+                              color: AppTheme.navy,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            '${number.format(f.kcal)} kcal · '
+                            '${time.format(f.at)}'
+                            '${f.source == HealthSource.healthConnect ? ' · ${l10n.fromHealthConnect}' : ''}',
+                            style: const TextStyle(
+                              color: AppTheme.mutedText,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (f.source == HealthSource.manual)
+                      IconButton(
+                        tooltip: l10n.foodRemove(f.name),
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        onPressed: () => health.removeFood(f),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+        // The cross-check so far, for the curious (and the report).
+        if (stats.total > 0) ...[
+          const SizedBox(height: 16),
+          _FoodCheckStatsTile(stats: stats),
+        ],
       ],
     );
   }
@@ -1718,12 +2180,19 @@ class _FoodCard extends StatelessWidget {
     DailyHealthViewModel health,
   ) async {
     final l10n = context.l10n;
-    final ms = Localizations.localeOf(context).languageCode == 'ms';
+    final language = Localizations.localeOf(context).languageCode;
+    final ms = language == 'ms';
     final name = TextEditingController();
     final kcal = TextEditingController();
+    final grams = TextEditingController(text: '100');
+    // Typing a name searches the food list (also without Gemini); a
+    // chosen food gives its calories for the amount eaten.
+    var results = <FoodReference>[];
+    FoodReference? picked;
+    var searchId = 0;
     final ok = await showDialogWithControllers<bool>(
       context: context,
-      controllers: [name, kcal],
+      controllers: [name, kcal, grams],
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.foodAdd),
         // The boxes come first, so a quick choice is seen filling them;
@@ -1737,9 +2206,75 @@ class _FoodCard extends StatelessWidget {
                 TextField(
                   controller: name,
                   textCapitalization: TextCapitalization.sentences,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(labelText: l10n.foodName),
+                  onChanged: (text) {
+                    if (picked != null && text != picked!.nameIn(language)) {
+                      picked = null;
+                    }
+                    setState(() {});
+                    final id = ++searchId;
+                    health.searchFoods(text).then((found) {
+                      if (id == searchId && context.mounted) {
+                        setState(() => results = found);
+                      }
+                    });
+                  },
+                  decoration: InputDecoration(
+                    labelText: l10n.foodName,
+                    hintText: l10n.foodSearchLabel,
+                    prefixIcon: const Icon(Icons.search_rounded),
+                  ),
                 ),
+                if (picked == null && results.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final food in results.take(4))
+                        ActionChip(
+                          avatar: const Icon(Icons.restaurant_rounded),
+                          label: Text(
+                            '${food.nameIn(language)} · '
+                            '${food.kcalPer100g.round()} kcal/100 g',
+                          ),
+                          onPressed: () => setState(() {
+                            picked = food;
+                            name.text = food.nameIn(language);
+                            kcal.text =
+                                '${food.kcalFor(int.tryParse(grams.text) ?? 100)}';
+                          }),
+                        ),
+                    ],
+                  ),
+                ] else if (picked == null && name.text.trim().length >= 3) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.foodSearchNone,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppTheme.mutedText,
+                    ),
+                  ),
+                ],
+                if (picked case final food?) ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: grams,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onChanged: (text) => setState(
+                      () => kcal.text =
+                          '${food.kcalFor(int.tryParse(text) ?? 0)}',
+                    ),
+                    decoration: InputDecoration(
+                      labelText: l10n.foodGramsLabel,
+                      helperText:
+                          '${food.kcalPer100g.round()} kcal/100 g · '
+                          '${l10n.foodTableSource}',
+                      helperMaxLines: 2,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 TextField(
                   controller: kcal,
@@ -1807,11 +2342,13 @@ class _HealthConnectCard extends StatelessWidget {
         colour: AppTheme.safeGreen,
         title: l10n.hcTitle,
         children: [
-          Text(switch ((status, connected)) {
-            (_, true) => l10n.hcConnected,
-            (HealthConnectStatus.unavailable, _) => l10n.hcUnavailable,
-            _ => l10n.hcIntro,
-          }, style: const TextStyle(fontSize: 16)),
+          if (connected || status == HealthConnectStatus.unavailable)
+            Text(
+              connected ? l10n.hcConnected : l10n.hcUnavailable,
+              style: const TextStyle(fontSize: 16),
+            )
+          else
+            MoreInfo(summary: l10n.hcIntroShort, details: l10n.hcIntro),
           const SizedBox(height: 8),
           if (connected)
             OutlinedButton.icon(
@@ -1833,6 +2370,97 @@ class _HealthConnectCard extends StatelessWidget {
                     : l10n.hcConnect,
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The food photo cross-check so far: how often Gemini agreed with the
+/// food table, how many foods the table did not have, and how often the
+/// user preferred Gemini's value.
+class _FoodCheckStatsTile extends StatelessWidget {
+  const _FoodCheckStatsTile({required this.stats});
+
+  final FoodCheckStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final percent = stats.agreementPercent;
+    Widget line(IconData icon, Color colour, String text) => Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: colour),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(color: AppTheme.navy, fontSize: 15),
+            ),
+          ),
+        ],
+      ),
+    );
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.tealSurface,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.fact_check_rounded, color: AppTheme.tealDark),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.foodStatsTitle,
+                  style: const TextStyle(
+                    color: AppTheme.navy,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              if (percent != null)
+                Text(
+                  '$percent%',
+                  style: const TextStyle(
+                    color: AppTheme.tealDark,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+            ],
+          ),
+          if (percent != null)
+            line(
+              Icons.verified_rounded,
+              AppTheme.safeGreen,
+              l10n.foodStatsAgree(stats.matches, stats.compared, percent),
+            ),
+          if (stats.aiOnly > 0)
+            line(
+              Icons.auto_awesome_rounded,
+              AppTheme.mutedText,
+              l10n.foodStatsMissing(stats.aiOnly),
+            ),
+          if (stats.keptGemini > 0)
+            line(
+              Icons.touch_app_rounded,
+              AppTheme.orangeDark,
+              l10n.foodStatsKept(stats.keptGemini),
+            ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.foodStatsHint,
+            style: const TextStyle(color: AppTheme.mutedText, fontSize: 14),
+          ),
         ],
       ),
     );

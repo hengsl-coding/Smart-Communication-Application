@@ -340,6 +340,9 @@ abstract final class AppTheme {
         backgroundColor: Colors.white,
         selectedColor: tealSurface,
         checkmarkColor: highContrast ? navy : tealDark,
+        // Chip icons stay dark when chosen (Material made them white on the
+        // light selected colour, so they almost disappeared).
+        iconTheme: const IconThemeData(color: navy, size: 18),
         labelStyle: const TextStyle(
           fontFamily: bodyFont,
           fontSize: 18,

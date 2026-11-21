@@ -44,6 +44,9 @@
     <!-- Exact timing for medication reminders: USE_EXACT_ALARM on Android 13+
          (granted automatically for reminder apps), SCHEDULE_EXACT_ALARM before. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+    <!-- Alarm reminders open full screen over the lock screen, like a
+         clock alarm (asked for once on Android 14+). -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32"/>

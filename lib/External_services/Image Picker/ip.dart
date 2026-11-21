@@ -15,6 +15,19 @@ class ImagePickerExternal {
   Future<String?> pickImagePath() async =>
       (await _picker.pickImage(source: ImageSource.gallery))?.path;
 
+  /// A photo of a meal for Gemini to estimate: smaller than a chat photo
+  /// (at most 768 px, roughly 40–90 KB), plenty to see the food, and
+  /// quick to upload on a slow connection. `null` when cancelled.
+  Future<Uint8List?> pickFoodPhoto({required bool fromCamera}) async {
+    final file = await _picker.pickImage(
+      source: fromCamera ? ImageSource.camera : ImageSource.gallery,
+      maxWidth: 768,
+      maxHeight: 768,
+      imageQuality: 65,
+    );
+    return file?.readAsBytes();
+  }
+
   /// A photo to send in a chat, from the gallery or the camera, reduced to
   /// at most 1280 px (a JPEG of roughly 100–300 KB). `null` when cancelled.
   Future<Uint8List?> pickChatPhoto({required bool fromCamera}) async {

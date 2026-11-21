@@ -10,6 +10,7 @@ import '../../viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Smart Reminder View/reminder_text.dart';
 import 'safe_zone_text.dart';
+import 'location_picker_view.dart';
 import 'widgets/location_problem_card.dart';
 import '../Shared Widgets/feature_widgets.dart';
 
@@ -126,7 +127,9 @@ class _SafeZoneFormViewState extends State<SafeZoneFormView> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          centre != null
+                          form.centreLabel != null
+                              ? l10n.centreChosen(form.centreLabel!)
+                              : centre != null
                               ? l10n.centreSetAt(
                                   ReminderText.time(context, centre.timestamp),
                                   centre.accuracyMetres.round(),
@@ -149,6 +152,37 @@ class _SafeZoneFormViewState extends State<SafeZoneFormView> {
                           )
                         : const Icon(Icons.my_location),
                     label: Text(l10n.useCurrentLocationButton),
+                  ),
+                  const SizedBox(height: 8),
+                  // Or set it up from anywhere: by address or on the map.
+                  OutlinedButton.icon(
+                    onPressed: form.isLocating
+                        ? null
+                        : () async {
+                            final place = await openLocationPicker(
+                              context,
+                              radiusMetres: form.radiusMetres,
+                              initial: centre == null
+                                  ? null
+                                  : FoundPlace(
+                                      latitude: centre.latitude,
+                                      longitude: centre.longitude,
+                                      label:
+                                          form.centreLabel ??
+                                          '${centre.latitude.toStringAsFixed(5)}, '
+                                              '${centre.longitude.toStringAsFixed(5)}',
+                                    ),
+                            );
+                            if (place != null) {
+                              form.chooseCentre(
+                                place.latitude,
+                                place.longitude,
+                                place.label,
+                              );
+                            }
+                          },
+                    icon: const Icon(Icons.search_rounded),
+                    label: Text(l10n.placeChooseButton),
                   ),
                   if (form.locationProblem != null) ...[
                     const SizedBox(height: 8),

@@ -128,6 +128,26 @@ class DailyHealthRepository {
     return entry;
   }
 
+  /// The food photo cross-check so far (see [FoodCheckStats]).
+  FoodCheckStats foodCheckStats(String userId) {
+    final raw = localDatabaseService.getValue('food_checks_$userId');
+    if (raw == null) return const FoodCheckStats();
+    try {
+      return FoodCheckStats.fromMap(
+        Map<String, dynamic>.from(jsonDecode(raw) as Map),
+      );
+    } on FormatException {
+      return const FoodCheckStats();
+    }
+  }
+
+  /// Adds the checks of the foods just saved from a photo.
+  Future<void> addFoodChecks(String userId, FoodCheckStats checks) =>
+      localDatabaseService.setValue(
+        'food_checks_$userId',
+        jsonEncode((foodCheckStats(userId) + checks).toMap()),
+      );
+
   Future<void> removeFood(String foodId) =>
       _remove(foodCollection, (m) => m['foodId'] == foodId);
 

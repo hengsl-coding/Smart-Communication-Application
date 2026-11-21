@@ -21,7 +21,22 @@ class Reminder {
     this.details,
     this.isActive = true,
     this.leaveMinutesBefore,
+    this.mealPhoto = false,
+    this.alarm = false,
   });
+
+  /// Rings like a clock alarm: full screen over the lock screen, on the
+  /// alarm volume (also on silent), repeating for a minute until answered.
+  final bool alarm;
+
+  /// Medicine and appointments ring like an alarm unless turned off.
+  static bool alarmByDefault(ReminderCategory category) =>
+      category != ReminderCategory.dailyTask;
+
+  /// A meal (breakfast, lunch, dinner): when it rings, the user is asked
+  /// for a photo of the food, and Gemini adds its calories to the Health
+  /// tab.
+  final bool mealPhoto;
 
   final String reminderId;
   final String elderlyUserId;
@@ -85,6 +100,8 @@ class Reminder {
     DateTime? updatedAt,
     int? leaveMinutesBefore,
     bool clearLeave = false,
+    bool? mealPhoto,
+    bool? alarm,
   }) => Reminder(
     reminderId: reminderId,
     elderlyUserId: elderlyUserId,
@@ -102,6 +119,8 @@ class Reminder {
     leaveMinutesBefore: clearLeave
         ? null
         : leaveMinutesBefore ?? this.leaveMinutesBefore,
+    mealPhoto: mealPhoto ?? this.mealPhoto,
+    alarm: alarm ?? this.alarm,
   );
 
   Map<String, dynamic> toMap() => {
@@ -119,6 +138,8 @@ class Reminder {
     'createdAt': createdAt.toIso8601String(),
     'updatedAt': updatedAt.toIso8601String(),
     'leaveMinutesBefore': ?leaveMinutesBefore,
+    if (mealPhoto) 'mealPhoto': true,
+    'alarm': alarm,
   };
 
   factory Reminder.fromMap(Map<String, dynamic> map) => Reminder(
@@ -138,5 +159,12 @@ class Reminder {
     createdAt: DateTime.parse(map['createdAt'] as String),
     updatedAt: DateTime.parse(map['updatedAt'] as String),
     leaveMinutesBefore: (map['leaveMinutesBefore'] as num?)?.toInt(),
+    mealPhoto: map['mealPhoto'] as bool? ?? false,
+    // Reminders saved before this setting: by their kind.
+    alarm:
+        map['alarm'] as bool? ??
+        alarmByDefault(
+          ReminderCategory.values.byName(map['category'] as String),
+        ),
   );
 }

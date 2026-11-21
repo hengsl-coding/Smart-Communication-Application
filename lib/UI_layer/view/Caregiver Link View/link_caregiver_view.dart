@@ -10,10 +10,11 @@ import '../../viewmodel/form_validators.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../../../app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
+import '../Shared Widgets/more_info.dart';
 
-Future<void> openLinkElderlyView(BuildContext context) => Navigator.of(
-  context,
-).push(MaterialPageRoute<void>(builder: (_) => const LinkElderlyView()));
+Future<void> openLinkElderlyView(BuildContext context) =>
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const LinkElderlyView()));
 
 /// Text for a failed link request or answer.
 String linkErrorText(AppLocalizations l10n, CaregiverLinkError e) =>
@@ -147,9 +148,9 @@ class _LinkElderlyViewState extends State<LinkElderlyView> {
               label: Text(l10n.sendRequestButton),
             ),
             const SizedBox(height: 16),
-            Text(
-              l10n.linkElderlyPrivacy,
-              style: Theme.of(context).textTheme.bodyMedium,
+            MoreInfo(
+              summary: l10n.linkPrivacyShort,
+              details: l10n.linkElderlyPrivacy,
             ),
           ],
         ),

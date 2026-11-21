@@ -66,6 +66,25 @@ class SafeZoneFormViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  String? _centreLabel;
+
+  /// The address of a centre chosen on the map or by search.
+  String? get centreLabel => _centreLabel;
+
+  /// Uses a point found by its address or tapped on the map as the centre,
+  /// so the zone can be set up without being there.
+  void chooseCentre(double latitude, double longitude, String label) {
+    _capturedCentre = LocationReading(
+      latitude: latitude,
+      longitude: longitude,
+      accuracyMetres: 0,
+      timestamp: DateTime.now(),
+    );
+    _centreLabel = label;
+    _locationProblem = null;
+    notifyListeners();
+  }
+
   /// Uses the phone's current location as the Safe-Zone centre.
   Future<void> useCurrentLocation() async {
     _isLocating = true;
@@ -81,6 +100,7 @@ class SafeZoneFormViewModel extends ChangeNotifier {
         return;
       }
       _capturedCentre = reading;
+      _centreLabel = null;
     } on Exception {
       _locationProblem = SafeZoneProblem.locationUnavailable;
     } finally {

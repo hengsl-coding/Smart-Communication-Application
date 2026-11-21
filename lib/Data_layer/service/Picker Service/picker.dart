@@ -39,6 +39,11 @@ class PickerService {
   Future<Uint8List?> pickChatPhoto({required bool fromCamera}) async =>
       images?.pickChatPhoto(fromCamera: fromCamera);
 
+  /// A meal photo for its calories (at most 768 px); `null` when
+  /// cancelled.
+  Future<Uint8List?> pickFoodPhoto({required bool fromCamera}) async =>
+      images?.pickFoodPhoto(fromCamera: fromCamera);
+
   /// A small profile photo (at most 256 × 256); `null` when cancelled.
   Future<Uint8List?> pickProfilePhoto({required bool fromCamera}) async =>
       images?.pickProfilePhoto(fromCamera: fromCamera);

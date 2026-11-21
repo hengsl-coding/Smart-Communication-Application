@@ -39,9 +39,29 @@ class FirebaseAuthService implements AuthService {
 
   static String phonePath(String e164) => 'phone_directory/$e164';
 
+  /// How long the app waits, when it opens, for Firebase to bring back
+  /// the account signed in on this phone before showing the login.
+  static const Duration restoreWait = Duration(seconds: 3);
+
+  /// On Android, Firebase restores the signed-in account from the phone a
+  /// moment after the app starts, so `currentUser` can still be empty
+  /// when it is first asked. Waiting for Firebase's first answer keeps a
+  /// returning user signed in instead of asking for the password again.
+  Future<User?> _restoredUser() async {
+    try {
+      return await _auth.authStateChanges().first.timeout(
+        restoreWait,
+        onTimeout: () => _auth.currentUser,
+      );
+    } catch (e) {
+      debugPrint('Signed-in account not restored: $e');
+      return _auth.currentUser;
+    }
+  }
+
   @override
   Future<Map<String, dynamic>?> currentAccount() async {
-    final user = _auth.currentUser;
+    final user = _auth.currentUser ?? await _restoredUser();
     if (user == null) return null;
     final cached = _cachedAccount(user.uid);
     if (cached != null) {

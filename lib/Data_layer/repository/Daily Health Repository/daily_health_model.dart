@@ -198,3 +198,61 @@ abstract final class StepCounting {
     );
   }
 }
+
+/// How the food photo's calories compared with the food table, counted
+/// over every food saved from a photo (for the cross-check's agreement
+/// rate).
+class FoodCheckStats {
+  const FoodCheckStats({
+    this.matches = 0,
+    this.differs = 0,
+    this.aiOnly = 0,
+    this.keptGemini = 0,
+  });
+
+  factory FoodCheckStats.fromMap(Map<String, dynamic> map) => FoodCheckStats(
+    matches: (map['matches'] as num?)?.toInt() ?? 0,
+    differs: (map['differs'] as num?)?.toInt() ?? 0,
+    aiOnly: (map['aiOnly'] as num?)?.toInt() ?? 0,
+    keptGemini: (map['keptGemini'] as num?)?.toInt() ?? 0,
+  );
+
+  /// Gemini and the table agreed (within 30%).
+  final int matches;
+
+  /// Gemini and the table disagreed.
+  final int differs;
+
+  /// The food was not in the table.
+  final int aiOnly;
+
+  /// Of [differs]: the user chose Gemini's value over the table's.
+  final int keptGemini;
+
+  /// Foods found in the table (and so compared).
+  int get compared => matches + differs;
+
+  int get total => compared + aiOnly;
+
+  /// How often Gemini agreed with the table, 0–100; `null` before any.
+  int? get agreementPercent =>
+      compared == 0 ? null : (matches * 100 / compared).round();
+
+  /// How many foods the table covered, 0–100; `null` before any.
+  int? get coveragePercent =>
+      total == 0 ? null : (compared * 100 / total).round();
+
+  FoodCheckStats operator +(FoodCheckStats other) => FoodCheckStats(
+    matches: matches + other.matches,
+    differs: differs + other.differs,
+    aiOnly: aiOnly + other.aiOnly,
+    keptGemini: keptGemini + other.keptGemini,
+  );
+
+  Map<String, dynamic> toMap() => {
+    'matches': matches,
+    'differs': differs,
+    'aiOnly': aiOnly,
+    'keptGemini': keptGemini,
+  };
+}

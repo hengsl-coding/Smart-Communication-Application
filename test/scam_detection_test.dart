@@ -502,6 +502,66 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('a high-risk result fits a small phone at 200% text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 3;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final app = await pumpApp(tester);
+      openScamCheckView(
+        tester.state<NavigatorState>(find.byType(Navigator).first),
+        message:
+            'URGENT: your bank account is blocked. Click bit.ly/x and send '
+            'your OTP now.',
+      );
+      await tester.pumpAndSettle();
+      expect(app.scamCheckViewModel.result?.riskLevel, ScamRiskLevel.high);
+      // The result first, with its ring; the protection status below.
+      expect(find.text('HIGH RISK'), findsOneWidget);
+      final list = find
+          .descendant(
+            of: find.byType(ScamCheckView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      for (final text in [
+        'Explain this to me',
+        'Report to the National Scam Response Centre (997)',
+        'Automatic scam watch',
+      ]) {
+        await tester.scrollUntilVisible(find.text(text), 300, scrollable: list);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: text);
+      }
+      // "Explain" shows the tips; closing the result clears it.
+      await tester.scrollUntilVisible(
+        find.text('Explain this to me'),
+        -300,
+        scrollable: list,
+      );
+      // Let the swipe come to rest first.
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Explain this to me'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Explain this to me'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.lightbulb_rounded), findsWidgets);
+      await tester.scrollUntilVisible(
+        find.byTooltip('Close the result'),
+        -300,
+        scrollable: list,
+      );
+      await tester.tap(find.byTooltip('Close the result'));
+      await tester.pumpAndSettle();
+      expect(find.text('HIGH RISK'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await app.authViewModel.logout();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('"Is this a scam" to the AI Assistant opens the check', (
       tester,
     ) async {

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
 import 'package:smart_communication_app/UI_layer/view/Smart Reminder View/reminder_list_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Smart Reminder View/widgets/reminder_card.dart';
 import 'package:smart_communication_app/UI_layer/view/Home View/elderly_home_view.dart';
 import 'package:smart_communication_app/main.dart';
 
@@ -130,6 +131,43 @@ void main() {
     await signOut(tester);
   });
 
+  testWidgets('swipe left and right between Chats, Contacts, Health and '
+      'Profile; the bar follows, and tapping it still works', (tester) async {
+    await pumpApp(tester);
+    await registerElderlyWithContact(tester);
+    int selected() =>
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+    Future<void> swipe(double dx) async {
+      await tester.fling(find.byType(PageView), Offset(dx, 0), 1500);
+      await tester.pumpAndSettle();
+    }
+
+    expect(selected(), 0);
+    await swipe(-200);
+    expect(selected(), 1, reason: 'Contacts');
+    await swipe(-200);
+    expect(selected(), 2, reason: 'Health');
+    await swipe(-200);
+    expect(selected(), 3, reason: 'Profile');
+    // The last tab: no further.
+    await swipe(-200);
+    expect(selected(), 3);
+    await swipe(200);
+    expect(selected(), 2);
+
+    // Tapping the bar slides there too.
+    await tester.tap(find.byIcon(Icons.forum_outlined));
+    await tester.pumpAndSettle();
+    expect(selected(), 0);
+    expect(find.text('Reminders'), findsWidgets, reason: 'the Chats page');
+
+    // The own photo at the top opens Profile.
+    await tester.tap(find.byTooltip('Open my profile'));
+    await tester.pumpAndSettle();
+    expect(selected(), 3);
+    await signOut(tester);
+  });
+
   testWidgets('creating a daily medication reminder schedules it', (
     tester,
   ) async {
@@ -145,31 +183,80 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Reminders'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add reminder'));
+    // Medicine is part of the daily routine, under the appointments
+    // calendar; its quick choice fills in the kind and the usual time.
+    await tester.scrollUntilVisible(
+      find.text('Add to daily routine'),
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(ReminderListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Add to daily routine'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Take medicine'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, 'Take medicine'), findsOne);
     await tester.enterText(
       find.byType(TextFormField).first,
       'Blood pressure pill',
     );
     await tapInForm(tester, 'Save');
 
-    // On the list.
+    // In the daily routine (once: not also on the appointments calendar).
     final list = find.byType(ReminderListView);
     expect(
-      find.descendant(of: list, matching: find.text('Blood pressure pill')),
+      find.widgetWithText(ReminderCard, 'Blood pressure pill'),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: list, matching: find.text('Medication')),
+      find.descendant(of: list, matching: find.text('Blood pressure pill')),
       findsOneWidget,
     );
     final scheduled = notifications.scheduled.values.single;
     expect(scheduled.title, 'Blood pressure pill');
     expect(scheduled.actionLabels, ['Taken', 'Snooze 10 min']);
 
+    // Under the calendar.
+    await tester.ensureVisible(find.text('Read aloud'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Read aloud'));
     await tester.pumpAndSettle();
     expect(tts.spoken.last, startsWith('Medication reminder: Blood pressure'));
+
+    // The + at the top offers a routine task or an appointment; an
+    // appointment has no quick choices and goes on the calendar.
+    await tester.tap(find.byTooltip('Add reminder'));
+    await tester.pumpAndSettle();
+    expect(find.text('What would you like to add?'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('Appointments'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('New appointment'), findsOneWidget);
+    expect(find.text('What is it?'), findsNothing);
+    await tester.enterText(find.byType(TextFormField).first, 'See Dr Lim');
+    await tapInForm(tester, 'Save');
+    expect(find.text('New appointment'), findsNothing, reason: 'saved');
+    // Under the calendar, as today is the chosen day.
+    await tester.scrollUntilVisible(
+      find.widgetWithText(ReminderCard, 'See Dr Lim'),
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(ReminderListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.widgetWithText(ReminderCard, 'See Dr Lim'), findsOneWidget);
 
     // Back to the home page: the reminder bar shows it next.
     await tester.pageBack();

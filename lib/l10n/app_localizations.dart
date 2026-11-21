@@ -650,6 +650,252 @@ abstract class AppLocalizations {
   /// **'Once'**
   String get repeatOnce;
 
+  /// No description provided for @repeatNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t repeat'**
+  String get repeatNone;
+
+  /// No description provided for @repeatWeeklyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week on {weekday}'**
+  String repeatWeeklyOn(Object weekday);
+
+  /// No description provided for @calendarToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get calendarToday;
+
+  /// No description provided for @calendarPrevMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get calendarPrevMonth;
+
+  /// No description provided for @calendarNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get calendarNextMonth;
+
+  /// No description provided for @calendarTurnedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off'**
+  String get calendarTurnedOff;
+
+  /// No description provided for @routineWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it?'**
+  String get routineWhat;
+
+  /// No description provided for @routineFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get routineFood;
+
+  /// No description provided for @routineOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get routineOther;
+
+  /// No description provided for @routineFoodNote.
+  ///
+  /// In en, this message translates to:
+  /// **'When it rings, you will be asked for a photo of your meal. Gemini AI adds the calories to your Health tab.'**
+  String get routineFoodNote;
+
+  /// No description provided for @upcomingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get upcomingTitle;
+
+  /// No description provided for @nextAppointmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next appointment'**
+  String get nextAppointmentTitle;
+
+  /// No description provided for @taskDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. In the park with Mei Ling'**
+  String get taskDetailsHint;
+
+  /// No description provided for @calendarTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a day to add an appointment.'**
+  String get calendarTapHint;
+
+  /// No description provided for @calendarTapAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'add an appointment'**
+  String get calendarTapAdd;
+
+  /// No description provided for @addChooserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to add?'**
+  String get addChooserTitle;
+
+  /// No description provided for @appointmentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Seeing the doctor, meeting friends, or anything on a certain day.'**
+  String get appointmentHint;
+
+  /// No description provided for @newRoutineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New daily task'**
+  String get newRoutineTitle;
+
+  /// No description provided for @newAppointmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New appointment'**
+  String get newAppointmentTitle;
+
+  /// No description provided for @appointmentTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. See Dr Lim'**
+  String get appointmentTitleHint;
+
+  /// No description provided for @appointmentNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Where, and notes'**
+  String get appointmentNotesLabel;
+
+  /// No description provided for @appointmentNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Klinik Kesihatan Cheras, bring IC'**
+  String get appointmentNotesHint;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get calendarTitle;
+
+  /// No description provided for @appointmentAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add appointment'**
+  String get appointmentAdd;
+
+  /// No description provided for @routineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily routine'**
+  String get routineTitle;
+
+  /// No description provided for @routineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine, meals, sleep time and anything else you do every day.'**
+  String get routineHint;
+
+  /// No description provided for @routineProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {done} of {total} done'**
+  String routineProgress(int done, int total);
+
+  /// No description provided for @routineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in your routine yet. Add medicine, meals, sleep time or anything else.'**
+  String get routineEmpty;
+
+  /// No description provided for @routineAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to daily routine'**
+  String get routineAdd;
+
+  /// No description provided for @routineMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Take medicine'**
+  String get routineMedicine;
+
+  /// No description provided for @routineBreakfast.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakfast'**
+  String get routineBreakfast;
+
+  /// No description provided for @routineLunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch'**
+  String get routineLunch;
+
+  /// No description provided for @routineDinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner'**
+  String get routineDinner;
+
+  /// No description provided for @routineWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Go for a walk'**
+  String get routineWalk;
+
+  /// No description provided for @routineSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep time'**
+  String get routineSleep;
+
+  /// No description provided for @mealPhotoButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of my meal'**
+  String get mealPhotoButton;
+
+  /// No description provided for @mealPhotoAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of your meal?'**
+  String get mealPhotoAsk;
+
+  /// No description provided for @mealPhotoAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini AI will work out the calories and add them to your Health tab.'**
+  String get mealPhotoAskBody;
+
+  /// No description provided for @mealPhotoLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get mealPhotoLater;
+
+  /// No description provided for @mealPhotoNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Open to take a photo of your meal'**
+  String get mealPhotoNotify;
+
+  /// No description provided for @calendarDayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no reminders} =1{1 reminder} other{{count} reminders}}'**
+  String calendarDayCount(int count);
+
   /// No description provided for @repeatDaily.
   ///
   /// In en, this message translates to:
@@ -679,6 +925,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read aloud when it rings'**
   String get readAloudSwitch;
+
+  /// No description provided for @alarmSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring like an alarm'**
+  String get alarmSwitch;
+
+  /// No description provided for @alarmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen with the alarm sound, even when the phone is on silent. Rings for 1 minute until you answer.'**
+  String get alarmHint;
 
   /// No description provided for @readAloudHint.
   ///
@@ -1135,6 +1393,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting for your location…'**
   String get statusWaiting;
+
+  /// No description provided for @mapStatusInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside {name}'**
+  String mapStatusInside(Object name);
+
+  /// No description provided for @mapStatusLeaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving {name}?'**
+  String mapStatusLeaving(Object name);
+
+  /// No description provided for @mapStatusOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside {name}'**
+  String mapStatusOutside(Object name);
+
+  /// No description provided for @mapStatusChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get mapStatusChecking;
+
+  /// No description provided for @mapStatusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not watching'**
+  String get mapStatusOff;
+
+  /// No description provided for @mapShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show everything on the map'**
+  String get mapShowAll;
+
+  /// No description provided for @zoneFromHome.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} from {name}'**
+  String zoneFromHome(Object distance, Object name);
+
+  /// No description provided for @zoneCheckedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {time}'**
+  String zoneCheckedAt(Object time);
+
+  /// No description provided for @zoneSizeOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone size {size}'**
+  String zoneSizeOf(Object size);
+
+  /// No description provided for @safePlacesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe places'**
+  String get safePlacesTitle;
+
+  /// No description provided for @safePlaceMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Main safe zone'**
+  String get safePlaceMain;
+
+  /// No description provided for @pickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is this place?'**
+  String get pickerTitle;
+
+  /// No description provided for @addPlaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a safe place'**
+  String get addPlaceTitle;
+
+  /// No description provided for @pickerSearchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search an address or place'**
+  String get pickerSearchLabel;
+
+  /// No description provided for @pickerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Klinik Kesihatan Setapak'**
+  String get pickerSearchHint;
+
+  /// No description provided for @pickerSearchButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get pickerSearchButton;
+
+  /// No description provided for @pickerNothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found. Try another name, or tap the map.'**
+  String get pickerNothingFound;
+
+  /// No description provided for @pickerTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Or tap the map to put the pin where the place is.'**
+  String get pickerTapHint;
+
+  /// No description provided for @pickerHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where I am now'**
+  String get pickerHere;
+
+  /// No description provided for @pickerNothingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No place chosen yet'**
+  String get pickerNothingYet;
+
+  /// No description provided for @pickerUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this place'**
+  String get pickerUse;
+
+  /// No description provided for @placeWhereLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get placeWhereLabel;
+
+  /// No description provided for @placeChooseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or choose on the map'**
+  String get placeChooseButton;
+
+  /// No description provided for @placeHereOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Where I am now'**
+  String get placeHereOption;
+
+  /// No description provided for @centreChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Set to: {place}'**
+  String centreChosen(Object place);
+
+  /// No description provided for @outingShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying things'**
+  String get outingShopping;
+
+  /// No description provided for @outingMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Eating with friends or family'**
+  String get outingMeal;
+
+  /// No description provided for @outingClinic.
+  ///
+  /// In en, this message translates to:
+  /// **'At the clinic or hospital'**
+  String get outingClinic;
+
+  /// No description provided for @outingExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise or a walk'**
+  String get outingExercise;
+
+  /// No description provided for @outingVisiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Visiting family or friends'**
+  String get outingVisiting;
+
+  /// No description provided for @outingPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'At the mosque, temple or church'**
+  String get outingPrayer;
+
+  /// No description provided for @outingOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Out for something else'**
+  String get outingOther;
+
+  /// No description provided for @outingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Going out?'**
+  String get outingTitle;
+
+  /// No description provided for @outingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell your family what you are doing. They will see where you are until you are back, so they do not worry.'**
+  String get outingHint;
+
+  /// No description provided for @outingForLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'For about'**
+  String get outingForLabel;
+
+  /// No description provided for @outingHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String outingHours(int hours);
+
+  /// No description provided for @outingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell my family'**
+  String get outingStart;
+
+  /// No description provided for @outingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'You told your family: {what}'**
+  String outingNow(Object what);
+
+  /// No description provided for @outingUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {time}'**
+  String outingUntil(Object time);
+
+  /// No description provided for @outingSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family can see where you are until you are back.'**
+  String get outingSharing;
+
+  /// No description provided for @outingBack.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m back'**
+  String get outingBack;
+
+  /// No description provided for @outingExtend.
+  ///
+  /// In en, this message translates to:
+  /// **'1 more hour'**
+  String get outingExtend;
+
+  /// No description provided for @zoneAtPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'At your safe place: {name}'**
+  String zoneAtPlace(Object name);
+
+  /// No description provided for @zoneNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest safe place: {name}, {distance} away'**
+  String zoneNearest(String name, String distance);
+
+  /// No description provided for @zoneLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location'**
+  String get zoneLocationLabel;
+
+  /// No description provided for @zoneAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'accurate to about {metres} m'**
+  String zoneAccuracy(Object metres);
+
+  /// No description provided for @zoneCopyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy location'**
+  String get zoneCopyLocation;
+
+  /// No description provided for @zoneLocationCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location copied'**
+  String get zoneLocationCopied;
+
+  /// No description provided for @caregiverOutNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is out: {what}'**
+  String caregiverOutNow(Object name, Object what);
+
+  /// No description provided for @caregiverOutDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {until} · updated {updated}'**
+  String caregiverOutDetail(Object until, Object updated);
+
+  /// No description provided for @caregiverAlertSafeZoneOuting.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} left the Safe Zone: {what}'**
+  String caregiverAlertSafeZoneOuting(Object name, Object what);
 
   /// No description provided for @distanceFromCentre.
   ///
@@ -4694,6 +5258,96 @@ abstract class AppLocalizations {
   /// **'Turn off'**
   String get scamWatchStop;
 
+  /// No description provided for @scamShieldOn.
+  ///
+  /// In en, this message translates to:
+  /// **'You are protected'**
+  String get scamShieldOn;
+
+  /// No description provided for @scamShieldPartly.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly protected'**
+  String get scamShieldPartly;
+
+  /// No description provided for @scamShieldOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Protection is off'**
+  String get scamShieldOff;
+
+  /// No description provided for @scamShieldWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Message watch'**
+  String get scamShieldWatch;
+
+  /// No description provided for @scamShieldCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Call warnings'**
+  String get scamShieldCalls;
+
+  /// No description provided for @scamStatusOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get scamStatusOn;
+
+  /// No description provided for @scamStatusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get scamStatusOff;
+
+  /// No description provided for @scamCheckChatButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get scamCheckChatButton;
+
+  /// No description provided for @scamSearchChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a name'**
+  String get scamSearchChats;
+
+  /// No description provided for @scamShowAllChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} chats'**
+  String scamShowAllChats(int count);
+
+  /// No description provided for @scamShowFewerChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get scamShowFewerChats;
+
+  /// No description provided for @scamNoChatMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No one with that name.'**
+  String get scamNoChatMatch;
+
+  /// No description provided for @scamShowAllMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} messages'**
+  String scamShowAllMessages(int count);
+
+  /// No description provided for @scamCloseResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the result'**
+  String get scamCloseResult;
+
+  /// No description provided for @scamLastChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last check: {level}'**
+  String scamLastChecked(Object level);
+
   /// No description provided for @scamWatchAlertTitle.
   ///
   /// In en, this message translates to:
@@ -6302,6 +6956,120 @@ abstract class AppLocalizations {
   /// **'Couldn\'t check the photo. Please try again, or add the food yourself.'**
   String get foodPhotoFailed;
 
+  /// No description provided for @foodPhotoTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get foodPhotoTryAgain;
+
+  /// No description provided for @foodCheckMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked with the food database: {name}, about {grams} g'**
+  String foodCheckMatches(String name, int grams);
+
+  /// No description provided for @foodCheckDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini and the food database differ ({name}, about {grams} g). Choose one:'**
+  String foodCheckDiffers(String name, int grams);
+
+  /// No description provided for @foodCheckTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Food database: {kcal} kcal'**
+  String foodCheckTable(int kcal);
+
+  /// No description provided for @foodCheckGemini.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini: {kcal} kcal'**
+  String foodCheckGemini(int kcal);
+
+  /// No description provided for @foodCheckAiOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the food database: Gemini AI estimate only'**
+  String get foodCheckAiOnly;
+
+  /// No description provided for @foodTableSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Food database: Indonesian Food Composition Table (TKPI), calories per 100 g.'**
+  String get foodTableSource;
+
+  /// No description provided for @foodSearchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the food list'**
+  String get foodSearchLabel;
+
+  /// No description provided for @foodGramsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (g)'**
+  String get foodGramsLabel;
+
+  /// No description provided for @foodSearchNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the food list. Type the name and calories yourself.'**
+  String get foodSearchNone;
+
+  /// No description provided for @foodGuideOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of a {kcal} kcal daily guide'**
+  String foodGuideOf(Object kcal);
+
+  /// No description provided for @foodTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s food'**
+  String get foodTodayTitle;
+
+  /// No description provided for @foodAddByName.
+  ///
+  /// In en, this message translates to:
+  /// **'Add by name'**
+  String get foodAddByName;
+
+  /// No description provided for @foodStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Food database check'**
+  String get foodStatsTitle;
+
+  /// No description provided for @foodStatsAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini agreed with the food database {matched} of {compared} times ({percent}%)'**
+  String foodStatsAgree(int matched, int compared, int percent);
+
+  /// No description provided for @foodStatsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} foods were not in the database (Gemini only)'**
+  String foodStatsMissing(int count);
+
+  /// No description provided for @foodStatsKept.
+  ///
+  /// In en, this message translates to:
+  /// **'You chose Gemini\'s value {count} times'**
+  String foodStatsKept(int count);
+
+  /// No description provided for @foodStatsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed means the two were within 30% of each other.'**
+  String get foodStatsHint;
+
+  /// No description provided for @foodReviewSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {kcal} kcal'**
+  String foodReviewSave(Object kcal);
+
   /// No description provided for @foodPhotoSaved.
   ///
   /// In en, this message translates to:
@@ -6991,6 +7759,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Learn more'**
   String get learnMore;
+
+  /// No description provided for @openMyProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my profile'**
+  String get openMyProfile;
+
+  /// No description provided for @scamCheckIntroShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your chats for scams. The app only gives advice.'**
+  String get scamCheckIntroShort;
+
+  /// No description provided for @scamChatSectionShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a chat to check it for scams.'**
+  String get scamChatSectionShort;
+
+  /// No description provided for @outingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell your family what you are doing.'**
+  String get outingShort;
+
+  /// No description provided for @alarmShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen with the alarm sound, even on silent.'**
+  String get alarmShort;
+
+  /// No description provided for @wakeWordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Say \"Hi Po\", then what you need.'**
+  String get wakeWordShort;
+
+  /// No description provided for @checkInShort.
+  ///
+  /// In en, this message translates to:
+  /// **'A daily \"I\'m OK\", so your family knows you are fine.'**
+  String get checkInShort;
+
+  /// No description provided for @aiAssistantShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini AI understands everyday speech.'**
+  String get aiAssistantShort;
+
+  /// No description provided for @shareWellbeingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mood and reminders, never what you type.'**
+  String get shareWellbeingShort;
+
+  /// No description provided for @healthIntroShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write down your readings here.'**
+  String get healthIntroShort;
+
+  /// No description provided for @healthReportShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything from your Health tab in one place.'**
+  String get healthReportShort;
+
+  /// No description provided for @hcIntroShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring in steps, sleep and meals from your other health apps.'**
+  String get hcIntroShort;
+
+  /// No description provided for @linkPrivacyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'What you will receive once they approve.'**
+  String get linkPrivacyShort;
 
   /// No description provided for @showLess.
   ///

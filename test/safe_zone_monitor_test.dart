@@ -149,9 +149,13 @@ void main() {
     expect(atClinic.placeName, 'Clinic');
     expect(atClinic.exitConfirmed, isFalse);
 
-    // A drifting fix that could still be in the clinic does not count.
+    // A drifting fix that could still be in the clinic does not count,
+    // and it still says the clinic, never "inside Home" 1.2 km away.
     for (var i = 0; i < 4; i++) {
-      expect(monitor.evaluate(next(1200, accuracy: 60)).exitConfirmed, isFalse);
+      final drifting = monitor.evaluate(next(1200, accuracy: 60));
+      expect(drifting.exitConfirmed, isFalse);
+      expect(drifting.status, SafeZoneStatus.inside);
+      expect(drifting.placeName, 'Clinic');
     }
 
     // Leaving the clinic too: three clear readings alert.

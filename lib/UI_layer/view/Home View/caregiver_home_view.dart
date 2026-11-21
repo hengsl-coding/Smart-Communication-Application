@@ -10,6 +10,7 @@ import '../../../Data_layer/repository/Safety Event Repository/safety_event_mode
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
+import '../../viewmodel/Safe Zone ViewModel/outing_text.dart';
 import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import '../Caregiver Link View/link_caregiver_view.dart';
 import '../Messaging View/conversation_view.dart';
@@ -540,6 +541,14 @@ class _LinkedElderlyCard extends StatelessWidget {
                 ],
               ),
             ],
+            // "I'm out": what they said, and where they are.
+            if (context.watch<CaregiverHomeViewModel>().outingOf(
+                  link.elderlyUserId,
+                )
+                case final out?) ...[
+              const SizedBox(height: 10),
+              _OutingGlance(name: link.elderlyName, live: out),
+            ],
             // What they share: activity at a glance, the rest one tap away.
             if (link.wellbeingSharingEnabled) ...[
               const SizedBox(height: 10),
@@ -673,6 +682,84 @@ class _WellbeingGlance extends StatelessWidget {
           label: Text(l10n.wellbeingButton),
         ),
       ],
+    );
+  }
+}
+
+/// "Ah Kow is out: Eating with friends" with until when, when it was
+/// last updated, where they are, and a button to open the map.
+class _OutingGlance extends StatelessWidget {
+  const _OutingGlance({required this.name, required this.live});
+
+  final String name;
+  final LiveLocation live;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
+    final time = DateFormat.jm(locale);
+    final until = live.outingUntil;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.orangeSurface,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        border: Border.all(color: AppTheme.orange),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.directions_walk_rounded,
+                color: AppTheme.orangeDark,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.caregiverOutNow(
+                    name,
+                    OutingText.label(l10n, live.outing!),
+                  ),
+                  style: const TextStyle(
+                    color: AppTheme.navy,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.caregiverOutDetail(
+              until == null ? '-' : time.format(until),
+              time.format(live.updatedAt),
+            ),
+            style: const TextStyle(color: AppTheme.navy, fontSize: 15),
+          ),
+          if (live.placeName case final place? when place.isNotEmpty)
+            Text(
+              l10n.zoneAtPlace(place),
+              style: const TextStyle(color: AppTheme.navy, fontSize: 15),
+            ),
+          SelectableText(
+            '${live.latitude.toStringAsFixed(5)}, '
+            '${live.longitude.toStringAsFixed(5)}',
+            style: const TextStyle(color: AppTheme.mutedText, fontSize: 14),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => context
+                .read<CaregiverHomeViewModel>()
+                .openLiveLocation(live.elderlyUserId),
+            icon: const Icon(Icons.map_rounded),
+            label: Text(l10n.openLocationButton),
+          ),
+        ],
+      ),
     );
   }
 }

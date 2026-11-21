@@ -14,7 +14,11 @@ class NotificationContent {
     required this.snoozeActionLabel,
     this.leaveTitle,
     this.leaveBody,
+    this.alarm = false,
   });
+
+  /// Rings like a clock alarm (see Reminder.alarm).
+  final bool alarm;
 
   final String title;
   final String body;
@@ -58,6 +62,11 @@ class NotificationService {
   Future<bool> requestPermission() =>
       localNotificationsExternal.requestPermission();
 
+  /// Android 14+: allows alarm reminders to show full screen over the
+  /// lock screen (opens the setting once if needed).
+  Future<bool> requestFullScreenPermission() =>
+      localNotificationsExternal.requestFullScreenPermission();
+
   Future<bool> areNotificationsEnabled() =>
       localNotificationsExternal.areNotificationsEnabled();
 
@@ -75,6 +84,7 @@ class NotificationService {
       title: content.title,
       body: content.body,
       payload: payload,
+      alarm: content.alarm,
       actions: [
         (id: doneActionId, label: content.doneActionLabel),
         (id: snoozeActionId, label: content.snoozeActionLabel),

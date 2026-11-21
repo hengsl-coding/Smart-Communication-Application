@@ -34,6 +34,7 @@ typedef ScheduledNotification = ({
   String body,
   String payload,
   List<String> actionLabels,
+  bool alarm,
 });
 
 /// Records notifications instead of calling the Android plugin.
@@ -86,6 +87,15 @@ class FakeLocalNotificationsExternal extends LocalNotificationsExternal {
   @override
   Future<bool> areNotificationsEnabled() async => enabled;
 
+  /// Times the full-screen permission was asked for.
+  int fullScreenRequests = 0;
+
+  @override
+  Future<bool> requestFullScreenPermission() async {
+    fullScreenRequests++;
+    return true;
+  }
+
   @override
   Future<void> schedule({
     required int id,
@@ -95,9 +105,11 @@ class FakeLocalNotificationsExternal extends LocalNotificationsExternal {
     required String body,
     required String payload,
     required List<({String id, String label})> actions,
+    bool alarm = false,
   }) async {
     if (failSchedule) throw Exception('scheduling failed');
     scheduled[id] = (
+      alarm: alarm,
       at: at,
       repeat: repeat,
       title: title,
@@ -317,6 +329,11 @@ class FakeImagePickerExternal implements ImagePickerExternal {
     lastFromCamera = fromCamera;
     return nextChatPhoto;
   }
+
+  /// Meal photos come from the same "camera" as chat photos.
+  @override
+  Future<Uint8List?> pickFoodPhoto({required bool fromCamera}) =>
+      pickChatPhoto(fromCamera: fromCamera);
 
   /// The next "chosen" profile photo (`null` = cancelled).
   Uint8List? nextPhoto = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]);

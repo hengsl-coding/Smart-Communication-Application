@@ -404,17 +404,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Replying to'), findsNothing);
 
-      // One microphone: it offers speaking to type (the words go into
-      // the field for review) or a voice message; Send sends the text.
-      expect(find.byTooltip('Speak to type'), findsNothing);
-      await tester.tap(find.byTooltip('Voice'));
+      // One round button on the right: the microphone (to Hold to talk)
+      // until something is typed, then Send. No microphone on the left
+      // and no choice sheet any more.
+      expect(find.byTooltip('Switch to hold to talk'), findsOneWidget);
+      expect(find.byTooltip('Voice'), findsNothing);
+      expect(find.byTooltip('Send'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'I am fine thank you');
       await tester.pumpAndSettle();
-      expect(find.text('Record a voice message'), findsOneWidget);
-      await tester.tap(find.text('Speak to type'));
-      await tester.pumpAndSettle();
-      elderly.mic.say('I am fine thank you');
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(TextField, 'I am fine thank you'), findsOne);
+      expect(find.byTooltip('Switch to hold to talk'), findsNothing);
       await tester.tap(find.byTooltip('Send'));
       await tester.runAsync(settle);
       await tester.pumpAndSettle();
@@ -423,7 +421,7 @@ void main() {
           .read<ConversationViewModel>();
       final reply = conversation.messages.last;
       expect(reply.messageText, 'I am fine thank you');
-      expect(reply.viaVoice, isTrue);
+      expect(reply.viaVoice, isFalse);
       expect(find.text('I am fine thank you'), findsOneWidget);
 
       // A received message can be checked for scams.
@@ -431,6 +429,48 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ScamCheckView), findsOneWidget);
       expect(elderly.app.scamCheckViewModel.result?.riskLevel.name, 'high');
+      await elderly.app.authViewModel.logout();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('Scam check: a chat\'s result opens right under it', (
+      tester,
+    ) async {
+      final elderly = await pumpElderly(tester, firestore);
+      openScamCheckView(
+        tester.state<NavigatorState>(find.byType(Navigator).first),
+      );
+      await tester.pumpAndSettle();
+      final list = find
+          .descendant(
+            of: find.byType(ScamCheckView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        find.text('Mei Ling'),
+        200,
+        scrollable: list,
+      );
+      await tester.pumpAndSettle();
+      // Nothing at the top before a check.
+      expect(find.byTooltip('Close the result'), findsNothing);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Check'));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(elderly.app.scamCheckViewModel.result?.riskLevel.name, 'high');
+      // The result is just below Mei Ling's chat, not at the top.
+      final close = find.byTooltip('Close the result');
+      expect(close, findsOneWidget);
+      expect(tester.getTopLeft(find.text('Mei Ling').first).dy, greaterThan(0));
+      expect(
+        tester.getTopLeft(close).dy,
+        greaterThan(tester.getBottomLeft(find.text('Mei Ling').first).dy),
+      );
+      await tester.tap(close);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Close the result'), findsNothing);
       await elderly.app.authViewModel.logout();
       await tester.pumpAndSettle();
     });

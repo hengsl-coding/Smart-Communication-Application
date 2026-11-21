@@ -15,7 +15,19 @@ import '../../../Data_layer/service/Location Service/location.dart';
 import '../../../Data_layer/service/Notification Service/notification.dart';
 import '../../../Data_layer/service/Voice Assistance Service/voice_assistance.dart';
 import '../../../l10n/app_localizations.dart';
+import 'outing_text.dart';
 import 'safe_zone_problem.dart';
+
+/// A safe place nearest the user: the Safe Zone itself ([isZone]) or one
+/// of its other places.
+typedef NearestSafePlace = ({
+  String name,
+  double metres,
+  bool isZone,
+  double latitude,
+  double longitude,
+  int radiusMetres,
+});
 
 /// Session-scoped Safe-Zone monitoring for the signed-in elderly user
 /// (UC-02, FR2.3 – FR2.11).
@@ -30,7 +42,170 @@ class SafeZoneViewModel extends ChangeNotifier {
     required this._strings,
     this._uuid = const Uuid(),
     this._liveLocations,
-  });
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
+
+  final DateTime Function() _clock;
+
+  // ---- "I'm out" -----------------------------------------------------------
+
+  OutingKind? _outing;
+  DateTime? _outingUntil;
+
+  /// The outing went outside the main zone (so coming back inside ends it).
+  bool _outingLeft = false;
+
+  /// Whether "I'm out" can be told to caregivers (needs the cloud).
+  bool get canShareOuting => _liveLocations != null;
+
+  /// "Going out?" is offered once the user has left the zone (and is not
+  /// at one of their other safe places), and stays while they are out.
+  bool get showOutingCard {
+    if (!canShareOuting || !(_zone?.monitoringEnabled ?? false)) return false;
+    if (isOut) return true;
+    return (_status == SafeZoneStatus.leaving ||
+            _status == SafeZoneStatus.outsideAlerted) &&
+        _placeName == null;
+  }
+
+  /// What the user told their caregivers they are doing, while it lasts.
+  OutingKind? get outing => isOut ? _outing : null;
+  DateTime? get outingUntil => isOut ? _outingUntil : null;
+  bool get isOut {
+    final until = _outingUntil;
+    return _outing != null && (until == null || _clock().isBefore(until));
+  }
+
+  /// "I'm out": tells linked caregivers what the user is doing, and shares
+  /// where they are (about once a minute) until they are back inside the
+  /// zone or [length] has passed. Leaving the zone meanwhile still records
+  /// the exit, with the reason, but does not warn the user out loud.
+  Future<void> startOuting(OutingKind kind, Duration length) async {
+    _outing = kind;
+    _outingUntil = _clock().add(length);
+    _outingLeft = _status != SafeZoneStatus.inside || _placeName != null;
+    _liveSharedAt = null;
+    notifyListeners();
+    if (_latitude == null) {
+      await checkNow();
+    } else {
+      _shareOuting(_clock());
+    }
+  }
+
+  /// One more hour out.
+  void extendOuting(Duration more) {
+    final until = _outingUntil;
+    if (!isOut || until == null) return;
+    _outingUntil = until.add(more);
+    _liveSharedAt = null;
+    _shareOuting(_clock());
+    notifyListeners();
+  }
+
+  /// "I'm back" (or back inside, or the time is up): sharing for the
+  /// outing ends.
+  void endOuting() {
+    if (_outing == null) return;
+    _outing = null;
+    _outingUntil = null;
+    _outingLeft = false;
+    final repository = _liveLocations;
+    final userId = _elderlyUserId;
+    if (repository != null && userId != null) {
+      unawaited(
+        _shareSafely(
+          () => repository.stop(
+            userId,
+            _clock(),
+            reason: LiveLocationReason.outing,
+          ),
+        ),
+      );
+    }
+    notifyListeners();
+  }
+
+  void _shareOuting(DateTime at) {
+    final repository = _liveLocations;
+    final userId = _elderlyUserId;
+    final latitude = _latitude;
+    final longitude = _longitude;
+    if (repository == null ||
+        userId == null ||
+        latitude == null ||
+        longitude == null ||
+        !isOut) {
+      return;
+    }
+    _liveSharedAt = at;
+    unawaited(
+      _shareSafely(
+        () => repository.share(
+          LiveLocation(
+            elderlyUserId: userId,
+            latitude: latitude,
+            longitude: longitude,
+            accuracyMetres: _accuracyMetres,
+            updatedAt: at,
+            outing: _outing,
+            outingUntil: _outingUntil,
+            placeName: insidePlaceName,
+          ),
+          reason: LiveLocationReason.outing,
+        ),
+      ),
+    );
+  }
+
+  // ---- Where the user is ---------------------------------------------------
+
+  double? _accuracyMetres;
+
+  /// How accurate the last position is, in metres.
+  double? get accuracyMetres => _accuracyMetres;
+
+  /// The closest of the user's safe places (the zone or another place):
+  /// its name, centre and size, and how far its centre is from the last
+  /// position. The map shows only this one.
+  NearestSafePlace? get nearestSafePlace {
+    final zone = _zone;
+    final latitude = _latitude;
+    final longitude = _longitude;
+    if (zone == null || latitude == null || longitude == null) return null;
+    var best = (
+      name: zone.name,
+      metres: SafeZoneMonitor.distanceMetres(
+        latitude,
+        longitude,
+        zone.centreLatitude,
+        zone.centreLongitude,
+      ),
+      isZone: true,
+      latitude: zone.centreLatitude,
+      longitude: zone.centreLongitude,
+      radiusMetres: zone.radiusMetres,
+    );
+    for (final place in zone.extraPlaces) {
+      final metres = SafeZoneMonitor.distanceMetres(
+        latitude,
+        longitude,
+        place.latitude,
+        place.longitude,
+      );
+      if (metres < best.metres) {
+        best = (
+          name: place.name,
+          metres: metres,
+          isZone: false,
+          latitude: place.latitude,
+          longitude: place.longitude,
+          radiusMetres: place.radiusMetres,
+        );
+      }
+    }
+    return best;
+  }
 
   final SafeZoneRepository _safeZoneRepository;
   final SafetyEventRepository _safetyEventRepository;
@@ -102,16 +277,41 @@ class SafeZoneViewModel extends ChangeNotifier {
       if (reading.accuracyMetres > SafeZoneMonitor.maxAccuracyMetres) {
         return false;
       }
-      final latest = _zone ?? zone;
+      return await addPlaceAt(
+        name,
+        reading.latitude,
+        reading.longitude,
+        radiusMetres,
+      );
+    } on Exception {
+      return false;
+    }
+  }
+
+  /// Adds another safe place at a chosen point (found by its address or
+  /// tapped on the map), without going there.
+  Future<bool> addPlaceAt(
+    String name,
+    double latitude,
+    double longitude,
+    int radiusMetres,
+  ) async {
+    final zone = _zone;
+    if (zone == null ||
+        zone.extraPlaces.length >= SafeZone.maxExtraPlaces ||
+        name.trim().isEmpty) {
+      return false;
+    }
+    try {
       await _safeZoneRepository.saveSafeZone(
-        latest.copyWith(
+        zone.copyWith(
           extraPlaces: [
-            ...latest.extraPlaces,
+            ...zone.extraPlaces,
             SafePlace(
               placeId: _uuid.v4(),
               name: name.trim(),
-              latitude: reading.latitude,
-              longitude: reading.longitude,
+              latitude: latitude,
+              longitude: longitude,
               radiusMetres: radiusMetres,
             ),
           ],
@@ -367,6 +567,25 @@ class SafeZoneViewModel extends ChangeNotifier {
     final repository = _liveLocations;
     final userId = _elderlyUserId;
     if (repository == null || userId == null) return;
+    // "I'm out": its time is up, or the user is back inside the zone
+    // after being away; otherwise shared about once a minute.
+    if (_outing != null) {
+      final backHome =
+          status == SafeZoneStatus.inside && _placeName == null && _outingLeft;
+      if (!isOut || backHome) {
+        endOuting();
+      } else {
+        if (status != SafeZoneStatus.inside || _placeName != null) {
+          _outingLeft = true;
+        }
+        final last = _liveSharedAt;
+        if (last == null ||
+            reading.timestamp.difference(last) >= liveInterval) {
+          _shareOuting(reading.timestamp);
+        }
+        return;
+      }
+    }
     if (status == SafeZoneStatus.outsideAlerted) {
       final last = _liveSharedAt;
       if (last != null && reading.timestamp.difference(last) < liveInterval) {
@@ -434,6 +653,7 @@ class SafeZoneViewModel extends ChangeNotifier {
     _distanceMetres = check.distanceMetres;
     _latitude = reading.latitude;
     _longitude = reading.longitude;
+    _accuracyMetres = reading.accuracyMetres;
     _bearingDegrees = _bearing(
       zone.centreLatitude,
       zone.centreLongitude,
@@ -474,11 +694,14 @@ class SafeZoneViewModel extends ChangeNotifier {
         zoneLatitude: zone.centreLatitude,
         zoneLongitude: zone.centreLongitude,
         zoneRadiusMetres: zone.radiusMetres,
+        detail: isOut ? OutingText.detailFor(_outing!) : null,
         idempotencyKey:
             '${zone.safeZoneId}-exit-'
             '${check.exitStartedAt!.millisecondsSinceEpoch}',
       ),
     );
+    // The user said they are out: no warning on their own phone.
+    if (isOut) return;
     _voiceAssistanceService.speak(
       l10n.safeZoneExitWarning,
       priority: SpeechPriority.safeZone,

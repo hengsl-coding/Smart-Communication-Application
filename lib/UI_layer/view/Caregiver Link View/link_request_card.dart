@@ -7,6 +7,7 @@ import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import 'link_caregiver_view.dart';
+import '../Shared Widgets/more_info.dart';
 
 /// The elderly user's pending link requests from caregiver accounts, each
 /// with Decline and Approve (UC-04 A10, FR4.14). Shows nothing when there
@@ -144,7 +145,10 @@ class _LinkRequestCardState extends State<LinkRequestCard> {
               value: _shareWellbeing,
               onChanged: (value) => setState(() => _shareWellbeing = value),
               title: Text(l10n.shareWellbeingSwitch(request.caregiverName)),
-              subtitle: Text(l10n.shareWellbeingDetail),
+              subtitle: MoreInfo(
+                summary: l10n.shareWellbeingShort,
+                details: l10n.shareWellbeingDetail,
+              ),
             ),
           ),
           if (links.myPhone.isNotEmpty)

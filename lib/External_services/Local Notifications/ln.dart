@@ -95,6 +95,17 @@ class LocalNotificationsExternal {
   Future<bool> requestPermission() async =>
       await _android?.requestNotificationsPermission() ?? false;
 
+  /// Android 14+: full-screen alerts need the user's permission; earlier
+  /// versions allow them. Opens the setting only when not yet allowed.
+  Future<bool> requestFullScreenPermission() async {
+    try {
+      return await _android?.requestFullScreenIntentPermission() ?? false;
+    } catch (e) {
+      debugPrint('Full-screen permission not requested: $e');
+      return false;
+    }
+  }
+
   Future<bool> areNotificationsEnabled() async =>
       await _android?.areNotificationsEnabled() ?? false;
 
@@ -106,6 +117,7 @@ class LocalNotificationsExternal {
     required String body,
     required String payload,
     required List<({String id, String label})> actions,
+    bool alarm = false,
   }) async {
     final canBeExact = await _android?.canScheduleExactNotifications() ?? false;
     await _plugin.zonedSchedule(
@@ -123,27 +135,65 @@ class LocalNotificationsExternal {
         NotificationRepeat.weekly => DateTimeComponents.dayOfWeekAndTime,
       },
       notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          channelDescription:
-              'Medication, appointment and daily task reminders',
-          importance: Importance.max,
-          priority: Priority.high,
-          category: AndroidNotificationCategory.reminder,
-          styleInformation: BigTextStyleInformation(body),
-          actions: [
-            for (final action in actions)
-              AndroidNotificationAction(
-                action.id,
-                action.label,
-                showsUserInterface: true,
+        android: alarm
+            ? _alarmDetails(body, actions)
+            : AndroidNotificationDetails(
+                _channelId,
+                _channelName,
+                channelDescription:
+                    'Medication, appointment and daily task reminders',
+                importance: Importance.max,
+                priority: Priority.high,
+                category: AndroidNotificationCategory.reminder,
+                styleInformation: BigTextStyleInformation(body),
+                actions: _actions(actions),
               ),
-          ],
-        ),
       ),
     );
   }
+
+  static List<AndroidNotificationAction> _actions(
+    List<({String id, String label})> actions,
+  ) => [
+    for (final action in actions)
+      AndroidNotificationAction(
+        action.id,
+        action.label,
+        showsUserInterface: true,
+      ),
+  ];
+
+  /// How long an alarm reminder rings before it stops by itself (it is
+  /// then still in the app's "Due now", and missed medicine still alerts
+  /// caregivers).
+  static const Duration alarmRingFor = Duration(minutes: 1);
+
+  /// A reminder that rings like a clock alarm: the full-screen reminder
+  /// over the lock screen (the screen turns on), the phone's alarm tone
+  /// on the alarm volume, so it is heard on silent too, repeated until
+  /// Taken / Done / Snooze or [alarmRingFor].
+  static AndroidNotificationDetails _alarmDetails(
+    String body,
+    List<({String id, String label})> actions,
+  ) => AndroidNotificationDetails(
+    'reminder_alarms',
+    'Reminder alarms',
+    channelDescription: 'Reminders that ring like an alarm clock',
+    importance: Importance.max,
+    priority: Priority.max,
+    category: AndroidNotificationCategory.alarm,
+    fullScreenIntent: true,
+    visibility: NotificationVisibility.public,
+    sound: const UriAndroidNotificationSound(
+      'content://settings/system/alarm_alert',
+    ),
+    audioAttributesUsage: AudioAttributesUsage.alarm,
+    // FLAG_INSISTENT: repeat the sound until answered.
+    additionalFlags: Int32List.fromList([4]),
+    timeoutAfter: alarmRingFor.inMilliseconds,
+    styleInformation: BigTextStyleInformation(body),
+    actions: _actions(actions),
+  );
 
   /// Shows a new in-app message (used while the app is in the background).
   Future<void> showMessage({

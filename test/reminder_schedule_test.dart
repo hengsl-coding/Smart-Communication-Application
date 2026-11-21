@@ -92,4 +92,38 @@ void main() {
       );
     });
   });
+
+  group('on a calendar day', () {
+    test('once: only its own day, at its time', () {
+      final once = buildReminder(start: start);
+      expect(ReminderSchedule.on(once, DateTime(2030, 1, 7)), start);
+      expect(ReminderSchedule.on(once, DateTime(2030, 1, 8)), isNull);
+      expect(ReminderSchedule.on(once, DateTime(2030, 1, 6)), isNull);
+    });
+
+    test('daily: every day from its first day', () {
+      final daily = buildReminder(
+        start: start,
+        recurrence: ReminderRecurrence.daily,
+      );
+      expect(ReminderSchedule.on(daily, DateTime(2030, 1, 6)), isNull);
+      expect(
+        ReminderSchedule.on(daily, DateTime(2030, 3, 1, 23)),
+        DateTime(2030, 3, 1, 8, 30),
+      );
+    });
+
+    test('weekly: the same weekday only', () {
+      final weekly = buildReminder(
+        start: start,
+        recurrence: ReminderRecurrence.weekly,
+      );
+      expect(
+        ReminderSchedule.on(weekly, DateTime(2030, 1, 21)),
+        DateTime(2030, 1, 21, 8, 30),
+      );
+      expect(ReminderSchedule.on(weekly, DateTime(2030, 1, 22)), isNull);
+      expect(ReminderSchedule.on(weekly, DateTime(2029, 12, 31)), isNull);
+    });
+  });
 }

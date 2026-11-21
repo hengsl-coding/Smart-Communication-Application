@@ -9,6 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Health ViewModel/health_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
+import '../Shared Widgets/more_info.dart';
 
 Future<void> openHealthView(NavigatorState navigator) =>
     navigator.push(MaterialPageRoute<void>(builder: (_) => const HealthView()));
@@ -59,7 +60,11 @@ class HealthView extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(l10n.healthIntro, style: const TextStyle(fontSize: 17)),
+            MoreInfo(
+              summary: l10n.healthIntroShort,
+              details: l10n.healthIntro,
+              summaryStyle: const TextStyle(fontSize: 17),
+            ),
             for (final type in HealthType.values) HealthReadingCard(type: type),
           ],
         ),

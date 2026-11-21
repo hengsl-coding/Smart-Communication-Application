@@ -16,14 +16,42 @@ class ReminderDraft {
     this.hour,
     this.minute,
     this.recurrence,
+    this.mealPhoto,
   });
 
   final String? title;
+  final bool? mealPhoto;
   final ReminderCategory? category;
   final DateTime? date;
   final int? hour;
   final int? minute;
   final ReminderRecurrence? recurrence;
+}
+
+/// What a daily routine task is. It decides how the reminder behaves:
+/// medicine has Taken, refills and the missed-medicine alert; food asks
+/// for a photo of the meal for its calories.
+enum RoutineKind { medicine, food, walk, sleep, other }
+
+/// The three meals and their usual times.
+enum Meal { breakfast, lunch, dinner }
+
+/// A quick choice for the daily routine: what it is and when it usually
+/// happens (`null`: food follows the next meal; other keeps the time).
+class RoutinePreset {
+  const RoutinePreset(
+    this.kind, {
+    this.hour,
+    this.minute = 0,
+    this.category = ReminderCategory.dailyTask,
+    this.mealPhoto = false,
+  });
+
+  final RoutineKind kind;
+  final int? hour;
+  final int minute;
+  final ReminderCategory category;
+  final bool mealPhoto;
 }
 
 /// Create / edit form state for one reminder (FR3.1 – FR3.5).
@@ -54,6 +82,12 @@ class ReminderFormViewModel extends ChangeNotifier {
       _snoozeMinutes = reminder.snoozeMinutes;
       _readAloud = reminder.readAloud;
       _leaveMinutes = reminder.leaveMinutesBefore;
+      _mealPhoto = reminder.mealPhoto;
+      _alarm = reminder.alarm;
+      final kind = kindOf(reminder);
+      for (final preset in routinePresets) {
+        if (preset.kind == kind) _preset = preset;
+      }
     } else {
       // Default to the next whole hour today (tomorrow after 11 p.m.).
       final next = _clock().add(const Duration(hours: 1));
@@ -70,8 +104,76 @@ class ReminderFormViewModel extends ChangeNotifier {
   /// "Time to leave" choices for appointments, in minutes before.
   static const List<int> leaveOptions = [15, 30, 45, 60, 90];
 
+  /// The quick choices for the daily routine, at usual Malaysian times.
+  static const List<RoutinePreset> routinePresets = [
+    RoutinePreset(
+      RoutineKind.medicine,
+      hour: 8,
+      category: ReminderCategory.medication,
+    ),
+    RoutinePreset(RoutineKind.food, mealPhoto: true),
+    RoutinePreset(RoutineKind.walk, hour: 17),
+    RoutinePreset(RoutineKind.sleep, hour: 22),
+    RoutinePreset(RoutineKind.other),
+  ];
+
+  /// Usual Malaysian meal times.
+  static const Map<Meal, (int, int)> mealTimes = {
+    Meal.breakfast: (8, 0),
+    Meal.lunch: (12, 30),
+    Meal.dinner: (19, 0),
+  };
+
+  /// The next meal from now (breakfast after dinner time).
+  Meal nextMeal() {
+    final now = _clock();
+    final minutes = now.hour * 60 + now.minute;
+    for (final meal in Meal.values) {
+      final (h, m) = mealTimes[meal]!;
+      if (h * 60 + m > minutes) return meal;
+    }
+    return Meal.breakfast;
+  }
+
+  /// The kind of an existing reminder, as far as it can be told.
+  static RoutineKind? kindOf(Reminder reminder) => switch (reminder) {
+    _ when reminder.isMedication => RoutineKind.medicine,
+    _ when reminder.mealPhoto => RoutineKind.food,
+    _ when reminder.category == ReminderCategory.dailyTask => RoutineKind.other,
+    _ => null,
+  };
+
+  /// Chooses what the task is. A new task also gets [name] (if given) and
+  /// the usual time, every day; an edited one only changes its kind.
+  void applyPreset(RoutinePreset preset, String? name) {
+    _preset = preset;
+    _category = preset.category;
+    _mealPhoto = preset.mealPhoto;
+    if (isEditing) {
+      notifyListeners();
+      return;
+    }
+    if (name != null) title = name;
+    _recurrence = ReminderRecurrence.daily;
+    if (preset.kind == RoutineKind.food) {
+      final (hour, minute) = mealTimes[nextMeal()]!;
+      _hour = hour;
+      _minute = minute;
+    } else if (preset.hour != null) {
+      _hour = preset.hour!;
+      _minute = preset.minute;
+    }
+    final now = _clock();
+    final today = DateTime(now.year, now.month, now.day);
+    _date = _startOn(today).isAfter(now)
+        ? today
+        : today.add(const Duration(days: 1));
+    notifyListeners();
+  }
+
   void _applyDraft(ReminderDraft draft) {
     title = draft.title ?? title;
+    _mealPhoto = draft.mealPhoto ?? _mealPhoto;
     _category = draft.category ?? _category;
     _recurrence = draft.recurrence ?? _recurrence;
     final hour = draft.hour;
@@ -112,6 +214,9 @@ class ReminderFormViewModel extends ChangeNotifier {
   int _snoozeMinutes = 10;
   late bool _readAloud;
   int? _leaveMinutes;
+  bool _mealPhoto = false;
+  bool? _alarm;
+  RoutinePreset? _preset;
   bool _isSaving = false;
   ReminderError? _saveError;
 
@@ -134,6 +239,32 @@ class ReminderFormViewModel extends ChangeNotifier {
 
   int? get _leaveToSave =>
       _category == ReminderCategory.appointment ? _leaveMinutes : null;
+
+  /// Ask for a photo of the meal when it rings (not for appointments).
+  bool get mealPhoto => _mealPhoto && canAskMealPhoto;
+
+  /// Only a daily task can be a meal; medicine and appointments cannot.
+  bool get canAskMealPhoto => _category == ReminderCategory.dailyTask;
+
+  /// What the task is (lit tile); `null` until one is chosen.
+  RoutinePreset? get preset => _preset;
+
+  void setTitle(String value) => title = value;
+
+  void setMealPhoto(bool value) {
+    _mealPhoto = value;
+    notifyListeners();
+  }
+
+  /// Rings like a clock alarm; by kind (medicine and appointments) until
+  /// the user turns it on or off.
+  bool get alarm => _alarm ?? Reminder.alarmByDefault(_category);
+
+  void setAlarm(bool value) {
+    _alarm = value;
+    notifyListeners();
+  }
+
   bool get isSaving => _isSaving;
   ReminderError? get saveError => _saveError;
 
@@ -206,6 +337,8 @@ class ReminderFormViewModel extends ChangeNotifier {
               updatedAt: now,
               leaveMinutesBefore: _leaveToSave,
               clearLeave: _leaveToSave == null,
+              mealPhoto: mealPhoto,
+              alarm: alarm,
             )
           : Reminder(
               reminderId: _uuid.v4(),
@@ -222,6 +355,8 @@ class ReminderFormViewModel extends ChangeNotifier {
               createdAt: now,
               updatedAt: now,
               leaveMinutesBefore: _leaveToSave,
+              mealPhoto: mealPhoto,
+              alarm: alarm,
             );
       await _reminderRepository.saveReminder(reminder, _contentFor(reminder));
       return true;

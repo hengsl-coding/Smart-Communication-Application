@@ -219,46 +219,6 @@ class _ConversationViewState extends State<ConversationView> {
     }
   }
 
-  /// The microphone was tapped: speak and see the words to check before
-  /// sending, or send a voice message.
-  Future<void> _chooseMic() async {
-    final l10n = context.l10n;
-    final speech = context.read<SpeechInputViewModel>();
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheet) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _MicChoice(
-                icon: Icons.keyboard_voice_rounded,
-                title: l10n.dictateButton,
-                subtitle: l10n.micDictateHint,
-                onTap: () => Navigator.pop(sheet, 'type'),
-              ),
-              _MicChoice(
-                icon: Icons.graphic_eq_rounded,
-                title: l10n.voiceMessageButton,
-                subtitle: l10n.micVoiceHint,
-                onTap: () => Navigator.pop(sheet, 'voice'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (!mounted) return;
-    switch (choice) {
-      case 'type':
-        await speech.start(_dictate);
-      case 'voice':
-        await _startRecording();
-    }
-  }
-
   Future<void> _sendRecording() async =>
       _report(await context.read<ConversationViewModel>().sendRecording());
 
@@ -961,8 +921,6 @@ class _ConversationViewState extends State<ConversationView> {
                 // to type or a voice message.
                 onVoice: speech.isListening
                     ? speech.stop
-                    : conversation.canRecordVoice
-                    ? _chooseMic
                     : () => speech.start(_dictate),
                 onSend: _send,
               ),
@@ -1131,7 +1089,9 @@ class _Composer extends StatelessWidget {
   /// "Hold to talk" is shown instead of the text field.
   final bool voiceMode;
 
-  /// The button on the left that switches; `null` hides it.
+  /// The round button switches between typing and "Hold to talk";
+  /// `null` where voice messages cannot be recorded (it then speaks to
+  /// type instead).
   final VoidCallback? onToggleMode;
 
   final Widget holdBar;
@@ -1144,58 +1104,63 @@ class _Composer extends StatelessWidget {
   final VoidCallback onAttach;
   final VoidCallback onCamera;
 
-  /// The microphone when nothing is typed: a choice of speaking to type or
-  /// a voice message (or stops listening).
+  /// Speaking to type (or stopping it), where voice messages cannot be
+  /// recorded.
   final VoidCallback onVoice;
 
   final VoidCallback onSend;
 
+  /// The round button on the right, in the app's teal.
+  Widget _roundButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback? onPressed,
+    Color colour = AppTheme.tealDark,
+  }) => IconButton.filled(
+    tooltip: tooltip,
+    iconSize: 30,
+    style: IconButton.styleFrom(
+      backgroundColor: colour,
+      foregroundColor: Colors.white,
+      minimumSize: const Size(60, 60),
+    ),
+    onPressed: onPressed,
+    icon: Icon(icon),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final toggle = onToggleMode == null
-        ? null
-        : Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: IconButton(
-              tooltip: voiceMode ? l10n.switchToKeyboard : l10n.switchToVoice,
-              iconSize: 30,
-              color: AppTheme.navy,
-              style: IconButton.styleFrom(minimumSize: const Size(48, 60)),
-              onPressed: onToggleMode,
-              icon: Icon(
-                voiceMode
-                    ? Icons.keyboard_alt_outlined
-                    : Icons.keyboard_voice_outlined,
-              ),
-            ),
-          );
     if (voiceMode) {
+      // Attach, "Hold to talk", and the keyboard to go back to typing.
       return Padding(
         padding: const EdgeInsets.fromLTRB(4, 6, 8, 8),
         child: Row(
           children: [
-            ?toggle,
-            Expanded(child: holdBar),
-            const SizedBox(width: 4),
             IconButton(
               tooltip: l10n.attachTooltip,
               iconSize: 32,
               color: AppTheme.navy,
-              style: IconButton.styleFrom(minimumSize: const Size(52, 60)),
+              style: IconButton.styleFrom(minimumSize: const Size(48, 60)),
               onPressed: busy ? null : onAttach,
               icon: const Icon(Icons.add_circle_outline_rounded),
+            ),
+            Expanded(child: holdBar),
+            const SizedBox(width: 8),
+            _roundButton(
+              icon: Icons.keyboard_alt_rounded,
+              tooltip: l10n.switchToKeyboard,
+              onPressed: onToggleMode,
             ),
           ],
         ),
       );
     }
     return Padding(
-      padding: EdgeInsets.fromLTRB(toggle == null ? 8 : 4, 6, 8, 8),
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          ?toggle,
           Expanded(
             child: Container(
               decoration: BoxDecoration(
@@ -1230,28 +1195,39 @@ class _Composer extends StatelessWidget {
                       ),
                     ),
                   ),
-                  IconButton(
-                    tooltip: l10n.attachTooltip,
-                    iconSize: 28,
-                    color: AppTheme.mutedText,
-                    onPressed: busy ? null : onAttach,
-                    icon: Transform.rotate(
-                      angle: -0.6,
-                      child: const Icon(Icons.attach_file_rounded),
+                  // Level with one line of text (centred on the field's
+                  // middle), and at the bottom when the text grows.
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6.5),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: l10n.attachTooltip,
+                          iconSize: 28,
+                          color: AppTheme.mutedText,
+                          onPressed: busy ? null : onAttach,
+                          icon: Transform.rotate(
+                            angle: -0.6,
+                            child: const Icon(Icons.attach_file_rounded),
+                          ),
+                        ),
+                        // Hidden while typing, as in other chat apps.
+                        ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: controller,
+                          builder: (context, value, _) =>
+                              value.text.trim().isEmpty
+                              ? IconButton(
+                                  tooltip: l10n.cameraTooltip,
+                                  iconSize: 28,
+                                  color: AppTheme.mutedText,
+                                  onPressed: busy ? null : onCamera,
+                                  icon: const Icon(Icons.photo_camera_rounded),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
                     ),
-                  ),
-                  // Hidden while typing, as in other chat apps.
-                  ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: controller,
-                    builder: (context, value, _) => value.text.trim().isEmpty
-                        ? IconButton(
-                            tooltip: l10n.cameraTooltip,
-                            iconSize: 28,
-                            color: AppTheme.mutedText,
-                            onPressed: busy ? null : onCamera,
-                            icon: const Icon(Icons.photo_camera_rounded),
-                          )
-                        : const SizedBox.shrink(),
                   ),
                 ],
               ),
@@ -1262,36 +1238,27 @@ class _Composer extends StatelessWidget {
             valueListenable: controller,
             builder: (context, value, _) {
               final hasText = value.text.trim().isNotEmpty;
-              final (icon, tooltip, action, colour) = hasText
-                  ? (
-                      Icons.send_rounded,
-                      l10n.sendCommandButton,
-                      busy ? null : onSend,
-                      AppTheme.tealDark,
-                    )
-                  : listening
-                  ? (
-                      Icons.stop_rounded,
-                      l10n.listeningTapToStop,
-                      onVoice,
-                      AppTheme.sosRed,
-                    )
-                  : (
-                      Icons.mic_rounded,
-                      l10n.micButton,
-                      busy ? null : onVoice,
-                      AppTheme.tealDark,
-                    );
-              return IconButton.filled(
-                tooltip: tooltip,
-                iconSize: 30,
-                style: IconButton.styleFrom(
-                  backgroundColor: colour,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(60, 60),
-                ),
-                onPressed: action,
-                icon: Icon(icon),
+              if (hasText) {
+                return _roundButton(
+                  icon: Icons.send_rounded,
+                  tooltip: l10n.sendCommandButton,
+                  onPressed: busy ? null : onSend,
+                );
+              }
+              if (listening) {
+                return _roundButton(
+                  icon: Icons.stop_rounded,
+                  tooltip: l10n.listeningTapToStop,
+                  onPressed: onVoice,
+                  colour: AppTheme.sosRed,
+                );
+              }
+              // Nothing typed: the microphone goes to "Hold to talk".
+              final toggle = onToggleMode;
+              return _roundButton(
+                icon: Icons.mic_rounded,
+                tooltip: toggle != null ? l10n.switchToVoice : l10n.micButton,
+                onPressed: busy ? null : (toggle ?? onVoice),
               );
             },
           ),
@@ -2632,43 +2599,4 @@ class _FileCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// One choice under the microphone: a big icon, what it does and how.
-class _MicChoice extends StatelessWidget {
-  const _MicChoice({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    onTap: onTap,
-    minVerticalPadding: 14,
-    leading: Container(
-      width: 52,
-      height: 52,
-      decoration: const BoxDecoration(
-        color: AppTheme.tealSurface,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(icon, color: AppTheme.tealDark, size: 30),
-    ),
-    title: Text(
-      title,
-      style: const TextStyle(
-        color: AppTheme.navy,
-        fontSize: 19,
-        fontWeight: FontWeight.w800,
-      ),
-    ),
-    subtitle: Text(subtitle, style: const TextStyle(fontSize: 16)),
-  );
 }

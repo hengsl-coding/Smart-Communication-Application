@@ -29,6 +29,7 @@ import '../Shared Widgets/feature_widgets.dart';
 import '../Smart Reminder View/reminder_alert_view.dart';
 import '../Smart Reminder View/reminder_list_view.dart';
 import '../Smart Reminder View/reminder_text.dart';
+import '../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../Smart Reminder View/widgets/due_reminder_card.dart';
 import '../Shared Widgets/haptics.dart';
 import '../Shared Widgets/motion.dart';
@@ -57,6 +58,37 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
   late final EmergencyViewModel _emergency;
   bool _isEmergencyViewOpen = false;
   int _tab = 0;
+
+  /// Swipe left and right between Chats, Contacts, Health and Profile, as
+  /// well as tapping the bar.
+  final _pages = PageController();
+
+  /// Tapping the bar slides to that tab (or jumps there when it is far,
+  /// or when the phone asks for less motion).
+  void _goTo(int index) {
+    if (index == _tab) return;
+    Haptics.select();
+    final far = (index - _tab).abs() > 1;
+    setState(() {
+      _tab = index;
+      _assistantExpanded = true;
+    });
+    if (far || MediaQuery.disableAnimationsOf(context)) {
+      _pages.jumpToPage(index);
+    } else {
+      _pages.animateToPage(index, duration: Motion.medium, curve: Motion.curve);
+    }
+  }
+
+  /// A swipe settled on another tab.
+  void _onPageChanged(int index) {
+    if (index == _tab) return;
+    Haptics.select();
+    setState(() {
+      _tab = index;
+      _assistantExpanded = true;
+    });
+  }
 
   /// The AI Assistant button shows its label at the top of a page and
   /// shrinks to its round icon once the page is scrolled, so it covers
@@ -98,6 +130,7 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
     );
     _reminders.removeListener(_openPendingAlert);
     _emergency.removeListener(_openEmergencyView);
+    _pages.dispose();
     super.dispose();
   }
 
@@ -127,7 +160,7 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tabs = [
-      _ChatsTab(onOpen: _open, onSos: _sos),
+      _ChatsTab(onOpen: _open, onSos: _sos, onProfile: () => _goTo(3)),
       const ContactListView(),
       // Reminders open from the reminder bar on the home page.
       const HealthTab(),
@@ -145,7 +178,11 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
         children: [
           NotificationListener<ScrollUpdateNotification>(
             onNotification: _onScroll,
-            child: FadeIndexedStack(index: _tab, children: tabs),
+            child: PageView(
+              controller: _pages,
+              onPageChanged: _onPageChanged,
+              children: tabs,
+            ),
           ),
           // The AI Assistant on every tab: one place to talk or ask for a
           // task.
@@ -174,13 +211,7 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
         maxScaleFactor: 1.3,
         child: NavigationBar(
           selectedIndex: _tab,
-          onDestinationSelected: (index) {
-            Haptics.select();
-            setState(() {
-              _tab = index;
-              _assistantExpanded = true;
-            });
-          },
+          onDestinationSelected: _goTo,
           destinations: [
             NavigationDestination(
               icon: Badge(
@@ -225,10 +256,17 @@ class _ElderlyHomeViewState extends State<ElderlyHomeView> {
 /// Chats tab (design frame 05): navy header with the greeting, SOS and the
 /// next reminder; Safe-Zone status; safety tools; the conversation list.
 class _ChatsTab extends StatelessWidget {
-  const _ChatsTab({required this.onOpen, required this.onSos});
+  const _ChatsTab({
+    required this.onOpen,
+    required this.onSos,
+    required this.onProfile,
+  });
 
   final void Function(Widget screen) onOpen;
   final VoidCallback onSos;
+
+  /// The own photo at the top opens the Profile tab.
+  final VoidCallback onProfile;
 
   String _greeting(AppLocalizations l10n) {
     final hour = DateTime.now().hour;
@@ -251,6 +289,16 @@ class _ChatsTab extends StatelessWidget {
     final emergency = context.watch<EmergencyViewModel>();
     final messaging = context.watch<MessagingViewModel>();
     final next = reminders.nextUpcoming;
+    // The next appointment this week, when the bar above shows something
+    // else (usually a daily routine task).
+    final appointment = reminders
+        .upcomingAppointments(days: 7)
+        .where(
+          (a) =>
+              a.reminder.reminderId != next?.reminder.reminderId ||
+              a.scheduledAt != next?.scheduledAt,
+        )
+        .firstOrNull;
     final due = reminders.dueNow;
     final zone = safeZone.zone;
 
@@ -266,13 +314,29 @@ class _ChatsTab extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  // Own photo (set in Profile).
+                  // Own photo (set in Profile): tapping it opens Profile.
                   if (user != null) ...[
-                    InitialAvatar(
-                      name: name,
-                      userId: user.userId,
-                      color: AppTheme.tealDark,
-                      radius: 28,
+                    Semantics(
+                      button: true,
+                      label: l10n.openMyProfile,
+                      excludeSemantics: true,
+                      child: Tooltip(
+                        message: l10n.openMyProfile,
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: onProfile,
+                          // A comfortable target around the 56 dp photo.
+                          child: Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: InitialAvatar(
+                              name: name,
+                              userId: user.userId,
+                              color: AppTheme.tealDark,
+                              radius: 28,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 14),
                   ],
@@ -323,6 +387,15 @@ class _ChatsTab extends StatelessWidget {
                 slot: next,
                 onTap: () => onOpen(const ReminderListView()),
               ),
+              if (appointment != null) ...[
+                const SizedBox(height: 8),
+                _NextReminderBanner(
+                  slot: appointment,
+                  label: l10n.nextAppointmentTitle,
+                  appointment: true,
+                  onTap: () => onOpen(const ReminderListView()),
+                ),
+              ],
             ],
           ),
         ),
@@ -332,6 +405,11 @@ class _ChatsTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final slot in due) DueReminderCard(slot: slot),
+              // Left the Safe Zone: "Going out?" to tell the family why.
+              if (safeZone.showOutingCard) ...[
+                const OutingCard(),
+                const SizedBox(height: 12),
+              ],
               // Caregivers waiting for approval to link (UC-04 A10).
               const LinkRequestsSection(),
               // A caregiver asks "Are you OK?".
@@ -439,10 +517,21 @@ class _ChatsTab extends StatelessWidget {
 /// Orange "Medicine in …" card of the header, and the way into the
 /// reminders. With nothing coming up it says so and still opens them.
 class _NextReminderBanner extends StatelessWidget {
-  const _NextReminderBanner({required this.slot, required this.onTap});
+  const _NextReminderBanner({
+    required this.slot,
+    required this.onTap,
+    this.label,
+    this.appointment = false,
+  });
 
   final ReminderSlot? slot;
   final VoidCallback onTap;
+
+  /// "Next appointment" instead of "Next reminder".
+  final String? label;
+
+  /// In the appointment blue (the calendar's colour) instead of orange.
+  final bool appointment;
 
   @override
   Widget build(BuildContext context) {
@@ -453,16 +542,21 @@ class _NextReminderBanner extends StatelessWidget {
       container: true,
       button: true,
       child: Material(
-        color: AppTheme.orangeSurface,
+        color: appointment ? const Color(0xFFE6EEFA) : AppTheme.orangeSurface,
         borderRadius: BorderRadius.circular(AppTheme.radius),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           borderRadius: BorderRadius.circular(AppTheme.radius),
           onTap: onTap,
           child: Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
-                left: BorderSide(color: AppTheme.orange, width: 5),
+                left: BorderSide(
+                  color: appointment
+                      ? ReminderText.color(ReminderCategory.appointment)
+                      : AppTheme.orange,
+                  width: 5,
+                ),
               ),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -472,7 +566,9 @@ class _NextReminderBanner extends StatelessWidget {
                   icon: slot == null
                       ? Icons.medication_rounded
                       : ReminderText.icon(slot.reminder.category),
-                  color: AppTheme.reminders.accent,
+                  color: appointment
+                      ? ReminderText.color(ReminderCategory.appointment)
+                      : AppTheme.reminders.accent,
                   size: 36,
                 ),
                 const SizedBox(width: 10),
@@ -493,7 +589,7 @@ class _NextReminderBanner extends StatelessWidget {
                       Text(
                         slot == null
                             ? l10n.remindersBannerEmpty
-                            : '${l10n.nextReminderTitle} · '
+                            : '${label ?? l10n.nextReminderTitle} · '
                                   '${ReminderText.when(context, slot.scheduledAt)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

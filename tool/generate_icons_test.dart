@@ -2,10 +2,12 @@
 //
 //   flutter test tool/generate_icons_test.dart
 //
-// The icon is drawn in code (a white speech bubble with a heart and a
-// heartbeat line on the app's indigo-to-blue gradient: PulseChat,
-// communication and care), so every size is sharp and the design can be
-// changed in one place.
+// The icon is drawn in code (a white speech bubble on the app's
+// indigo-to-blue gradient; inside it, a family member and an elderly person
+// with a walking stick stand behind a heart with a heartbeat line:
+// PulseChat, communication and care between them), so every size is sharp
+// and the design can be changed in one place. The small notification and
+// themed icons keep only the bubble and heart, which read at that size.
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -31,6 +33,82 @@ const _heartMargin = 0.045;
 
 /// The heartbeat line on the coloured icons: a heart-monitor green.
 const _pulse = Color(0xFF00E676);
+
+/// The two people behind the heart: the app's navy.
+const _people = Color(0xFF1A2B4A);
+
+/// A family member (left) and an elderly person with a walking stick
+/// (right), in the bubble's body [body], standing behind the heart.
+Path _peoplePath(Rect body) {
+  final w = body.width;
+  final h = body.height;
+  Offset at(double x, double y) => body.topLeft.translate(w * x, h * y);
+  final path = Path();
+
+  // The family member: a round head and rounded shoulders.
+  path.addOval(Rect.fromCircle(center: at(0.30, 0.27), radius: w * 0.088));
+  path.addRRect(
+    RRect.fromRectAndCorners(
+      Rect.fromPoints(at(0.165, 0.44), at(0.435, 1.05)),
+      topLeft: Radius.circular(w * 0.12),
+      topRight: Radius.circular(w * 0.12),
+    ),
+  );
+
+  // The elderly person: lower, the back rounded and the head forward,
+  // towards the stick in their right hand.
+  path.addOval(Rect.fromCircle(center: at(0.715, 0.375), radius: w * 0.08));
+  path.addPath(
+    Path()
+      ..moveTo(at(0.555, 1.05).dx, at(0.555, 1.05).dy)
+      ..lineTo(at(0.55, 0.72).dx, at(0.55, 0.72).dy)
+      // The rounded back.
+      ..cubicTo(
+        at(0.545, 0.52).dx,
+        at(0.545, 0.52).dy,
+        at(0.62, 0.47).dx,
+        at(0.62, 0.47).dy,
+        at(0.70, 0.50).dx,
+        at(0.70, 0.50).dy,
+      )
+      ..quadraticBezierTo(
+        at(0.80, 0.53).dx,
+        at(0.80, 0.53).dy,
+        at(0.81, 0.66).dx,
+        at(0.81, 0.66).dy,
+      )
+      ..lineTo(at(0.79, 1.05).dx, at(0.79, 1.05).dy)
+      ..close(),
+    Offset.zero,
+  );
+  return path;
+}
+
+/// The walking stick, with its hooked handle, beside the elderly person.
+Path _stickPath(Rect body) {
+  final w = body.width;
+  final h = body.height;
+  Offset at(double x, double y) => body.topLeft.translate(w * x, h * y);
+  return Path()
+    // The arm reaching to the handle.
+    ..moveTo(at(0.79, 0.62).dx, at(0.79, 0.62).dy)
+    ..lineTo(at(0.885, 0.66).dx, at(0.885, 0.66).dy)
+    // The handle's hook, then the stick down to the ground.
+    ..moveTo(at(0.845, 0.66).dx, at(0.845, 0.66).dy)
+    ..quadraticBezierTo(
+      at(0.855, 0.58).dx,
+      at(0.855, 0.58).dy,
+      at(0.895, 0.60).dx,
+      at(0.895, 0.60).dy,
+    )
+    ..quadraticBezierTo(
+      at(0.915, 0.62).dx,
+      at(0.915, 0.62).dy,
+      at(0.905, 0.68).dx,
+      at(0.905, 0.68).dy,
+    )
+    ..lineTo(at(0.905, 1.05).dx, at(0.905, 1.05).dy);
+}
 
 /// Speech bubble with its tail, in a unit square scaled to [size] and
 /// shifted by [offset].
@@ -97,6 +175,7 @@ void _paintMark(
   required double fraction,
   required Color bubble,
   Color? heart,
+  bool people = false,
 }) {
   final size = extent * fraction;
   final offset = Offset((extent - size) / 2, (extent - size * 0.98) / 2);
@@ -106,11 +185,17 @@ void _paintMark(
   final unit = _heartPath(Offset.zero, 1).getBounds();
   final margin = size * _heartMargin;
   final bodyHeight = size * 0.74;
-  final heartSize = math.min(
-    (size - 2 * margin) / unit.width,
-    (bodyHeight - 2 * margin) / unit.height,
-  );
-  final bodyCentre = Offset(offset.dx + size / 2, offset.dy + bodyHeight / 2);
+  final body = Rect.fromLTWH(offset.dx, offset.dy, size, bodyHeight);
+  // With the two people, the heart is smaller and lower, in front of them.
+  final heartSize = people
+      ? size * 0.40 / unit.width
+      : math.min(
+          (size - 2 * margin) / unit.width,
+          (bodyHeight - 2 * margin) / unit.height,
+        );
+  final bodyCentre = people
+      ? Offset(offset.dx + size / 2, offset.dy + bodyHeight * 0.66)
+      : Offset(offset.dx + size / 2, offset.dy + bodyHeight / 2);
   final heartCentre = bodyCentre - unit.center * heartSize;
   final heartPath = _heartPath(heartCentre, heartSize);
   final pulse = Paint()
@@ -131,6 +216,37 @@ void _paintMark(
     canvas.restore();
   } else {
     canvas.drawPath(bubblePath, Paint()..color = bubble);
+    if (people) {
+      // The two people inside the bubble (kept within its rounded body),
+      // behind the heart.
+      canvas.save();
+      canvas.clipRRect(
+        RRect.fromRectAndRadius(
+          body.deflate(size * 0.035),
+          Radius.circular(size * 0.19),
+        ),
+      );
+      canvas.drawPath(_peoplePath(body), Paint()..color = _people);
+      canvas.drawPath(
+        _stickPath(body),
+        Paint()
+          ..color = _people
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = size * 0.032
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+      canvas.restore();
+      // A white edge sets the heart apart from the people behind it.
+      canvas.drawPath(
+        heartPath,
+        Paint()
+          ..color = bubble
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = size * 0.045
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
     canvas.drawPath(heartPath, Paint()..color = heart);
     canvas.drawPath(
       _pulsePath(heartCentre, heartSize),
@@ -159,6 +275,30 @@ Future<void> _write(
 void main() {
   test('generate icons', () async {
     await TestWidgetsFlutterBinding.ensureInitialized().runAsync(() async {
+      final preview = Platform.environment['ICON_PREVIEW'];
+      if (preview != null) {
+        await _write(preview, 512, (canvas, extent) {
+          final rect = Rect.fromLTWH(0, 0, extent, extent);
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(rect, Radius.circular(extent * 0.22)),
+            Paint()
+              ..shader = const LinearGradient(
+                colors: _gradient,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ).createShader(rect),
+          );
+          _paintMark(
+            canvas,
+            extent,
+            fraction: 0.74,
+            bubble: Colors.white,
+            heart: _heart,
+            people: true,
+          );
+        });
+        return;
+      }
       for (final MapEntry(key: density, value: scale) in _densities.entries) {
         // Classic launcher icon (48 dp): rounded square with the gradient.
         await _write(
@@ -178,9 +318,10 @@ void main() {
             _paintMark(
               canvas,
               extent,
-              fraction: 0.68,
+              fraction: 0.74,
               bubble: Colors.white,
               heart: _heart,
+              people: true,
             );
           },
         );
@@ -192,9 +333,10 @@ void main() {
           (canvas, extent) => _paintMark(
             canvas,
             extent,
-            fraction: 0.46,
+            fraction: 0.50,
             bubble: Colors.white,
             heart: _heart,
+            people: true,
           ),
         );
         // Themed (monochrome) icon for Android 13+.

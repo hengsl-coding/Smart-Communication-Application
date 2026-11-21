@@ -79,6 +79,8 @@ class SafeZoneMonitor {
     );
 
     SafePlace? place;
+    // The place the user may be at, given how accurate the reading is.
+    SafePlace? nearPlace;
     var clearlyOutsidePlaces = true;
     for (final p in zone.extraPlaces) {
       final d = distanceMetres(
@@ -90,6 +92,7 @@ class SafeZoneMonitor {
       if (d <= p.radiusMetres) place ??= p;
       if (d - reading.accuracyMetres <= p.radiusMetres) {
         clearlyOutsidePlaces = false;
+        nearPlace ??= p;
       }
     }
 
@@ -118,10 +121,15 @@ class SafeZoneMonitor {
     if (_status == SafeZoneStatus.outsideAlerted ||
         !clearlyOutside ||
         repeated) {
+      // Not sure yet: the status stays, but "inside" names where the user
+      // most likely is. Far from the zone itself it is never "inside
+      // Home" (it was, wrongly, when near another safe place).
+      final nearZone = distance - reading.accuracyMetres <= zone.radiusMetres;
       return SafeZoneCheck(
         isValid: true,
         status: _status,
         distanceMetres: distance,
+        placeName: nearZone ? null : nearPlace?.name,
       );
     }
 

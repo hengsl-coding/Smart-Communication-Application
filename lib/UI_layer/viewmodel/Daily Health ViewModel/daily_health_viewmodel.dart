@@ -6,13 +6,16 @@ import 'package:flutter/foundation.dart';
 import '../../../Data_layer/repository/Daily Health Repository/daily_health.dart';
 import '../../../Data_layer/service/Activity Service/activity.dart';
 import '../../../Data_layer/service/Food Photo Service/food_photo.dart';
+import '../../../Data_layer/service/Food Database Service/food_database.dart';
 import '../../../Data_layer/service/Picker Service/picker.dart';
 
 export '../../../Data_layer/repository/Daily Health Repository/daily_health.dart';
 export '../../../Data_layer/service/Activity Service/activity.dart'
     show HealthConnectStatus;
 export '../../../Data_layer/service/Food Photo Service/food_photo.dart'
-    show FoodGuess, FoodPhotoEstimate;
+    show FoodGuess, FoodPhotoEstimate, FoodCheck;
+export '../../../Data_layer/service/Food Database Service/food_database.dart'
+    show FoodReference;
 
 /// Result of taking a photo of a meal for its calories.
 enum FoodPhotoResult { estimated, notFood, cancelled, failed }
@@ -38,6 +41,7 @@ class DailyHealthViewModel extends ChangeNotifier {
     this._clock = DateTime.now,
     this._pickers,
     this._estimateFood,
+    this._searchFoods,
   });
 
   /// The camera and gallery; `null` where unavailable.
@@ -47,7 +51,29 @@ class DailyHealthViewModel extends ChangeNotifier {
   /// not answer); `null` where unavailable (no Gemini key).
   final Future<FoodPhotoEstimate?> Function(Uint8List photo)? _estimateFood;
 
+  /// Finds foods in the food table by name; `null` where unavailable.
+  final Future<List<FoodReference>> Function(String text)? _searchFoods;
+
+  /// Foods in the food table matching [text] (to add one by name, also
+  /// when Gemini cannot be reached).
+  Future<List<FoodReference>> searchFoods(String text) async {
+    final search = _searchFoods;
+    if (search == null || text.trim().isEmpty) return const [];
+    try {
+      return await search(text);
+    } catch (e) {
+      debugPrint('Food table not searched: $e');
+      return const [];
+    }
+  }
+
   bool _estimatingFood = false;
+
+  /// The last meal photo, so "Try again" does not need a new one.
+  Uint8List? _lastFoodPhoto;
+
+  /// A meal photo could not be checked and can be tried again.
+  bool get canRetryFoodPhoto => _lastFoodPhoto != null && !_estimatingFood;
 
   /// Whether a meal photo can be turned into calories.
   bool get canEstimateFood => _pickers != null && _estimateFood != null;
@@ -58,8 +84,10 @@ class DailyHealthViewModel extends ChangeNotifier {
   /// Takes (or chooses) a photo of a meal and asks Gemini what is in it
   /// and how many calories. Nothing is saved: the user checks the guess
   /// first and saves it with [addFoods]. The photo is not kept.
+  ///
+  /// [retry] checks the last photo again instead of taking a new one.
   Future<({FoodPhotoResult result, FoodPhotoEstimate? estimate})>
-  estimateFoodPhoto({required bool fromCamera}) async {
+  estimateFoodPhoto({required bool fromCamera, bool retry = false}) async {
     const failed = (result: FoodPhotoResult.failed, estimate: null);
     final pickers = _pickers;
     final estimateFood = _estimateFood;
@@ -67,11 +95,15 @@ class DailyHealthViewModel extends ChangeNotifier {
       return failed;
     }
     final Uint8List? photo;
-    try {
-      photo = await pickers.pickChatPhoto(fromCamera: fromCamera);
-    } catch (e) {
-      debugPrint('No food photo: $e');
-      return failed;
+    if (retry && _lastFoodPhoto != null) {
+      photo = _lastFoodPhoto;
+    } else {
+      try {
+        photo = await pickers.pickFoodPhoto(fromCamera: fromCamera);
+      } catch (e) {
+        debugPrint('No food photo: $e');
+        return failed;
+      }
     }
     if (photo == null) {
       return (result: FoodPhotoResult.cancelled, estimate: null);
@@ -85,6 +117,8 @@ class DailyHealthViewModel extends ChangeNotifier {
       debugPrint('Food photo not estimated: $e');
     }
     _estimatingFood = false;
+    // Kept only while it may be tried again.
+    _lastFoodPhoto = estimate == null ? photo : null;
     notifyListeners();
     if (estimate == null) return failed;
     if (!estimate.isFood) {
@@ -99,7 +133,35 @@ class DailyHealthViewModel extends ChangeNotifier {
     for (final f in foods) {
       await addFood(f.name, f.kcal, at: at);
     }
+    // How Gemini compared with the food table, for the agreement rate.
+    final userId = _userId;
+    if (userId == null || foods.isEmpty) return;
+    var checks = const FoodCheckStats();
+    for (final f in foods) {
+      final keptGemini =
+          f.check == FoodCheck.differs &&
+          f.aiKcal != null &&
+          f.kcal == f.aiKcal &&
+          f.kcal != f.tableKcal;
+      checks =
+          checks +
+          switch (f.check) {
+            FoodCheck.matches => const FoodCheckStats(matches: 1),
+            FoodCheck.differs => FoodCheckStats(
+              differs: 1,
+              keptGemini: keptGemini ? 1 : 0,
+            ),
+            FoodCheck.aiOnly => const FoodCheckStats(aiOnly: 1),
+          };
+    }
+    await _repository.addFoodChecks(userId, checks);
+    notifyListeners();
   }
+
+  /// How often Gemini's photo estimate agreed with the food table.
+  FoodCheckStats get foodCheckStats => _userId == null
+      ? const FoodCheckStats()
+      : _repository.foodCheckStats(_userId!);
 
   final DailyHealthRepository _repository;
   final StepCounterService _steps;

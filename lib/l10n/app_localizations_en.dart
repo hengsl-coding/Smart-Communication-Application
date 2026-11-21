@@ -302,6 +302,147 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repeatOnce => 'Once';
 
   @override
+  String get repeatNone => 'Don\'t repeat';
+
+  @override
+  String repeatWeeklyOn(Object weekday) {
+    return 'Every week on $weekday';
+  }
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
+  String get calendarPrevMonth => 'Previous month';
+
+  @override
+  String get calendarNextMonth => 'Next month';
+
+  @override
+  String get calendarTurnedOff => 'Turned off';
+
+  @override
+  String get routineWhat => 'What is it?';
+
+  @override
+  String get routineFood => 'Food';
+
+  @override
+  String get routineOther => 'Other';
+
+  @override
+  String get routineFoodNote =>
+      'When it rings, you will be asked for a photo of your meal. Gemini AI adds the calories to your Health tab.';
+
+  @override
+  String get upcomingTitle => 'Coming up';
+
+  @override
+  String get nextAppointmentTitle => 'Next appointment';
+
+  @override
+  String get taskDetailsHint => 'e.g. In the park with Mei Ling';
+
+  @override
+  String get calendarTapHint => 'Tap a day to add an appointment.';
+
+  @override
+  String get calendarTapAdd => 'add an appointment';
+
+  @override
+  String get addChooserTitle => 'What would you like to add?';
+
+  @override
+  String get appointmentHint =>
+      'Seeing the doctor, meeting friends, or anything on a certain day.';
+
+  @override
+  String get newRoutineTitle => 'New daily task';
+
+  @override
+  String get newAppointmentTitle => 'New appointment';
+
+  @override
+  String get appointmentTitleHint => 'e.g. See Dr Lim';
+
+  @override
+  String get appointmentNotesLabel => 'Where, and notes';
+
+  @override
+  String get appointmentNotesHint => 'e.g. Klinik Kesihatan Cheras, bring IC';
+
+  @override
+  String get calendarTitle => 'Appointments';
+
+  @override
+  String get appointmentAdd => 'Add appointment';
+
+  @override
+  String get routineTitle => 'Daily routine';
+
+  @override
+  String get routineHint =>
+      'Medicine, meals, sleep time and anything else you do every day.';
+
+  @override
+  String routineProgress(int done, int total) {
+    return 'Today: $done of $total done';
+  }
+
+  @override
+  String get routineEmpty =>
+      'Nothing in your routine yet. Add medicine, meals, sleep time or anything else.';
+
+  @override
+  String get routineAdd => 'Add to daily routine';
+
+  @override
+  String get routineMedicine => 'Take medicine';
+
+  @override
+  String get routineBreakfast => 'Breakfast';
+
+  @override
+  String get routineLunch => 'Lunch';
+
+  @override
+  String get routineDinner => 'Dinner';
+
+  @override
+  String get routineWalk => 'Go for a walk';
+
+  @override
+  String get routineSleep => 'Sleep time';
+
+  @override
+  String get mealPhotoButton => 'Take a photo of my meal';
+
+  @override
+  String get mealPhotoAsk => 'Take a photo of your meal?';
+
+  @override
+  String get mealPhotoAskBody =>
+      'Gemini AI will work out the calories and add them to your Health tab.';
+
+  @override
+  String get mealPhotoLater => 'Not now';
+
+  @override
+  String get mealPhotoNotify => 'Open to take a photo of your meal';
+
+  @override
+  String calendarDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reminders',
+      one: '1 reminder',
+      zero: 'no reminders',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get repeatDaily => 'Every day';
 
   @override
@@ -317,6 +458,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readAloudSwitch => 'Read aloud when it rings';
+
+  @override
+  String get alarmSwitch => 'Ring like an alarm';
+
+  @override
+  String get alarmHint =>
+      'Full screen with the alarm sound, even when the phone is on silent. Rings for 1 minute until you answer.';
 
   @override
   String get readAloudHint => 'The reminder is spoken when you open it.';
@@ -583,6 +731,195 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusWaiting => 'Waiting for your location…';
+
+  @override
+  String mapStatusInside(Object name) {
+    return 'Inside $name';
+  }
+
+  @override
+  String mapStatusLeaving(Object name) {
+    return 'Leaving $name?';
+  }
+
+  @override
+  String mapStatusOutside(Object name) {
+    return 'Outside $name';
+  }
+
+  @override
+  String get mapStatusChecking => 'Checking…';
+
+  @override
+  String get mapStatusOff => 'Not watching';
+
+  @override
+  String get mapShowAll => 'Show everything on the map';
+
+  @override
+  String zoneFromHome(Object distance, Object name) {
+    return '$distance from $name';
+  }
+
+  @override
+  String zoneCheckedAt(Object time) {
+    return 'Checked $time';
+  }
+
+  @override
+  String zoneSizeOf(Object size) {
+    return 'Zone size $size';
+  }
+
+  @override
+  String get safePlacesTitle => 'Safe places';
+
+  @override
+  String get safePlaceMain => 'Main safe zone';
+
+  @override
+  String get pickerTitle => 'Where is this place?';
+
+  @override
+  String get addPlaceTitle => 'Add a safe place';
+
+  @override
+  String get pickerSearchLabel => 'Search an address or place';
+
+  @override
+  String get pickerSearchHint => 'e.g. Klinik Kesihatan Setapak';
+
+  @override
+  String get pickerSearchButton => 'Search';
+
+  @override
+  String get pickerNothingFound =>
+      'Nothing found. Try another name, or tap the map.';
+
+  @override
+  String get pickerTapHint =>
+      'Or tap the map to put the pin where the place is.';
+
+  @override
+  String get pickerHere => 'Where I am now';
+
+  @override
+  String get pickerNothingYet => 'No place chosen yet';
+
+  @override
+  String get pickerUse => 'Use this place';
+
+  @override
+  String get placeWhereLabel => 'Where';
+
+  @override
+  String get placeChooseButton => 'Search or choose on the map';
+
+  @override
+  String get placeHereOption => 'Where I am now';
+
+  @override
+  String centreChosen(Object place) {
+    return 'Set to: $place';
+  }
+
+  @override
+  String get outingShopping => 'Buying things';
+
+  @override
+  String get outingMeal => 'Eating with friends or family';
+
+  @override
+  String get outingClinic => 'At the clinic or hospital';
+
+  @override
+  String get outingExercise => 'Exercise or a walk';
+
+  @override
+  String get outingVisiting => 'Visiting family or friends';
+
+  @override
+  String get outingPrayer => 'At the mosque, temple or church';
+
+  @override
+  String get outingOther => 'Out for something else';
+
+  @override
+  String get outingTitle => 'Going out?';
+
+  @override
+  String get outingHint =>
+      'Tell your family what you are doing. They will see where you are until you are back, so they do not worry.';
+
+  @override
+  String get outingForLabel => 'For about';
+
+  @override
+  String outingHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get outingStart => 'Tell my family';
+
+  @override
+  String outingNow(Object what) {
+    return 'You told your family: $what';
+  }
+
+  @override
+  String outingUntil(Object time) {
+    return 'Until $time';
+  }
+
+  @override
+  String get outingSharing =>
+      'Your family can see where you are until you are back.';
+
+  @override
+  String get outingBack => 'I\'m back';
+
+  @override
+  String get outingExtend => '1 more hour';
+
+  @override
+  String zoneAtPlace(Object name) {
+    return 'At your safe place: $name';
+  }
+
+  @override
+  String zoneNearest(String name, String distance) {
+    return 'Nearest safe place: $name, $distance away';
+  }
+
+  @override
+  String get zoneLocationLabel => 'Your location';
+
+  @override
+  String zoneAccuracy(Object metres) {
+    return 'accurate to about $metres m';
+  }
+
+  @override
+  String get zoneCopyLocation => 'Copy location';
+
+  @override
+  String get zoneLocationCopied => 'Location copied';
+
+  @override
+  String caregiverOutNow(Object name, Object what) {
+    return '$name is out: $what';
+  }
+
+  @override
+  String caregiverOutDetail(Object until, Object updated) {
+    return 'Until $until · updated $updated';
+  }
+
+  @override
+  String caregiverAlertSafeZoneOuting(Object name, Object what) {
+    return '$name left the Safe Zone: $what';
+  }
 
   @override
   String distanceFromCentre(String distance) {
@@ -2658,6 +2995,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scamWatchStop => 'Turn off';
 
   @override
+  String get scamShieldOn => 'You are protected';
+
+  @override
+  String get scamShieldPartly => 'Partly protected';
+
+  @override
+  String get scamShieldOff => 'Protection is off';
+
+  @override
+  String get scamShieldWatch => 'Message watch';
+
+  @override
+  String get scamShieldCalls => 'Call warnings';
+
+  @override
+  String get scamStatusOn => 'On';
+
+  @override
+  String get scamStatusOff => 'Off';
+
+  @override
+  String get scamCheckChatButton => 'Check';
+
+  @override
+  String get scamSearchChats => 'Search a name';
+
+  @override
+  String scamShowAllChats(int count) {
+    return 'Show all $count chats';
+  }
+
+  @override
+  String get scamShowFewerChats => 'Show fewer';
+
+  @override
+  String get scamNoChatMatch => 'No one with that name.';
+
+  @override
+  String scamShowAllMessages(int count) {
+    return 'Show all $count messages';
+  }
+
+  @override
+  String get scamCloseResult => 'Close the result';
+
+  @override
+  String scamLastChecked(Object level) {
+    return 'Last check: $level';
+  }
+
+  @override
   String scamWatchAlertTitle(String name) {
     return 'Possible scam from $name';
   }
@@ -3644,6 +4032,85 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t check the photo. Please try again, or add the food yourself.';
 
   @override
+  String get foodPhotoTryAgain => 'Try again';
+
+  @override
+  String foodCheckMatches(String name, int grams) {
+    return 'Checked with the food database: $name, about $grams g';
+  }
+
+  @override
+  String foodCheckDiffers(String name, int grams) {
+    return 'Gemini and the food database differ ($name, about $grams g). Choose one:';
+  }
+
+  @override
+  String foodCheckTable(int kcal) {
+    return 'Food database: $kcal kcal';
+  }
+
+  @override
+  String foodCheckGemini(int kcal) {
+    return 'Gemini: $kcal kcal';
+  }
+
+  @override
+  String get foodCheckAiOnly =>
+      'Not in the food database: Gemini AI estimate only';
+
+  @override
+  String get foodTableSource =>
+      'Food database: Indonesian Food Composition Table (TKPI), calories per 100 g.';
+
+  @override
+  String get foodSearchLabel => 'Search the food list';
+
+  @override
+  String get foodGramsLabel => 'Amount (g)';
+
+  @override
+  String get foodSearchNone =>
+      'Not in the food list. Type the name and calories yourself.';
+
+  @override
+  String foodGuideOf(Object kcal) {
+    return 'of a $kcal kcal daily guide';
+  }
+
+  @override
+  String get foodTodayTitle => 'Today\'s food';
+
+  @override
+  String get foodAddByName => 'Add by name';
+
+  @override
+  String get foodStatsTitle => 'Food database check';
+
+  @override
+  String foodStatsAgree(int matched, int compared, int percent) {
+    return 'Gemini agreed with the food database $matched of $compared times ($percent%)';
+  }
+
+  @override
+  String foodStatsMissing(int count) {
+    return '$count foods were not in the database (Gemini only)';
+  }
+
+  @override
+  String foodStatsKept(int count) {
+    return 'You chose Gemini\'s value $count times';
+  }
+
+  @override
+  String get foodStatsHint =>
+      'Agreed means the two were within 30% of each other.';
+
+  @override
+  String foodReviewSave(Object kcal) {
+    return 'Save $kcal kcal';
+  }
+
+  @override
   String foodPhotoSaved(Object kcal) {
     return 'Added $kcal kcal.';
   }
@@ -4047,6 +4514,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnMore => 'Learn more';
+
+  @override
+  String get openMyProfile => 'Open my profile';
+
+  @override
+  String get scamCheckIntroShort =>
+      'Check your chats for scams. The app only gives advice.';
+
+  @override
+  String get scamChatSectionShort => 'Choose a chat to check it for scams.';
+
+  @override
+  String get outingShort => 'Tell your family what you are doing.';
+
+  @override
+  String get alarmShort => 'Full screen with the alarm sound, even on silent.';
+
+  @override
+  String get wakeWordShort => 'Say \"Hi Po\", then what you need.';
+
+  @override
+  String get checkInShort =>
+      'A daily \"I\'m OK\", so your family knows you are fine.';
+
+  @override
+  String get aiAssistantShort => 'Gemini AI understands everyday speech.';
+
+  @override
+  String get shareWellbeingShort =>
+      'Your mood and reminders, never what you type.';
+
+  @override
+  String get healthIntroShort => 'Write down your readings here.';
+
+  @override
+  String get healthReportShort =>
+      'Everything from your Health tab in one place.';
+
+  @override
+  String get hcIntroShort =>
+      'Bring in steps, sleep and meals from your other health apps.';
+
+  @override
+  String get linkPrivacyShort => 'What you will receive once they approve.';
 
   @override
   String get showLess => 'Show less';

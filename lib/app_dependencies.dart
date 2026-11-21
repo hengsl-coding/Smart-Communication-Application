@@ -31,6 +31,10 @@ import 'Data_layer/service/AI Scam Service/ai_scam.dart';
 import 'Data_layer/service/AI Assistant Service/ai_assistant.dart';
 import 'Data_layer/service/Voice Transcription Service/voice_transcription.dart';
 import 'Data_layer/service/Food Photo Service/food_photo.dart';
+import 'Data_layer/service/Food Database Service/food_database.dart';
+import 'Data_layer/service/Place Search Service/place_search.dart';
+import 'External_services/Geocoder/geocoder.dart';
+import 'UI_layer/viewmodel/Safe Zone ViewModel/location_picker_viewmodel.dart';
 import 'Data_layer/service/Battery Service/battery.dart';
 import 'Data_layer/service/Live Update Service/live_update.dart';
 import 'Data_layer/service/Local Database Service/local_database.dart';
@@ -168,6 +172,7 @@ class AppDependencies {
     PedometerExternal? pedometerExternal,
     UsageStatsExternal? usageStatsExternal,
     HealthConnectExternal? healthConnectExternal,
+    GeocoderExternal? geocoderExternal,
     this.firebaseExternal,
     Duration wellbeingPublishDelay = const Duration(seconds: 3),
   }) {
@@ -175,6 +180,8 @@ class AppDependencies {
       recorder: audioRecorderExternal ?? AudioRecorderExternal(),
       player: audioPlayerExternal ?? AudioPlayerExternal(),
     );
+    // Finding a safe place by its address (the phone's geocoder).
+    _placeSearch = PlaceSearchService(geocoderExternal ?? GeocoderExternal());
     _voiceTranscription = geminiExternal == null
         ? VoiceTranscriptionService.standard()
         : VoiceTranscriptionService(geminiExternal);
@@ -567,9 +574,12 @@ class AppDependencies {
     healthReportViewModel = HealthReportViewModel(
       summary: wellbeingSharingViewModel.currentSummary,
     );
+    // 100 everyday foods with calories per 100 g, to check the photo
+    // estimate against (and to look a food up by name).
+    final foodTable = FoodDatabaseService();
     final foodPhotos = geminiExternal == null
-        ? FoodPhotoService.standard()
-        : FoodPhotoService(geminiExternal);
+        ? FoodPhotoService.standard(database: foodTable)
+        : FoodPhotoService(geminiExternal, database: foodTable);
     dailyHealthViewModel = DailyHealthViewModel(
       repository: DailyHealthRepository(localDatabaseService),
       steps: StepCounterService(pedometerExternal ?? PedometerExternal()),
@@ -578,6 +588,7 @@ class AppDependencies {
       ),
       share: wellbeingSharingViewModel.updateActivity,
       pickers: _pickers,
+      searchFoods: foodTable.search,
       estimateFood: foodPhotos.isAvailable
           ? (photo) => foodPhotos.estimate(
               photo,
@@ -654,6 +665,7 @@ class AppDependencies {
     PedometerExternal? pedometerExternal,
     UsageStatsExternal? usageStatsExternal,
     HealthConnectExternal? healthConnectExternal,
+    GeocoderExternal? geocoderExternal,
     bool connectFirebase = true,
   }) async {
     await initializeDateFormatting();
@@ -684,6 +696,7 @@ class AppDependencies {
       pedometerExternal: pedometerExternal,
       usageStatsExternal: usageStatsExternal,
       healthConnectExternal: healthConnectExternal,
+      geocoderExternal: geocoderExternal,
       firebaseExternal: firebase,
     );
     try {
@@ -750,6 +763,7 @@ class AppDependencies {
   late final PickerService _pickers;
   late final VoiceMessageService _voiceMessages;
   late final VoiceTranscriptionService _voiceTranscription;
+  late final PlaceSearchService _placeSearch;
   late final SpeechInputViewModel speechInputViewModel;
   late final ChatbotViewModel chatbotViewModel;
 
@@ -838,6 +852,14 @@ class AppDependencies {
     repository: _calibrationTrialRepository,
     emergency: emergencyViewModel,
   );
+
+  /// Choosing a safe place on the map or by its address.
+  LocationPickerViewModel createLocationPickerViewModel(FoundPlace? initial) =>
+      LocationPickerViewModel(
+        places: _placeSearch,
+        locationService: _locationService,
+        initial: initial,
+      );
 
   SafeZoneFormViewModel createSafeZoneFormViewModel({
     required String elderlyUserId,

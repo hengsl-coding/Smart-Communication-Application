@@ -10,6 +10,7 @@ import '../../viewmodel/Health ViewModel/health_viewmodel.dart';
 import '../../viewmodel/Screen Time ViewModel/screen_time_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Wellbeing View/health_charts.dart';
+import '../Shared Widgets/more_info.dart';
 
 Future<void> openHealthReport(NavigatorState navigator) => navigator.push(
   MaterialPageRoute<void>(builder: (_) => const HealthReportView()),
@@ -67,7 +68,8 @@ class _HealthReportViewState extends State<HealthReportView> {
           reportChartOf(l10n, locale, chart),
       ],
       footer: l10n.reportFooter(day.add_jm().format(now)),
-      fileName: 'PulseChat-HealthReport-${DateFormat('yyyyMMdd').format(now)}.pdf',
+      fileName:
+          'PulseChat-HealthReport-${DateFormat('yyyyMMdd').format(now)}.pdf',
     );
     if (!mounted) return;
     setState(() => _sharing = false);
@@ -89,9 +91,13 @@ class _HealthReportViewState extends State<HealthReportView> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
-          Text(
-            l10n.healthReportIntro,
-            style: const TextStyle(color: AppTheme.mutedText, fontSize: 17),
+          MoreInfo(
+            summary: l10n.healthReportShort,
+            details: l10n.healthReportIntro,
+            summaryStyle: const TextStyle(
+              color: AppTheme.mutedText,
+              fontSize: 17,
+            ),
           ),
           const SizedBox(height: 12),
           Card(

@@ -303,6 +303,147 @@ class AppLocalizationsMs extends AppLocalizations {
   String get repeatOnce => 'Sekali';
 
   @override
+  String get repeatNone => 'Tidak berulang';
+
+  @override
+  String repeatWeeklyOn(Object weekday) {
+    return 'Setiap minggu pada hari $weekday';
+  }
+
+  @override
+  String get calendarToday => 'Hari ini';
+
+  @override
+  String get calendarPrevMonth => 'Bulan sebelumnya';
+
+  @override
+  String get calendarNextMonth => 'Bulan seterusnya';
+
+  @override
+  String get calendarTurnedOff => 'Dimatikan';
+
+  @override
+  String get routineWhat => 'Apakah ia?';
+
+  @override
+  String get routineFood => 'Makan';
+
+  @override
+  String get routineOther => 'Lain-lain';
+
+  @override
+  String get routineFoodNote =>
+      'Apabila tiba masanya, anda akan diminta mengambil gambar makanan. Gemini AI menambah kalorinya ke tab Kesihatan anda.';
+
+  @override
+  String get upcomingTitle => 'Akan datang';
+
+  @override
+  String get nextAppointmentTitle => 'Temu janji seterusnya';
+
+  @override
+  String get taskDetailsHint => 'cth. Di taman bersama Mei Ling';
+
+  @override
+  String get calendarTapHint => 'Tekan satu hari untuk menambah temu janji.';
+
+  @override
+  String get calendarTapAdd => 'tambah temu janji';
+
+  @override
+  String get addChooserTitle => 'Apa yang anda mahu tambah?';
+
+  @override
+  String get appointmentHint =>
+      'Berjumpa doktor, bertemu kawan, atau apa sahaja pada hari tertentu.';
+
+  @override
+  String get newRoutineTitle => 'Tugas harian baharu';
+
+  @override
+  String get newAppointmentTitle => 'Temu janji baharu';
+
+  @override
+  String get appointmentTitleHint => 'cth. Jumpa Dr Lim';
+
+  @override
+  String get appointmentNotesLabel => 'Di mana, dan nota';
+
+  @override
+  String get appointmentNotesHint => 'cth. Klinik Kesihatan Cheras, bawa IC';
+
+  @override
+  String get calendarTitle => 'Temu janji';
+
+  @override
+  String get appointmentAdd => 'Tambah temu janji';
+
+  @override
+  String get routineTitle => 'Rutin harian';
+
+  @override
+  String get routineHint =>
+      'Ubat, makan, waktu tidur dan apa sahaja yang anda lakukan setiap hari.';
+
+  @override
+  String routineProgress(int done, int total) {
+    return 'Hari ini: $done daripada $total selesai';
+  }
+
+  @override
+  String get routineEmpty =>
+      'Rutin anda masih kosong. Tambah ubat, makan, waktu tidur atau apa sahaja.';
+
+  @override
+  String get routineAdd => 'Tambah ke rutin harian';
+
+  @override
+  String get routineMedicine => 'Makan ubat';
+
+  @override
+  String get routineBreakfast => 'Sarapan';
+
+  @override
+  String get routineLunch => 'Makan tengah hari';
+
+  @override
+  String get routineDinner => 'Makan malam';
+
+  @override
+  String get routineWalk => 'Berjalan kaki';
+
+  @override
+  String get routineSleep => 'Waktu tidur';
+
+  @override
+  String get mealPhotoButton => 'Ambil gambar makanan saya';
+
+  @override
+  String get mealPhotoAsk => 'Ambil gambar makanan anda?';
+
+  @override
+  String get mealPhotoAskBody =>
+      'Gemini AI akan mengira kalori dan menambahnya ke tab Kesihatan anda.';
+
+  @override
+  String get mealPhotoLater => 'Nanti dahulu';
+
+  @override
+  String get mealPhotoNotify => 'Buka untuk mengambil gambar makanan anda';
+
+  @override
+  String calendarDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count peringatan',
+      one: '1 peringatan',
+      zero: 'tiada peringatan',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get repeatDaily => 'Setiap hari';
 
   @override
@@ -318,6 +459,13 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get readAloudSwitch => 'Baca dengan kuat apabila berbunyi';
+
+  @override
+  String get alarmSwitch => 'Berbunyi seperti jam loceng';
+
+  @override
+  String get alarmHint =>
+      'Skrin penuh dengan bunyi loceng, walaupun telefon dalam mod senyap. Berbunyi selama 1 minit sehingga anda menjawab.';
 
   @override
   String get readAloudHint =>
@@ -584,6 +732,195 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get statusWaiting => 'Menunggu lokasi anda…';
+
+  @override
+  String mapStatusInside(Object name) {
+    return 'Di dalam $name';
+  }
+
+  @override
+  String mapStatusLeaving(Object name) {
+    return 'Meninggalkan $name?';
+  }
+
+  @override
+  String mapStatusOutside(Object name) {
+    return 'Di luar $name';
+  }
+
+  @override
+  String get mapStatusChecking => 'Memeriksa…';
+
+  @override
+  String get mapStatusOff => 'Tidak dipantau';
+
+  @override
+  String get mapShowAll => 'Tunjukkan semua pada peta';
+
+  @override
+  String zoneFromHome(Object distance, Object name) {
+    return '$distance dari $name';
+  }
+
+  @override
+  String zoneCheckedAt(Object time) {
+    return 'Diperiksa $time';
+  }
+
+  @override
+  String zoneSizeOf(Object size) {
+    return 'Saiz zon $size';
+  }
+
+  @override
+  String get safePlacesTitle => 'Tempat selamat';
+
+  @override
+  String get safePlaceMain => 'Zon selamat utama';
+
+  @override
+  String get pickerTitle => 'Di manakah tempat ini?';
+
+  @override
+  String get addPlaceTitle => 'Tambah tempat selamat';
+
+  @override
+  String get pickerSearchLabel => 'Cari alamat atau tempat';
+
+  @override
+  String get pickerSearchHint => 'cth. Klinik Kesihatan Setapak';
+
+  @override
+  String get pickerSearchButton => 'Cari';
+
+  @override
+  String get pickerNothingFound =>
+      'Tiada hasil. Cuba nama lain, atau tekan pada peta.';
+
+  @override
+  String get pickerTapHint =>
+      'Atau tekan pada peta untuk meletakkan pin di tempat itu.';
+
+  @override
+  String get pickerHere => 'Lokasi saya sekarang';
+
+  @override
+  String get pickerNothingYet => 'Belum ada tempat dipilih';
+
+  @override
+  String get pickerUse => 'Guna tempat ini';
+
+  @override
+  String get placeWhereLabel => 'Di mana';
+
+  @override
+  String get placeChooseButton => 'Cari atau pilih pada peta';
+
+  @override
+  String get placeHereOption => 'Lokasi saya sekarang';
+
+  @override
+  String centreChosen(Object place) {
+    return 'Ditetapkan ke: $place';
+  }
+
+  @override
+  String get outingShopping => 'Membeli barang';
+
+  @override
+  String get outingMeal => 'Makan bersama kawan atau keluarga';
+
+  @override
+  String get outingClinic => 'Di klinik atau hospital';
+
+  @override
+  String get outingExercise => 'Bersenam atau berjalan';
+
+  @override
+  String get outingVisiting => 'Melawat keluarga atau kawan';
+
+  @override
+  String get outingPrayer => 'Di masjid, kuil atau gereja';
+
+  @override
+  String get outingOther => 'Keluar untuk urusan lain';
+
+  @override
+  String get outingTitle => 'Mahu keluar?';
+
+  @override
+  String get outingHint =>
+      'Beritahu keluarga apa yang anda lakukan. Mereka boleh melihat lokasi anda sehingga anda pulang, supaya mereka tidak risau.';
+
+  @override
+  String get outingForLabel => 'Selama kira-kira';
+
+  @override
+  String outingHours(int hours) {
+    return '$hours jam';
+  }
+
+  @override
+  String get outingStart => 'Beritahu keluarga saya';
+
+  @override
+  String outingNow(Object what) {
+    return 'Anda telah memberitahu keluarga: $what';
+  }
+
+  @override
+  String outingUntil(Object time) {
+    return 'Sehingga $time';
+  }
+
+  @override
+  String get outingSharing =>
+      'Keluarga anda boleh melihat lokasi anda sehingga anda pulang.';
+
+  @override
+  String get outingBack => 'Saya sudah pulang';
+
+  @override
+  String get outingExtend => '1 jam lagi';
+
+  @override
+  String zoneAtPlace(Object name) {
+    return 'Di tempat selamat anda: $name';
+  }
+
+  @override
+  String zoneNearest(String name, String distance) {
+    return 'Tempat selamat terdekat: $name, $distance dari sini';
+  }
+
+  @override
+  String get zoneLocationLabel => 'Lokasi anda';
+
+  @override
+  String zoneAccuracy(Object metres) {
+    return 'ketepatan kira-kira $metres m';
+  }
+
+  @override
+  String get zoneCopyLocation => 'Salin lokasi';
+
+  @override
+  String get zoneLocationCopied => 'Lokasi disalin';
+
+  @override
+  String caregiverOutNow(Object name, Object what) {
+    return '$name sedang keluar: $what';
+  }
+
+  @override
+  String caregiverOutDetail(Object until, Object updated) {
+    return 'Sehingga $until · dikemas kini $updated';
+  }
+
+  @override
+  String caregiverAlertSafeZoneOuting(Object name, Object what) {
+    return '$name keluar dari Zon Selamat: $what';
+  }
 
   @override
   String distanceFromCentre(String distance) {
@@ -2663,6 +3000,57 @@ class AppLocalizationsMs extends AppLocalizations {
   String get scamWatchStop => 'Matikan';
 
   @override
+  String get scamShieldOn => 'Anda dilindungi';
+
+  @override
+  String get scamShieldPartly => 'Dilindungi sebahagian';
+
+  @override
+  String get scamShieldOff => 'Perlindungan dimatikan';
+
+  @override
+  String get scamShieldWatch => 'Pemantauan mesej';
+
+  @override
+  String get scamShieldCalls => 'Amaran panggilan';
+
+  @override
+  String get scamStatusOn => 'Hidup';
+
+  @override
+  String get scamStatusOff => 'Mati';
+
+  @override
+  String get scamCheckChatButton => 'Semak';
+
+  @override
+  String get scamSearchChats => 'Cari nama';
+
+  @override
+  String scamShowAllChats(int count) {
+    return 'Tunjuk semua $count sembang';
+  }
+
+  @override
+  String get scamShowFewerChats => 'Tunjuk kurang';
+
+  @override
+  String get scamNoChatMatch => 'Tiada sesiapa dengan nama itu.';
+
+  @override
+  String scamShowAllMessages(int count) {
+    return 'Tunjuk semua $count mesej';
+  }
+
+  @override
+  String get scamCloseResult => 'Tutup keputusan';
+
+  @override
+  String scamLastChecked(Object level) {
+    return 'Semakan terakhir: $level';
+  }
+
+  @override
   String scamWatchAlertTitle(String name) {
     return 'Mungkin penipuan daripada $name';
   }
@@ -3651,6 +4039,85 @@ class AppLocalizationsMs extends AppLocalizations {
       'Gambar tidak dapat disemak. Sila cuba lagi, atau tambah makanan sendiri.';
 
   @override
+  String get foodPhotoTryAgain => 'Cuba lagi';
+
+  @override
+  String foodCheckMatches(String name, int grams) {
+    return 'Disemak dengan pangkalan data makanan: $name, kira-kira $grams g';
+  }
+
+  @override
+  String foodCheckDiffers(String name, int grams) {
+    return 'Gemini dan pangkalan data makanan berbeza ($name, kira-kira $grams g). Pilih satu:';
+  }
+
+  @override
+  String foodCheckTable(int kcal) {
+    return 'Pangkalan data: $kcal kcal';
+  }
+
+  @override
+  String foodCheckGemini(int kcal) {
+    return 'Gemini: $kcal kcal';
+  }
+
+  @override
+  String get foodCheckAiOnly =>
+      'Tiada dalam pangkalan data makanan: anggaran Gemini AI sahaja';
+
+  @override
+  String get foodTableSource =>
+      'Pangkalan data makanan: Jadual Komposisi Makanan Indonesia (TKPI), kalori setiap 100 g.';
+
+  @override
+  String get foodSearchLabel => 'Cari dalam senarai makanan';
+
+  @override
+  String get foodGramsLabel => 'Jumlah (g)';
+
+  @override
+  String get foodSearchNone =>
+      'Tiada dalam senarai makanan. Taip nama dan kalori sendiri.';
+
+  @override
+  String foodGuideOf(Object kcal) {
+    return 'daripada panduan harian $kcal kcal';
+  }
+
+  @override
+  String get foodTodayTitle => 'Makanan hari ini';
+
+  @override
+  String get foodAddByName => 'Tambah ikut nama';
+
+  @override
+  String get foodStatsTitle => 'Semakan pangkalan data makanan';
+
+  @override
+  String foodStatsAgree(int matched, int compared, int percent) {
+    return 'Gemini sepadan dengan pangkalan data makanan $matched daripada $compared kali ($percent%)';
+  }
+
+  @override
+  String foodStatsMissing(int count) {
+    return '$count makanan tiada dalam pangkalan data (Gemini sahaja)';
+  }
+
+  @override
+  String foodStatsKept(int count) {
+    return 'Anda memilih nilai Gemini sebanyak $count kali';
+  }
+
+  @override
+  String get foodStatsHint =>
+      'Sepadan bermaksud perbezaannya dalam lingkungan 30%.';
+
+  @override
+  String foodReviewSave(Object kcal) {
+    return 'Simpan $kcal kcal';
+  }
+
+  @override
   String foodPhotoSaved(Object kcal) {
     return '$kcal kcal ditambah.';
   }
@@ -4056,6 +4523,53 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get learnMore => 'Ketahui lanjut';
+
+  @override
+  String get openMyProfile => 'Buka profil saya';
+
+  @override
+  String get scamCheckIntroShort =>
+      'Semak sembang anda untuk penipuan. Aplikasi hanya memberi nasihat.';
+
+  @override
+  String get scamChatSectionShort => 'Pilih sembang untuk menyemak penipuan.';
+
+  @override
+  String get outingShort => 'Beritahu keluarga apa yang anda lakukan.';
+
+  @override
+  String get alarmShort =>
+      'Skrin penuh dengan bunyi loceng, walaupun dalam mod senyap.';
+
+  @override
+  String get wakeWordShort =>
+      'Sebut \"Hi Po\", kemudian apa yang anda perlukan.';
+
+  @override
+  String get checkInShort =>
+      '\"Saya OK\" setiap hari, supaya keluarga tahu anda baik-baik sahaja.';
+
+  @override
+  String get aiAssistantShort => 'Gemini AI memahami pertuturan harian.';
+
+  @override
+  String get shareWellbeingShort =>
+      'Mood dan peringatan anda, bukan apa yang anda taip.';
+
+  @override
+  String get healthIntroShort => 'Catat bacaan anda di sini.';
+
+  @override
+  String get healthReportShort =>
+      'Semua dari tab Kesihatan anda di satu tempat.';
+
+  @override
+  String get hcIntroShort =>
+      'Bawa masuk langkah, tidur dan makanan dari aplikasi kesihatan lain.';
+
+  @override
+  String get linkPrivacyShort =>
+      'Apa yang anda akan terima selepas mereka meluluskan.';
 
   @override
   String get showLess => 'Tunjuk kurang';

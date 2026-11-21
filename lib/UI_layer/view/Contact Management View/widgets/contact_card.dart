@@ -5,6 +5,7 @@ import '../../../../l10n/l10n_extensions.dart';
 import '../../Shared Widgets/feature_widgets.dart';
 import '../../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
 import '../../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
+import '../../Shared Widgets/more_info.dart';
 
 class ContactCard extends StatelessWidget {
   const ContactCard({
@@ -160,7 +161,10 @@ class ContactCard extends StatelessWidget {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(l10n.shareWellbeingSwitch(contact.name)),
-                subtitle: Text(l10n.shareWellbeingDetail),
+                subtitle: MoreInfo(
+                  summary: l10n.shareWellbeingShort,
+                  details: l10n.shareWellbeingDetail,
+                ),
                 value: link.wellbeingSharingEnabled,
                 onChanged: (value) =>
                     onAlertPreferencesChanged!(wellbeingSharing: value),

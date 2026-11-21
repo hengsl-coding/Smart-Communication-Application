@@ -355,4 +355,220 @@ void main() {
       expect(LiveLocation.fromMap((await shared())!).isActive, isFalse);
     },
   );
+
+  test('"I\'m out": the family sees why and where; an exit while out is '
+      'noted with the reason, quietly; back inside ends it', () async {
+    final firestore = FakeFirebaseFirestore();
+    final live = LiveLocationRepository(
+      CloudDatabaseService(
+        FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore),
+      ),
+    );
+    var now = DateTime(2030, 1, 1, 9);
+    viewModel.dispose();
+    viewModel = SafeZoneViewModel(
+      safeZoneRepository: zones,
+      safetyEventRepository: events,
+      settingsRepository: SettingsRepository(await createTestDatabase()),
+      locationService: locationService,
+      notificationService: NotificationService(notifications),
+      voiceAssistanceService: VoiceAssistanceService(tts),
+      strings: () => lookupAppLocalizations(const Locale('en')),
+      liveLocations: live,
+      clock: () => now,
+    )..attachUser('elder-1');
+    await settle();
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    expect(viewModel.canShareOuting, isTrue);
+    Future<LiveLocation?> shared() async {
+      final map = (await firestore.doc('live_locations/elder-1').get()).data();
+      return map == null ? null : LiveLocation.fromMap(map);
+    }
+
+    // At home, then "Eating with friends" for 2 hours: shared at once.
+    gps.emit(readingNear(metresNorth: 20, at: now));
+    await settle();
+    await viewModel.startOuting(OutingKind.meal, const Duration(hours: 2));
+    await settle();
+    expect(viewModel.outing, OutingKind.meal);
+    expect(viewModel.outingUntil, DateTime(2030, 1, 1, 11));
+    var location = await shared();
+    expect(location!.isActive, isTrue);
+    expect(location.outing, OutingKind.meal);
+    expect(location.outingUntil, DateTime(2030, 1, 1, 11));
+
+    // Leaving: the exit is recorded with the reason, but no spoken or
+    // shown warning on the user's own phone.
+    final spokenBefore = tts.spoken.length;
+    for (var i = 0; i < 3; i++) {
+      now = DateTime(2030, 1, 1, 9, 10, i);
+      gps.emit(readingNear(metresNorth: 600, at: now));
+      await settle();
+    }
+    expect(viewModel.status, SafeZoneStatus.outsideAlerted);
+    final exit = (await events.watchEvents('elder-1').first).single;
+    expect(exit.eventType, SafetyEventType.safeZoneExit);
+    expect(exit.detail, 'outing:meal');
+    expect(tts.spoken.length, spokenBefore);
+    expect(notifications.safetyAlerts, isEmpty);
+    // Where they are now, for the family; Home is the nearest safe place.
+    location = await shared();
+    expect(location!.outing, OutingKind.meal);
+    expect(location.latitude, closeTo(3.1390 + 600 / 111320, 1e-6));
+    expect(viewModel.nearestSafePlace!.name, 'Home');
+    expect(viewModel.nearestSafePlace!.metres, closeTo(600, 5));
+    expect(viewModel.accuracyMetres, isNotNull);
+
+    // One more hour.
+    viewModel.extendOuting(const Duration(hours: 1));
+    expect(viewModel.outingUntil, DateTime(2030, 1, 1, 12));
+
+    // Back inside: the outing ends and sharing stops.
+    now = DateTime(2030, 1, 1, 10, 30);
+    gps.emit(readingNear(metresNorth: 10, at: now));
+    await settle();
+    expect(viewModel.outing, isNull);
+    expect((await shared())!.isActive, isFalse);
+  });
+
+  test('an outing ends when its time is up, or with "I\'m back"', () async {
+    final firestore = FakeFirebaseFirestore();
+    final live = LiveLocationRepository(
+      CloudDatabaseService(
+        FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore),
+      ),
+    );
+    var now = DateTime(2030, 1, 1, 9);
+    viewModel.dispose();
+    viewModel = SafeZoneViewModel(
+      safeZoneRepository: zones,
+      safetyEventRepository: events,
+      settingsRepository: SettingsRepository(await createTestDatabase()),
+      locationService: locationService,
+      notificationService: NotificationService(notifications),
+      voiceAssistanceService: VoiceAssistanceService(tts),
+      strings: () => lookupAppLocalizations(const Locale('en')),
+      liveLocations: live,
+      clock: () => now,
+    )..attachUser('elder-1');
+    await settle();
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    gps.emit(readingNear(metresNorth: 20, at: now));
+    await settle();
+
+    await viewModel.startOuting(OutingKind.shopping, const Duration(hours: 1));
+    expect(viewModel.isOut, isTrue);
+    now = DateTime(2030, 1, 1, 10, 1);
+    expect(viewModel.isOut, isFalse, reason: 'time is up');
+    expect(viewModel.outing, isNull);
+
+    await viewModel.startOuting(OutingKind.clinic, const Duration(hours: 2));
+    expect(viewModel.outing, OutingKind.clinic);
+    viewModel.endOuting();
+    await settle();
+    expect(viewModel.outing, isNull);
+    final map = (await firestore.doc('live_locations/elder-1').get()).data();
+    expect(map!['isActive'], isFalse);
+  });
+
+  test(
+    'a safe place can be added by its address, without going there',
+    () async {
+      await createHome();
+      expect(
+        await viewModel.addPlaceAt('Klinik Setapak', 3.2010, 101.7150, 200),
+        isTrue,
+      );
+      await settle();
+      final place = viewModel.zone!.extraPlaces.single;
+      expect(place.name, 'Klinik Setapak');
+      expect(place.latitude, 3.2010);
+      expect(place.longitude, 101.7150);
+      expect(place.radiusMetres, 200);
+      expect(
+        await viewModel.addPlaceAt('  ', 3.2, 101.7, 200),
+        isFalse,
+        reason: 'a name is needed',
+      );
+    },
+  );
+
+  test('"Going out?" shows only once the user has left the zone', () async {
+    final live = LiveLocationRepository(
+      CloudDatabaseService(
+        FirebaseExternal(
+          auth: MockFirebaseAuth(),
+          firestore: FakeFirebaseFirestore(),
+        ),
+      ),
+    );
+    viewModel.dispose();
+    viewModel = SafeZoneViewModel(
+      safeZoneRepository: zones,
+      safetyEventRepository: events,
+      settingsRepository: SettingsRepository(await createTestDatabase()),
+      locationService: locationService,
+      notificationService: NotificationService(notifications),
+      voiceAssistanceService: VoiceAssistanceService(tts),
+      strings: () => lookupAppLocalizations(const Locale('en')),
+      liveLocations: live,
+      clock: () => DateTime(2030, 1, 1, 9, 30),
+    )..attachUser('elder-1');
+    await settle();
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+
+    // At home: not shown.
+    gps.emit(readingNear(metresNorth: 20, at: DateTime(2030, 1, 1, 9)));
+    await settle();
+    expect(viewModel.showOutingCard, isFalse);
+
+    // Walking away: shown, before the family is even alerted.
+    gps.emit(readingNear(metresNorth: 600, at: DateTime(2030, 1, 1, 9, 1)));
+    await settle();
+    expect(viewModel.status, SafeZoneStatus.leaving);
+    expect(viewModel.showOutingCard, isTrue);
+
+    // Back home: gone again.
+    gps.emit(readingNear(metresNorth: 10, at: DateTime(2030, 1, 1, 9, 2)));
+    await settle();
+    expect(viewModel.showOutingCard, isFalse);
+  });
+
+  test('the map shows only the nearest safe place', () async {
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    // A clinic 1 km north (150 m).
+    final clinic = readingNear(metresNorth: 1000);
+    expect(
+      await viewModel.addPlaceAt(
+        'Clinic',
+        clinic.latitude,
+        clinic.longitude,
+        150,
+      ),
+      isTrue,
+    );
+    await settle();
+
+    // Near home: Home, with its own size.
+    gps.emit(readingNear(metresNorth: 100, at: DateTime(2030, 1, 1, 9)));
+    await settle();
+    var nearest = viewModel.nearestSafePlace!;
+    expect(nearest.name, 'Home');
+    expect(nearest.isZone, isTrue);
+    expect(nearest.radiusMetres, 200);
+
+    // At the clinic: only the clinic.
+    gps.emit(readingNear(metresNorth: 1020, at: DateTime(2030, 1, 1, 9, 5)));
+    await settle();
+    nearest = viewModel.nearestSafePlace!;
+    expect(nearest.name, 'Clinic');
+    expect(nearest.isZone, isFalse);
+    expect(nearest.radiusMetres, 150);
+    expect(nearest.latitude, clinic.latitude);
+    expect(nearest.metres, closeTo(20, 3));
+  });
 }

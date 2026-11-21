@@ -11,6 +11,7 @@ import '../../../Data_layer/repository/Safety Event Repository/safety_event.dart
 import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
 import '../../../Data_layer/service/Live Update Service/live_update.dart';
 import '../../../Data_layer/service/Notification Service/notification.dart';
+import '../../../External_services/Lock Screen/lock_screen.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 
@@ -48,9 +49,18 @@ class ReminderViewModel extends ChangeNotifier {
     this.liveUpdates,
     this.safetyEvents,
     this.onMedicineTaken,
+    this.lockScreen = const LockScreenExternal(),
   }) : _clock = clock ?? DateTime.now {
     _tapSubscription = _notificationService.taps.listen(_onNotificationTap);
   }
+
+  /// Puts the app back behind the lock screen after an alarm reminder.
+  final LockScreenExternal lockScreen;
+
+  /// The reminder screen closed: an alarm reminder that opened over the
+  /// lock screen goes back behind it, so the rest of the app needs the
+  /// phone unlocked.
+  Future<void> alertClosed() => lockScreen.release();
 
   /// Missed medication alerts to linked caregivers; `null` without them.
   final SafetyEventRepository? safetyEvents;
@@ -100,6 +110,77 @@ class ReminderViewModel extends ChangeNotifier {
       return na.compareTo(nb);
     });
   }
+
+  /// Every time an active reminder rings on [day], earliest first, with
+  /// what was done (Taken, Done, Snoozed). The calendar shows these.
+  List<ReminderSlot> slotsOn(DateTime day) => [
+    for (final reminder in _reminders.where((r) => r.isActive))
+      if (ReminderSchedule.on(reminder, day) case final at?)
+        ReminderSlot(
+          reminder: reminder,
+          scheduledAt: at,
+          occurrence:
+              _occurrences[ReminderOccurrence.idFor(reminder.reminderId, at)],
+        ),
+  ]..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
+
+  /// The calendar: appointments (seeing the doctor, meeting friends) on
+  /// [day].
+  List<ReminderSlot> appointmentsOn(DateTime day) => [
+    for (final slot in slotsOn(day))
+      if (slot.reminder.category == ReminderCategory.appointment) slot,
+  ];
+
+  /// Appointments still to come in the next [days] days, soonest first:
+  /// shown at the top of Reminders and on the home screen, so nobody has
+  /// to look for them on the calendar.
+  List<ReminderSlot> upcomingAppointments({int days = 14}) {
+    final now = _clock();
+    final until = now.add(Duration(days: days));
+    return [
+      for (final reminder in _reminders)
+        if (reminder.isActive &&
+            reminder.category == ReminderCategory.appointment)
+          if (ReminderSchedule.nextAfter(reminder, now) case final at?
+              when at.isBefore(until))
+            ReminderSlot(reminder: reminder, scheduledAt: at),
+    ]..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
+  }
+
+  /// The daily routine under the calendar: medicine, meals, sleep time and
+  /// any other task that is not an appointment, by time of day.
+  List<Reminder> get routine {
+    int minutes(Reminder r) =>
+        r.startDateTime.hour * 60 + r.startDateTime.minute;
+    return [
+      for (final r in _reminders)
+        if (r.isActive && r.category != ReminderCategory.appointment) r,
+    ]..sort((a, b) => minutes(a).compareTo(minutes(b)));
+  }
+
+  /// Today's time of a routine task, with what was done; `null` when it
+  /// does not ring today.
+  ReminderSlot? todaySlotOf(Reminder reminder) {
+    final at = ReminderSchedule.on(reminder, _clock());
+    return at == null ? null : slotFor(reminder.reminderId, at);
+  }
+
+  /// How much of today's routine is done.
+  ({int done, int total}) get routineProgress {
+    var done = 0, total = 0;
+    for (final reminder in routine) {
+      final slot = todaySlotOf(reminder);
+      if (slot == null) continue;
+      total++;
+      if (slot.occurrence?.isDone ?? false) done++;
+    }
+    return (done: done, total: total);
+  }
+
+  /// Reminders that are switched off (not on the calendar).
+  List<Reminder> get turnedOff =>
+      _reminders.where((r) => !r.isActive).toList()
+        ..sort((a, b) => a.title.compareTo(b.title));
 
   DateTime? nextTriggerOf(Reminder reminder) =>
       reminder.isActive ? ReminderSchedule.nextAfter(reminder, _clock()) : null;
@@ -220,6 +301,16 @@ class ReminderViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// After saving an alarm reminder: lets it show full screen (Android
+  /// 14+ asks once; earlier versions allow it).
+  Future<void> requestAlarmPermission() async {
+    try {
+      await _notificationService.requestFullScreenPermission();
+    } catch (e) {
+      debugPrint('Full-screen permission: $e');
+    }
+  }
+
   Future<void> requestNotificationPermission() async {
     _notificationsEnabled = await _notificationService.requestPermission();
     notifyListeners();
@@ -331,11 +422,14 @@ class ReminderViewModel extends ChangeNotifier {
     final l10n = _strings();
     final category = reminder.category.label(l10n);
     final details = reminder.details?.trim();
+    final body = (details == null || details.isEmpty)
+        ? category
+        : '$category • $details';
     return NotificationContent(
+      alarm: reminder.alarm,
       title: reminder.title,
-      body: (details == null || details.isEmpty)
-          ? category
-          : '$category • $details',
+      // A meal asks for a photo when the notification is opened.
+      body: reminder.mealPhoto ? '$body • ${l10n.mealPhotoNotify}' : body,
       doneActionLabel: reminder.isMedication
           ? l10n.takenButton
           : l10n.completedButton,

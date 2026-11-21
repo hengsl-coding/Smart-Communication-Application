@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:smart_communication_app/Data_layer/service/Activity Service/activity.dart';
@@ -477,6 +480,102 @@ void main() {
       expect(health.foodToday.single.name, 'Nasi lemak');
       expect(health.kcalToday, 500);
       expect(find.text('Added 500 kcal.'), findsOneWidget);
+      health.dispose();
+    });
+
+    test(
+      'the fast Lite model first; a busy model is skipped at once',
+      () async {
+        final asked = <String>[];
+        var busy = <String>{};
+        final client = MockClient((request) async {
+          final model = request.url.pathSegments.last.split(':').first;
+          asked.add(model);
+          if (busy.contains(model)) return http.Response('busy', 503);
+          return http.Response(
+            jsonEncode({
+              'candidates': [
+                {
+                  'content': {
+                    'parts': [
+                      {
+                        'text': jsonEncode({
+                          'isFood': true,
+                          'items': [
+                            {'name': 'Nasi lemak', 'kcal': 650},
+                          ],
+                        }),
+                      },
+                    ],
+                  },
+                },
+              ],
+            }),
+            200,
+          );
+        });
+        final service = FoodPhotoService.standard(
+          apiKeys: const ['test-key'],
+          client: client,
+        );
+        final photo = Uint8List.fromList([0xFF, 0xD8, 1]);
+
+        // Normally one quick answer from Lite.
+        expect((await service.estimate(photo))!.totalKcal, 650);
+        expect(asked, ['gemini-flash-lite-latest']);
+
+        // Lite busy: the full model straight away (not Lite three times).
+        asked.clear();
+        busy = {'gemini-flash-lite-latest'};
+        expect((await service.estimate(photo))!.totalKcal, 650);
+        expect(asked, ['gemini-flash-lite-latest', 'gemini-flash-latest']);
+
+        // Both busy: three tries in all, then it gives up.
+        asked.clear();
+        busy = {'gemini-flash-lite-latest', 'gemini-flash-latest'};
+        expect(await service.estimate(photo), isNull);
+        expect(asked, [
+          'gemini-flash-lite-latest',
+          'gemini-flash-latest',
+          'gemini-flash-lite-latest',
+        ]);
+      },
+    );
+
+    test('Try again checks the same photo without a new one', () async {
+      final picker = FakeImagePickerExternal();
+      var answers = 0;
+      FoodPhotoEstimate? answer;
+      final health = DailyHealthViewModel(
+        repository: DailyHealthRepository(await createTestDatabase()),
+        steps: StepCounterService(FakePedometerExternal()),
+        healthConnect: HealthConnectService(FakeHealthConnectExternal()),
+        pickers: PickerService(images: picker),
+        estimateFood: (photo) async {
+          answers++;
+          return answer;
+        },
+      );
+      await health.attachUser('elder-1');
+      expect(
+        (await health.estimateFoodPhoto(fromCamera: true)).result,
+        FoodPhotoResult.failed,
+      );
+      expect(health.canRetryFoodPhoto, isTrue);
+
+      // No camera this time (it would return nothing now).
+      picker.nextChatPhoto = null;
+      answer = const FoodPhotoEstimate(
+        isFood: true,
+        items: [FoodGuess(name: 'Roti canai', kcal: 300)],
+      );
+      final again = await health.estimateFoodPhoto(
+        fromCamera: true,
+        retry: true,
+      );
+      expect(again.result, FoodPhotoResult.estimated);
+      expect(answers, 2);
+      expect(health.canRetryFoodPhoto, isFalse, reason: 'photo not kept');
       health.dispose();
     });
 

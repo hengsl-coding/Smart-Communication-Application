@@ -87,7 +87,9 @@ class _ContactListViewState extends State<ContactListView> {
             : Text(l10n.contactsTitle),
         actions: [
           IconButton(
-            tooltip: _searching ? l10n.contactsSearchClose : l10n.contactsSearch,
+            tooltip: _searching
+                ? l10n.contactsSearchClose
+                : l10n.contactsSearch,
             iconSize: 28,
             onPressed: () => _toggleSearch(viewModel),
             icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
@@ -266,7 +268,14 @@ class _FilterBar extends StatelessWidget {
     final l10n = context.l10n;
     Widget chip(ContactFilter filter, String label, IconData icon) =>
         ChoiceChip(
-          avatar: Icon(icon, size: 18),
+          // Dark when chosen too, never white on the light chip.
+          avatar: Icon(
+            icon,
+            size: 18,
+            color: viewModel.filter == filter
+                ? AppTheme.tealDark
+                : AppTheme.navy,
+          ),
           label: Text(label, style: const TextStyle(fontSize: 15)),
           labelPadding: const EdgeInsets.only(left: 2, right: 4),
           padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -281,30 +290,34 @@ class _FilterBar extends StatelessWidget {
       child: Row(
         spacing: 6,
         children: [
-        chip(ContactFilter.all, l10n.contactsFilterAll, Icons.groups_rounded),
-        chip(
-          ContactFilter.caregivers,
-          l10n.contactsFilterCaregivers,
-          Icons.health_and_safety_rounded,
-        ),
-        chip(
-          ContactFilter.elderly,
-          l10n.contactsFilterElderly,
-          Icons.elderly_rounded,
-        ),
-        FilterChip(
-          avatar: const Icon(Icons.sort_by_alpha_rounded, size: 18),
-          label: Text(
-            l10n.contactsSortAZ,
-            style: const TextStyle(fontSize: 15),
+          chip(ContactFilter.all, l10n.contactsFilterAll, Icons.groups_rounded),
+          chip(
+            ContactFilter.caregivers,
+            l10n.contactsFilterCaregivers,
+            Icons.health_and_safety_rounded,
           ),
-          labelPadding: const EdgeInsets.only(left: 2, right: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          visualDensity: VisualDensity.compact,
-          selected: viewModel.alphabetical,
-          showCheckmark: false,
-          onSelected: viewModel.setAlphabetical,
-        ),
+          chip(
+            ContactFilter.elderly,
+            l10n.contactsFilterElderly,
+            Icons.elderly_rounded,
+          ),
+          FilterChip(
+            avatar: Icon(
+              Icons.sort_by_alpha_rounded,
+              size: 18,
+              color: viewModel.alphabetical ? AppTheme.tealDark : AppTheme.navy,
+            ),
+            label: Text(
+              l10n.contactsSortAZ,
+              style: const TextStyle(fontSize: 15),
+            ),
+            labelPadding: const EdgeInsets.only(left: 2, right: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            visualDensity: VisualDensity.compact,
+            selected: viewModel.alphabetical,
+            showCheckmark: false,
+            onSelected: viewModel.setAlphabetical,
+          ),
         ],
       ),
     );
@@ -395,11 +408,7 @@ class ContactRow extends StatelessWidget {
                   radius: 28,
                 ),
                 if (entry.isPrimary)
-                  const Positioned(
-                    right: -4,
-                    bottom: -4,
-                    child: _StarBadge(),
-                  ),
+                  const Positioned(right: -4, bottom: -4, child: _StarBadge()),
               ],
             ),
             const SizedBox(width: 14),
