@@ -8575,6 +8575,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More'**
   String get chatMore;
+
+  /// No description provided for @healthTipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s tips for you'**
+  String get healthTipsTitle;
+
+  /// No description provided for @healthTipsAiBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini AI'**
+  String get healthTipsAiBadge;
+
+  /// No description provided for @healthTipsLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your tips...'**
+  String get healthTipsLoading;
+
+  /// No description provided for @healthTipsRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'New tips'**
+  String get healthTipsRefresh;
+
+  /// No description provided for @healthTipsReadAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the tips aloud'**
+  String get healthTipsReadAloud;
+
+  /// No description provided for @healthTipsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'General tips from AI based on your records, not medical advice. Ask your doctor before starting a new exercise.'**
+  String get healthTipsNote;
+
+  /// No description provided for @healthTipsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini AI could not be reached, so these are simple tips. Tap New tips to try again.'**
+  String get healthTipsOffline;
+
+  /// No description provided for @healthTipsUrgentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please rest today'**
+  String get healthTipsUrgentTitle;
+
+  /// No description provided for @healthTipsUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {reading} ({value}) is very high or very low. Do not exercise today. Sit down, rest and call your doctor or family now.'**
+  String healthTipsUrgent(String reading, String value);
+
+  /// No description provided for @healthTipCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure again later'**
+  String get healthTipCheckTitle;
+
+  /// No description provided for @healthTipCheckDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'One of your readings is outside the usual range. Rest, measure again later, and tell your family or doctor if it stays the same.'**
+  String get healthTipCheckDetail;
+
+  /// No description provided for @healthTipGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done on your steps'**
+  String get healthTipGoalTitle;
+
+  /// No description provided for @healthTipGoalDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached your step goal. Rest now, or stand holding a chair and lift one foot for 10 seconds, to help your balance.'**
+  String get healthTipGoalDetail;
+
+  /// No description provided for @healthTipWalkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a short, slow walk'**
+  String get healthTipWalkTitle;
+
+  /// No description provided for @healthTipWalkDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk slowly for 10 minutes, for example after a meal, in the morning or evening. Stop if you feel dizzy or out of breath.'**
+  String get healthTipWalkDetail;
+
+  /// No description provided for @healthTipStretchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch in your chair'**
+  String get healthTipStretchTitle;
+
+  /// No description provided for @healthTipStretchDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sit in a firm chair. Slowly straighten each leg and roll your shoulders, 5 times each.'**
+  String get healthTipStretchDetail;
+
+  /// No description provided for @healthTipSleepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest well tonight'**
+  String get healthTipSleepTitle;
+
+  /// No description provided for @healthTipSleepDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'You slept less than 6 hours. Go to bed at the same time each night and avoid coffee or tea after lunch.'**
+  String get healthTipSleepDetail;
+
+  /// No description provided for @healthTipFoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Eat regular meals'**
+  String get healthTipFoodTitle;
+
+  /// No description provided for @healthTipFoodDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Have three meals a day with some vegetables, and choose drinks with less sugar.'**
+  String get healthTipFoodDetail;
+
+  /// No description provided for @healthTipWaterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink some water'**
+  String get healthTipWaterTitle;
+
+  /// No description provided for @healthTipWaterDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink a glass of water every few hours, more on hot days, even if you do not feel thirsty.'**
+  String get healthTipWaterDetail;
 }
 
 class _AppLocalizationsDelegate

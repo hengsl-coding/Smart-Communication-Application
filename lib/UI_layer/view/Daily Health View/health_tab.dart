@@ -10,6 +10,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Daily Health ViewModel/daily_health_viewmodel.dart';
 import '../../viewmodel/Health ViewModel/health_viewmodel.dart';
+import '../../viewmodel/Health Suggestion ViewModel/health_suggestion_viewmodel.dart';
+import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 import '../../viewmodel/Screen Time ViewModel/screen_time_viewmodel.dart';
 import '../Health Report View/health_report_view.dart';
 import '../Health View/health_view.dart';
@@ -196,6 +198,7 @@ class _HealthTabState extends State<HealthTab> {
             onSleep: () => _open(l10n.sleepTitle, const [_SleepCard()]),
             onFood: () => _open(l10n.foodTitle, const [_FoodCard()]),
           ),
+          const _TipsCard(),
           _MetricCard(
             icon: Icons.directions_walk_rounded,
             colour: _stepsColour,
@@ -804,6 +807,265 @@ class _ReportButton extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Today's tips for you": Gemini's health and exercise suggestions for
+/// an older person, from today's steps, sleep, food, readings and medical
+/// card, each with an icon, a short title and a sentence or two. They can
+/// be read aloud, and "New tips" asks for different ideas. A very high or
+/// low reading shows "Please rest today" instead.
+class _TipsCard extends StatefulWidget {
+  const _TipsCard();
+
+  @override
+  State<_TipsCard> createState() => _TipsCardState();
+}
+
+class _TipsCardState extends State<_TipsCard> {
+  String? _language;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Made when the tab opens, and again in a new language.
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == _language) return;
+    _language = language;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<HealthSuggestionViewModel?>()?.load();
+    });
+  }
+
+  static (IconData, Color) _look(SuggestionKind kind) => switch (kind) {
+    SuggestionKind.activity => (Icons.directions_walk_rounded, _stepsColour),
+    SuggestionKind.food => (Icons.restaurant_rounded, _foodColour),
+    SuggestionKind.sleep => (Icons.bedtime_rounded, _sleepColour),
+    SuggestionKind.water => (Icons.water_drop_rounded, const Color(0xFF1E88E5)),
+    SuggestionKind.checkup => (Icons.monitor_heart_rounded, AppTheme.sosRed),
+    SuggestionKind.rest => (Icons.self_improvement_rounded, AppTheme.teal),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final tips = context.watch<HealthSuggestionViewModel?>();
+    if (tips == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final suggestions = tips.suggestions;
+    final urgent = tips.urgentReading;
+
+    final Widget body;
+    if (urgent != null) {
+      body = Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppTheme.sosSurface,
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              Icons.warning_amber_rounded,
+              color: AppTheme.sosRed,
+              size: 32,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.healthTipsUrgentTitle,
+                    style: const TextStyle(
+                      color: AppTheme.sosRed,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.healthTipsUrgent(
+                      healthTypeLabel(l10n, urgent.type),
+                      urgent.display,
+                    ),
+                    style: const TextStyle(fontSize: 17, height: 1.35),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    } else if (tips.loading || suggestions == null) {
+      body = Padding(
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        child: Row(
+          children: [
+            const SizedBox(
+              width: 26,
+              height: 26,
+              child: CircularProgressIndicator(strokeWidth: 3),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                l10n.healthTipsLoading,
+                style: const TextStyle(fontSize: 17),
+              ),
+            ),
+          ],
+        ),
+      );
+    } else {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (suggestions.summary.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(
+                suggestions.summary,
+                style: const TextStyle(
+                  fontSize: 17,
+                  height: 1.35,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          for (final s in suggestions.items)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: _look(s.kind).$2.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      _look(s.kind).$1,
+                      color: _look(s.kind).$2,
+                      size: 26,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          s.title,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        if (s.detail.isNotEmpty)
+                          Text(
+                            s.detail,
+                            style: const TextStyle(fontSize: 16, height: 1.35),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (!suggestions.fromAi && tips.aiAvailable)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                l10n.healthTipsOffline,
+                style: const TextStyle(
+                  color: AppTheme.orangeDark,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+          Text(
+            l10n.healthTipsNote,
+            style: const TextStyle(color: AppTheme.mutedText, fontSize: 14),
+          ),
+        ],
+      );
+    }
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: AppTheme.teal,
+                  size: 28,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.healthTipsTitle,
+                        style: const TextStyle(
+                          fontFamily: AppTheme.displayFont,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      if (tips.aiAvailable)
+                        Text(
+                          l10n.healthTipsAiBadge,
+                          style: const TextStyle(
+                            color: AppTheme.tealDark,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (suggestions != null && urgent == null && !tips.loading)
+                  IconButton(
+                    tooltip: l10n.healthTipsReadAloud,
+                    iconSize: 28,
+                    icon: const Icon(Icons.volume_up_rounded),
+                    onPressed: () => context
+                        .read<VoiceAssistanceViewModel?>()
+                        ?.speak(suggestions.spoken),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Padding(padding: const EdgeInsets.only(right: 8), child: body),
+            if (urgent == null && tips.aiAvailable)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: tips.loading
+                      ? null
+                      : () => context
+                            .read<HealthSuggestionViewModel>()
+                            .load(refresh: true),
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(
+                    l10n.healthTipsRefresh,
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

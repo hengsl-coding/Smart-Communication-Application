@@ -5003,4 +5003,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatMore => 'More';
+
+  @override
+  String get healthTipsTitle => 'Today\'s tips for you';
+
+  @override
+  String get healthTipsAiBadge => 'Gemini AI';
+
+  @override
+  String get healthTipsLoading => 'Preparing your tips...';
+
+  @override
+  String get healthTipsRefresh => 'New tips';
+
+  @override
+  String get healthTipsReadAloud => 'Read the tips aloud';
+
+  @override
+  String get healthTipsNote =>
+      'General tips from AI based on your records, not medical advice. Ask your doctor before starting a new exercise.';
+
+  @override
+  String get healthTipsOffline =>
+      'Gemini AI could not be reached, so these are simple tips. Tap New tips to try again.';
+
+  @override
+  String get healthTipsUrgentTitle => 'Please rest today';
+
+  @override
+  String healthTipsUrgent(String reading, String value) {
+    return 'Your $reading ($value) is very high or very low. Do not exercise today. Sit down, rest and call your doctor or family now.';
+  }
+
+  @override
+  String get healthTipCheckTitle => 'Measure again later';
+
+  @override
+  String get healthTipCheckDetail =>
+      'One of your readings is outside the usual range. Rest, measure again later, and tell your family or doctor if it stays the same.';
+
+  @override
+  String get healthTipGoalTitle => 'Well done on your steps';
+
+  @override
+  String get healthTipGoalDetail =>
+      'You reached your step goal. Rest now, or stand holding a chair and lift one foot for 10 seconds, to help your balance.';
+
+  @override
+  String get healthTipWalkTitle => 'Take a short, slow walk';
+
+  @override
+  String get healthTipWalkDetail =>
+      'Walk slowly for 10 minutes, for example after a meal, in the morning or evening. Stop if you feel dizzy or out of breath.';
+
+  @override
+  String get healthTipStretchTitle => 'Stretch in your chair';
+
+  @override
+  String get healthTipStretchDetail =>
+      'Sit in a firm chair. Slowly straighten each leg and roll your shoulders, 5 times each.';
+
+  @override
+  String get healthTipSleepTitle => 'Rest well tonight';
+
+  @override
+  String get healthTipSleepDetail =>
+      'You slept less than 6 hours. Go to bed at the same time each night and avoid coffee or tea after lunch.';
+
+  @override
+  String get healthTipFoodTitle => 'Eat regular meals';
+
+  @override
+  String get healthTipFoodDetail =>
+      'Have three meals a day with some vegetables, and choose drinks with less sugar.';
+
+  @override
+  String get healthTipWaterTitle => 'Drink some water';
+
+  @override
+  String get healthTipWaterDetail =>
+      'Drink a glass of water every few hours, more on hot days, even if you do not feel thirsty.';
 }

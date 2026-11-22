@@ -33,6 +33,7 @@ import 'Data_layer/service/Voice Transcription Service/voice_transcription.dart'
 import 'Data_layer/service/Food Photo Service/food_photo.dart';
 import 'Data_layer/service/Food Database Service/food_database.dart';
 import 'Data_layer/service/Place Search Service/place_search.dart';
+import 'UI_layer/viewmodel/Health Suggestion ViewModel/health_suggestion_viewmodel.dart';
 import 'External_services/Geocoder/geocoder.dart';
 import 'UI_layer/viewmodel/Safe Zone ViewModel/location_picker_viewmodel.dart';
 import 'Data_layer/service/Battery Service/battery.dart';
@@ -600,6 +601,24 @@ class AppDependencies {
       HealthRepository(localDatabaseService),
       share: wellbeingSharingViewModel.updateHealth,
     );
+    // "Today's tips for you": Gemini's health and exercise suggestions,
+    // suited to an older person, from today's records.
+    final healthTips = geminiExternal == null
+        ? HealthSuggestionService.standard()
+        : HealthSuggestionService(geminiExternal);
+    healthSuggestionViewModel = HealthSuggestionViewModel(
+      storage: localDatabaseService,
+      snapshot: _healthSnapshot,
+      strings: () => lookupAppLocalizations(languageViewModel.locale),
+      languageCode: () => languageViewModel.language.code,
+      suggest: healthTips.isAvailable
+          ? (snapshot, {avoid = const []}) => healthTips.suggest(
+              snapshot,
+              languageCode: languageViewModel.language.code,
+              avoid: avoid,
+            )
+          : null,
+    );
     checkRequestViewModel = CheckRequestViewModel(
       cloudDatabaseService == null
           ? null
@@ -736,6 +755,39 @@ class AppDependencies {
   /// The elderly user's health readings.
   late final HealthViewModel healthViewModel;
   late final DailyHealthViewModel dailyHealthViewModel;
+  late final HealthSuggestionViewModel healthSuggestionViewModel;
+
+  /// Today's records for the health suggestions: steps, sleep, food, the
+  /// latest readings and the medical card's conditions and allergies.
+  HealthSnapshot _healthSnapshot() {
+    final now = DateTime.now();
+    final daily = dailyHealthViewModel;
+    final pastSteps = [
+      for (final d in daily.stepWeek)
+        if (d.day.isBefore(dayOf(now)) && d.steps > 0) d.steps,
+    ];
+    final pastSleep = [
+      for (var i = 1; i <= 7; i++)
+        ?daily.sleepMinutesOn(dayOf(now).subtract(Duration(days: i))),
+    ];
+    final card = medicalCardViewModel.card;
+    return HealthSnapshot(
+      now: now,
+      stepsToday: daily.stepsToday,
+      stepGoal: daily.stepGoal,
+      averageSteps: pastSteps.isEmpty
+          ? null
+          : pastSteps.reduce((a, b) => a + b) ~/ pastSteps.length,
+      sleepLastNightMinutes: daily.lastSleep?.length.inMinutes,
+      averageSleepMinutes: pastSleep.isEmpty
+          ? null
+          : pastSleep.reduce((a, b) => a + b) ~/ pastSleep.length,
+      kcalToday: daily.kcalToday,
+      readings: HealthSnapshot.latestReadings(healthViewModel.readings, now),
+      conditions: card.conditions,
+      allergies: card.allergies,
+    );
+  }
 
   /// Screen time on the Health tab.
   late final ScreenTimeViewModel screenTimeViewModel;
@@ -914,6 +966,7 @@ class AppDependencies {
     morningBriefingViewModel.attachUser(elderlyUserId);
     healthViewModel.attachUser(elderlyUserId);
     unawaited(dailyHealthViewModel.attachUser(elderlyUserId));
+    healthSuggestionViewModel.attachUser(elderlyUserId);
     checkRequestViewModel.attachUser(
       user?.userId,
       isElderly: user?.isElderly ?? false,

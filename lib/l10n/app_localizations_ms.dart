@@ -5017,4 +5017,84 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get chatMore => 'Lagi';
+
+  @override
+  String get healthTipsTitle => 'Tip untuk anda hari ini';
+
+  @override
+  String get healthTipsAiBadge => 'Gemini AI';
+
+  @override
+  String get healthTipsLoading => 'Menyediakan tip anda...';
+
+  @override
+  String get healthTipsRefresh => 'Tip baharu';
+
+  @override
+  String get healthTipsReadAloud => 'Bacakan tip dengan kuat';
+
+  @override
+  String get healthTipsNote =>
+      'Tip umum daripada AI berdasarkan rekod anda, bukan nasihat perubatan. Tanya doktor anda sebelum memulakan senaman baharu.';
+
+  @override
+  String get healthTipsOffline =>
+      'Gemini AI tidak dapat dihubungi, jadi ini ialah tip ringkas. Ketik Tip baharu untuk cuba lagi.';
+
+  @override
+  String get healthTipsUrgentTitle => 'Sila berehat hari ini';
+
+  @override
+  String healthTipsUrgent(String reading, String value) {
+    return '$reading anda ($value) sangat tinggi atau sangat rendah. Jangan bersenam hari ini. Duduk, berehat dan hubungi doktor atau keluarga anda sekarang.';
+  }
+
+  @override
+  String get healthTipCheckTitle => 'Ukur semula nanti';
+
+  @override
+  String get healthTipCheckDetail =>
+      'Salah satu bacaan anda di luar julat biasa. Berehat, ukur semula nanti dan beritahu keluarga atau doktor anda jika masih sama.';
+
+  @override
+  String get healthTipGoalTitle => 'Syabas, langkah anda cukup';
+
+  @override
+  String get healthTipGoalDetail =>
+      'Anda telah mencapai sasaran langkah. Berehatlah, atau berdiri sambil memegang kerusi dan angkat sebelah kaki selama 10 saat untuk keseimbangan.';
+
+  @override
+  String get healthTipWalkTitle => 'Berjalan perlahan sekejap';
+
+  @override
+  String get healthTipWalkDetail =>
+      'Berjalan perlahan selama 10 minit, contohnya selepas makan, pada waktu pagi atau petang. Berhenti jika berasa pening atau sesak nafas.';
+
+  @override
+  String get healthTipStretchTitle => 'Regangan di atas kerusi';
+
+  @override
+  String get healthTipStretchDetail =>
+      'Duduk di atas kerusi yang kukuh. Luruskan setiap kaki dan putarkan bahu perlahan-lahan, 5 kali setiap satu.';
+
+  @override
+  String get healthTipSleepTitle => 'Tidur yang cukup malam ini';
+
+  @override
+  String get healthTipSleepDetail =>
+      'Anda tidur kurang daripada 6 jam. Tidur pada waktu yang sama setiap malam dan elakkan kopi atau teh selepas makan tengah hari.';
+
+  @override
+  String get healthTipFoodTitle => 'Makan pada waktunya';
+
+  @override
+  String get healthTipFoodDetail =>
+      'Makan tiga kali sehari dengan sedikit sayur, dan pilih minuman yang kurang manis.';
+
+  @override
+  String get healthTipWaterTitle => 'Minum air';
+
+  @override
+  String get healthTipWaterDetail =>
+      'Minum segelas air setiap beberapa jam, lebih banyak pada hari panas, walaupun tidak dahaga.';
 }
