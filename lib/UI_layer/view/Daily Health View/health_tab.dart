@@ -8,9 +8,11 @@ import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
+import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Daily Health ViewModel/daily_health_viewmodel.dart';
 import '../../viewmodel/Health ViewModel/health_viewmodel.dart';
 import '../../viewmodel/Health Suggestion ViewModel/health_suggestion_viewmodel.dart';
+import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 import '../../viewmodel/Screen Time ViewModel/screen_time_viewmodel.dart';
 import '../Health Report View/health_report_view.dart';
@@ -21,6 +23,7 @@ import '../Shared Widgets/feature_widgets.dart';
 import '../Shared Widgets/motion.dart';
 import '../Shared Widgets/haptics.dart';
 import '../Shared Widgets/more_info.dart';
+import '../Settings View/health_details_view.dart';
 
 /// A food choice with typical calories for one serving (rounded; a guide).
 typedef QuickFood = ({String en, String ms, int kcal});
@@ -58,12 +61,6 @@ class HealthTab extends StatefulWidget {
   @override
   State<HealthTab> createState() => _HealthTabState();
 }
-
-/// Sleep aimed for each night, for the ring.
-const Duration _sleepGoal = Duration(hours: 7);
-
-/// A daily food guide for an older adult, for the ring (not a target).
-const int _kcalGuide = 1800;
 
 /// Colours of the rings and cards.
 const Color _stepsColour = Color(0xFF2E9E5B);
@@ -193,7 +190,9 @@ class _HealthTabState extends State<HealthTab> {
             steps: daily.stepsToday,
             stepGoal: daily.stepGoal,
             sleep: lastSleep,
+            sleepGoalMinutes: daily.sleepGoalMinutes,
             kcal: daily.kcalToday,
+            kcalGoal: daily.kcalGoal,
             onSteps: () => _open(l10n.stepsTitle, const [_StepsCard()]),
             onSleep: () => _open(l10n.sleepTitle, const [_SleepCard()]),
             onFood: () => _open(l10n.foodTitle, const [_FoodCard()]),
@@ -304,7 +303,9 @@ class _RingsCard extends StatelessWidget {
     required this.steps,
     required this.stepGoal,
     required this.sleep,
+    required this.sleepGoalMinutes,
     required this.kcal,
+    required this.kcalGoal,
     required this.onSteps,
     required this.onSleep,
     required this.onFood,
@@ -313,7 +314,9 @@ class _RingsCard extends StatelessWidget {
   final int steps;
   final int stepGoal;
   final Duration? sleep;
+  final int sleepGoalMinutes;
   final int kcal;
+  final int kcalGoal;
   final VoidCallback onSteps;
   final VoidCallback onSleep;
   final VoidCallback onFood;
@@ -326,9 +329,12 @@ class _RingsCard extends StatelessWidget {
     );
     final sleepMinutes = sleep?.inMinutes ?? 0;
     final rings = [
-      (_foodColour, _kcalGuide == 0 ? 0.0 : kcal / _kcalGuide),
+      (_foodColour, kcalGoal == 0 ? 0.0 : kcal / kcalGoal),
       (_stepsColour, stepGoal == 0 ? 0.0 : steps / stepGoal),
-      (_sleepColour, sleepMinutes / _sleepGoal.inMinutes),
+      (
+        _sleepColour,
+        sleepGoalMinutes == 0 ? 0.0 : sleepMinutes / sleepGoalMinutes,
+      ),
     ];
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -339,7 +345,7 @@ class _RingsCard extends StatelessWidget {
             Semantics(
               label: [
                 '${l10n.foodTitle} ${number.format(kcal)} / '
-                    '${number.format(_kcalGuide)} kcal',
+                    '${number.format(kcalGoal)} kcal',
                 '${l10n.stepsTitle} ${number.format(steps)} / '
                     '${number.format(stepGoal)}',
                 '${l10n.sleepTitle} '
@@ -360,7 +366,7 @@ class _RingsCard extends StatelessWidget {
                   _RingLegend(
                     colour: _foodColour,
                     value: number.format(kcal),
-                    goal: '/${number.format(_kcalGuide)} kcal',
+                    goal: '/${number.format(kcalGoal)} kcal',
                     label: l10n.foodTitle,
                     onTap: onFood,
                   ),
@@ -376,7 +382,9 @@ class _RingsCard extends StatelessWidget {
                     value: sleep == null
                         ? '0'
                         : (sleepMinutes / 60).toStringAsFixed(1),
-                    goal: '/${_sleepGoal.inHours} ${l10n.healthHoursShort}',
+                    goal:
+                        '/${_hoursText(sleepGoalMinutes)} '
+                        '${l10n.healthHoursShort}',
                     label: l10n.sleepTitle,
                     onTap: onSleep,
                   ),
@@ -967,17 +975,15 @@ class _TipsCardState extends State<_TipsCard> {
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        if (s.detail.isNotEmpty)
-                          Text(
-                            s.detail,
-                            style: const TextStyle(fontSize: 16, height: 1.35),
-                          ),
+                        if (s.detail.isNotEmpty) MoreInfo(details: s.detail),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
+          if (suggestions.goals case final goals?) _GoalsSuggestion(goals),
+          const _BasedOnRow(),
           if (!suggestions.fromAi && tips.aiAvailable)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -1055,9 +1061,9 @@ class _TipsCardState extends State<_TipsCard> {
                 child: TextButton.icon(
                   onPressed: tips.loading
                       ? null
-                      : () => context
-                            .read<HealthSuggestionViewModel>()
-                            .load(refresh: true),
+                      : () => context.read<HealthSuggestionViewModel>().load(
+                          refresh: true,
+                        ),
                   icon: const Icon(Icons.refresh_rounded),
                   label: Text(
                     l10n.healthTipsRefresh,
@@ -2187,7 +2193,7 @@ class _FoodCard extends StatelessWidget {
     final food = health.foodToday;
     final burned = health.kcalBurnedToday;
     final eaten = health.kcalToday;
-    final share = eaten / _kcalGuide;
+    final share = health.kcalGoal == 0 ? 0.0 : eaten / health.kcalGoal;
     final stats = health.foodCheckStats;
     final busy = health.estimatingFood;
 
@@ -2230,7 +2236,7 @@ class _FoodCard extends StatelessWidget {
           ),
         ),
         Text(
-          l10n.foodGuideOf(number.format(_kcalGuide)),
+          l10n.foodGuideOf(number.format(health.kcalGoal)),
           style: const TextStyle(color: AppTheme.mutedText, fontSize: 15),
         ),
         const SizedBox(height: 8),
@@ -2722,6 +2728,279 @@ class _FoodCheckStatsTile extends StatelessWidget {
           Text(
             l10n.foodStatsHint,
             style: const TextStyle(color: AppTheme.mutedText, fontSize: 14),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sleep minutes as hours: "7" or "7.5".
+String _hoursText(int minutes) =>
+    minutes % 60 == 0 ? '${minutes ~/ 60}' : (minutes / 60).toStringAsFixed(1);
+
+/// "Suggested goals for you": steps, sleep and food fitted to the person
+/// (Gemini, or the app's own rule), each with the goal now. The user ticks
+/// the ones they want and sets them; why these goals is under Learn more.
+class _GoalsSuggestion extends StatefulWidget {
+  const _GoalsSuggestion(this.goals);
+
+  final SuggestedGoals goals;
+
+  @override
+  State<_GoalsSuggestion> createState() => _GoalsSuggestionState();
+}
+
+class _GoalsSuggestionState extends State<_GoalsSuggestion> {
+  bool _steps = true;
+  bool _sleep = true;
+  bool _food = true;
+  bool _saving = false;
+
+  Future<void> _use(bool steps, bool sleep, bool food) async {
+    final l10n = context.l10n;
+    setState(() => _saving = true);
+    final done = await context.read<HealthSuggestionViewModel>().useGoals(
+      steps: steps,
+      sleep: sleep,
+      food: food,
+    );
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (done) {
+      Haptics.confirm();
+      showAppSnackBar(context, l10n.healthGoalsSet);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final daily = context.watch<DailyHealthViewModel>();
+    final number = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).languageCode,
+    );
+    final g = widget.goals;
+    final stepsNew = g.steps != daily.stepGoal;
+    final sleepNew = g.sleepMinutes != daily.sleepGoalMinutes;
+    final foodNew = g.kcal != daily.kcalGoal;
+    final anyNew = stepsNew || sleepNew || foodNew;
+    final steps = _steps && stepsNew;
+    final sleep = _sleep && sleepNew;
+    final food = _food && foodNew;
+
+    Widget row({
+      required IconData icon,
+      required Color colour,
+      required String label,
+      required String value,
+      required String now,
+      required bool isNew,
+      required bool ticked,
+      required ValueChanged<bool> onTick,
+    }) {
+      final text = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(fontSize: 15, color: AppTheme.mutedText),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              color: colour,
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          if (isNew)
+            Text(
+              l10n.healthGoalNow(now),
+              style: const TextStyle(fontSize: 14, color: AppTheme.mutedText),
+            ),
+        ],
+      );
+      final leading = Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: colour.withValues(alpha: 0.12),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, color: colour, size: 24),
+      );
+      if (!isNew) {
+        // Already the goal.
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            children: [
+              leading,
+              const SizedBox(width: 12),
+              Expanded(child: text),
+              const Icon(
+                Icons.check_circle_rounded,
+                color: AppTheme.safeGreen,
+                size: 28,
+              ),
+              const SizedBox(width: 10),
+            ],
+          ),
+        );
+      }
+      return CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        value: ticked,
+        onChanged: _saving ? null : (v) => onTick(v ?? false),
+        secondary: leading,
+        title: text,
+      );
+    }
+
+    // A Material (not a coloured box), so the tick boxes' ripple shows.
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 12),
+      child: Material(
+        color: AppTheme.teal.withValues(alpha: 0.06),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+          side: BorderSide(color: AppTheme.teal.withValues(alpha: 0.25)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 4, 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.healthGoalsTitle,
+                  style: const TextStyle(
+                    fontFamily: AppTheme.displayFont,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              row(
+                icon: Icons.directions_walk_rounded,
+                colour: _stepsColour,
+                label: l10n.healthGoalSteps,
+                value: number.format(g.steps),
+                now: number.format(daily.stepGoal),
+                isNew: stepsNew,
+                ticked: steps,
+                onTick: (v) => setState(() => _steps = v),
+              ),
+              row(
+                icon: Icons.bedtime_rounded,
+                colour: _sleepColour,
+                label: l10n.healthGoalSleep,
+                value: '${_hoursText(g.sleepMinutes)} ${l10n.healthHoursShort}',
+                now:
+                    '${_hoursText(daily.sleepGoalMinutes)} '
+                    '${l10n.healthHoursShort}',
+                isNew: sleepNew,
+                ticked: sleep,
+                onTick: (v) => setState(() => _sleep = v),
+              ),
+              row(
+                icon: Icons.restaurant_rounded,
+                colour: _foodColour,
+                label: l10n.healthGoalFood,
+                value: '${number.format(g.kcal)} kcal',
+                now: '${number.format(daily.kcalGoal)} kcal',
+                isNew: foodNew,
+                ticked: food,
+                onTick: (v) => setState(() => _food = v),
+              ),
+              MoreInfo(
+                details: g.reason.isEmpty ? l10n.healthGoalsWhyBasic : g.reason,
+              ),
+              if (anyNew)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8, bottom: 6),
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    onPressed: _saving || !(steps || sleep || food)
+                        ? null
+                        : () => _use(steps, sleep, food),
+                    icon: const Icon(Icons.flag_rounded),
+                    label: Text(l10n.healthGoalsUse),
+                  ),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    l10n.healthGoalsInUse,
+                    style: const TextStyle(
+                      color: AppTheme.safeGreen,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What the tips and goals are based on: age and height from the Profile,
+/// weight from the readings, and steps. Without the height (or age), a
+/// prompt to add it on the Profile.
+class _BasedOnRow extends StatelessWidget {
+  const _BasedOnRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final age = context.watch<AuthenticationViewModel>().currentUser?.age ?? 0;
+    final height = context.watch<UserProfileViewModel>().profile?.heightCm;
+    final weight = context
+        .watch<HealthViewModel>()
+        .readings
+        .where((r) => r.type == HealthType.weight)
+        .firstOrNull;
+    final complete = age > 0 && height != null;
+    final parts = [
+      if (age > 0) l10n.healthBasedAge(age),
+      if (height != null) '$height cm',
+      if (weight != null) '${weight.display} kg',
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Icon(
+            complete ? Icons.person_rounded : Icons.person_add_alt_1_rounded,
+            color: complete ? AppTheme.tealDark : AppTheme.orangeDark,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              complete
+                  ? l10n.healthBasedOn(parts.join(', '))
+                  : l10n.healthAboutPrompt,
+              style: TextStyle(
+                fontSize: complete ? 15 : 16,
+                fontWeight: FontWeight.w600,
+                color: complete ? AppTheme.mutedText : AppTheme.orangeDark,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => openHealthDetailsView(Navigator.of(context)),
+            child: Text(
+              complete ? l10n.healthAboutEdit : l10n.healthAboutAdd,
+              style: const TextStyle(fontSize: 16),
+            ),
           ),
         ],
       ),

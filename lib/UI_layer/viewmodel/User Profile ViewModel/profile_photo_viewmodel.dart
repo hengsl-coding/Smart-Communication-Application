@@ -17,6 +17,10 @@ class ProfilePhotoViewModel extends ChangeNotifier {
   String? _userId;
   final Map<String, Uint8List?> _photos = {};
   final Map<String, StreamSubscription<Uint8List?>> _watching = {};
+
+  /// Photos that could not be followed (for example refused before the
+  /// person was linked); asked for again by [retryUnavailable].
+  final Set<String> _unavailable = {};
   bool _isSaving = false;
 
   /// Once the user changes their own photo on this phone, this phone's copy
@@ -32,16 +36,31 @@ class ProfilePhotoViewModel extends ChangeNotifier {
     if (userId.isEmpty) return null;
     if (!_watching.containsKey(userId)) {
       _photos[userId] = _repository.cached(userId);
-      _watching[userId] = _repository.watch(userId).listen((photo) {
-        if (userId == _userId && _changedHere) return;
-        if (!listEquals(_photos[userId], photo)) {
-          _photos[userId] = photo;
-          unawaited(_repository.keepCopy(userId, photo));
-          notifyListeners();
-        }
-      });
+      _watching[userId] = _repository.watch(userId).listen(
+        (photo) {
+          if (userId == _userId && _changedHere) return;
+          if (!listEquals(_photos[userId], photo)) {
+            _photos[userId] = photo;
+            unawaited(_repository.keepCopy(userId, photo));
+            notifyListeners();
+          }
+        },
+        // The photo stopped being followed (refused or unreachable).
+        onDone: () => _unavailable.add(userId),
+      );
     }
     return _photos[userId];
+  }
+
+  /// Someone was linked or unlinked: photos refused before (a person
+  /// shown on an invitation, before it was accepted) are asked for again.
+  void retryUnavailable() {
+    if (_unavailable.isEmpty) return;
+    for (final userId in _unavailable) {
+      _watching.remove(userId)?.cancel();
+    }
+    _unavailable.clear();
+    notifyListeners();
   }
 
   void attachUser(String? userId) {
@@ -51,6 +70,7 @@ class ProfilePhotoViewModel extends ChangeNotifier {
       subscription.cancel();
     }
     _watching.clear();
+    _unavailable.clear();
     _photos.clear();
     _changedHere = false;
     notifyListeners();

@@ -33,8 +33,14 @@ enum ContactFilter { all, caregivers, elderly }
 /// phone number), whichever are known. A linked caregiver whose contact is
 /// missing on this phone is listed from the link alone.
 class ContactEntry {
-  const ContactEntry({this.contact, this.link, this.account})
-    : assert(contact != null || link != null);
+  const ContactEntry({
+    this.contact,
+    this.link,
+    this.account,
+    this.deletedLink,
+    this.accountMissing = false,
+    this.invitation,
+  }) : assert(contact != null || link != null);
 
   final TrustedContact? contact;
 
@@ -43,6 +49,18 @@ class ContactEntry {
 
   /// The PulseChat account using this number, if any.
   final DirectoryEntry? account;
+
+  /// The link ended because this caregiver deleted their account.
+  final CaregiverLink? deletedLink;
+
+  /// The invitation sent to this caregiver account, not yet accepted.
+  final CaregiverLink? invitation;
+
+  /// The linked caregiver's account cannot be found (most likely deleted).
+  final bool accountMissing;
+
+  /// The caregiver deleted their PulseChat account (no link any more).
+  bool get accountDeleted => link == null && deletedLink != null;
 
   String get key => contact?.contactId ?? 'link:${link!.linkId}';
   String get name {
@@ -103,6 +121,9 @@ class ContactListViewModel extends ChangeNotifier {
   /// The accepted caregiver links (set by AppDependencies).
   List<CaregiverLink> Function() links = () => const [];
 
+  /// Whether a linked caregiver's account cannot be found.
+  bool Function(String linkId) accountMissing = (_) => false;
+
   /// Numbers already looked up in the phone directory.
   final Map<String, DirectoryEntry?> _accounts = {};
   final Set<String> _lookingUp = {};
@@ -148,26 +169,46 @@ class ContactListViewModel extends ChangeNotifier {
     final used = <String>{};
     final result = <ContactEntry>[];
     for (final contact in _contacts) {
-      final link = accepted
-          .where(
-            (l) =>
-                l.trustedContactId == contact.contactId &&
-                !used.contains(l.linkId),
-          )
-          .firstOrNull;
+      final link = CaregiverLink.ownerOf(contact.contactId, contact.name, [
+        for (final l in accepted)
+          if (!used.contains(l.linkId)) l,
+      ]);
       if (link != null) used.add(link.linkId);
       result.add(
         ContactEntry(
           contact: contact,
           link: link,
           account: _accounts[contact.phoneNumber],
+          accountMissing: link != null && accountMissing(link.linkId),
+          invitation: link != null
+              ? null
+              : links()
+                    .where(
+                      (l) =>
+                          l.isInvitation &&
+                          l.trustedContactId == contact.contactId,
+                    )
+                    .firstOrNull,
+          deletedLink: link != null
+              ? null
+              : links()
+                    .where(
+                      (l) =>
+                          l.caregiverDeletedAccount &&
+                          l.trustedContactId == contact.contactId,
+                    )
+                    .firstOrNull,
         ),
       );
     }
     for (final link in accepted) {
       if (used.contains(link.linkId)) continue;
       result.add(
-        ContactEntry(link: link, account: _accounts[link.caregiverPhone]),
+        ContactEntry(
+          link: link,
+          account: _accounts[link.caregiverPhone],
+          accountMissing: accountMissing(link.linkId),
+        ),
       );
     }
     return result;

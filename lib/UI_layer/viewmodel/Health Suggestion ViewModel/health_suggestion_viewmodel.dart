@@ -11,11 +11,10 @@ export '../../../Data_layer/service/Health Suggestion Service/health_suggestion.
 
 /// Gemini's suggestions for [snapshot], avoiding the titles in [avoid];
 /// `null` when it could not answer.
-typedef SuggestHealth =
-    Future<HealthSuggestions?> Function(
-      HealthSnapshot snapshot, {
-      List<String> avoid,
-    });
+typedef SuggestHealth = Future<HealthSuggestions?> Function(
+  HealthSnapshot snapshot, {
+  List<String> avoid,
+});
 
 /// "Today's tips for you" on the Health tab: health and exercise
 /// suggestions suited to an older person, made by Gemini from today's
@@ -34,7 +33,12 @@ class HealthSuggestionViewModel extends ChangeNotifier {
     required this._strings,
     this._suggest,
     this._languageCode,
+    this._setGoals,
   });
+
+  /// Sets the daily goals the user chose.
+  final Future<void> Function({int? steps, int? sleepMinutes, int? kcal})?
+  _setGoals;
 
   final LocalDatabaseService _storage;
 
@@ -82,18 +86,39 @@ class HealthSuggestionViewModel extends ChangeNotifier {
     final raw = _storage.getValue(_key(userId));
     if (raw == null) return null;
     try {
-      return HealthSuggestions.fromMap(
-        jsonDecode(raw) as Map<String, dynamic>,
-      );
+      return HealthSuggestions.fromMap(jsonDecode(raw) as Map<String, dynamic>);
     } catch (_) {
       return null;
     }
   }
 
+  /// Uses the suggested goals the user ticked: [steps], [sleep], [food].
+  Future<bool> useGoals({
+    bool steps = true,
+    bool sleep = true,
+    bool food = true,
+  }) async {
+    final goals = _suggestions?.goals;
+    final set = _setGoals;
+    if (goals == null || set == null || !(steps || sleep || food)) {
+      return false;
+    }
+    await set(
+      steps: steps ? goals.steps : null,
+      sleepMinutes: sleep ? goals.sleepMinutes : null,
+      kcal: food ? goals.kcal : null,
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// "About you" changed: new suggestions and goals that fit.
+  Future<void> profileChanged() => load(refresh: true, differentIdeas: false);
+
   /// Shows today's suggestions: the ones already made today (in this
   /// language, from Gemini), otherwise new ones. [refresh] ("New tips")
-  /// always asks again, for different ideas.
-  Future<void> load({bool refresh = false}) async {
+  /// always asks again, for different ideas unless not [differentIdeas].
+  Future<void> load({bool refresh = false, bool differentIdeas = true}) async {
     final userId = _userId;
     if (userId == null || _loading) return;
     final snapshot = _snapshot();
@@ -123,7 +148,7 @@ class HealthSuggestionViewModel extends ChangeNotifier {
     try {
       made = await suggest(
         snapshot,
-        avoid: refresh && current != null && current.fromAi
+        avoid: refresh && differentIdeas && current != null && current.fromAi
             ? [for (final s in current.items) s.title]
             : const [],
       );
@@ -196,6 +221,7 @@ class HealthSuggestionViewModel extends ChangeNotifier {
       createdAt: s.now,
       fromAi: false,
       languageCode: languageCode,
+      goals: SuggestedGoals.basic(s),
     );
   }
 }

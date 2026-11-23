@@ -203,6 +203,16 @@ class DailyHealthViewModel extends ChangeNotifier {
       ? DailyHealthRepository.defaultStepGoal
       : _repository.stepGoal(_userId!);
 
+  /// Sleep aimed for each night, in minutes.
+  int get sleepGoalMinutes => _userId == null
+      ? DailyHealthRepository.defaultSleepGoalMinutes
+      : _repository.sleepGoalMinutes(_userId!);
+
+  /// Food aimed for each day, in kcal.
+  int get kcalGoal => _userId == null
+      ? DailyHealthRepository.defaultKcalGoal
+      : _repository.kcalGoal(_userId!);
+
   int get stepsToday => math.max(_phoneStepsToday, _hcSteps[_today] ?? 0);
 
   /// The last [weekDays] days, oldest first (today last).
@@ -402,6 +412,20 @@ class DailyHealthViewModel extends ChangeNotifier {
     _hcBurnedToday = await _healthConnect.caloriesBurned(_today, now);
     notifyListeners();
     _publish();
+  }
+
+  /// Sets the goals given (for example the ones Gemini suggested).
+  Future<void> setGoals({int? steps, int? sleepMinutes, int? kcal}) async {
+    final userId = _userId;
+    if (userId == null) return;
+    if (steps != null && steps > 0) {
+      await _repository.setStepGoal(userId, steps);
+    }
+    if (sleepMinutes != null && sleepMinutes > 0) {
+      await _repository.setSleepGoalMinutes(userId, sleepMinutes);
+    }
+    if (kcal != null && kcal > 0) await _repository.setKcalGoal(userId, kcal);
+    notifyListeners();
   }
 
   Future<void> setStepGoal(int goal) async {

@@ -88,11 +88,13 @@ class SpeechRecognitionExternal {
     return _available;
   }
 
-  /// Listens once, up to [listenFor], stopping after [pauseFor] of silence.
+  /// Listens once, up to [listenFor], stopping after [pauseFor] of silence
+  /// (5 seconds: time to start speaking after "Hi Po" opens the page, and
+  /// for an older user's pauses; 3 seconds often ended before they spoke).
   Future<void> listen({
     required String localeId,
-    Duration listenFor = const Duration(seconds: 15),
-    Duration pauseFor = const Duration(seconds: 3),
+    Duration listenFor = const Duration(seconds: 20),
+    Duration pauseFor = const Duration(seconds: 5),
   }) => _speech.listen(
     onResult: (SpeechRecognitionResult result) => _events.add(
       SpeechEvent.words(result.recognizedWords, isFinal: result.finalResult),

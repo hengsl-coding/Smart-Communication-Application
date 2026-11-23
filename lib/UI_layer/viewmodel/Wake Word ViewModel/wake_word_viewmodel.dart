@@ -6,9 +6,10 @@ import '../../../Data_layer/repository/Settings Repository/settings.dart';
 import '../../../Data_layer/service/Permission Service/permission.dart';
 import '../../../Data_layer/service/Wake Word Service/wake_word.dart';
 
-/// "Hi Po" (recognised on the phone by Vosk): while the app is open, an
-/// elderly user who switched it on can say "Hi Po" and then their request;
-/// the AI Assistant opens and listens.
+/// "Hi Po" (recognised on the phone by Vosk): while the app is open, a
+/// user who switched it on can say "Hi Po" and then their request; the AI
+/// Assistant opens and listens (the elderly user's, or the caregiver's
+/// plain chat).
 ///
 /// It listens only while the app is on screen, never in the background, and
 /// pauses whenever something else uses the microphone (speaking to type,
@@ -25,7 +26,7 @@ class WakeWordViewModel extends ChangeNotifier {
   final SettingsRepository _settings;
   final PermissionService _permissions;
 
-  /// The signed-in elderly user, or `null`.
+  /// The signed-in user, or `null`.
   final String? Function() _userId;
 
   final StreamController<void> _wakeUps = StreamController<void>.broadcast();

@@ -11,6 +11,9 @@ enum FieldError {
 
   /// A valid number that looks typed at random (all one digit).
   unlikelyPhone,
+
+  /// The user's own number, typed as a contact's.
+  ownNumber,
   pastDateTime,
   locationRequired,
 }

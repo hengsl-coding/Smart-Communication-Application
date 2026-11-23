@@ -77,7 +77,8 @@ class AccountDeletionRepository {
       }
     }
 
-    // Links: revoked, so caregivers stop receiving anything.
+    // Links: ended, saying the account was deleted, so the other person
+    // is told and no longer gets anything.
     final links = caregiverLinkRepository;
     if (links != null) {
       await safely('links', () async {
@@ -85,7 +86,9 @@ class AccountDeletionRepository {
           ...await links.watchForElderly(userId).first,
           ...await links.watchForCaregiver(userId).first,
         ]) {
-          if (link.isAccepted || link.isPending) await links.revoke(link);
+          if (link.isAccepted || link.isPending) {
+            await links.revoke(link, deletedBy: userId);
+          }
         }
       });
     }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -11,6 +13,12 @@ import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../viewmodel/Contact Management ViewModel/contact_form_viewmodel.dart';
 import '../../../app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
+import '../../../Data_layer/repository/User Repository/user_account.dart';
+import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
+import 'contact_detail_view.dart' show ContactDetailView, inviteCaregiver;
+import '../../../Data_layer/repository/Contact Repository/contact.dart';
+import '../../../Data_layer/repository/Contact Repository/phone_number.dart';
+import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
 
 /// Opens the add/edit form. Resolves to `true` when a contact was saved.
 Future<bool> openContactForm(
@@ -45,6 +53,23 @@ class ContactFormView extends StatefulWidget {
 class _ContactFormViewState extends State<ContactFormView> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
+
+  /// "Use a different name" was pressed.
+  bool _renaming = false;
+
+  /// The name box shows once it is needed: the number is typed and is not
+  /// a PulseChat account (or could not be checked); a PulseChat account's
+  /// own name is used otherwise. Always shown without Firebase (numbers
+  /// cannot be looked up), when editing, renaming, or once a name is there
+  /// (picked from the phone's contacts). The same in the first-time setup.
+  bool _showName(ContactFormViewModel viewModel) =>
+      !viewModel.canLookUpNumbers ||
+      viewModel.existing != null ||
+      _renaming ||
+      viewModel.name.trim().isNotEmpty ||
+      (viewModel.phoneError == null &&
+          (viewModel.phoneCheck == PhoneCheck.notOnApp ||
+              viewModel.phoneCheck == PhoneCheck.unknown));
   late final TextEditingController _relationship;
   late final TextEditingController _phone;
 
@@ -77,6 +102,14 @@ class _ContactFormViewState extends State<ContactFormView> {
     final l10n = context.l10n;
     final ok = await viewModel.save();
     if (!mounted) return;
+    // Not a PulseChat account after all: the name box appears and asks.
+    if (!ok && viewModel.nameError != null) {
+      setState(() {});
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) validateAndReveal(context, _formKey);
+      });
+      return;
+    }
     final refused = viewModel.refusedBecause;
     if (refused != null) {
       await _explainRefusal(viewModel, refused);
@@ -84,12 +117,98 @@ class _ContactFormViewState extends State<ContactFormView> {
     }
     if (ok) {
       showAppSnackBar(context, l10n.contactSaved);
+      // A caregiver account, not connected yet: invite them now?
+      final saved = viewModel.saved;
+      final account = viewModel.account;
+      final links = context.read<CaregiverLinkViewModel?>();
+      if (saved != null &&
+          account != null &&
+          account.role == UserRole.caregiver &&
+          links != null &&
+          links.isAvailable &&
+          !links.links.any(
+            (l) =>
+                l.caregiverUserId == account.userId &&
+                (l.isAccepted || l.isInvitation),
+          )) {
+        final invite = await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            title: Text(l10n.inviteAskTitle(saved.name)),
+            content: Text(l10n.inviteAskBody(saved.name)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialog).pop(false),
+                child: Text(l10n.inviteNotNow),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialog).pop(true),
+                child: Text(l10n.inviteButton),
+              ),
+            ],
+          ),
+        );
+        if (!mounted) return;
+        if (invite == true) {
+          await inviteCaregiver(context, saved, account, saved.name);
+          if (!mounted) return;
+        }
+      }
       Navigator.of(context).pop(true);
     } else {
+      // Already saved: say which contact has the number, and open it.
+      if (viewModel.saveError == ContactError.duplicatePhone &&
+          await _showExisting(viewModel)) {
+        return;
+      }
+      if (!mounted) return;
       final message =
           viewModel.saveError?.message(l10n) ?? l10n.contactSaveFailed;
       showAppSnackBar(context, message, isError: true);
     }
+  }
+
+  /// The number is already one of the user's contacts: says which, and
+  /// opens it (where they can invite a caregiver account to connect).
+  /// `false` when that contact cannot be found here.
+  Future<bool> _showExisting(ContactFormViewModel viewModel) async {
+    final l10n = context.l10n;
+    final phone = PhoneNumber.normalise(viewModel.phone);
+    final entry = context
+        .read<ContactListViewModel>()
+        .entries
+        .where((e) => e.contact != null && e.contact!.phoneNumber == phone)
+        .firstOrNull;
+    if (entry == null) return false;
+    final open = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(l10n.contactAlreadySavedTitle),
+        content: Text(l10n.contactAlreadySavedBody(entry.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(l10n.closeButton),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(l10n.contactOpenExisting),
+          ),
+        ],
+      ),
+    );
+    if (open == true && mounted) {
+      final navigator = Navigator.of(context);
+      navigator.pop();
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => ContactDetailView(entryKey: entry.key),
+          ),
+        ),
+      );
+    }
+    return true;
   }
 
   /// Only PulseChat users can be added: says so, and offers to invite.
@@ -204,17 +323,27 @@ class _ContactFormViewState extends State<ContactFormView> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  TextFormField(
-                    controller: _name,
-                    decoration: InputDecoration(
-                      labelText: l10n.nameLabel,
-                      prefixIcon: const Icon(Icons.person_rounded),
+                  // The name: from their PulseChat account when the number
+                  // is on PulseChat, so only asked for otherwise (or to
+                  // call them something else).
+                  if (_showName(viewModel)) ...[
+                    TextFormField(
+                      controller: _name,
+                      autofocus: _renaming,
+                      decoration: InputDecoration(
+                        labelText: l10n.nameLabel,
+                        hintText: viewModel.accountName,
+                        prefixIcon: const Icon(Icons.person_rounded),
+                      ),
+                      textCapitalization: TextCapitalization.words,
+                      onChanged: (v) {
+                        viewModel.name = v;
+                        setState(() {});
+                      },
+                      validator: (_) => viewModel.nameError?.message(l10n),
                     ),
-                    textCapitalization: TextCapitalization.words,
-                    onChanged: (v) => viewModel.name = v,
-                    validator: (_) => viewModel.nameError?.message(l10n),
-                  ),
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 16),
+                  ],
                   TextFormField(
                     controller: _relationship,
                     decoration: InputDecoration(
@@ -254,11 +383,13 @@ class _ContactFormViewState extends State<ContactFormView> {
                   ),
                   _PhoneCheckLine(
                     onInvite: () => _invite(viewModel),
+                    showingName: _showName(viewModel),
                     onUseName: (name) {
                       _name.text = name;
                       viewModel.name = name;
                       setState(() {});
                     },
+                    onOtherName: () => setState(() => _renaming = true),
                   ),
                 ],
               ),
@@ -304,18 +435,30 @@ class _ContactFormViewState extends State<ContactFormView> {
 /// Under the number: whether it belongs to a PulseChat account, as chat
 /// apps show when adding a contact.
 class _PhoneCheckLine extends StatelessWidget {
-  const _PhoneCheckLine({required this.onUseName, required this.onInvite});
+  const _PhoneCheckLine({
+    required this.onUseName,
+    required this.onInvite,
+    required this.onOtherName,
+    required this.showingName,
+  });
 
   final void Function(String name) onUseName;
   final VoidCallback onInvite;
+  final VoidCallback onOtherName;
+
+  /// The name box is on screen.
+  final bool showingName;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final viewModel = context.watch<ContactFormViewModel>();
     final account = viewModel.account;
-    final (IconData icon, Color colour, String text) = switch (viewModel
-        .phoneCheck) {
+    final (
+      IconData icon,
+      Color colour,
+      String text,
+    ) = switch (viewModel.phoneCheck) {
       PhoneCheck.none => (Icons.info_outline_rounded, AppTheme.mutedText, ''),
       PhoneCheck.checking => (
         Icons.hourglass_top_rounded,
@@ -375,9 +518,19 @@ class _PhoneCheckLine extends StatelessWidget {
                 icon: const Icon(Icons.person_add_rounded),
                 label: Text(l10n.contactsInviteFriends),
               ),
-            if (account != null &&
+            // Saved under their account name; another name if wanted.
+            if (viewModel.nameFromAccount && !showingName)
+              TextButton.icon(
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: onOtherName,
+                icon: const Icon(Icons.edit_rounded),
+                label: Text(l10n.contactUseOtherName),
+              )
+            // A different name typed (or picked): back to theirs.
+            else if (account != null &&
                 account.name.isNotEmpty &&
-                viewModel.name.trim().isEmpty)
+                viewModel.name.trim().isNotEmpty &&
+                viewModel.name.trim() != account.name.trim())
               TextButton.icon(
                 style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                 onPressed: () => onUseName(account.name),

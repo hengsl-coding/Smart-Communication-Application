@@ -9,6 +9,8 @@ import '../../viewmodel/User Profile ViewModel/profile_photo_viewmodel.dart';
 import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import '../Authentication Login View/change_password_view.dart';
 import '../Medical Card View/medical_card_view.dart';
+import '../Privacy View/privacy_views.dart';
+import 'health_details_view.dart';
 import 'profile_photo_button.dart';
 import 'settings_view.dart';
 
@@ -29,9 +31,9 @@ class ProfileView extends StatelessWidget {
     final saving = context.watch<ProfilePhotoViewModel>().isSaving;
     final preferred = profile.preferredName ?? '';
 
-    void open(Widget screen) => Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => screen),
-    );
+    void open(Widget screen) =>
+        Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => screen));
 
     return Scaffold(
       backgroundColor: AppTheme.surface,
@@ -162,7 +164,66 @@ class ProfileView extends StatelessWidget {
                       onTap: () => openMedicalCardView(Navigator.of(context)),
                     ),
                   ),
+                  const SizedBox(height: 14),
+                  // Height and sex, for the Health tab's suggested goals.
+                  Card(
+                    margin: EdgeInsets.zero,
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      minVerticalPadding: 14,
+                      leading: const Icon(
+                        Icons.accessibility_new_rounded,
+                        color: AppTheme.tealDark,
+                        size: 30,
+                      ),
+                      title: Text(
+                        l10n.healthDetailsTitle,
+                        style: const TextStyle(
+                          color: AppTheme.navy,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      subtitle: Text(switch (profile.profile) {
+                        UserProfile(heightCm: final h?, :final sex) => [
+                          '$h cm',
+                          if (sex == Sex.male) l10n.healthAboutMale,
+                          if (sex == Sex.female) l10n.healthAboutFemale,
+                        ].join(', '),
+                        _ => l10n.healthDetailsHint,
+                      }),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => openHealthDetailsView(Navigator.of(context)),
+                    ),
+                  ),
                 ],
+                // At the bottom, as in chat apps: log out, then delete the
+                // account (red, behind its own confirmation page).
+                const SizedBox(height: 24),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.sosRed,
+                    side: const BorderSide(color: AppTheme.sosRed, width: 1.5),
+                    minimumSize: const Size.fromHeight(56),
+                  ),
+                  onPressed: () async {
+                    final auth = context.read<AuthenticationViewModel>();
+                    Navigator.of(context).popUntil((r) => r.isFirst);
+                    await auth.logout();
+                  },
+                  icon: const Icon(Icons.logout_rounded),
+                  label: Text(l10n.signOut),
+                ),
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppTheme.sosRed,
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: () => openDeleteAccount(Navigator.of(context)),
+                  icon: const Icon(Icons.delete_forever_rounded),
+                  label: Text(l10n.deleteAccountTitle),
+                ),
               ],
             ),
           ),

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:smart_communication_app/Data_layer/repository/Check Request Repository/check_request.dart';
 import 'package:smart_communication_app/Data_layer/repository/Command Repository/action_request.dart';
 import 'package:smart_communication_app/Data_layer/service/Picker Service/picker.dart';
 import 'package:smart_communication_app/Data_layer/service/Voice Message Service/voice_message.dart';
@@ -101,6 +102,15 @@ Future<(_Phone, _Phone)> _linkedPair(FakeFirebaseFirestore firestore) async {
   final elderly = _Phone(firestore);
   await elderly.start();
   await elderly.register('Ah Kow', 'ahkow@example.com', UserRole.elderly);
+  // Mei Ling registers first: only PulseChat accounts can be added.
+  final caregiver = _Phone(firestore);
+  await caregiver.start();
+  await caregiver.register(
+    'Mei Ling',
+    'meiling@example.com',
+    UserRole.caregiver,
+    phone: '012-345 6789',
+  );
   final form =
       elderly.app.createContactFormViewModel(
           elderlyUserId: elderly.uid,
@@ -113,14 +123,6 @@ Future<(_Phone, _Phone)> _linkedPair(FakeFirebaseFirestore firestore) async {
   await form.save();
   await elderly.app.safeZoneViewModel.markSetupOffered();
   await settle();
-
-  final caregiver = _Phone(firestore);
-  await caregiver.start();
-  await caregiver.register(
-    'Mei Ling',
-    'meiling@example.com',
-    UserRole.caregiver,
-  );
 
   // Mei Ling asks to link as Ah Kow's daughter; Ah Kow approves.
   await caregiver.app.caregiverHomeViewModel.requestLink(
@@ -582,6 +584,14 @@ void main() {
           UserRole.elderly,
           phone: '012-777 8888',
         );
+        final caregiver = _Phone(firestore);
+        await caregiver.start();
+        await caregiver.register(
+          'Mei Ling',
+          'meiling@example.com',
+          UserRole.caregiver,
+          phone: '012-345 6789',
+        );
         await (elderly.app.createContactFormViewModel(
                 elderlyUserId: elderly.uid,
                 isInitialSetup: true,
@@ -592,13 +602,6 @@ void main() {
               ..setPrimary(true))
             .save();
         await elderly.app.safeZoneViewModel.markSetupOffered();
-        final caregiver = _Phone(firestore);
-        await caregiver.start();
-        await caregiver.register(
-          'Mei Ling',
-          'meiling@example.com',
-          UserRole.caregiver,
-        );
         await caregiver.app.caregiverHomeViewModel.requestLink(
           elderlyEmail: 'ahkow@example.com',
           phone: '0123456789',
@@ -634,6 +637,53 @@ void main() {
       expect(link.wellbeingSharingEnabled, isTrue);
       await elderly.app.authViewModel.logout();
       await tester.pumpAndSettle();
+    });
+  });
+
+  group('Caregiver AI Assistant facts', () {
+    test('what the caregiver can see goes to the assistant: an open alert, '
+        'the "Are you OK?" answer and whether the report is shared; never '
+        'phone numbers, emails or chat text', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final home = caregiver.app.caregiverHomeViewModel;
+      final link = home.linkedElderly.single;
+      // Ah Kow sends a chat message and presses SOS.
+      final chat = ConversationViewModel(
+        conversation: elderly.app.messagingViewModel.conversations.single,
+        messaging: elderly.app.messagingViewModel,
+        voice: elderly.app.voiceAssistanceViewModel,
+      );
+      await settle();
+      await chat.send('My secret PIN is 1234');
+      await elderly.app.emergencyViewModel.triggerManualSos();
+      await settle();
+      home.attachUser(null);
+      home.attachUser(caregiver.uid);
+      // Mei Ling asks "Are you OK?"; Ah Kow answers.
+      await caregiver.app.checkRequestViewModel.ask(link);
+      await settle();
+      final question = elderly.app.checkRequestViewModel.pending.single;
+      await elderly.app.checkRequestViewModel.answer(question, CheckAnswer.ok);
+      await settle();
+
+      final facts = caregiver.app.caregiverFacts([link.linkId]);
+      expect(facts, contains('Ah Kow (the caregiver is their Daughter)'));
+      expect(facts, contains('OPEN ALERTS'));
+      expect(facts, contains('SOS emergency'));
+      expect(facts, contains('"Are you OK?": answered I am OK'));
+      // Sharing is the elderly user's choice: here it is off.
+      expect(facts, contains('NOT shared their well-being report'));
+      // Never: chat text, phone numbers, emails.
+      expect(facts, isNot(contains('1234')));
+      expect(facts, isNot(contains('PIN')));
+      expect(facts, isNot(contains('@')));
+      expect(facts, isNot(contains('+60')));
+      // Someone else's link: nothing.
+      expect(caregiver.app.caregiverFacts(['someone-else']), isEmpty);
+
+      chat.dispose();
+      await elderly.app.authViewModel.logout();
+      await caregiver.app.authViewModel.logout();
     });
   });
 
@@ -748,12 +798,28 @@ void main() {
       await tester.tap(find.text('Details'));
       await tester.pumpAndSettle();
       expect(find.text('Reports'), findsOneWidget);
+      // "Call Ah Kow" rings in the app (the elderly user's phone number is
+      // offered if they do not answer).
+      expect(find.text('Call Ah Kow'), findsOneWidget);
+      await tester.tap(find.text('Call Ah Kow'));
+      await tester.runAsync(settle);
+      await tester.pump();
+      expect(caregiver.app.callViewModel.phase, CallPhase.outgoing);
+      expect(caregiver.app.callViewModel.isVideo, isFalse);
+      expect(caregiver.dialler.dialled, isEmpty, reason: 'not the phone');
+      await tester.runAsync(caregiver.app.callViewModel.hangUp);
+      caregiver.app.callViewModel.closeEnded();
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Which alerts you get'),
+        find.text('Safe-Zone alerts'),
         300,
         scrollable: find.byType(Scrollable).last,
       );
-      expect(find.byType(SwitchListTile), findsNWidgets(2));
+      expect(find.text('Which alerts you get'), findsOneWidget);
+      expect(
+        find.byType(SwitchListTile, skipOffstage: false),
+        findsNWidgets(2),
+      );
       expect(tester.takeException(), isNull);
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -766,6 +832,21 @@ void main() {
       await tester.tap(find.text('1 alert needs you'));
       await tester.pumpAndSettle();
       expect(find.text('Safety alerts'), findsOneWidget);
+      // The bar matches the elderly home's places: main page, messages,
+      // the role's own tab, Profile.
+      expect(
+        [
+          for (final d in tester.widgetList<NavigationDestination>(
+            find.byType(NavigationDestination),
+          ))
+            d.label,
+        ],
+        ['Home', 'Chats', 'Alerts', 'Profile'],
+      );
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        2,
+      );
       expect(tester.takeException(), isNull);
 
       await caregiver.app.authViewModel.logout();

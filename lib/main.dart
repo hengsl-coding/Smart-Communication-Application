@@ -26,6 +26,7 @@ import 'UI_layer/viewmodel/Tutorial ViewModel/tutorial_viewmodel.dart';
 import 'UI_layer/view/Tutorial View/tutorial_view.dart';
 import 'UI_layer/view/Contact Management View/safety_setup_view.dart';
 import 'UI_layer/view/Home View/elderly_home_view.dart';
+import 'UI_layer/view/Chatbot View/caregiver_chat_view.dart';
 import 'UI_layer/view/Chatbot View/chatbot_view.dart';
 import 'UI_layer/viewmodel/Wake Word ViewModel/wake_word_viewmodel.dart';
 import 'UI_layer/view/Messaging View/conversation_view.dart';
@@ -100,6 +101,9 @@ class SmartCommunicationApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: dependencies.dailyHealthViewModel),
         ChangeNotifierProvider.value(
           value: dependencies.healthSuggestionViewModel,
+        ),
+        ChangeNotifierProvider.value(
+          value: dependencies.caregiverChatViewModel,
         ),
         ChangeNotifierProvider.value(value: dependencies.screenTimeViewModel),
         Provider.value(value: dependencies.healthReportViewModel),
@@ -373,8 +377,16 @@ class _WakeWordOpenerState extends State<_WakeWordOpener> {
     super.initState();
     _subscription = context.read<WakeWordViewModel>().wakeUps.listen((_) {
       final navigator = widget.navigatorKey.currentState;
-      if (navigator == null) return;
-      if (ChatbotView.isOpen) {
+      if (navigator == null || !mounted) return;
+      final user = context.read<AuthenticationViewModel>().currentUser;
+      if (user != null && !user.isElderly) {
+        // A caregiver: their AI Assistant, a plain chat.
+        if (CaregiverChatView.isOpen) {
+          CaregiverChatView.listenRequests.value++;
+        } else {
+          openCaregiverChatView(navigator, listenNow: true);
+        }
+      } else if (ChatbotView.isOpen) {
         ChatbotView.listenRequests.value++;
       } else {
         openChatbotView(navigator, listenNow: true);

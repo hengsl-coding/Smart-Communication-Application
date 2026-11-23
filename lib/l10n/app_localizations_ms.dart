@@ -82,6 +82,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get errorEmailInUse => 'E-mel ini telah didaftarkan.';
 
   @override
+  String get errorPhoneInUse =>
+      'Nombor telefon ini sudah digunakan oleh akaun PulseChat lain. Setiap akaun perlu nombornya sendiri.';
+
+  @override
   String get errorInvalidCredentials => 'E-mel atau kata laluan salah.';
 
   @override
@@ -139,6 +143,253 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get caregiverHomeTitle => 'Penjaga';
+
+  @override
+  String get careChatButtonHint =>
+      'Tanya tentang menjaga ahli keluarga anda atau menggunakan PulseChat';
+
+  @override
+  String get careChatWelcome =>
+      'Hai! Tanya saya tentang menjaga ahli keluarga anda (contohnya jatuh, makanan, ubat atau penipuan) atau cara menggunakan PulseChat. Dalam kecemasan, hubungi 999.';
+
+  @override
+  String get careChatSuggestFalls => 'Bagaimana mencegah jatuh di rumah?';
+
+  @override
+  String get careChatSuggestSafeZone =>
+      'Bagaimana amaran Zon Selamat berfungsi?';
+
+  @override
+  String get careChatSuggestScams =>
+      'Apakah penipuan yang menyasarkan warga emas?';
+
+  @override
+  String get careChatHint => 'Tanya apa sahaja';
+
+  @override
+  String get careChatSend => 'Hantar';
+
+  @override
+  String get careChatThinking => 'Sedang berfikir...';
+
+  @override
+  String careChatContact(String name) {
+    return 'Ini cara menghubungi $name:';
+  }
+
+  @override
+  String careChatOpenChat(String name) {
+    return 'Sembang dengan $name';
+  }
+
+  @override
+  String get careSetSpeechRate => 'Kelajuan bercakap';
+
+  @override
+  String get careSetTextSize => 'Saiz teks';
+
+  @override
+  String careSetEmergencyAlerts(String name) {
+    return 'Amaran kecemasan $name';
+  }
+
+  @override
+  String careSetSafeZoneAlerts(String name) {
+    return 'Amaran Zon Selamat $name';
+  }
+
+  @override
+  String get careValueOn => 'hidup';
+
+  @override
+  String get careValueOff => 'tutup';
+
+  @override
+  String careSettingDone(String setting, String value) {
+    return 'Siap: $setting kini $value.';
+  }
+
+  @override
+  String careSettingFailed(String setting) {
+    return 'Maaf, saya tidak dapat menukar $setting. Anda boleh menukarnya dalam Tetapan.';
+  }
+
+  @override
+  String careSettingConfirmOff(String setting, String name) {
+    return 'Tutup $setting? Anda tidak akan diberitahu jika sesuatu berlaku kepada $name.';
+  }
+
+  @override
+  String get careSettingTurnOff => 'Tutup';
+
+  @override
+  String get careSettingUndo => 'Buat asal';
+
+  @override
+  String careChatVideoCall(String name) {
+    return 'Panggilan video $name';
+  }
+
+  @override
+  String careDoingCall(String name) {
+    return 'Memanggil $name...';
+  }
+
+  @override
+  String careDoingVideoCall(String name) {
+    return 'Memulakan panggilan video dengan $name...';
+  }
+
+  @override
+  String careDoingChat(String name) {
+    return 'Membuka sembang anda dengan $name...';
+  }
+
+  @override
+  String careDoingReport(String name) {
+    return 'Membuka laporan $name...';
+  }
+
+  @override
+  String careDoingDetails(String name) {
+    return 'Membuka amaran dan butiran $name...';
+  }
+
+  @override
+  String careDoingAskOk(String name) {
+    return 'Bertanya kepada $name: Anda OK?';
+  }
+
+  @override
+  String get careAssistantActsSwitch =>
+      'Benarkan ia melakukan apa yang saya minta';
+
+  @override
+  String get careAssistantActsHint =>
+      'Memanggil, panggilan video, membuka sembang dan laporan apabila anda meminta dengan jelas. Tutup: ia hanya menunjukkan butang.';
+
+  @override
+  String get careAssistantAloudSwitch => 'Bacakan jawapan';
+
+  @override
+  String careChatOpenReport(String name) {
+    return 'Buka laporan $name';
+  }
+
+  @override
+  String careChatOpenDetails(String name) {
+    return '$name: amaran dan butiran';
+  }
+
+  @override
+  String get careChatListening => 'Sedang mendengar... tanya soalan anda';
+
+  @override
+  String get careChatFailed => 'Maaf, saya tidak dapat menjawab sekarang.';
+
+  @override
+  String get careChatRetry => 'Cuba lagi';
+
+  @override
+  String get careChatClear => 'Kosongkan sembang';
+
+  @override
+  String get careChatUnavailable => 'Pembantu AI tidak tersedia sekarang.';
+
+  @override
+  String get contactAccountDeleted => 'Telah memadam akaun PulseChat';
+
+  @override
+  String get linkErrorNotCaregiver => 'Akaun itu bukan akaun penjaga.';
+
+  @override
+  String get linkErrorNotAllowed =>
+      'PulseChat tidak dapat melakukan ini sekarang. Sila kemas kini aplikasi, atau cuba lagi nanti.';
+
+  @override
+  String get inviteButton => 'Jemput untuk berhubung';
+
+  @override
+  String get inviteNotNow => 'Bukan sekarang';
+
+  @override
+  String get inviteCancel => 'Batalkan jemputan';
+
+  @override
+  String get inviteSentBadge => 'Jemputan dihantar';
+
+  @override
+  String inviteOffer(String name) {
+    return '$name menggunakan PulseChat sebagai penjaga. Jemput mereka untuk berhubung: selepas mereka terima, mereka akan menerima amaran keselamatan anda dan boleh bersembang serta menelefon anda dalam aplikasi.';
+  }
+
+  @override
+  String inviteSentNote(String name) {
+    return 'Jemputan dihantar kepada $name. Mereka akan dihubungkan selepas menerimanya dalam aplikasi mereka.';
+  }
+
+  @override
+  String inviteSent(String name) {
+    return 'Jemputan dihantar kepada $name';
+  }
+
+  @override
+  String inviteAskTitle(String name) {
+    return 'Jemput $name untuk berhubung?';
+  }
+
+  @override
+  String inviteAskBody(String name) {
+    return '$name menggunakan PulseChat sebagai penjaga. Selepas mereka terima, mereka akan menerima amaran keselamatan anda dan boleh bersembang serta menelefon anda dalam aplikasi. Anda boleh membuang mereka pada bila-bila masa.';
+  }
+
+  @override
+  String get invitationsTitle => 'Jemputan';
+
+  @override
+  String careInvitedYou(String name) {
+    return '$name mahu anda menjadi penjaga mereka';
+  }
+
+  @override
+  String get invitationDetail =>
+      'Terima untuk menerima amaran keselamatan mereka, dan untuk bersembang serta menelefon dalam aplikasi.';
+
+  @override
+  String get invitationAccept => 'Terima';
+
+  @override
+  String get invitationDecline => 'Tolak';
+
+  @override
+  String invitationAccepted(String name) {
+    return 'Anda kini berhubung dengan $name';
+  }
+
+  @override
+  String get invitationFailed =>
+      'Jemputan tidak dapat dijawab. Sila cuba lagi.';
+
+  @override
+  String get contactAccountMissing => 'Akaun tidak dijumpai';
+
+  @override
+  String contactAccountMissingNote(String name) {
+    return 'Akaun PulseChat $name tidak lagi dijumpai, mungkin telah dipadam. Jika ya, buang pautan di bawah; anda masih boleh menelefonnya.';
+  }
+
+  @override
+  String contactAccountDeletedNote(String name) {
+    return '$name telah memadam akaun PulseChat, jadi sembang, panggilan aplikasi dan amaran kepadanya telah berhenti. Anda masih boleh menelefonnya, atau membuang kenalan ini.';
+  }
+
+  @override
+  String careAccountDeleted(String name) {
+    return '$name telah memadam akaun PulseChat dan tidak lagi dipautkan.';
+  }
+
+  @override
+  String get careDismiss => 'OK';
 
   @override
   String get careNavHome => 'Utama';
@@ -1407,9 +1658,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Pemberitahuan dimatikan pada telefon ini, jadi amaran hanya muncul semasa aplikasi dibuka.';
 
   @override
-  String get invitationsTitle => 'Jemputan';
-
-  @override
   String invitationText(String name, String relationship) {
     return '$name mahu memautkan anda sebagai $relationship mereka. Anda akan menerima amaran keselamatan mereka.';
   }
@@ -1500,9 +1748,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get linkErrorNotFound => 'Tiada akaun menggunakan alamat e-mel itu.';
-
-  @override
-  String get linkErrorNotCaregiver => 'Akaun itu bukan akaun penjaga.';
 
   @override
   String get linkErrorOwnAccount =>
@@ -4938,7 +5183,25 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
+  String get contactUseOtherName => 'Guna nama lain';
+
+  @override
+  String get contactAlreadySavedTitle => 'Sudah ada dalam kenalan anda';
+
+  @override
+  String contactAlreadySavedBody(String name) {
+    return 'Nombor ini sudah disimpan sebagai $name. Buka kenalan itu untuk mengubahnya, atau menjemputnya untuk berhubung.';
+  }
+
+  @override
+  String get contactOpenExisting => 'Buka kenalan';
+
+  @override
   String get errorUnlikelyPhone => 'Nombor ini nampak tidak sah. Sila semak.';
+
+  @override
+  String get errorOwnNumber =>
+      'Ini nombor anda sendiri. Masukkan nombor orang yang anda mahu tambah.';
 
   @override
   String get phoneCheckNotOnAppBlocked =>
@@ -5020,6 +5283,100 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get healthTipsTitle => 'Tip untuk anda hari ini';
+
+  @override
+  String get healthAboutPrompt =>
+      'Tambah tinggi anda dalam Profil untuk matlamat yang sesuai';
+
+  @override
+  String get healthAboutPrivacy =>
+      'Untuk tip, Gemini AI menerima maklumat ini bersama rekod kesihatan anda, tetapi tidak sekali-kali nama anda.';
+
+  @override
+  String healthBasedOn(String details) {
+    return 'Berdasarkan $details';
+  }
+
+  @override
+  String healthBasedAge(int age) {
+    return '$age tahun';
+  }
+
+  @override
+  String get healthDetailsTitle => 'Butiran kesihatan saya';
+
+  @override
+  String get healthDetailsHint =>
+      'Tambah tinggi anda untuk matlamat kesihatan yang sesuai';
+
+  @override
+  String get healthDetailsIntro =>
+      'Umur, tinggi dan jantina anda membantu tab Kesihatan mencadangkan tip dan matlamat yang sesuai.';
+
+  @override
+  String get healthDetailsNoAge => 'Tiada';
+
+  @override
+  String get healthDetailsAuto =>
+      'Turut digunakan tanpa bertanya: berat daripada bacaan berat terkini, berapa banyak anda bergerak daripada langkah anda, serta penyakit dan alahan daripada kad perubatan anda.';
+
+  @override
+  String get healthDetailsSaved => 'Butiran kesihatan disimpan';
+
+  @override
+  String get healthGoalsTitle => 'Matlamat dicadangkan untuk anda';
+
+  @override
+  String get healthGoalSteps => 'Langkah sehari';
+
+  @override
+  String get healthGoalSleep => 'Tidur semalam';
+
+  @override
+  String get healthGoalFood => 'Makanan sehari';
+
+  @override
+  String healthGoalNow(String value) {
+    return 'Kini $value';
+  }
+
+  @override
+  String get healthGoalsUse => 'Jadikan matlamat saya';
+
+  @override
+  String get healthGoalsSet => 'Matlamat anda telah dikemas kini';
+
+  @override
+  String get healthGoalsInUse => 'Ini matlamat anda sekarang';
+
+  @override
+  String get healthGoalsWhyBasic =>
+      'Berdasarkan umur, tinggi, berat dan pergerakan anda, ditingkatkan perlahan-lahan daripada apa yang anda lakukan sekarang. Tanya doktor anda jika tidak pasti.';
+
+  @override
+  String get healthAboutAdd => 'Tambah';
+
+  @override
+  String get healthAboutEdit => 'Ubah';
+
+  @override
+  String get healthAboutHeight => 'Tinggi (cm)';
+
+  @override
+  String get healthAboutSex => 'Jantina';
+
+  @override
+  String get healthAboutMale => 'Lelaki';
+
+  @override
+  String get healthAboutFemale => 'Perempuan';
+
+  @override
+  String get healthAboutSave => 'Simpan';
+
+  @override
+  String get healthAboutBadHeight =>
+      'Masukkan tinggi anda dalam cm, seperti 160';
 
   @override
   String get healthTipsAiBadge => 'Gemini AI';

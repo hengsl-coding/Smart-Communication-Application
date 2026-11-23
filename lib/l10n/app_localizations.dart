@@ -236,6 +236,12 @@ abstract class AppLocalizations {
   /// **'This email is already registered.'**
   String get errorEmailInUse;
 
+  /// No description provided for @errorPhoneInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone number is already used by another PulseChat account. Each account needs its own number.'**
+  String get errorPhoneInUse;
+
   /// No description provided for @errorInvalidCredentials.
   ///
   /// In en, this message translates to:
@@ -343,6 +349,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Caregiver'**
   String get caregiverHomeTitle;
+
+  /// No description provided for @careChatButtonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about caring for your family member or using PulseChat'**
+  String get careChatButtonHint;
+
+  /// No description provided for @careChatWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi! Ask me about looking after your family member (for example falls, meals, medicines or scams) or how to use PulseChat. In an emergency, call 999.'**
+  String get careChatWelcome;
+
+  /// No description provided for @careChatSuggestFalls.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I prevent falls at home?'**
+  String get careChatSuggestFalls;
+
+  /// No description provided for @careChatSuggestSafeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'How do Safe Zone alerts work?'**
+  String get careChatSuggestSafeZone;
+
+  /// No description provided for @careChatSuggestScams.
+  ///
+  /// In en, this message translates to:
+  /// **'What scams target older people?'**
+  String get careChatSuggestScams;
+
+  /// No description provided for @careChatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask anything'**
+  String get careChatHint;
+
+  /// No description provided for @careChatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get careChatSend;
+
+  /// No description provided for @careChatThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking...'**
+  String get careChatThinking;
+
+  /// No description provided for @careChatContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is how to reach {name}:'**
+  String careChatContact(String name);
+
+  /// No description provided for @careChatOpenChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with {name}'**
+  String careChatOpenChat(String name);
+
+  /// No description provided for @careSetSpeechRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking speed'**
+  String get careSetSpeechRate;
+
+  /// No description provided for @careSetTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get careSetTextSize;
+
+  /// No description provided for @careSetEmergencyAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s emergency alerts'**
+  String careSetEmergencyAlerts(String name);
+
+  /// No description provided for @careSetSafeZoneAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s Safe-Zone alerts'**
+  String careSetSafeZoneAlerts(String name);
+
+  /// No description provided for @careValueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on'**
+  String get careValueOn;
+
+  /// No description provided for @careValueOff.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get careValueOff;
+
+  /// No description provided for @careSettingDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: {setting} is now {value}.'**
+  String careSettingDone(String setting, String value);
+
+  /// No description provided for @careSettingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, I could not change {setting}. You can change it in Settings.'**
+  String careSettingFailed(String setting);
+
+  /// No description provided for @careSettingConfirmOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off {setting}? You would not be told if something happens to {name}.'**
+  String careSettingConfirmOff(String setting, String name);
+
+  /// No description provided for @careSettingTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get careSettingTurnOff;
+
+  /// No description provided for @careSettingUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get careSettingUndo;
+
+  /// No description provided for @careChatVideoCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Video call {name}'**
+  String careChatVideoCall(String name);
+
+  /// No description provided for @careDoingCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Calling {name}...'**
+  String careDoingCall(String name);
+
+  /// No description provided for @careDoingVideoCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting a video call with {name}...'**
+  String careDoingVideoCall(String name);
+
+  /// No description provided for @careDoingChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening your chat with {name}...'**
+  String careDoingChat(String name);
+
+  /// No description provided for @careDoingReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening {name}\'s report...'**
+  String careDoingReport(String name);
+
+  /// No description provided for @careDoingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening {name}\'s alerts and details...'**
+  String careDoingDetails(String name);
+
+  /// No description provided for @careDoingAskOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Asking {name}: Are you OK?'**
+  String careDoingAskOk(String name);
+
+  /// No description provided for @careAssistantActsSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Let it do what I ask'**
+  String get careAssistantActsSwitch;
+
+  /// No description provided for @careAssistantActsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Call, video call, open chats and reports when you ask clearly. Off: it shows buttons instead.'**
+  String get careAssistantActsHint;
+
+  /// No description provided for @careAssistantAloudSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Read answers aloud'**
+  String get careAssistantAloudSwitch;
+
+  /// No description provided for @careChatOpenReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name}\'s report'**
+  String careChatOpenReport(String name);
+
+  /// No description provided for @careChatOpenDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: alerts and details'**
+  String careChatOpenDetails(String name);
+
+  /// No description provided for @careChatListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening... ask your question'**
+  String get careChatListening;
+
+  /// No description provided for @careChatFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, I could not answer just now.'**
+  String get careChatFailed;
+
+  /// No description provided for @careChatRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get careChatRetry;
+
+  /// No description provided for @careChatClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the chat'**
+  String get careChatClear;
+
+  /// No description provided for @careChatUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI Assistant is not available right now.'**
+  String get careChatUnavailable;
+
+  /// No description provided for @contactAccountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted their PulseChat account'**
+  String get contactAccountDeleted;
+
+  /// No description provided for @linkErrorNotCaregiver.
+  ///
+  /// In en, this message translates to:
+  /// **'That account is not a caregiver account.'**
+  String get linkErrorNotCaregiver;
+
+  /// No description provided for @linkErrorNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'PulseChat could not do this right now. Please update the app, or try again later.'**
+  String get linkErrorNotAllowed;
+
+  /// No description provided for @inviteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite to connect'**
+  String get inviteButton;
+
+  /// No description provided for @inviteNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get inviteNotNow;
+
+  /// No description provided for @inviteCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel invitation'**
+  String get inviteCancel;
+
+  /// No description provided for @inviteSentBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent'**
+  String get inviteSentBadge;
+
+  /// No description provided for @inviteOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} uses PulseChat as a caregiver. Invite them to connect: once they accept, they get your safety alerts and can chat and call you in the app.'**
+  String inviteOffer(String name);
+
+  /// No description provided for @inviteSentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent to {name}. They will be connected once they accept it in their app.'**
+  String inviteSentNote(String name);
+
+  /// No description provided for @inviteSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent to {name}'**
+  String inviteSent(String name);
+
+  /// No description provided for @inviteAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite {name} to connect?'**
+  String inviteAskTitle(String name);
+
+  /// No description provided for @inviteAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} uses PulseChat as a caregiver. Once they accept, they get your safety alerts and can chat and call you in the app. You can remove them at any time.'**
+  String inviteAskBody(String name);
+
+  /// No description provided for @invitationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get invitationsTitle;
+
+  /// No description provided for @careInvitedYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants you as their caregiver'**
+  String careInvitedYou(String name);
+
+  /// No description provided for @invitationDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept to get their safety alerts, and to chat and call in the app.'**
+  String get invitationDetail;
+
+  /// No description provided for @invitationAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get invitationAccept;
+
+  /// No description provided for @invitationDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get invitationDecline;
+
+  /// No description provided for @invitationAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'You are now connected with {name}'**
+  String invitationAccepted(String name);
+
+  /// No description provided for @invitationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not answer the invitation. Please try again.'**
+  String get invitationFailed;
+
+  /// No description provided for @contactAccountMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Account not found'**
+  String get contactAccountMissing;
+
+  /// No description provided for @contactAccountMissingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s PulseChat account can no longer be found, so they may have deleted it. If so, remove the link below; you can still phone them.'**
+  String contactAccountMissingNote(String name);
+
+  /// No description provided for @contactAccountDeletedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted their PulseChat account, so chats, app calls and alerts to them have stopped. You can still phone them, or remove this contact.'**
+  String contactAccountDeletedNote(String name);
+
+  /// No description provided for @careAccountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted their PulseChat account and is no longer linked.'**
+  String careAccountDeleted(String name);
+
+  /// No description provided for @careDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get careDismiss;
 
   /// No description provided for @careNavHome.
   ///
@@ -2486,12 +2864,6 @@ abstract class AppLocalizations {
   /// **'Notifications are off on this phone, so alerts only appear while the app is open.'**
   String get pushNotRegistered;
 
-  /// No description provided for @invitationsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Invitations'**
-  String get invitationsTitle;
-
   /// No description provided for @invitationText.
   ///
   /// In en, this message translates to:
@@ -2653,12 +3025,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No account uses that email address.'**
   String get linkErrorNotFound;
-
-  /// No description provided for @linkErrorNotCaregiver.
-  ///
-  /// In en, this message translates to:
-  /// **'That account is not a caregiver account.'**
-  String get linkErrorNotCaregiver;
 
   /// No description provided for @linkErrorOwnAccount.
   ///
@@ -8426,11 +8792,41 @@ abstract class AppLocalizations {
   /// **'Use the name “{name}”'**
   String phoneCheckUseName(String name);
 
+  /// No description provided for @contactUseOtherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different name'**
+  String get contactUseOtherName;
+
+  /// No description provided for @contactAlreadySavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in your contacts'**
+  String get contactAlreadySavedTitle;
+
+  /// No description provided for @contactAlreadySavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is already saved as {name}. Open that contact to change it, or to invite them to connect.'**
+  String contactAlreadySavedBody(String name);
+
+  /// No description provided for @contactOpenExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Open contact'**
+  String get contactOpenExisting;
+
   /// No description provided for @errorUnlikelyPhone.
   ///
   /// In en, this message translates to:
   /// **'This number does not look real. Please check it.'**
   String get errorUnlikelyPhone;
+
+  /// No description provided for @errorOwnNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your own number. Enter the number of the person you want to add.'**
+  String get errorOwnNumber;
 
   /// No description provided for @phoneCheckNotOnAppBlocked.
   ///
@@ -8581,6 +8977,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today\'s tips for you'**
   String get healthTipsTitle;
+
+  /// No description provided for @healthAboutPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your height in Profile for goals that fit you'**
+  String get healthAboutPrompt;
+
+  /// No description provided for @healthAboutPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'For tips, Gemini AI gets these with your health records, but never your name.'**
+  String get healthAboutPrivacy;
+
+  /// No description provided for @healthBasedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on {details}'**
+  String healthBasedOn(String details);
+
+  /// No description provided for @healthBasedAge.
+  ///
+  /// In en, this message translates to:
+  /// **'{age} years'**
+  String healthBasedAge(int age);
+
+  /// No description provided for @healthDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My health details'**
+  String get healthDetailsTitle;
+
+  /// No description provided for @healthDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your height for health goals that fit you'**
+  String get healthDetailsHint;
+
+  /// No description provided for @healthDetailsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your age, height and sex help the Health tab suggest tips and goals that fit you.'**
+  String get healthDetailsIntro;
+
+  /// No description provided for @healthDetailsNoAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Not given'**
+  String get healthDetailsNoAge;
+
+  /// No description provided for @healthDetailsAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Also used, without asking: your weight from your latest weight reading, how much you move from your steps, and your conditions and allergies from your medical card.'**
+  String get healthDetailsAuto;
+
+  /// No description provided for @healthDetailsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Health details saved'**
+  String get healthDetailsSaved;
+
+  /// No description provided for @healthGoalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested goals for you'**
+  String get healthGoalsTitle;
+
+  /// No description provided for @healthGoalSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps a day'**
+  String get healthGoalSteps;
+
+  /// No description provided for @healthGoalSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep a night'**
+  String get healthGoalSleep;
+
+  /// No description provided for @healthGoalFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food a day'**
+  String get healthGoalFood;
+
+  /// No description provided for @healthGoalNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now {value}'**
+  String healthGoalNow(String value);
+
+  /// No description provided for @healthGoalsUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as my goals'**
+  String get healthGoalsUse;
+
+  /// No description provided for @healthGoalsSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goals are updated'**
+  String get healthGoalsSet;
+
+  /// No description provided for @healthGoalsInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'These are your goals now'**
+  String get healthGoalsInUse;
+
+  /// No description provided for @healthGoalsWhyBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on your age, height, weight and how much you move, building up slowly from what you do now. Ask your doctor if you are not sure.'**
+  String get healthGoalsWhyBasic;
+
+  /// No description provided for @healthAboutAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get healthAboutAdd;
+
+  /// No description provided for @healthAboutEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get healthAboutEdit;
+
+  /// No description provided for @healthAboutHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height (cm)'**
+  String get healthAboutHeight;
+
+  /// No description provided for @healthAboutSex.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get healthAboutSex;
+
+  /// No description provided for @healthAboutMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get healthAboutMale;
+
+  /// No description provided for @healthAboutFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get healthAboutFemale;
+
+  /// No description provided for @healthAboutSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get healthAboutSave;
+
+  /// No description provided for @healthAboutBadHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your height in cm, like 160'**
+  String get healthAboutBadHeight;
 
   /// No description provided for @healthTipsAiBadge.
   ///

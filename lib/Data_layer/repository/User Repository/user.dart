@@ -4,6 +4,9 @@ import 'user_account.dart';
 
 enum AuthError {
   emailInUse,
+
+  /// Another account already uses the phone number.
+  phoneInUse,
   invalidCredentials,
   weakPassword,
   network,
@@ -108,6 +111,7 @@ class UserRepository {
     } on AuthServiceException catch (e) {
       throw AuthException(switch (e.failure) {
         AuthFailure.emailInUse => AuthError.emailInUse,
+        AuthFailure.phoneInUse => AuthError.phoneInUse,
         AuthFailure.invalidCredentials => AuthError.invalidCredentials,
         AuthFailure.weakPassword => AuthError.weakPassword,
         AuthFailure.network => AuthError.network,

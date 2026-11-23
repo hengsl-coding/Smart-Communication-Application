@@ -22,6 +22,7 @@ extension FieldErrorText on FieldError {
     FieldError.invalidAge => l10n.errorInvalidAge,
     FieldError.invalidPhone => l10n.errorInvalidPhone,
     FieldError.unlikelyPhone => l10n.errorUnlikelyPhone,
+    FieldError.ownNumber => l10n.errorOwnNumber,
     FieldError.pastDateTime => l10n.errorPastDateTime,
     FieldError.locationRequired => l10n.errorLocationRequired,
   };
@@ -30,6 +31,7 @@ extension FieldErrorText on FieldError {
 extension AuthErrorText on AuthError {
   String message(AppLocalizations l10n) => switch (this) {
     AuthError.emailInUse => l10n.errorEmailInUse,
+    AuthError.phoneInUse => l10n.errorPhoneInUse,
     AuthError.invalidCredentials => l10n.errorInvalidCredentials,
     AuthError.weakPassword => l10n.errorWeakPassword,
     AuthError.network => l10n.errorNetwork,

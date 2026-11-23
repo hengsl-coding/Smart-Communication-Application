@@ -41,6 +41,7 @@ class ContactFormViewModel extends ChangeNotifier {
     this._directory,
     this._share,
     this._checkDelay = const Duration(milliseconds: 600),
+    this.ownPhone = '',
   }) : name = existing?.name ?? '',
        relationship = existing?.relationshipLabel ?? '',
        phone = existing?.phoneNumber ?? '',
@@ -49,6 +50,9 @@ class ContactFormViewModel extends ChangeNotifier {
        _isEmergencyContact =
            isInitialSetup || (existing?.isEmergencyContact ?? true),
        _isPrimary = existing?.isPrimary ?? isInitialSetup;
+
+  /// The user's own number: never saved as a contact's.
+  final String ownPhone;
 
   final ContactRepository _contactRepository;
   final Uuid _uuid;
@@ -86,9 +90,7 @@ class ContactFormViewModel extends ChangeNotifier {
   Future<void> checkPhone() async {
     final directory = _directory;
     final typed = phone;
-    if (directory == null || FormValidators.contactPhone(typed) != null) {
-      return;
-    }
+    if (directory == null || phoneError != null) return;
     _phoneCheck = PhoneCheck.checking;
     notifyListeners();
     PhoneCheck result;
@@ -109,13 +111,11 @@ class ContactFormViewModel extends ChangeNotifier {
 
   bool _disposed = false;
 
-  /// Only people who use PulseChat can be added (with Firebase). The first
-  /// emergency contact during setup is the exception, so a new user is
-  /// never stuck before their family has registered; an existing contact
-  /// can be edited as long as the number stays the same.
+  /// Only people who use PulseChat can be added (with Firebase), in the
+  /// first-time setup too (invite them if not); an existing contact can
+  /// be edited as long as the number stays the same.
   bool get mustBeOnApp =>
       _directory != null &&
-      !isInitialSetup &&
       (existing == null ||
           PhoneNumber.normalise(phone) != existing!.phoneNumber);
 
@@ -143,6 +143,7 @@ class ContactFormViewModel extends ChangeNotifier {
     _checkTimer?.cancel();
     super.dispose();
   }
+
   final String elderlyUserId;
   final TrustedContact? existing;
   final bool isInitialSetup;
@@ -195,9 +196,31 @@ class ContactFormViewModel extends ChangeNotifier {
   /// Only emergency contacts can be primary.
   bool get canChangePrimary => _isEmergencyContact;
 
-  FieldError? get nameError => FormValidators.required(name);
+  /// Numbers can be looked up among PulseChat accounts (with Firebase).
+  bool get canLookUpNumbers => _directory != null;
+
+  /// The name of the PulseChat account using the number, once found.
+  String? get accountName {
+    final found = _account?.name.trim() ?? '';
+    return _phoneCheck == PhoneCheck.onApp && found.isNotEmpty ? found : null;
+  }
+
+  /// No name typed and the number is a PulseChat account: their account
+  /// name is used, so there is nothing to type.
+  bool get nameFromAccount => name.trim().isEmpty && accountName != null;
+
+  FieldError? get nameError =>
+      nameFromAccount ? null : FormValidators.required(name);
   FieldError? get relationshipError => FormValidators.required(relationship);
-  FieldError? get phoneError => FormValidators.contactPhone(phone);
+  FieldError? get phoneError {
+    final error = FormValidators.contactPhone(phone);
+    if (error != null) return error;
+    // Their own number is not a contact.
+    final own = PhoneNumber.normalise(ownPhone);
+    return own != null && PhoneNumber.normalise(phone) == own
+        ? FieldError.ownNumber
+        : null;
+  }
 
   bool get isValid =>
       nameError == null && relationshipError == null && phoneError == null;
@@ -220,8 +243,21 @@ class ContactFormViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The contact as stored by the last successful [save].
+  TrustedContact? _saved;
+  TrustedContact? get saved => _saved;
+
   /// Returns `true` when the contact was stored.
   Future<bool> save() async {
+    // No name typed: the number is looked up first, as the account's name
+    // may be used (Save pressed before the check finished).
+    if (name.trim().isEmpty &&
+        _directory != null &&
+        phoneError == null &&
+        _phoneCheck != PhoneCheck.onApp) {
+      _checkTimer?.cancel();
+      await checkPhone();
+    }
     if (!isValid || _isSaving) return false;
     _refusedBecause = null;
     if (mustBeOnApp) {
@@ -244,7 +280,7 @@ class ContactFormViewModel extends ChangeNotifier {
     final contact = TrustedContact(
       contactId: existing?.contactId ?? _uuid.v4(),
       elderlyUserId: elderlyUserId,
-      name: name.trim(),
+      name: nameFromAccount ? accountName! : name.trim(),
       relationshipLabel: relationship.trim(),
       phoneNumber: PhoneNumber.normalise(phone)!,
       isEmergencyContact: _isEmergencyContact,
@@ -254,7 +290,7 @@ class ContactFormViewModel extends ChangeNotifier {
     );
 
     try {
-      await _contactRepository.saveContact(contact);
+      _saved = await _contactRepository.saveContact(contact);
       return true;
     } on ContactException catch (e) {
       _saveError = e.error;

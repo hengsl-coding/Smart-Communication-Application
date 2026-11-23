@@ -16,6 +16,8 @@ import '../Messaging View/conversation_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import 'contact_form_view.dart';
+import '../../../Data_layer/repository/User Repository/user_account.dart';
+import '../Caregiver Link View/link_caregiver_view.dart';
 import 'sharing_settings_view.dart';
 
 Future<void> openContactDetail(BuildContext context, ContactEntry entry) =>
@@ -99,9 +101,13 @@ Future<void> appCall(
   }
 }
 
-/// "Caregiver app linked", "On PulseChat · Elderly user" or "Phone only".
+/// "Caregiver app linked", "On PulseChat · Elderly user", "Deleted their
+/// PulseChat account" or "Phone only".
 String contactStatusText(AppLocalizations l10n, ContactEntry entry) {
+  if (entry.accountMissing) return l10n.contactAccountMissing;
+  if (entry.invitation != null) return l10n.inviteSentBadge;
   if (entry.isLinked) return l10n.caregiverLinkedBadge;
+  if (entry.accountDeleted) return l10n.contactAccountDeleted;
   final account = entry.account;
   if (account != null) {
     return l10n.contactOnApp(
@@ -111,14 +117,107 @@ String contactStatusText(AppLocalizations l10n, ContactEntry entry) {
   return l10n.phoneOnlyBadge;
 }
 
-IconData contactStatusIcon(ContactEntry entry) => entry.isLinked
+IconData contactStatusIcon(ContactEntry entry) => entry.accountMissing
+    ? Icons.person_search_rounded
+    : entry.isLinked
     ? Icons.link_rounded
+    : entry.accountDeleted
+    ? Icons.person_off_rounded
     : entry.account != null
     ? Icons.verified_rounded
     : Icons.phone_rounded;
 
 Color contactStatusColour(ContactEntry entry) =>
-    entry.isOnApp ? AppTheme.safeGreen : AppTheme.mutedText;
+    entry.accountDeleted || entry.accountMissing
+    ? AppTheme.orangeDark
+    : entry.isOnApp
+    ? AppTheme.safeGreen
+    : AppTheme.mutedText;
+
+/// Sends the invitation, and says how it went.
+Future<void> inviteCaregiver(
+  BuildContext context,
+  TrustedContact contact,
+  DirectoryEntry account,
+  String name,
+) async {
+  final l10n = context.l10n;
+  final error = await context.read<CaregiverLinkViewModel>().invite(
+    contact,
+    account,
+  );
+  if (!context.mounted) return;
+  if (error == null) {
+    showAppSnackBar(context, l10n.inviteSent(name));
+  } else {
+    showAppSnackBar(context, linkErrorText(l10n, error), isError: true);
+  }
+}
+
+/// "Mei Ling uses PulseChat as a caregiver. Invite them to connect" (or
+/// "Invitation sent"), with its button.
+class _InviteCard extends StatelessWidget {
+  const _InviteCard({
+    required this.text,
+    required this.action,
+    required this.onPressed,
+    this.primary = false,
+  });
+
+  final String text;
+  final String action;
+  final VoidCallback onPressed;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(top: 12),
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: AppTheme.teal.withValues(alpha: 0.07),
+      borderRadius: BorderRadius.circular(AppTheme.radius),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              primary ? Icons.link_rounded : Icons.hourglass_top_rounded,
+              color: AppTheme.tealDark,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                text,
+                style: const TextStyle(fontSize: 16, height: 1.35),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (primary)
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
+            onPressed: onPressed,
+            icon: const Icon(Icons.person_add_alt_1_rounded),
+            label: Text(action),
+          )
+        else
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
+            onPressed: onPressed,
+            child: Text(action),
+          ),
+      ],
+    ),
+  );
+}
 
 /// Avatar colour by kind: caregivers teal, elderly users orange, others navy.
 Color contactColour(ContactEntry entry) => switch (entry.kind) {
@@ -158,6 +257,53 @@ class ContactDetailView extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
         children: [
           _Header(entry: entry),
+          // A caregiver account not connected yet: invite them, or wait.
+          if (contact != null && link == null && !entry.accountDeleted)
+            if (entry.invitation case final sent?)
+              _InviteCard(
+                text: l10n.inviteSentNote(entry.name),
+                action: l10n.inviteCancel,
+                onPressed: () => context
+                    .read<CaregiverLinkViewModel>()
+                    .cancelInvitation(sent),
+              )
+            else if (entry.account case final account?
+                when account.role == UserRole.caregiver)
+              _InviteCard(
+                text: l10n.inviteOffer(entry.name),
+                action: l10n.inviteButton,
+                primary: true,
+                onPressed: () =>
+                    inviteCaregiver(context, contact, account, entry.name),
+              ),
+          // Their account is gone: say so, and what still works.
+          if (entry.accountDeleted || entry.accountMissing)
+            Container(
+              margin: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppTheme.orangeDark.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(AppTheme.radius),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.person_off_rounded,
+                    color: AppTheme.orangeDark,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      entry.accountMissing
+                          ? l10n.contactAccountMissingNote(entry.name)
+                          : l10n.contactAccountDeletedNote(entry.name),
+                      style: const TextStyle(fontSize: 16, height: 1.35),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           const SizedBox(height: 18),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_communication_app/Data_layer/repository/Profile Repository/user_profile.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
 import 'package:smart_communication_app/Data_layer/repository/Profile Repository/profile.dart';
 import 'package:smart_communication_app/Data_layer/service/Local Database Service/local_database.dart';

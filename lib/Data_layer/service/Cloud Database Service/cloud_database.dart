@@ -20,6 +20,15 @@ class CloudDatabaseService {
     return snapshot.data();
   }
 
+  /// [path] as the server has it now; throws when it cannot be reached
+  /// (so "missing" is never guessed from an offline cache).
+  Future<Map<String, dynamic>?> getDocumentFromServer(String path) async {
+    final snapshot = await _db
+        .doc(path)
+        .get(const GetOptions(source: Source.server));
+    return snapshot.data();
+  }
+
   Stream<Map<String, dynamic>?> watchDocument(String path) =>
       _db.doc(path).snapshots().map((s) => s.data());
 

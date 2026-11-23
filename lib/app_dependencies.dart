@@ -27,6 +27,8 @@ import 'External_services/Ringtone/rt.dart';
 import 'External_services/WebRTC/webrtc.dart';
 import 'External_services/Text To Speech/tts.dart';
 
+import 'Data_layer/repository/Safety Event Repository/safety_event_model.dart';
+import 'Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import 'Data_layer/service/AI Scam Service/ai_scam.dart';
 import 'Data_layer/service/AI Assistant Service/ai_assistant.dart';
 import 'Data_layer/service/Voice Transcription Service/voice_transcription.dart';
@@ -34,6 +36,7 @@ import 'Data_layer/service/Food Photo Service/food_photo.dart';
 import 'Data_layer/service/Food Database Service/food_database.dart';
 import 'Data_layer/service/Place Search Service/place_search.dart';
 import 'UI_layer/viewmodel/Health Suggestion ViewModel/health_suggestion_viewmodel.dart';
+import 'UI_layer/viewmodel/Caregiver Chat ViewModel/caregiver_chat_viewmodel.dart';
 import 'External_services/Geocoder/geocoder.dart';
 import 'UI_layer/viewmodel/Safe Zone ViewModel/location_picker_viewmodel.dart';
 import 'Data_layer/service/Battery Service/battery.dart';
@@ -328,10 +331,8 @@ class AppDependencies {
       WakeWordService(wakeWordExternal ?? WakeWordExternal()),
       settingsRepository,
       permissionService,
-      userId: () {
-        final user = authViewModel.activeUser;
-        return user != null && user.isElderly ? user.userId : null;
-      },
+      // Elderly users and caregivers: "Hi Po" opens their AI Assistant.
+      userId: () => authViewModel.activeUser?.userId,
     );
     final liveLocations = cloudDatabaseService == null
         ? null
@@ -484,10 +485,20 @@ class AppDependencies {
       repository: ScamDetectionRepository(
         localDatabaseService,
         detector: ScamDetector(preprocessing: textPreprocessingService),
-        // At most 3 keys per model, so a busy model cannot stall the
-        // check for minutes; the rules answer when Gemini cannot.
+        // The fast model first (the full one is often busy or out of
+        // free quota), at most 4 tries of 12 s, so a check never stalls;
+        // the rules answer when Gemini cannot.
         ai: AiScamService(
-          geminiExternal ?? GeminiExternal(attemptsPerModel: 3),
+          geminiExternal ??
+              GeminiExternal(
+                models: const [
+                  'gemini-flash-lite-latest',
+                  'gemini-flash-latest',
+                ],
+                timeout: const Duration(seconds: 12),
+                attemptsPerModel: 3,
+                maxAttempts: 4,
+              ),
         ),
       ),
       contacts: contactListViewModel,
@@ -516,6 +527,7 @@ class AppDependencies {
     );
     // Contacts lists every linked caregiver, with or without a contact.
     contactListViewModel.links = () => caregiverLinkViewModel.links;
+    contactListViewModel.accountMissing = caregiverLinkViewModel.accountMissing;
     caregiverLinkViewModel.addListener(contactListViewModel.linksChanged);
     final wellbeingRepository = cloudDatabaseService == null
         ? null
@@ -530,6 +542,7 @@ class AppDependencies {
       wellbeingRepository: wellbeingRepository,
       liveLocations: liveLocations,
       strings: () => lookupAppLocalizations(languageViewModel.locale),
+      storage: localDatabaseService,
     );
     wellbeingSharingViewModel = WellbeingSharingViewModel(
       repository: wellbeingRepository,
@@ -550,6 +563,22 @@ class AppDependencies {
     );
     privacyViewModel = PrivacyViewModel(settingsRepository);
     tutorialViewModel = TutorialViewModel(settingsRepository);
+    // Someone linked or unlinked (either side): photos refused before are
+    // asked for again, so a newly linked person's photo shows at once.
+    var linkedIds = <String>{};
+    void linksMaybeChanged() {
+      final now = {
+        for (final l in caregiverLinkViewModel.links)
+          if (l.isAccepted) l.linkId,
+        for (final l in caregiverHomeViewModel.linkedElderly) l.linkId,
+      };
+      if (setEquals(now, linkedIds)) return;
+      linkedIds = now;
+      profilePhotoViewModel.retryUnavailable();
+    }
+
+    caregiverLinkViewModel.addListener(linksMaybeChanged);
+    caregiverHomeViewModel.addListener(linksMaybeChanged);
     phoneWatchViewModel = PhoneWatchViewModel(
       settings: settingsRepository,
       safetyEvents: safetyEventRepository,
@@ -606,11 +635,56 @@ class AppDependencies {
     final healthTips = geminiExternal == null
         ? HealthSuggestionService.standard()
         : HealthSuggestionService(geminiExternal);
+    // The caregiver's AI Assistant: a plain chat with Gemini.
+    // Quick answers first: the Lite model, a short wait, few tries.
+    final caregiverChat = CaregiverChatService(
+      geminiExternal ??
+          GeminiExternal(
+            models: const ['gemini-flash-lite-latest', 'gemini-flash-latest'],
+            timeout: const Duration(seconds: 10),
+            attemptsPerModel: 1,
+            maxAttempts: 2,
+          ),
+    );
+    caregiverChatViewModel = CaregiverChatViewModel(
+      reply: caregiverChat.isAvailable ? caregiverChat.reply : null,
+      // "Call Soon": answered on the phone, with Call and Chat buttons.
+      people: () => [
+        for (final l in caregiverHomeViewModel.linkedElderly)
+          (linkId: l.linkId, name: l.elderlyName),
+      ],
+      contactText: (name) =>
+          lookupAppLocalizations(languageViewModel.locale)
+              .careChatContact(name),
+      facts: caregiverFacts,
+      // "Call Soon": carried out when the setting allows it.
+      acts: () => userProfileViewModel.profile?.assistantActs ?? true,
+      doingText: (kind, name) {
+        final l10n = lookupAppLocalizations(languageViewModel.locale);
+        return switch (kind) {
+          CaregiverActionKind.call => l10n.careDoingCall(name),
+          CaregiverActionKind.videoCall => l10n.careDoingVideoCall(name),
+          CaregiverActionKind.chat => l10n.careDoingChat(name),
+          CaregiverActionKind.report => l10n.careDoingReport(name),
+          CaregiverActionKind.details => l10n.careDoingDetails(name),
+          CaregiverActionKind.askOk => l10n.careDoingAskOk(name),
+        };
+      },
+      speak: (text) {
+        if (userProfileViewModel.profile?.chatbotRepliesAloud ?? true) {
+          voiceAssistanceViewModel.speak(text);
+        }
+      },
+      // "Make the text bigger", "tukar ke Bahasa Melayu"...
+      settings: _CaregiverSettings(this),
+      settingText: _caregiverSettingText,
+    );
     healthSuggestionViewModel = HealthSuggestionViewModel(
       storage: localDatabaseService,
       snapshot: _healthSnapshot,
       strings: () => lookupAppLocalizations(languageViewModel.locale),
       languageCode: () => languageViewModel.language.code,
+      setGoals: dailyHealthViewModel.setGoals,
       suggest: healthTips.isAvailable
           ? (snapshot, {avoid = const []}) => healthTips.suggest(
               snapshot,
@@ -740,6 +814,7 @@ class AppDependencies {
   late final VoiceCommandViewModel voiceCommandViewModel;
   late final CaregiverLinkViewModel caregiverLinkViewModel;
   late final CaregiverHomeViewModel caregiverHomeViewModel;
+  late final CaregiverChatViewModel caregiverChatViewModel;
 
   /// Shares the elderly user's well-being summary with caregivers they
   /// allow; told when the app is opened again (see `main.dart`).
@@ -757,6 +832,190 @@ class AppDependencies {
   late final DailyHealthViewModel dailyHealthViewModel;
   late final HealthSuggestionViewModel healthSuggestionViewModel;
 
+  /// What the AI Assistant says about a setting change, in the app's
+  /// language (after the change, so a new language is used at once).
+  String _caregiverSettingText(SettingChange change, SettingReply reply) {
+    final l10n = lookupAppLocalizations(languageViewModel.locale);
+    final person = change.linkId == null
+        ? ''
+        : caregiverHomeViewModel.linkedElderly
+                  .where((l) => l.linkId == change.linkId)
+                  .firstOrNull
+                  ?.elderlyName ??
+              '';
+    final name = switch (change.setting) {
+      CaregiverSetting.language => l10n.languageSetting,
+      CaregiverSetting.speechRate => l10n.careSetSpeechRate,
+      CaregiverSetting.textSize => l10n.careSetTextSize,
+      CaregiverSetting.highContrast => l10n.highContrastSwitch,
+      CaregiverSetting.readAloud => l10n.careAssistantAloudSwitch,
+      CaregiverSetting.assistantActs => l10n.careAssistantActsSwitch,
+      CaregiverSetting.wakeWord => l10n.wakeWordSwitch,
+      CaregiverSetting.emergencyAlerts => l10n.careSetEmergencyAlerts(person),
+      CaregiverSetting.safeZoneAlerts => l10n.careSetSafeZoneAlerts(person),
+    };
+    final value = switch (change.value) {
+      'on' => l10n.careValueOn,
+      'off' => l10n.careValueOff,
+      'en' => l10n.languageEnglish,
+      'ms' => l10n.languageMalay,
+      'slow' => l10n.speechRateSlow,
+      'normal' => l10n.speechRateNormal,
+      'fast' => l10n.speechRateFast,
+      'standard' => l10n.textSizeStandard,
+      'large' => l10n.textSizeLarge,
+      'extraLarge' => l10n.textSizeExtraLarge,
+      final other => other,
+    };
+    return switch (reply) {
+      SettingReply.done => l10n.careSettingDone(name, value),
+      SettingReply.failed => l10n.careSettingFailed(name),
+      SettingReply.confirmOff => l10n.careSettingConfirmOff(name, person),
+    };
+  }
+
+  /// What the caregiver can already see in the app about the people
+  /// [linkIds], for the AI Assistant to answer "how is Soon today?": the
+  /// shared well-being summary (only when they share it), alerts, the last
+  /// "Are you OK?" answer and whether they are out. Never chat messages,
+  /// exact locations, phone numbers or emails. In English (for Gemini).
+  String caregiverFacts(List<String> linkIds) {
+    final now = DateTime.now();
+    final today = dayOf(now);
+    final home = caregiverHomeViewModel;
+    String time(DateTime t) =>
+        '${t.hour.toString().padLeft(2, '0')}:'
+        '${t.minute.toString().padLeft(2, '0')}';
+    String when(DateTime t) => dayOf(t) == today
+        ? 'today ${time(t)}'
+        : dayOf(t) == today.subtract(const Duration(days: 1))
+        ? 'yesterday ${time(t)}'
+        : '${t.day}/${t.month} ${time(t)}';
+    String ago(Duration d) => d.inMinutes < 60
+        ? '${d.inMinutes} min ago'
+        : d.inHours < 48
+        ? '${d.inHours} h ago'
+        : '${d.inDays} days ago';
+    String hours(int minutes) => '${minutes ~/ 60} h ${minutes % 60} min';
+    String alertName(AlertDelivery a) => switch (a.eventType) {
+      SafetyEventType.manualEmergency => 'SOS emergency',
+      SafetyEventType.fallEmergency => 'possible fall',
+      SafetyEventType.safeZoneExit => 'left their Safe Zone',
+      SafetyEventType.missedMedication => 'missed medicine',
+      _ => a.eventType.name,
+    };
+
+    final lines = <String>[];
+    for (final link in home.linkedElderly) {
+      if (!linkIds.contains(link.linkId)) continue;
+      lines.add(
+        '${link.elderlyName} (the caregiver is their '
+        '${link.relationshipType}):',
+      );
+      // The well-being summary, only when they share it.
+      final summary = home.wellbeingOf(link);
+      if (!link.wellbeingSharingEnabled) {
+        lines.add('- Has NOT shared their well-being report with you.');
+      } else if (summary == null) {
+        lines.add('- Well-being report: shared, but nothing has arrived yet.');
+      } else {
+        final active = summary.lastActiveAt;
+        lines.add(
+          '- Last used the app: '
+          '${active == null ? 'unknown' : '${ago(now.difference(active))} (${when(active)})'}',
+        );
+        final day = summary.activity
+            .where((a) => dayOf(a.day) == today)
+            .firstOrNull;
+        if (day != null) {
+          lines.add(
+            '- Today: ${day.steps == null ? 'steps not recorded' : '${day.steps} steps'}, '
+            '${day.sleepMinutes == null ? 'sleep not recorded' : 'slept ${hours(day.sleepMinutes!)}'}, '
+            '${day.kcalEaten == null ? 'food not recorded' : '${day.kcalEaten} kcal eaten'}',
+          );
+        } else {
+          lines.add('- Today: no steps, sleep or food recorded yet.');
+        }
+        final moods = [
+          for (final m in summary.moods)
+            if (dayOf(m.at) == today) m,
+        ];
+        lines.add(
+          moods.isEmpty
+              ? '- Mood check-ins today: none'
+              : '- Mood check-ins today: '
+                    '${[for (final m in moods) '${m.emotion.name} at ${time(m.at)}'].join(', ')}',
+        );
+        final reminders = [
+          for (final r in summary.reminders)
+            if (dayOf(r.scheduledAt) == today) r,
+        ];
+        if (reminders.isNotEmpty) {
+          int count(ReminderOutcome o) =>
+              reminders.where((r) => r.outcome == o).length;
+          final missed = [
+            for (final r in reminders)
+              if (r.outcome == ReminderOutcome.missed)
+                '${r.title}${r.isMedication ? ' (medicine)' : ''}',
+          ];
+          lines.add(
+            '- Reminders today: ${count(ReminderOutcome.done)} done, '
+            '${count(ReminderOutcome.snoozed)} snoozed, '
+            '${missed.length} missed'
+            '${missed.isEmpty ? '' : ': ${missed.join(', ')}'}',
+          );
+        }
+      }
+      // Alerts.
+      final alerts = [
+        for (final a in home.alerts)
+          if (a.caregiverLinkId == link.linkId) a,
+      ];
+      final open = [
+        for (final a in alerts)
+          if (!a.isAcknowledged && a.eventResolvedAt == null) a,
+      ];
+      lines.add(
+        open.isEmpty
+            ? '- Open alerts: none'
+            : '- OPEN ALERTS (need attention): '
+                  '${[for (final a in open) '${alertName(a)} ${when(a.triggeredAt)}'].join('; ')}',
+      );
+      final recent = [
+        for (final a in alerts)
+          if (now.difference(a.triggeredAt) < const Duration(days: 2) &&
+              !open.contains(a))
+            a,
+      ];
+      if (recent.isNotEmpty) {
+        lines.add(
+          '- Recent alerts (handled): '
+          '${[for (final a in recent.take(5)) '${alertName(a)} ${when(a.triggeredAt)}'].join('; ')}',
+        );
+      }
+      // "Are you OK?"
+      final asked = checkRequestViewModel.requestFor(link.linkId);
+      lines.add(switch (asked) {
+        null => '- "Are you OK?": not asked recently',
+        CheckRequest(answer: final a?, answeredAt: final at?) =>
+          '- "Are you OK?": answered '
+              '${a == CheckAnswer.ok ? 'I am OK' : 'I NEED HELP'} (${when(at)})',
+        CheckRequest(:final requestedAt) =>
+          '- "Are you OK?": asked ${when(requestedAt)}, no answer yet',
+      });
+      // Out (what they said, never where).
+      final out = home.outingOf(link.elderlyUserId);
+      lines.add(
+        out?.outing == null
+            ? '- Out now: not that they said'
+            : '- Out now: ${out!.outing!.name}'
+                  '${out.outingUntil == null ? '' : ', back by about ${time(out.outingUntil!)}'}',
+      );
+      lines.add('');
+    }
+    return lines.join('\n').trim();
+  }
+
   /// Today's records for the health suggestions: steps, sleep, food, the
   /// latest readings and the medical card's conditions and allergies.
   HealthSnapshot _healthSnapshot() {
@@ -771,7 +1030,20 @@ class AppDependencies {
         ?daily.sleepMinutesOn(dayOf(now).subtract(Duration(days: i))),
     ];
     final card = medicalCardViewModel.card;
+    // Age from the account; height and sex from "My health details";
+    // how much they move from their steps.
+    final profile = userProfileViewModel.profile;
+    final age = authViewModel.currentUser?.age ?? 0;
+    final averageSteps = pastSteps.isEmpty
+        ? null
+        : pastSteps.reduce((a, b) => a + b) ~/ pastSteps.length;
     return HealthSnapshot(
+      sleepGoalMinutes: daily.sleepGoalMinutes,
+      kcalGoal: daily.kcalGoal,
+      age: age > 0 ? age : null,
+      heightCm: profile?.heightCm,
+      sex: profile?.sex,
+      mobility: Mobility.fromSteps(averageSteps),
       now: now,
       stepsToday: daily.stepsToday,
       stepGoal: daily.stepGoal,
@@ -864,6 +1136,8 @@ class AppDependencies {
       pickers: _pickers,
       directory: _phoneDirectory,
       share: (text) => ShareExternal().shareText(text),
+      // Never their own number.
+      ownPhone: authViewModel.currentUser?.phoneNumber ?? '',
     );
   }
 
@@ -953,6 +1227,9 @@ class AppDependencies {
       name: user?.name ?? '',
       phoneNumber: user?.phoneNumber ?? '',
     );
+    caregiverChatViewModel.attachUser(
+      user != null && !user.isElderly ? user.userId : null,
+    );
     caregiverHomeViewModel.attachUser(
       caregiverUserId,
       name: user?.name ?? '',
@@ -1020,5 +1297,89 @@ class AppDependencies {
     _syncedLanguage = language;
     await voiceAssistanceViewModel.setLanguage(language);
     await reminderViewModel.onLanguageChanged();
+  }
+}
+
+/// The settings the caregiver's AI Assistant may change, through the same
+/// view models as the Settings page.
+class _CaregiverSettings implements CaregiverSettingsAccess {
+  _CaregiverSettings(this._app);
+
+  final AppDependencies _app;
+
+  CaregiverLink? _link(String? linkId) => _app
+      .caregiverHomeViewModel
+      .linkedElderly
+      .where((l) => l.linkId == linkId)
+      .firstOrNull;
+
+  static String _onOff(bool on) => on ? 'on' : 'off';
+
+  @override
+  String? current(CaregiverSetting setting, String? linkId) {
+    final profile = _app.userProfileViewModel.profile;
+    return switch (setting) {
+      CaregiverSetting.language => _app.languageViewModel.language.code,
+      CaregiverSetting.speechRate =>
+        _app.voiceAssistanceViewModel.speechRate.name,
+      CaregiverSetting.textSize =>
+        (profile?.textSize ?? TextSizePreference.standard).name,
+      CaregiverSetting.highContrast => _onOff(profile?.highContrast ?? false),
+      CaregiverSetting.readAloud => _onOff(
+        profile?.chatbotRepliesAloud ?? true,
+      ),
+      CaregiverSetting.assistantActs => _onOff(profile?.assistantActs ?? true),
+      CaregiverSetting.wakeWord => _onOff(_app.wakeWordViewModel.isEnabled),
+      CaregiverSetting.emergencyAlerts => switch (_link(linkId)) {
+        final link? => _onOff(link.emergencyAlertEnabled),
+        null => null,
+      },
+      CaregiverSetting.safeZoneAlerts => switch (_link(linkId)) {
+        final link? => _onOff(link.safeZoneAlertEnabled),
+        null => null,
+      },
+    };
+  }
+
+  @override
+  Future<bool> apply(SettingChange change) async {
+    final on = change.value == 'on';
+    final profile = _app.userProfileViewModel;
+    switch (change.setting) {
+      case CaregiverSetting.language:
+        final language = AppLanguage.fromCode(change.value);
+        if (language == null) return false;
+        await _app.languageViewModel.selectLanguage(language);
+      case CaregiverSetting.speechRate:
+        final rate = SpeechRate.values.asNameMap()[change.value];
+        if (rate == null) return false;
+        await _app.voiceAssistanceViewModel.setSpeechRate(rate);
+      case CaregiverSetting.textSize:
+        final size = TextSizePreference.values.asNameMap()[change.value];
+        if (size == null) return false;
+        await profile.setTextSize(size);
+      case CaregiverSetting.highContrast:
+        await profile.setHighContrast(on);
+      case CaregiverSetting.readAloud:
+        await profile.setChatbotRepliesAloud(on);
+      case CaregiverSetting.assistantActs:
+        await profile.setAssistantActs(on);
+      case CaregiverSetting.wakeWord:
+        return _app.wakeWordViewModel.setEnabled(on);
+      case CaregiverSetting.emergencyAlerts:
+      case CaregiverSetting.safeZoneAlerts:
+        final link = _link(change.linkId);
+        if (link == null) return false;
+        await _app.caregiverHomeViewModel.setAlertPreferences(
+          link,
+          emergencyAlerts: change.setting == CaregiverSetting.emergencyAlerts
+              ? on
+              : null,
+          safeZoneAlerts: change.setting == CaregiverSetting.safeZoneAlerts
+              ? on
+              : null,
+        );
+    }
+    return true;
   }
 }

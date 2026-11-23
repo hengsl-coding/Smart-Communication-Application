@@ -38,6 +38,15 @@ class LocalAuthService implements AuthService {
     return _records().any((r) => r['account']['email'] == normalised);
   }
 
+  /// Whether an account other than [userId] uses [phone] (one number, one
+  /// account).
+  bool _phoneUsed(String phone, String? userId) =>
+      phone.isNotEmpty &&
+      _records().any((r) {
+        final account = r['account'] as Map<String, dynamic>;
+        return account['phoneNumber'] == phone && account['userId'] != userId;
+      });
+
   /// Creates the account, signs it in and returns the stored account map
   /// ([profile] plus the generated `userId` and normalised `email`).
   @override
@@ -48,6 +57,9 @@ class LocalAuthService implements AuthService {
   }) async {
     if (emailExists(email)) {
       throw const AuthServiceException(AuthFailure.emailInUse);
+    }
+    if (_phoneUsed(profile['phoneNumber'] as String? ?? '', null)) {
+      throw const AuthServiceException(AuthFailure.phoneInUse);
     }
     final account = {
       ...profile,
@@ -93,6 +105,9 @@ class LocalAuthService implements AuthService {
     final userId = currentUserId;
     if (userId == null) {
       throw const AuthServiceException(AuthFailure.invalidCredentials);
+    }
+    if (_phoneUsed(changes['phoneNumber'] as String? ?? '', userId)) {
+      throw const AuthServiceException(AuthFailure.phoneInUse);
     }
     Map<String, dynamic>? updated;
     final records = [

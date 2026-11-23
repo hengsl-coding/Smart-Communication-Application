@@ -1,6 +1,10 @@
 /// Why sign-up or sign-in failed.
 enum AuthFailure {
   emailInUse,
+
+  /// Another account already uses the phone number (one number, one
+  /// account).
+  phoneInUse,
   invalidCredentials,
   weakPassword,
   network,

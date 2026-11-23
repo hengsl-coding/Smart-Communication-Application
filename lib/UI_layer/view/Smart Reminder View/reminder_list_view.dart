@@ -584,6 +584,7 @@ class _MonthGrid extends StatelessWidget {
                         day: day,
                         inMonth: day.month == month.month,
                         isToday: day == today,
+                        isPast: day.isBefore(today),
                         isSelected: day == selected,
                         slots: slotsOn(day),
                         onTap: () => onSelect(day),
@@ -605,6 +606,7 @@ class _DayCell extends StatelessWidget {
     required this.day,
     required this.inMonth,
     required this.isToday,
+    this.isPast = false,
     required this.isSelected,
     required this.slots,
     required this.onTap,
@@ -613,6 +615,9 @@ class _DayCell extends StatelessWidget {
   final DateTime day;
   final bool inMonth;
   final bool isToday;
+
+  /// Before today: shown in grey, so the days still to come stand out.
+  final bool isPast;
   final bool isSelected;
   final List<ReminderSlot> slots;
   final VoidCallback onTap;
@@ -636,7 +641,11 @@ class _DayCell extends StatelessWidget {
         hint: l10n.calendarTapAdd,
         excludeSemantics: true,
         child: Material(
-          color: inMonth ? Colors.white : const Color(0xFFF1F4F5),
+          color: !inMonth
+              ? const Color(0xFFF1F4F5)
+              : isPast
+              ? const Color(0xFFF3F5F6)
+              : Colors.white,
           borderRadius: radius,
           child: InkWell(
             borderRadius: radius,
@@ -670,7 +679,7 @@ class _DayCell extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                         color: isToday
                             ? Colors.white
-                            : inMonth
+                            : inMonth && !isPast
                             ? AppTheme.navy
                             : AppTheme.mutedText,
                       ),
@@ -683,23 +692,27 @@ class _DayCell extends StatelessWidget {
                       child: OverflowBox(
                         alignment: Alignment.topCenter,
                         maxHeight: double.infinity,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (final slot in slots.take(_shown))
-                              _Label(slot: slot),
-                            if (slots.length > _shown)
-                              Text(
-                                '+${slots.length - _shown}',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppTheme.navy,
+                        child: Opacity(
+                          // Gone by: the reminders fade with the day.
+                          opacity: isPast ? 0.55 : 1,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final slot in slots.take(_shown))
+                                _Label(slot: slot),
+                              if (slots.length > _shown)
+                                Text(
+                                  '+${slots.length - _shown}',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppTheme.navy,
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

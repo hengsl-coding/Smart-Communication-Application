@@ -21,8 +21,10 @@ String linkErrorText(AppLocalizations l10n, CaregiverLinkError e) =>
     switch (e) {
       CaregiverLinkError.accountNotFound => l10n.linkErrorNotFound,
       CaregiverLinkError.notElderlyAccount => l10n.linkErrorNotElderly,
+      CaregiverLinkError.notCaregiverAccount => l10n.linkErrorNotCaregiver,
       CaregiverLinkError.ownAccount => l10n.linkErrorOwnAccount,
       CaregiverLinkError.alreadyLinked => l10n.linkErrorAlreadyLinked,
+      CaregiverLinkError.notAllowed => l10n.linkErrorNotAllowed,
       CaregiverLinkError.unavailable => l10n.linkErrorUnavailable,
     };
 

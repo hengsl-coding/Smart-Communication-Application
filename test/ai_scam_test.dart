@@ -97,6 +97,49 @@ void main() {
       ]);
     });
 
+    test('a key out of quota is asked last next time; a slow model is left '
+        'for the next one', () async {
+      GeminiExternal.forgetRests();
+      final asked = <String>[];
+      var quotaGone = true;
+      final gemini = GeminiExternal(
+        apiKeys: const ['q1', 'q2'],
+        models: const ['gemini-flash-lite-latest'],
+        client: MockClient((request) async {
+          final key = request.headers['x-goog-api-key']!;
+          asked.add(key);
+          return key == 'q1' && quotaGone
+              ? http.Response('{"error":{"status":"RESOURCE_EXHAUSTED"}}', 429)
+              : answer(loveScam);
+        }),
+      );
+      await gemini.generateJson(system: 's', prompt: 'p', schema: const {});
+      expect(asked, ['q1', 'q2']);
+      asked.clear();
+      // q1 used up its quota: q2 first now, so no wasted try.
+      await gemini.generateJson(system: 's', prompt: 'p', schema: const {});
+      expect(asked, ['q2']);
+
+      // Too slow: the next model, not every key again.
+      asked.clear();
+      final slow = GeminiExternal(
+        apiKeys: const ['s1', 's2', 's3'],
+        models: const ['gemini-flash-latest', 'gemini-flash-lite-latest'],
+        timeout: const Duration(milliseconds: 50),
+        client: MockClient((request) async {
+          final model = request.url.pathSegments.last.split(':').first;
+          asked.add('$model ${request.headers['x-goog-api-key']}');
+          if (model == 'gemini-flash-latest') {
+            await Future<void>.delayed(const Duration(milliseconds: 200));
+          }
+          return answer(loveScam);
+        }),
+      );
+      await slow.generateJson(system: 's', prompt: 'p', schema: const {});
+      expect(asked, ['gemini-flash-latest s1', 'gemini-flash-lite-latest s1']);
+      GeminiExternal.forgetRests();
+    });
+
     test('no key, offline or nonsense: a GeminiException', () async {
       Future<void> expectFails(GeminiExternal gemini) => expectLater(
         gemini.generateJson(system: 's', prompt: 'p', schema: const {}),

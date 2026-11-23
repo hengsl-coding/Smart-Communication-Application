@@ -32,7 +32,36 @@ class CaregiverLink {
     this.isBackup = false,
     this.acceptedAt,
     this.revokedAt,
+    this.accountDeletedBy = '',
+    this.invitedBy = '',
   });
+
+  /// Of the accepted [links] tied to [contactId], the caregiver the
+  /// contact belongs to: the one with the contact's [contactName], or
+  /// else the one linked first. Two caregiver accounts can share a phone
+  /// number (and so, before this was handled, one contact).
+  static CaregiverLink? ownerOf(
+    String contactId,
+    String contactName,
+    Iterable<CaregiverLink> links,
+  ) {
+    final candidates = [
+      for (final l in links)
+        if (l.isAccepted && l.trustedContactId == contactId) l,
+    ];
+    if (candidates.isEmpty) return null;
+    final name = contactName.trim().toLowerCase();
+    final named = candidates
+        .where((l) => l.caregiverName.trim().toLowerCase() == name)
+        .firstOrNull;
+    if (named != null) return named;
+    candidates.sort(
+      (a, b) => (a.acceptedAt ?? DateTime(9999)).compareTo(
+        b.acceptedAt ?? DateTime(9999),
+      ),
+    );
+    return candidates.first;
+  }
 
   static String idFor(String elderlyUserId, String caregiverUserId) =>
       '${elderlyUserId}_$caregiverUserId';
@@ -67,9 +96,38 @@ class CaregiverLink {
   final DateTime? acceptedAt;
   final DateTime? revokedAt;
 
+  /// The elderly user's id when they invited the caregiver (from their
+  /// contacts) rather than the caregiver asking; empty for a request.
+  final String invitedBy;
+
+  /// Waiting for the caregiver to accept the elderly user's invitation.
+  bool get isInvitation =>
+      isPending && invitedBy.isNotEmpty && invitedBy == elderlyUserId;
+
+  /// Waiting for the elderly user to approve the caregiver's request.
+  bool get isRequest => isPending && !isInvitation;
+
+  /// Who ended the link by deleting their account (their user id), so the
+  /// other person is told; empty otherwise.
+  final String accountDeletedBy;
+
+  /// The elderly user deleted their account (shown to the caregiver).
+  bool get elderlyDeletedAccount =>
+      isRevoked &&
+      accountDeletedBy.isNotEmpty &&
+      accountDeletedBy == elderlyUserId;
+
+  /// The caregiver deleted their account (shown in the elderly user's
+  /// contacts).
+  bool get caregiverDeletedAccount =>
+      isRevoked &&
+      accountDeletedBy.isNotEmpty &&
+      accountDeletedBy == caregiverUserId;
+
   String get linkId => idFor(elderlyUserId, caregiverUserId);
   bool get isAccepted => status == CaregiverLinkStatus.accepted;
   bool get isPending => status == CaregiverLinkStatus.pending;
+  bool get isRevoked => status == CaregiverLinkStatus.revoked;
 
   CaregiverLink copyWith({
     CaregiverLinkStatus? status,
@@ -83,6 +141,8 @@ class CaregiverLink {
     DateTime? createdAt,
     DateTime? acceptedAt,
     DateTime? revokedAt,
+    String? accountDeletedBy,
+    String? invitedBy,
   }) => CaregiverLink(
     elderlyUserId: elderlyUserId,
     elderlyName: elderlyName,
@@ -102,6 +162,8 @@ class CaregiverLink {
     createdAt: createdAt ?? this.createdAt,
     acceptedAt: acceptedAt ?? this.acceptedAt,
     revokedAt: revokedAt ?? this.revokedAt,
+    accountDeletedBy: accountDeletedBy ?? this.accountDeletedBy,
+    invitedBy: invitedBy ?? this.invitedBy,
   );
 
   Map<String, dynamic> toMap() => {
@@ -124,6 +186,8 @@ class CaregiverLink {
     'createdAt': createdAt.toIso8601String(),
     'acceptedAt': acceptedAt?.toIso8601String(),
     'revokedAt': revokedAt?.toIso8601String(),
+    'accountDeletedBy': accountDeletedBy,
+    'invitedBy': invitedBy,
   };
 
   factory CaregiverLink.fromMap(Map<String, dynamic> map) => CaregiverLink(
@@ -144,6 +208,8 @@ class CaregiverLink {
     createdAt: DateTime.parse(map['createdAt'] as String),
     acceptedAt: _date(map['acceptedAt']),
     revokedAt: _date(map['revokedAt']),
+    accountDeletedBy: map['accountDeletedBy'] as String? ?? '',
+    invitedBy: map['invitedBy'] as String? ?? '',
   );
 
   static DateTime? _date(Object? value) =>

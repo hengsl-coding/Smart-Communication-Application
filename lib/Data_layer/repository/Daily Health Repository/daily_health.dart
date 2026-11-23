@@ -25,6 +25,12 @@ class DailyHealthRepository {
 
   static const int defaultStepGoal = 4000;
 
+  /// Seven hours a night.
+  static const int defaultSleepGoalMinutes = 420;
+
+  /// A daily food guide for an older adult.
+  static const int defaultKcalGoal = 1800;
+
   // ---- Steps -------------------------------------------------------------
 
   /// Steps per day, newest first.
@@ -67,6 +73,20 @@ class DailyHealthRepository {
 
   Future<void> setStepGoal(String userId, int goal) =>
       localDatabaseService.setValue('step_goal_$userId', '$goal');
+
+  int sleepGoalMinutes(String userId) =>
+      int.tryParse(localDatabaseService.getValue('sleep_goal_$userId') ?? '') ??
+      defaultSleepGoalMinutes;
+
+  Future<void> setSleepGoalMinutes(String userId, int minutes) =>
+      localDatabaseService.setValue('sleep_goal_$userId', '$minutes');
+
+  int kcalGoal(String userId) =>
+      int.tryParse(localDatabaseService.getValue('kcal_goal_$userId') ?? '') ??
+      defaultKcalGoal;
+
+  Future<void> setKcalGoal(String userId, int kcal) =>
+      localDatabaseService.setValue('kcal_goal_$userId', '$kcal');
 
   // ---- Sleep -------------------------------------------------------------
 

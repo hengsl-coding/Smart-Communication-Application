@@ -21,6 +21,9 @@ enum TextSizePreference {
   final double factor;
 }
 
+/// For the Health tab's suggested goals.
+enum Sex { male, female }
+
 /// Shared `UserProfile` entity (Chapter 4, Table 4.2.5.1, `user_profiles`).
 ///
 /// User Profile Management (Heng Siang Lun, UC-05, FR5.1 – FR5.6) owns the
@@ -39,6 +42,9 @@ class UserProfile {
     this.scamWarningsAloud = true,
     this.scamSuggestCaregiver = true,
     this.commonCommands = const [],
+    this.heightCm,
+    this.sex,
+    this.assistantActs = true,
   });
 
   final String userId;
@@ -67,6 +73,15 @@ class UserProfile {
 
   static const int maxCommonCommands = 6;
 
+  /// "My health details" (with the account's age): fits the Health tab's
+  /// tips and suggested goals to the person.
+  final int? heightCm;
+  final Sex? sex;
+
+  /// The caregiver's AI Assistant carries out clear requests ("call Soon",
+  /// "open Soon's report"); off: it only shows buttons.
+  final bool assistantActs;
+
   UserProfile copyWith({
     SpeechRate? speechRate,
     bool? automaticReadingEnabled,
@@ -78,6 +93,11 @@ class UserProfile {
     bool? scamWarningsAloud,
     bool? scamSuggestCaregiver,
     List<String>? commonCommands,
+    int? heightCm,
+    bool clearHeight = false,
+    Sex? sex,
+    bool clearSex = false,
+    bool? assistantActs,
   }) => UserProfile(
     userId: userId,
     speechRate: speechRate ?? this.speechRate,
@@ -92,6 +112,9 @@ class UserProfile {
     scamWarningsAloud: scamWarningsAloud ?? this.scamWarningsAloud,
     scamSuggestCaregiver: scamSuggestCaregiver ?? this.scamSuggestCaregiver,
     commonCommands: commonCommands ?? this.commonCommands,
+    heightCm: clearHeight ? null : heightCm ?? this.heightCm,
+    sex: clearSex ? null : sex ?? this.sex,
+    assistantActs: assistantActs ?? this.assistantActs,
   );
 
   Map<String, dynamic> toMap() => {
@@ -105,6 +128,9 @@ class UserProfile {
     'scamWarningsAloud': scamWarningsAloud,
     'scamSuggestCaregiver': scamSuggestCaregiver,
     'commonCommands': commonCommands,
+    'heightCm': heightCm,
+    'sex': sex?.name,
+    'assistantActs': assistantActs,
   };
 
   /// Older profiles only stored the speech fields; the rest default.
@@ -132,6 +158,9 @@ class UserProfile {
       commonCommands: [
         for (final c in (map['commonCommands'] as List?) ?? const []) '$c',
       ],
+      heightCm: (map['heightCm'] as num?)?.toInt(),
+      sex: Sex.values.asNameMap()[map['sex']],
+      assistantActs: map['assistantActs'] as bool? ?? true,
     );
   }
 }

@@ -55,6 +55,27 @@ class GeminiExternal {
 
   bool get isConfigured => _apiKeys.isNotEmpty;
 
+  /// Model and key pairs that just refused, shared by every feature, and
+  /// until when each is tried last: its quota is used up (HTTP 429, for 15
+  /// minutes), or it was busy or too slow (for 1 minute). With several
+  /// keys, the ones that can answer are asked first, so the wait is short.
+  static final Map<String, DateTime> _restingUntil = {};
+
+  /// Forgets which keys refused (for tests).
+  @visibleForTesting
+  static void forgetRests() => _restingUntil.clear();
+
+  static const Duration _quotaRest = Duration(minutes: 15);
+  static const Duration _busyRest = Duration(minutes: 1);
+
+  static bool _resting(String model, String key) {
+    final until = _restingUntil['$model|$key'];
+    return until != null && DateTime.now().isBefore(until);
+  }
+
+  static void _rest(String model, String key, Duration time) =>
+      _restingUntil['$model|$key'] = DateTime.now().add(time);
+
   /// Asks Gemini [prompt] with the [system] instruction and returns the
   /// answer, which follows [schema] (an OpenAPI-style object schema).
   /// Throws [GeminiException] when no model could answer.
@@ -100,7 +121,14 @@ class GeminiExternal {
     var attempts = 0;
     for (final model in models) {
       var tried = 0;
-      for (final key in _apiKeys) {
+      // Keys that just refused this model are asked last.
+      final keys = [
+        for (final key in _apiKeys)
+          if (!_resting(model, key)) key,
+        for (final key in _apiKeys)
+          if (_resting(model, key)) key,
+      ];
+      for (final key in keys) {
         if (maxAttempts != null && attempts >= maxAttempts!) break;
         if (attemptsPerModel != null && tried >= attemptsPerModel!) break;
         tried++;
@@ -118,11 +146,19 @@ class GeminiExternal {
               .timeout(timeout);
           if (response.statusCode != 200) {
             lastError = 'HTTP ${response.statusCode} from $model';
+            if (response.statusCode == 429) {
+              _rest(model, key, _quotaRest);
+            } else if (response.statusCode >= 500) {
+              _rest(model, key, _busyRest);
+            }
             continue;
           }
           return _answer(utf8.decode(response.bodyBytes));
         } on TimeoutException {
           lastError = 'Timed out: $model';
+          // Too slow now: the next model rather than waiting again.
+          _rest(model, key, _busyRest);
+          break;
         } on GeminiException catch (e) {
           lastError = e.message;
         } on Exception catch (e) {

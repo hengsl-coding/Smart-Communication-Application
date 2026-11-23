@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:smart_communication_app/UI_layer/view/Privacy View/privacy_views.dart';
+import 'package:smart_communication_app/UI_layer/view/Settings View/profile_view.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
 import 'package:smart_communication_app/UI_layer/view/Smart Reminder View/reminder_list_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Smart Reminder View/widgets/reminder_card.dart';
@@ -166,6 +168,59 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected(), 3);
     await signOut(tester);
+  });
+
+  testWidgets('adding a number already saved says which contact has it, '
+      'and opens that contact', (tester) async {
+    await pumpApp(tester);
+    await registerElderlyWithContact(tester);
+    await tester.tap(find.byIcon(Icons.contacts_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add contact').first);
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Son');
+    await tester.tap(find.text('Son').last);
+    await tester.enterText(fields.at(2), '012-345 6789');
+    await tapInForm(tester, 'Save');
+
+    expect(find.text('Already in your contacts'), findsOneWidget);
+    expect(find.textContaining('already saved as Mei Ling'), findsOneWidget);
+    await tester.tap(find.text('Open contact'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Mei Ling'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await signOut(tester);
+  });
+
+  testWidgets('log out and delete account are at the bottom of the Profile', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await registerElderlyWithContact(tester);
+    await tester.tap(find.byIcon(Icons.person_outline_rounded));
+    await tester.pumpAndSettle();
+    final scrollable = find.descendant(
+      of: find.byType(ProfileView),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Delete my account and data'),
+      300,
+      scrollable: scrollable.first,
+    );
+    await tester.ensureVisible(find.text('Delete my account and data'));
+    await tester.pumpAndSettle();
+    // Delete opens its own page, where the password is asked for.
+    await tester.tap(find.text('Delete my account and data'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DeleteAccountView), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.text('New here? Create an account'), findsOneWidget);
   });
 
   testWidgets('creating a daily medication reminder schedules it', (

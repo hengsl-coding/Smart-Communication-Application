@@ -119,14 +119,37 @@ service cloud.firestore {
       // The caregiver requests; a link always starts as pending.
       allow create: if isUser(request.resource.data.caregiverUserId)
         && linkId == request.resource.data.elderlyUserId + '_' + request.resource.data.caregiverUserId
-        && request.resource.data.status == 'pending';
+        && request.resource.data.status == 'pending'
+        && request.resource.data.get('invitedBy', '') == '';
+
+      // The elderly user invites a caregiver account from their contacts
+      // (marked invitedBy); only that caregiver can accept it.
+      allow create: if isUser(request.resource.data.elderlyUserId)
+        && linkId == request.resource.data.elderlyUserId + '_' + request.resource.data.caregiverUserId
+        && request.resource.data.status == 'pending'
+        && request.resource.data.invitedBy == request.auth.uid;
+
+      // ...and invites again after a decline or a removed link.
+      allow update: if isUser(resource.data.elderlyUserId)
+        && unchanged(['elderlyUserId', 'caregiverUserId', 'linkId'])
+        && resource.data.status in ['rejected', 'revoked']
+        && request.resource.data.status == 'pending'
+        && request.resource.data.invitedBy == request.auth.uid;
+
+      // The invited caregiver accepts or declines (adding their email).
+      allow update: if isUser(resource.data.caregiverUserId)
+        && resource.data.status == 'pending'
+        && resource.data.get('invitedBy', '') == resource.data.elderlyUserId
+        && request.resource.data.status in ['accepted', 'rejected']
+        && changesOnly(['status', 'acceptedAt', 'caregiverEmail']);
 
       // The caregiver asks again after a decline or a removed link. They
       // can never approve on the elderly user's behalf.
       allow update: if isUser(resource.data.caregiverUserId)
         && unchanged(['elderlyUserId', 'caregiverUserId', 'linkId'])
         && resource.data.status in ['rejected', 'revoked']
-        && request.resource.data.status == 'pending';
+        && request.resource.data.status == 'pending'
+        && request.resource.data.get('invitedBy', '') == '';
 
       // The caregiver changes their alert preferences while accepted.
       allow update: if isUser(resource.data.caregiverUserId)
@@ -139,11 +162,20 @@ service cloud.firestore {
       // own phone number so the caregiver can call them.
       allow update: if isUser(resource.data.elderlyUserId)
         && resource.data.status == 'pending'
+        && resource.data.get('invitedBy', '') == ''
         && request.resource.data.status in ['accepted', 'rejected']
         && changesOnly(['status', 'acceptedAt', 'trustedContactId', 'elderlyPhone', 'wellbeingSharingEnabled'])
         && (!('elderlyPhone' in request.resource.data)
             || (request.resource.data.elderlyPhone is string
                 && request.resource.data.elderlyPhone.size() <= 20));
+
+      // A caregiver deleting their account ends the link and says so (the
+      // elderly user is told in their contacts).
+      allow update: if isUser(resource.data.caregiverUserId)
+        && unchanged(['elderlyUserId', 'caregiverUserId', 'linkId'])
+        && request.resource.data.status == 'revoked'
+        && request.resource.data.accountDeletedBy == request.auth.uid
+        && changesOnly(['status', 'revokedAt', 'accountDeletedBy']);
 
       // The elderly user removes the link at any time.
       allow update: if isUser(resource.data.elderlyUserId)

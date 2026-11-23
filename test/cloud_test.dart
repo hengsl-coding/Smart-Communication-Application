@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:smart_communication_app/Data_layer/repository/User Repository/phone_directory.dart';
 import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery.dart';
 import 'package:smart_communication_app/Data_layer/repository/Chatbot Repository/chatbot_engine.dart';
 import 'package:smart_communication_app/Data_layer/service/Dialler Service/dialler.dart';
@@ -149,8 +150,74 @@ void main() {
     });
   });
 
+  test('one phone number, one account: a second account with the same '
+      'number is refused, at sign-up and in Edit info', () async {
+    final first = _Phone(firestore);
+    await first.start();
+    await first.register(
+      'Mei Ling',
+      'meiling@example.com',
+      UserRole.caregiver,
+      phone: '012-345 6789',
+    );
+
+    final second = _Phone(firestore);
+    await second.start();
+    final auth = second.app.authViewModel;
+    expect(
+      await auth.register(
+        name: 'Wihher',
+        age: 45,
+        role: UserRole.caregiver,
+        email: 'wihher@example.com',
+        password: 'secret1',
+        phoneNumber: '+60 12-345 6789',
+      ),
+      isFalse,
+    );
+    expect(auth.error, AuthError.phoneInUse);
+    expect(auth.currentUser, isNull);
+    // Mei Ling still owns the number.
+    final entry = await firestore.doc('phone_directory/+60123456789').get();
+    expect(entry.data()!['name'], 'Mei Ling');
+
+    // With another number it works; changing to Mei Ling's is refused.
+    expect(
+      await auth.register(
+        name: 'Wihher',
+        age: 45,
+        role: UserRole.caregiver,
+        email: 'wihher@example.com',
+        password: 'secret1',
+        phoneNumber: '014-773 8422',
+      ),
+      isTrue,
+    );
+    expect(
+      await auth.updateDetails(
+        name: 'Wihher',
+        age: 45,
+        phoneNumber: '012-345 6789',
+      ),
+      isFalse,
+    );
+    expect(auth.error, AuthError.phoneInUse);
+    expect(auth.currentUser!.phoneNumber, '+60147738422');
+    await first.app.authViewModel.logout();
+    await auth.logout();
+  });
+
   test('records sync to Firestore and come back on a new phone', () async {
     final auth = MockFirebaseAuth();
+    // Mei Ling has an account: only PulseChat accounts can be added.
+    final carer = _Phone(firestore);
+    await carer.start();
+    await carer.register(
+      'Mei Ling',
+      'meiling@example.com',
+      UserRole.caregiver,
+      phone: '012-345 6789',
+    );
     final first = _Phone(firestore, auth: auth);
     await first.start();
     await first.register('Ah Kow', 'ahkow@example.com', UserRole.elderly);
@@ -194,14 +261,16 @@ void main() {
         UserRole.elderly,
         phone: '012-777 8888',
       );
-      await elderly.addContact('Mei Ling', 'Daughter', '0123456789');
+      // Mei Ling registers first: only PulseChat accounts can be added.
       caregiver = _Phone(firestore);
       await caregiver.start();
       await caregiver.register(
         'Mei Ling',
         'meiling@example.com',
         UserRole.caregiver,
+        phone: '012-345 6789',
       );
+      await elderly.addContact('Mei Ling', 'Daughter', '0123456789');
     });
 
     tearDown(() async {
@@ -224,6 +293,150 @@ void main() {
       expect(await links.approve(links.requests.single), isNull);
       await settle();
     }
+
+    test('the elderly user invites a caregiver from their contacts; the '
+        'caregiver accepts and they are connected', () async {
+      final links = elderly.app.caregiverLinkViewModel;
+      final home = caregiver.app.caregiverHomeViewModel;
+      final contact = elderly.app.contactListViewModel.contacts.single;
+      // Found by the contact's number in the phone directory.
+      final account = DirectoryEntry(
+        userId: caregiver.uid,
+        name: 'Mei Ling',
+        role: UserRole.caregiver,
+      );
+
+      expect(await links.invite(contact, account), isNull);
+      await settle();
+      // Waiting for Mei Ling, not a request for Ah Kow to approve.
+      expect(links.requests, isEmpty);
+      expect(links.invitationFor(contact), isNotNull);
+      final entry = elderly.app.contactListViewModel.entries.single;
+      expect(entry.invitation, isNotNull);
+      expect(entry.isLinked, isFalse);
+
+      // Mei Ling is asked, on her Home.
+      expect(home.pendingRequests, isEmpty);
+      final invitation = home.invitations.single;
+      expect(invitation.elderlyName, 'Ah Kow');
+      expect(invitation.relationshipType, 'Daughter');
+      expect(invitation.elderlyPhone, '+60127778888');
+
+      expect(await home.answerInvitation(invitation, accept: true), isTrue);
+      await settle();
+      final linked = home.linkedElderly.single;
+      expect(linked.elderlyName, 'Ah Kow');
+      expect(linked.caregiverEmail, 'meiling@example.com');
+      // Ah Kow's contact is now the linked caregiver: chat, alerts, calls.
+      expect(links.linkFor(contact)!.isAccepted, isTrue);
+      expect(elderly.app.contactListViewModel.entries.single.isLinked, isTrue);
+      expect(elderly.app.messagingViewModel.conversations, hasLength(1));
+      expect(
+        await links.invite(contact, account),
+        CaregiverLinkError.alreadyLinked,
+      );
+    });
+
+    test('one caregiver looks after several elderly people (by request '
+        'and by invitation), each with their own chat and alerts', () async {
+      final home = caregiver.app.caregiverHomeViewModel;
+      // Ah Kow: Mei Ling asks, he approves.
+      await link();
+
+      // Ah Lian (her mother-in-law) invites Mei Ling from her contacts.
+      final inLaw = _Phone(firestore);
+      await inLaw.start();
+      await inLaw.register(
+        'Ah Lian',
+        'ahlian@example.com',
+        UserRole.elderly,
+        phone: '013-555 0000',
+      );
+      await inLaw.addContact('Mei Ling', 'Daughter-in-law', '0123456789');
+      final contact = inLaw.app.contactListViewModel.contacts.single;
+      expect(
+        await inLaw.app.caregiverLinkViewModel.invite(
+          contact,
+          DirectoryEntry(
+            userId: caregiver.uid,
+            name: 'Mei Ling',
+            role: UserRole.caregiver,
+          ),
+        ),
+        isNull,
+      );
+      await settle();
+      expect(
+        await home.answerInvitation(home.invitations.single, accept: true),
+        isTrue,
+      );
+      await settle();
+
+      expect([for (final l in home.linkedElderly) l.elderlyName]..sort(), [
+        'Ah Kow',
+        'Ah Lian',
+      ]);
+      expect(caregiver.app.messagingViewModel.conversations, hasLength(2));
+      await inLaw.app.authViewModel.logout();
+    });
+
+    test('an invitation can be taken back or declined; inviting someone who '
+        'already asked approves their request', () async {
+      final links = elderly.app.caregiverLinkViewModel;
+      final home = caregiver.app.caregiverHomeViewModel;
+      final contact = elderly.app.contactListViewModel.contacts.single;
+      final account = DirectoryEntry(
+        userId: caregiver.uid,
+        name: 'Mei Ling',
+        role: UserRole.caregiver,
+      );
+
+      // Taken back before Mei Ling answers.
+      await links.invite(contact, account);
+      await settle();
+      expect(
+        await links.cancelInvitation(links.invitationFor(contact)!),
+        isNull,
+      );
+      await settle();
+      expect(home.invitations, isEmpty);
+
+      // Invited again, and declined.
+      expect(await links.invite(contact, account), isNull);
+      await settle();
+      expect(
+        await home.answerInvitation(home.invitations.single, accept: false),
+        isTrue,
+      );
+      await settle();
+      expect(home.linkedElderly, isEmpty);
+      expect(links.invitationFor(contact), isNull);
+
+      // Mei Ling asks herself; Ah Kow's "Invite" just approves it.
+      await home.requestLink(
+        elderlyEmail: 'ahkow@example.com',
+        phone: '+60123456789',
+        relationship: 'Daughter',
+      );
+      await settle();
+      expect(links.requests, hasLength(1));
+      expect(await links.invite(contact, account), isNull);
+      await settle();
+      expect(home.linkedElderly, hasLength(1));
+
+      // Only caregiver accounts can be invited.
+      expect(
+        await links.invite(
+          contact,
+          const DirectoryEntry(
+            userId: 'someone',
+            name: 'Ah Lian',
+            role: UserRole.elderly,
+          ),
+        ),
+        CaregiverLinkError.notCaregiverAccount,
+      );
+    });
 
     test(
       'a shared well-being summary reaches the caregiver, without chat text',
@@ -381,6 +594,47 @@ void main() {
       expect(links.linkFor(contact)!.status, CaregiverLinkStatus.revoked);
     });
 
+    test('a second caregiver with the same number is listed by their own '
+        'name, not under the first one', () async {
+      final links = elderly.app.caregiverLinkViewModel;
+      final contactList = elderly.app.contactListViewModel;
+      await caregiver.app.caregiverHomeViewModel.requestLink(
+        elderlyEmail: 'ahkow@example.com',
+        phone: '+60123456789',
+        relationship: 'Daughter',
+      );
+      await settle();
+      expect(await links.approve(links.requests.single), isNull);
+      await settle();
+      final contact = contactList.contacts.single;
+
+      // Wihher registered with the same phone number.
+      final other = _Phone(firestore);
+      await other.start();
+      await other.register('Wihher', 'wihher@example.com', UserRole.caregiver);
+      await other.app.caregiverHomeViewModel.requestLink(
+        elderlyEmail: 'ahkow@example.com',
+        phone: '+60123456789',
+        relationship: 'Son',
+      );
+      await settle();
+      expect(await links.approve(links.requests.single), isNull);
+      await settle();
+
+      // Mei Ling keeps her contact; Wihher is listed from the link.
+      expect(contactList.contacts, hasLength(1));
+      expect(links.linkFor(contact)!.caregiverName, 'Mei Ling');
+      final wihher = contactList.entries.singleWhere(
+        (e) => e.link?.caregiverName == 'Wihher',
+      );
+      expect(wihher.name, 'Wihher');
+      expect(wihher.contact, isNull);
+      expect([
+        for (final e in contactList.entries) e.name,
+      ], containsAll([contact.name, 'Wihher']));
+      await other.app.authViewModel.logout();
+    });
+
     test('approving a new caregiver adds them as a contact', () async {
       final home = caregiver.app.caregiverHomeViewModel;
       await home.requestLink(
@@ -463,8 +717,78 @@ void main() {
             .doc('caregiver_links/${theLink.linkId}')
             .get();
         expect(linkDoc.data()!['status'], 'revoked');
+        expect(linkDoc.data()!['accountDeletedBy'], uid);
+
+        // Mei Ling is told, once: Ah Kow is gone from her list, with a
+        // notice saying why, until she presses OK.
+        final home = caregiver.app.caregiverHomeViewModel;
+        expect(home.linkedElderly, isEmpty);
+        expect(home.deletedAccounts.single.elderlyName, 'Ah Kow');
+        await home.dismissDeleted(home.deletedAccounts.single);
+        expect(home.deletedAccounts, isEmpty);
       },
     );
+
+    test('a link left behind by a deleted caregiver account is found: '
+        'ended when the email belongs to a new account, otherwise shown as '
+        '"Account not found"', () async {
+      await link();
+      final links = elderly.app.caregiverLinkViewModel;
+      final chats = elderly.app.messagingViewModel;
+      final theLink = links.links.singleWhere((l) => l.isAccepted);
+      expect(links.accountMissing(theLink.linkId), isFalse);
+      Future<void> reopen() async {
+        // As when the app is opened again.
+        links.attachUser(null);
+        links.attachUser(elderly.uid);
+        await settle();
+      }
+
+      // Not in the directory: shown, never ended by guesswork.
+      await firestore.doc('user_directory/meiling@example.com').delete();
+      await reopen();
+      expect(links.accountMissing(theLink.linkId), isTrue);
+      expect(chats.conversations, hasLength(1));
+      final entry = elderly.app.contactListViewModel.entries.singleWhere(
+        (e) => e.isLinked,
+      );
+      expect(entry.accountMissing, isTrue);
+
+      // The same email registered again by a new account: the old one is
+      // certainly gone, so its link ends (and its chat with it).
+      await firestore.doc('user_directory/meiling@example.com').set({
+        'userId': 'someone-new',
+        'name': 'Mei Ling',
+        'role': 'caregiver',
+      });
+      await reopen();
+      final ended = links.links.single;
+      expect(ended.isRevoked, isTrue);
+      expect(ended.caregiverDeletedAccount, isTrue);
+      expect(chats.conversations, isEmpty);
+    });
+
+    test('a caregiver deleting their account shows in the elderly contacts '
+        'contacts', () async {
+      await link();
+      final contacts = elderly.app.contactListViewModel;
+      final before = contacts.entries.singleWhere((e) => e.isLinked);
+      expect(before.accountDeleted, isFalse);
+
+      expect(
+        await caregiver.app.authViewModel.deleteAccount('secret1'),
+        isTrue,
+      );
+      await settle();
+
+      // The contact stays (the number still works for an emergency call),
+      // marked as a deleted account, and no longer linked.
+      final after = contacts.entries.singleWhere((e) => e.key == before.key);
+      expect(after.isLinked, isFalse);
+      expect(after.accountDeleted, isTrue);
+      expect(after.deletedLink!.caregiverName, 'Mei Ling');
+      expect(elderly.app.messagingViewModel.conversations, isEmpty);
+    });
 
     test('"Are you OK?": the caregiver asks, the elderly user answers; '
         '"I need help" sends an SOS', () async {

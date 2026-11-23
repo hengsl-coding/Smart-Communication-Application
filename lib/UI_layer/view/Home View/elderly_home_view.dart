@@ -8,6 +8,7 @@ import '../../../app_theme.dart';
 import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
+import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
@@ -753,14 +754,26 @@ class _ChatTile extends StatelessWidget {
                           ),
                       ],
                     ),
-                    Text(
-                      conversation.link.relationshipType,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        color: AppTheme.mutedText,
-                        fontWeight: FontWeight.w600,
+                    if (context.watch<CaregiverLinkViewModel>().accountMissing(
+                      conversation.link.linkId,
+                    ))
+                      Text(
+                        l10n.contactAccountMissing,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: AppTheme.orangeDark,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      )
+                    else
+                      Text(
+                        conversation.link.relationshipType,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: AppTheme.mutedText,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
                     if (last != null)
                       Row(
                         children: [

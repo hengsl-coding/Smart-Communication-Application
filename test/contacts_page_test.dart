@@ -84,8 +84,10 @@ void main() {
       expect(PhoneNumber.looksMadeUp('+60122222222'), isTrue);
       expect(PhoneNumber.looksMadeUp('+601100000000'), isTrue);
       expect(PhoneNumber.looksMadeUp('+60123456789'), isFalse);
-      expect(FormValidators.contactPhone('012-222 2222'),
-          FieldError.unlikelyPhone);
+      expect(
+        FormValidators.contactPhone('012-222 2222'),
+        FieldError.unlikelyPhone,
+      );
       expect(FormValidators.contactPhone('012-345 6789'), isNull);
     });
   });
@@ -154,6 +156,36 @@ void main() {
       expect(siew.kind, ContactKind.caregiver);
     });
 
+    test('one contact shared by two caregivers belongs to the one with its '
+        'name, else the one linked first', () {
+      // Wihher (linked later) was given Hengsl's contact.
+      links = [
+        _link(
+          'carer-2',
+          name: 'Wihher',
+          contactId: 'son',
+        ).copyWith(acceptedAt: DateTime(2026, 11, 22)),
+        _link(
+          'carer-1',
+          name: 'Hengsl',
+          contactId: 'son',
+        ).copyWith(acceptedAt: DateTime(2026, 11, 1)),
+      ];
+      contacts.linksChanged();
+      final caregivers = [
+        for (final e in contacts.entries)
+          if (e.isLinked) (e.name, e.link!.caregiverName),
+      ];
+      expect(caregivers, [('Hengsl', 'Hengsl'), ('Wihher', 'Wihher')]);
+
+      // The contact renamed ("My son"): the one linked first keeps it.
+      expect(
+        CaregiverLink.ownerOf('son', 'My son', links)!.caregiverName,
+        'Hengsl',
+      );
+      expect(CaregiverLink.ownerOf('nobody', 'Hengsl', links), isNull);
+    });
+
     test('numbers on PulseChat are found; filters and search', () async {
       links = [_link('carer-1', name: 'Hengsl', contactId: 'son')];
       contacts.linksChanged();
@@ -169,11 +201,10 @@ void main() {
       // Trusted first, then A–Z on request.
       expect(contacts.visibleEntries.first.name, 'Hengsl');
       contacts.setAlphabetical(true);
-      expect([for (final e in contacts.visibleEntries) e.name], [
-        'Ah Lian',
-        'Barber',
-        'Hengsl',
-      ]);
+      expect(
+        [for (final e in contacts.visibleEntries) e.name],
+        ['Ah Lian', 'Barber', 'Hengsl'],
+      );
 
       contacts.setQuery('barb');
       expect([for (final e in contacts.visibleEntries) e.name], ['Barber']);
@@ -233,6 +264,75 @@ void main() {
       expect(form.phoneCheck, PhoneCheck.unknown);
     });
 
+    test('no name to type for a PulseChat number: their account name is used, '
+        'unless another is typed', () async {
+      form
+        ..setRelationship('Son')
+        ..phoneChanged('019-876 5432');
+      // Before the number is found, a name is still needed.
+      expect(form.nameError, isNotNull);
+      await pumpEventQueue();
+      expect(form.nameFromAccount, isTrue);
+      expect(form.nameError, isNull);
+      expect(form.isValid, isTrue);
+      expect(await form.save(), isTrue);
+      expect(form.saved!.name, 'Hengsl');
+
+      // "Use a different name": what is typed is used instead.
+      form.name = 'My son';
+      expect(form.nameFromAccount, isFalse);
+      expect(form.nameError, isNull);
+    });
+
+    test('first-time setup: a PulseChat number needs no name; another '
+        'number or their own is refused; Save waits for the check', () async {
+      final setup = ContactFormViewModel(
+        contactRepository: ContactRepository(await createTestDatabase()),
+        elderlyUserId: 'elder-1',
+        directory: directory,
+        isInitialSetup: true,
+        // Save is pressed before this check would run by itself.
+        checkDelay: const Duration(hours: 1),
+      );
+      expect(setup.canLookUpNumbers, isTrue);
+      setup
+        ..setRelationship('Son')
+        ..phoneChanged('019-876 5432');
+      expect(await setup.save(), isTrue);
+      expect(setup.saved!.name, 'Hengsl');
+
+      // Not on PulseChat: refused in setup too (invite them instead).
+      final other =
+          ContactFormViewModel(
+              contactRepository: ContactRepository(await createTestDatabase()),
+              elderlyUserId: 'elder-1',
+              directory: directory,
+              isInitialSetup: true,
+              checkDelay: const Duration(hours: 1),
+            )
+            ..setRelationship('Friend')
+            ..phoneChanged('012-777 8888');
+      expect(await other.save(), isFalse);
+      expect(other.phoneCheck, PhoneCheck.notOnApp);
+      other.name = 'Barber';
+      expect(await other.save(), isFalse);
+      expect(other.refusedBecause, PhoneCheck.notOnApp);
+
+      // Their own number is never a contact.
+      final own = ContactFormViewModel(
+        contactRepository: ContactRepository(await createTestDatabase()),
+        elderlyUserId: 'elder-1',
+        directory: directory,
+        isInitialSetup: true,
+        ownPhone: '+60198765432',
+      )..phoneChanged('019-876 5432');
+      expect(own.phoneError, FieldError.ownNumber);
+      expect(await own.save(), isFalse);
+      own.dispose();
+      setup.dispose();
+      other.dispose();
+    });
+
     test('only people who use PulseChat can be added', () async {
       form
         ..name = 'Barber'
@@ -253,20 +353,27 @@ void main() {
       expect(form.refusedBecause, isNull);
     });
 
-    test('the first emergency contact at setup may be anyone', () async {
-      final setup = ContactFormViewModel(
-        contactRepository: ContactRepository(await createTestDatabase()),
-        elderlyUserId: 'elder-1',
-        isInitialSetup: true,
-        directory: directory,
-        checkDelay: Duration.zero,
-      )
-        ..name = 'Mei Ling'
-        ..setRelationship('Daughter')
-        ..phoneChanged('012-345 6789');
-      expect(setup.mustBeOnApp, isFalse);
-      expect(await setup.save(), isTrue);
-      setup.dispose();
-    });
+    test(
+      'the first emergency contact at setup must use PulseChat too',
+      () async {
+        final setup =
+            ContactFormViewModel(
+                contactRepository: ContactRepository(
+                  await createTestDatabase(),
+                ),
+                elderlyUserId: 'elder-1',
+                isInitialSetup: true,
+                directory: directory,
+                checkDelay: Duration.zero,
+              )
+              ..name = 'Mei Ling'
+              ..setRelationship('Daughter')
+              ..phoneChanged('012-345 6789');
+        expect(setup.mustBeOnApp, isTrue);
+        expect(await setup.save(), isFalse);
+        expect(setup.refusedBecause, PhoneCheck.notOnApp);
+        setup.dispose();
+      },
+    );
   });
 }

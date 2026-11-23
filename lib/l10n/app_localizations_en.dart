@@ -80,6 +80,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorEmailInUse => 'This email is already registered.';
 
   @override
+  String get errorPhoneInUse =>
+      'This phone number is already used by another PulseChat account. Each account needs its own number.';
+
+  @override
   String get errorInvalidCredentials => 'Incorrect email or password.';
 
   @override
@@ -137,6 +141,252 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get caregiverHomeTitle => 'Caregiver';
+
+  @override
+  String get careChatButtonHint =>
+      'Ask about caring for your family member or using PulseChat';
+
+  @override
+  String get careChatWelcome =>
+      'Hi! Ask me about looking after your family member (for example falls, meals, medicines or scams) or how to use PulseChat. In an emergency, call 999.';
+
+  @override
+  String get careChatSuggestFalls => 'How can I prevent falls at home?';
+
+  @override
+  String get careChatSuggestSafeZone => 'How do Safe Zone alerts work?';
+
+  @override
+  String get careChatSuggestScams => 'What scams target older people?';
+
+  @override
+  String get careChatHint => 'Ask anything';
+
+  @override
+  String get careChatSend => 'Send';
+
+  @override
+  String get careChatThinking => 'Thinking...';
+
+  @override
+  String careChatContact(String name) {
+    return 'Here is how to reach $name:';
+  }
+
+  @override
+  String careChatOpenChat(String name) {
+    return 'Chat with $name';
+  }
+
+  @override
+  String get careSetSpeechRate => 'Speaking speed';
+
+  @override
+  String get careSetTextSize => 'Text size';
+
+  @override
+  String careSetEmergencyAlerts(String name) {
+    return '$name\'s emergency alerts';
+  }
+
+  @override
+  String careSetSafeZoneAlerts(String name) {
+    return '$name\'s Safe-Zone alerts';
+  }
+
+  @override
+  String get careValueOn => 'on';
+
+  @override
+  String get careValueOff => 'off';
+
+  @override
+  String careSettingDone(String setting, String value) {
+    return 'Done: $setting is now $value.';
+  }
+
+  @override
+  String careSettingFailed(String setting) {
+    return 'Sorry, I could not change $setting. You can change it in Settings.';
+  }
+
+  @override
+  String careSettingConfirmOff(String setting, String name) {
+    return 'Turn off $setting? You would not be told if something happens to $name.';
+  }
+
+  @override
+  String get careSettingTurnOff => 'Turn off';
+
+  @override
+  String get careSettingUndo => 'Undo';
+
+  @override
+  String careChatVideoCall(String name) {
+    return 'Video call $name';
+  }
+
+  @override
+  String careDoingCall(String name) {
+    return 'Calling $name...';
+  }
+
+  @override
+  String careDoingVideoCall(String name) {
+    return 'Starting a video call with $name...';
+  }
+
+  @override
+  String careDoingChat(String name) {
+    return 'Opening your chat with $name...';
+  }
+
+  @override
+  String careDoingReport(String name) {
+    return 'Opening $name\'s report...';
+  }
+
+  @override
+  String careDoingDetails(String name) {
+    return 'Opening $name\'s alerts and details...';
+  }
+
+  @override
+  String careDoingAskOk(String name) {
+    return 'Asking $name: Are you OK?';
+  }
+
+  @override
+  String get careAssistantActsSwitch => 'Let it do what I ask';
+
+  @override
+  String get careAssistantActsHint =>
+      'Call, video call, open chats and reports when you ask clearly. Off: it shows buttons instead.';
+
+  @override
+  String get careAssistantAloudSwitch => 'Read answers aloud';
+
+  @override
+  String careChatOpenReport(String name) {
+    return 'Open $name\'s report';
+  }
+
+  @override
+  String careChatOpenDetails(String name) {
+    return '$name: alerts and details';
+  }
+
+  @override
+  String get careChatListening => 'Listening... ask your question';
+
+  @override
+  String get careChatFailed => 'Sorry, I could not answer just now.';
+
+  @override
+  String get careChatRetry => 'Try again';
+
+  @override
+  String get careChatClear => 'Clear the chat';
+
+  @override
+  String get careChatUnavailable =>
+      'The AI Assistant is not available right now.';
+
+  @override
+  String get contactAccountDeleted => 'Deleted their PulseChat account';
+
+  @override
+  String get linkErrorNotCaregiver =>
+      'That account is not a caregiver account.';
+
+  @override
+  String get linkErrorNotAllowed =>
+      'PulseChat could not do this right now. Please update the app, or try again later.';
+
+  @override
+  String get inviteButton => 'Invite to connect';
+
+  @override
+  String get inviteNotNow => 'Not now';
+
+  @override
+  String get inviteCancel => 'Cancel invitation';
+
+  @override
+  String get inviteSentBadge => 'Invitation sent';
+
+  @override
+  String inviteOffer(String name) {
+    return '$name uses PulseChat as a caregiver. Invite them to connect: once they accept, they get your safety alerts and can chat and call you in the app.';
+  }
+
+  @override
+  String inviteSentNote(String name) {
+    return 'Invitation sent to $name. They will be connected once they accept it in their app.';
+  }
+
+  @override
+  String inviteSent(String name) {
+    return 'Invitation sent to $name';
+  }
+
+  @override
+  String inviteAskTitle(String name) {
+    return 'Invite $name to connect?';
+  }
+
+  @override
+  String inviteAskBody(String name) {
+    return '$name uses PulseChat as a caregiver. Once they accept, they get your safety alerts and can chat and call you in the app. You can remove them at any time.';
+  }
+
+  @override
+  String get invitationsTitle => 'Invitations';
+
+  @override
+  String careInvitedYou(String name) {
+    return '$name wants you as their caregiver';
+  }
+
+  @override
+  String get invitationDetail =>
+      'Accept to get their safety alerts, and to chat and call in the app.';
+
+  @override
+  String get invitationAccept => 'Accept';
+
+  @override
+  String get invitationDecline => 'Decline';
+
+  @override
+  String invitationAccepted(String name) {
+    return 'You are now connected with $name';
+  }
+
+  @override
+  String get invitationFailed =>
+      'Could not answer the invitation. Please try again.';
+
+  @override
+  String get contactAccountMissing => 'Account not found';
+
+  @override
+  String contactAccountMissingNote(String name) {
+    return '$name\'s PulseChat account can no longer be found, so they may have deleted it. If so, remove the link below; you can still phone them.';
+  }
+
+  @override
+  String contactAccountDeletedNote(String name) {
+    return '$name deleted their PulseChat account, so chats, app calls and alerts to them have stopped. You can still phone them, or remove this contact.';
+  }
+
+  @override
+  String careAccountDeleted(String name) {
+    return '$name deleted their PulseChat account and is no longer linked.';
+  }
+
+  @override
+  String get careDismiss => 'OK';
 
   @override
   String get careNavHome => 'Home';
@@ -1406,9 +1656,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notifications are off on this phone, so alerts only appear while the app is open.';
 
   @override
-  String get invitationsTitle => 'Invitations';
-
-  @override
   String invitationText(String name, String relationship) {
     return '$name wants to link with you as their $relationship. You will receive their safety alerts.';
   }
@@ -1499,10 +1746,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkErrorNotFound => 'No account uses that email address.';
-
-  @override
-  String get linkErrorNotCaregiver =>
-      'That account is not a caregiver account.';
 
   @override
   String get linkErrorOwnAccount => 'You cannot link your own account.';
@@ -4923,8 +5166,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get contactUseOtherName => 'Use a different name';
+
+  @override
+  String get contactAlreadySavedTitle => 'Already in your contacts';
+
+  @override
+  String contactAlreadySavedBody(String name) {
+    return 'This number is already saved as $name. Open that contact to change it, or to invite them to connect.';
+  }
+
+  @override
+  String get contactOpenExisting => 'Open contact';
+
+  @override
   String get errorUnlikelyPhone =>
       'This number does not look real. Please check it.';
+
+  @override
+  String get errorOwnNumber =>
+      'This is your own number. Enter the number of the person you want to add.';
 
   @override
   String get phoneCheckNotOnAppBlocked =>
@@ -5006,6 +5267,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthTipsTitle => 'Today\'s tips for you';
+
+  @override
+  String get healthAboutPrompt =>
+      'Add your height in Profile for goals that fit you';
+
+  @override
+  String get healthAboutPrivacy =>
+      'For tips, Gemini AI gets these with your health records, but never your name.';
+
+  @override
+  String healthBasedOn(String details) {
+    return 'Based on $details';
+  }
+
+  @override
+  String healthBasedAge(int age) {
+    return '$age years';
+  }
+
+  @override
+  String get healthDetailsTitle => 'My health details';
+
+  @override
+  String get healthDetailsHint =>
+      'Add your height for health goals that fit you';
+
+  @override
+  String get healthDetailsIntro =>
+      'Your age, height and sex help the Health tab suggest tips and goals that fit you.';
+
+  @override
+  String get healthDetailsNoAge => 'Not given';
+
+  @override
+  String get healthDetailsAuto =>
+      'Also used, without asking: your weight from your latest weight reading, how much you move from your steps, and your conditions and allergies from your medical card.';
+
+  @override
+  String get healthDetailsSaved => 'Health details saved';
+
+  @override
+  String get healthGoalsTitle => 'Suggested goals for you';
+
+  @override
+  String get healthGoalSteps => 'Steps a day';
+
+  @override
+  String get healthGoalSleep => 'Sleep a night';
+
+  @override
+  String get healthGoalFood => 'Food a day';
+
+  @override
+  String healthGoalNow(String value) {
+    return 'Now $value';
+  }
+
+  @override
+  String get healthGoalsUse => 'Set as my goals';
+
+  @override
+  String get healthGoalsSet => 'Your goals are updated';
+
+  @override
+  String get healthGoalsInUse => 'These are your goals now';
+
+  @override
+  String get healthGoalsWhyBasic =>
+      'Based on your age, height, weight and how much you move, building up slowly from what you do now. Ask your doctor if you are not sure.';
+
+  @override
+  String get healthAboutAdd => 'Add';
+
+  @override
+  String get healthAboutEdit => 'Edit';
+
+  @override
+  String get healthAboutHeight => 'Height (cm)';
+
+  @override
+  String get healthAboutSex => 'Sex';
+
+  @override
+  String get healthAboutMale => 'Male';
+
+  @override
+  String get healthAboutFemale => 'Female';
+
+  @override
+  String get healthAboutSave => 'Save';
+
+  @override
+  String get healthAboutBadHeight => 'Enter your height in cm, like 160';
 
   @override
   String get healthTipsAiBadge => 'Gemini AI';

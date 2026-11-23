@@ -69,8 +69,9 @@ class FirebaseAuthService implements AuthService {
       unawaited(
         _fetchAccount(user.uid)
             .then((account) async {
-              // Accounts made before the phone directory appear in it.
-              if (account != null) await _publishPhoneEntry(account);
+              // Accounts made before the directories appear in them, and
+              // linked people can see this account still exists.
+              if (account != null) await _publishDirectoryEntry(account);
               return account;
             })
             .catchError((_) => null),
@@ -96,6 +97,13 @@ class FirebaseAuthService implements AuthService {
       password: password,
     );
     final uid = credential.user!.uid;
+    // One number, one account: a number another account uses is refused,
+    // and the account just made is removed again.
+    final phone = profile['phoneNumber'] as String? ?? '';
+    if (await _phoneTakenByOther(phone, uid)) {
+      await credential.user!.delete();
+      throw const AuthServiceException(AuthFailure.phoneInUse);
+    }
     final account = {...profile, 'userId': uid, 'email': normaliseEmail(email)};
     await _cacheAccount(account);
     await cloudDatabaseService.setDocument('users/$uid', account);
@@ -198,6 +206,12 @@ class FirebaseAuthService implements AuthService {
       throw const AuthServiceException(AuthFailure.invalidCredentials);
     }
     final before = await currentAccount();
+    // A new number another account uses is refused.
+    final newPhone = changes['phoneNumber'] as String? ?? '';
+    if (newPhone != (before?['phoneNumber'] ?? '') &&
+        await _phoneTakenByOther(newPhone, user.uid)) {
+      throw const AuthServiceException(AuthFailure.phoneInUse);
+    }
     final account = {...?before, ...changes};
     await _cacheAccount(account);
     await cloudDatabaseService.setDocument(
@@ -247,6 +261,19 @@ class FirebaseAuthService implements AuthService {
       },
     );
     await _publishPhoneEntry(account);
+  }
+
+  /// Whether another account than [uid] is listed with [phone].
+  Future<bool> _phoneTakenByOther(String phone, String uid) async {
+    if (phone.isEmpty) return false;
+    final Map<String, dynamic>? entry;
+    try {
+      entry = await cloudDatabaseService.getDocument(phonePath(phone));
+    } catch (e) {
+      // Offline: Firebase cannot be asked, so the account cannot be made.
+      throw const AuthServiceException(AuthFailure.network);
+    }
+    return entry != null && entry['userId'] != uid;
   }
 
   /// Lets others find this account by the phone number in its details.

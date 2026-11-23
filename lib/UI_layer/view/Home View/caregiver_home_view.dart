@@ -17,6 +17,8 @@ import '../Caregiver Link View/link_caregiver_view.dart';
 import '../Messaging View/conversation_view.dart';
 import 'caregiver_alert_view.dart';
 import '../Messaging View/messages_view.dart';
+import '../Chatbot View/caregiver_chat_view.dart';
+import '../../viewmodel/Caregiver Chat ViewModel/caregiver_chat_viewmodel.dart';
 import '../Settings View/profile_view.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/feature_widgets.dart';
@@ -26,7 +28,8 @@ import '../Shared Widgets/motion.dart';
 import '../Shared Widgets/haptics.dart';
 
 /// Caregiver / family-member home, laid out like the elderly user's: four
-/// tabs to swipe or tap (Home, Alerts, Chats, Profile).
+/// tabs to swipe or tap (Home, Chats, Alerts, Profile), each in the same
+/// place as its counterpart on the elderly home.
 /// - Home: a navy header with the caregiver's photo (opens Profile), a
 ///   greeting and how everyone is ("Everyone is OK" or "2 alerts need
 ///   you"); open alerts first; link requests waiting for approval; and the
@@ -69,7 +72,24 @@ class _CaregiverHomeViewState extends State<CaregiverHomeView> {
   void _onPageChanged(int index) {
     if (index == _tab) return;
     Haptics.select();
-    setState(() => _tab = index);
+    setState(() {
+      _tab = index;
+      _assistantExpanded = true;
+    });
+  }
+
+  /// The AI Assistant button shows its label at the top of a page and
+  /// shrinks to its round icon once the page is scrolled, as on the
+  /// elderly home.
+  bool _assistantExpanded = true;
+
+  bool _onScroll(ScrollUpdateNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    final expanded = n.metrics.pixels < 24;
+    if (expanded != _assistantExpanded) {
+      setState(() => _assistantExpanded = expanded);
+    }
+    return false;
   }
 
   @override
@@ -78,15 +98,40 @@ class _CaregiverHomeViewState extends State<CaregiverHomeView> {
     final home = context.watch<CaregiverHomeViewModel>();
     final unread = context.watch<MessagingViewModel>().unreadCount;
     final open = home.isAvailable ? home.openAlerts.length : 0;
+    final chat = context.watch<CaregiverChatViewModel>();
     return Scaffold(
-      body: PageView(
-        controller: _pages,
-        onPageChanged: _onPageChanged,
+      body: Stack(
         children: [
-          _CareHomeTab(onProfile: () => _goTo(3), onAlerts: () => _goTo(1)),
-          const _AlertsTab(),
-          const MessagesView(),
-          const ProfileView(),
+          NotificationListener<ScrollUpdateNotification>(
+            onNotification: _onScroll,
+            child: PageView(
+              controller: _pages,
+              onPageChanged: _onPageChanged,
+              children: [
+                // Each place does the same job as on the elderly home: the main
+                // page, then messages, the role's own tab (Alerts here, Health
+                // there), and Profile last.
+                _CareHomeTab(
+                  onProfile: () => _goTo(3),
+                  onAlerts: () => _goTo(2),
+                ),
+                const MessagesView(),
+                const _AlertsTab(),
+                const ProfileView(),
+              ],
+            ),
+          ),
+          // The AI Assistant (a plain chat) on every tab, where it is on
+          // the elderly home.
+          if (chat.isAvailable)
+            Positioned(
+              right: 16,
+              bottom: 12,
+              child: _CareAssistantButton(
+                expanded: _assistantExpanded,
+                onTap: () => openCaregiverChatView(Navigator.of(context)),
+              ),
+            ),
         ],
       ),
       bottomNavigationBar: MediaQuery.withClampedTextScaling(
@@ -102,15 +147,6 @@ class _CaregiverHomeViewState extends State<CaregiverHomeView> {
             ),
             NavigationDestination(
               icon: Badge(
-                isLabelVisible: open > 0,
-                label: Text('$open'),
-                child: const Icon(Icons.notifications_outlined),
-              ),
-              selectedIcon: const Icon(Icons.notifications_rounded),
-              label: l10n.careNavAlerts,
-            ),
-            NavigationDestination(
-              icon: Badge(
                 isLabelVisible: unread > 0,
                 label: Text('$unread'),
                 child: const Icon(Icons.forum_outlined),
@@ -119,11 +155,100 @@ class _CaregiverHomeViewState extends State<CaregiverHomeView> {
               label: l10n.navChats,
             ),
             NavigationDestination(
+              icon: Badge(
+                isLabelVisible: open > 0,
+                label: Text('$open'),
+                child: const Icon(Icons.notifications_outlined),
+              ),
+              selectedIcon: const Icon(Icons.notifications_rounded),
+              label: l10n.careNavAlerts,
+            ),
+            NavigationDestination(
               icon: const Icon(Icons.person_outline_rounded),
               selectedIcon: const Icon(Icons.person_rounded),
               label: l10n.navProfile,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The teal "AI Assistant" pill, like the elderly home's.
+class _CareAssistantButton extends StatelessWidget {
+  const _CareAssistantButton({required this.onTap, this.expanded = true});
+
+  final VoidCallback onTap;
+
+  /// With its label; otherwise just the round icon.
+  final bool expanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Semantics(
+      button: true,
+      label: l10n.wellbeingChatLabel,
+      hint: l10n.careChatButtonHint,
+      child: Material(
+        elevation: 4,
+        shadowColor: AppTheme.tealDark.withValues(alpha: 0.5),
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [AppTheme.tealDark, Color(0xFF065F55)],
+            ),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            child: ExcludeSemantics(
+              child: AnimatedPadding(
+                duration: Motion.of(context, Motion.short),
+                curve: Motion.curve,
+                padding: EdgeInsets.fromLTRB(6, 6, expanded ? 16 : 6, 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.assistant_rounded,
+                        color: AppTheme.tealDark,
+                        size: 24,
+                      ),
+                    ),
+                    // Slides away while the page is scrolled.
+                    AnimatedSize(
+                      duration: Motion.of(context, Motion.short),
+                      curve: Motion.curve,
+                      alignment: Alignment.centerLeft,
+                      child: !expanded
+                          ? const SizedBox(height: 40)
+                          : Padding(
+                              padding: const EdgeInsets.only(left: 10),
+                              child: Text(
+                                l10n.wellbeingChatLabel,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -270,6 +395,12 @@ class _CareHomeTab extends StatelessWidget {
                     ),
                     for (final alert in open) _AlertCard(alert),
                   ],
+                  // Elderly users who invited this caregiver.
+                  if (home.invitations.isNotEmpty) ...[
+                    _careSection(l10n.invitationsTitle),
+                    for (final invitation in home.invitations)
+                      _InvitationCard(invitation),
+                  ],
                   if (home.pendingRequests.isNotEmpty) ...[
                     _careSection(l10n.pendingRequestsTitle),
                     for (final request in home.pendingRequests)
@@ -289,6 +420,10 @@ class _CareHomeTab extends StatelessWidget {
                           .where((a) => a.caregiverLinkId == link.linkId)
                           .length,
                     ),
+                  // Someone deleted their account: they are gone from the
+                  // list above, and this says why.
+                  for (final gone in home.deletedAccounts)
+                    _DeletedAccountNotice(gone),
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
@@ -450,6 +585,110 @@ class _EmptyCard extends StatelessWidget {
 
 /// Orange card (design "Pending Invitations"): a request the elderly user
 /// has not approved yet.
+/// "Soon wants you as their caregiver", with Accept and Decline.
+class _InvitationCard extends StatefulWidget {
+  const _InvitationCard(this.link);
+
+  final CaregiverLink link;
+
+  @override
+  State<_InvitationCard> createState() => _InvitationCardState();
+}
+
+class _InvitationCardState extends State<_InvitationCard> {
+  bool _busy = false;
+
+  Future<void> _answer(bool accept) async {
+    final l10n = context.l10n;
+    setState(() => _busy = true);
+    final done = await context.read<CaregiverHomeViewModel>().answerInvitation(
+      widget.link,
+      accept: accept,
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!done) {
+      showAppSnackBar(context, l10n.invitationFailed, isError: true);
+    } else if (accept) {
+      Haptics.confirm();
+      showAppSnackBar(
+        context,
+        l10n.invitationAccepted(widget.link.elderlyName),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final link = widget.link;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.teal.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+        border: Border.all(color: AppTheme.teal, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              InitialAvatar(
+                name: link.elderlyName,
+                userId: link.elderlyUserId,
+                color: AppTheme.navy,
+                radius: 26,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.careInvitedYou(link.elderlyName),
+                  style: const TextStyle(
+                    color: AppTheme.navy,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.invitationDetail,
+            style: const TextStyle(color: AppTheme.mutedText, fontSize: 15),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: _busy ? null : () => _answer(false),
+                  child: Text(l10n.invitationDecline),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: _busy ? null : () => _answer(true),
+                  child: Text(l10n.invitationAccept),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _PendingRequestCard extends StatelessWidget {
   const _PendingRequestCard(this.request);
 
@@ -682,7 +921,7 @@ class _PersonCard extends StatelessWidget {
     final inactive = summary?.isInactive(now) ?? false;
     final radius = BorderRadius.circular(AppTheme.radiusLarge);
 
-    void details() => _openPersonDetails(context, link);
+    void details() => openPersonDetails(context, link);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -878,6 +1117,48 @@ Future<void> _appCall(
   }
 }
 
+/// Calls [link]'s person: the app's voice (or [video]) call, with their
+/// number offered if they do not answer; a phone call when the app cannot
+/// call (a video call then says so instead).
+Future<void> callElderlyFromApp(
+  BuildContext context,
+  CaregiverLink link, {
+  bool video = false,
+}) async {
+  final calls = context.read<CallViewModel?>();
+  final conversation = context
+      .read<MessagingViewModel>()
+      .conversations
+      .where((c) => c.link.linkId == link.linkId)
+      .firstOrNull;
+  if (calls != null &&
+      calls.isAvailable &&
+      conversation != null &&
+      conversation.link.isAccepted) {
+    if (!video) return _appCall(context, calls, conversation);
+    final phone = link.elderlyPhone;
+    final result = await calls.startCall(
+      conversation,
+      video: true,
+      fallbackPhone: phone.isEmpty ? null : phone,
+    );
+    if (!context.mounted || result == CallStartResult.started) return;
+    showAppSnackBar(
+      context,
+      result == CallStartResult.permissionDenied
+          ? context.l10n.callPermissionNeeded
+          : context.l10n.callConnectFailed,
+      isError: true,
+    );
+    return;
+  }
+  if (video) {
+    showAppSnackBar(context, context.l10n.callConnectFailed, isError: true);
+    return;
+  }
+  await _phoneCall(context, context.read<CaregiverHomeViewModel>(), link);
+}
+
 /// A normal phone call, when the app cannot video call.
 Future<void> _phoneCall(
   BuildContext context,
@@ -887,6 +1168,50 @@ Future<void> _phoneCall(
   final opened = await home.callElderly(link);
   if (!opened && context.mounted) {
     showAppSnackBar(context, context.l10n.callFailed, isError: true);
+  }
+}
+
+/// "Soon deleted their PulseChat account and is no longer linked", with
+/// OK to put it away.
+class _DeletedAccountNotice extends StatelessWidget {
+  const _DeletedAccountNotice(this.link);
+
+  final CaregiverLink link;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+      decoration: BoxDecoration(
+        color: AppTheme.orangeDark.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+        border: Border.all(color: AppTheme.orangeDark.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          InitialAvatar(
+            name: link.elderlyName,
+            userId: link.elderlyUserId,
+            color: AppTheme.mutedText,
+            radius: 22,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              l10n.careAccountDeleted(link.elderlyName),
+              style: const TextStyle(fontSize: 16, height: 1.35),
+            ),
+          ),
+          TextButton(
+            onPressed: () =>
+                context.read<CaregiverHomeViewModel>().dismissDeleted(link),
+            child: Text(l10n.careDismiss, style: const TextStyle(fontSize: 16)),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -942,7 +1267,7 @@ class _QuickAction extends StatelessWidget {
 }
 
 /// Opens a person's Details page.
-Future<void> _openPersonDetails(BuildContext context, CaregiverLink link) =>
+Future<void> openPersonDetails(BuildContext context, CaregiverLink link) =>
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => _PersonDetailsView(linkId: link.linkId),
@@ -1052,7 +1377,7 @@ class _PersonDetailsView extends StatelessWidget {
             _OutingGlance(name: link.elderlyName, live: out),
           ],
           const SizedBox(height: 16),
-          if (link.elderlyPhone.isNotEmpty) ...[
+          if (link.elderlyPhone.isNotEmpty || conversation != null) ...[
             CallElderlyButton(link: link),
             const SizedBox(height: 10),
           ],
@@ -1116,28 +1441,49 @@ class _PersonDetailsView extends StatelessWidget {
 
 /// Green "Call Ah Kow": opens the phone's dialler with the number the
 /// elderly user shared when approving.
+///
+/// It rings them on the app's voice call (video can be turned on during
+/// it), with their number offered if they do not answer; a phone call
+/// when the app cannot call. [phoneFirst] (the emergency alert page) uses
+/// the phone straight away: it rings even when their app is closed or
+/// offline.
 class CallElderlyButton extends StatelessWidget {
-  const CallElderlyButton({super.key, required this.link, this.height = 56});
+  const CallElderlyButton({
+    super.key,
+    required this.link,
+    this.height = 56,
+    this.phoneFirst = false,
+  });
 
   final CaregiverLink link;
   final double height;
+  final bool phoneFirst;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final home = context.read<CaregiverHomeViewModel>();
+    final calls = context.watch<CallViewModel?>();
+    final conversation = context
+        .watch<MessagingViewModel>()
+        .conversations
+        .where((c) => c.link.linkId == link.linkId)
+        .firstOrNull;
+    final appCall =
+        !phoneFirst &&
+        calls != null &&
+        calls.isAvailable &&
+        conversation != null &&
+        conversation.link.isAccepted;
+    if (!appCall && link.elderlyPhone.isEmpty) return const SizedBox.shrink();
     return FilledButton.icon(
       style: FilledButton.styleFrom(
         backgroundColor: AppTheme.safeGreen,
         minimumSize: Size.fromHeight(height),
       ),
-      onPressed: () async {
-        final opened = await context.read<CaregiverHomeViewModel>().callElderly(
-          link,
-        );
-        if (!opened && context.mounted) {
-          showAppSnackBar(context, l10n.callFailed, isError: true);
-        }
-      },
+      onPressed: () => appCall
+          ? _appCall(context, calls, conversation)
+          : _phoneCall(context, home, link),
       icon: const Icon(Icons.call_rounded),
       label: Text(l10n.callPrimaryButton(link.elderlyName)),
     );

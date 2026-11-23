@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Profile Repository/profile.dart';
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
+
+export '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../../../Data_layer/service/Permission Service/permission.dart';
 
 export '../../../Data_layer/service/Permission Service/permission.dart'
@@ -50,6 +52,16 @@ class UserProfileViewModel extends ChangeNotifier {
     });
   }
 
+  /// "My health details": height in cm and sex (`null` clears them).
+  Future<void> setHealthDetails({int? heightCm, Sex? sex}) => _update(
+    (p) => p.copyWith(
+      heightCm: heightCm,
+      clearHeight: heightCm == null,
+      sex: sex,
+      clearSex: sex == null,
+    ),
+  );
+
   Future<void> setPreferredName(String name) {
     final trimmed = name.trim();
     return _update(
@@ -67,6 +79,11 @@ class UserProfileViewModel extends ChangeNotifier {
 
   Future<void> setChatbotRepliesAloud(bool enabled) =>
       _update((p) => p.copyWith(chatbotRepliesAloud: enabled));
+
+  /// The caregiver's AI Assistant carries out clear requests, or only
+  /// shows buttons.
+  Future<void> setAssistantActs(bool enabled) =>
+      _update((p) => p.copyWith(assistantActs: enabled));
 
   Future<void> setScamWarningsAloud(bool enabled) =>
       _update((p) => p.copyWith(scamWarningsAloud: enabled));

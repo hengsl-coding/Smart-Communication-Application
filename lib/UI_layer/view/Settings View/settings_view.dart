@@ -5,7 +5,6 @@ import '../Privacy View/privacy_views.dart';
 import '../Tutorial View/tutorial_view.dart';
 import '../Feedback View/feedback_view.dart';
 import '../Medical Card View/medical_card_view.dart';
-import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../Shared Widgets/phone_number_field.dart';
 import '../../viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import '../../viewmodel/Phone Watch ViewModel/phone_watch_viewmodel.dart';
@@ -134,6 +133,31 @@ class _SettingsViewState extends State<SettingsView> {
                 const WakeWordSwitch(),
               ],
             ),
+          ] else ...[
+            // Caregivers: "Hi Po" opens their AI Assistant (a plain chat).
+            heading(l10n.wellbeingChatLabel, Icons.assistant_rounded),
+            GroupCard(
+              children: [
+                // Lets it call, video call, open chats and reports when
+                // asked clearly; off: it shows buttons instead.
+                SwitchListTile(
+                  secondary: const Icon(Icons.touch_app_rounded),
+                  title: Text(l10n.careAssistantActsSwitch),
+                  subtitle: Text(l10n.careAssistantActsHint),
+                  value: profile.profile?.assistantActs ?? true,
+                  onChanged: profile.setAssistantActs,
+                ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.volume_up_rounded),
+                  title: Text(l10n.careAssistantAloudSwitch),
+                  value: profile.profile?.chatbotRepliesAloud ?? true,
+                  onChanged: profile.setChatbotRepliesAloud,
+                ),
+                const WakeWordSwitch(),
+              ],
+            ),
+          ],
+          if (isElderly) ...[
             heading(l10n.medicalCardTitle, Icons.medical_information_rounded),
             GroupCard(
               children: [
@@ -238,36 +262,9 @@ class _SettingsViewState extends State<SettingsView> {
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => openPrivacyNotice(Navigator.of(context)),
               ),
-              ListTile(
-                leading: Icon(
-                  Icons.delete_forever_rounded,
-                  color: Theme.of(context).colorScheme.error,
-                ),
-                title: Text(
-                  l10n.deleteAccountTitle,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => openDeleteAccount(Navigator.of(context)),
-              ),
+              // Log out and delete the account are at the bottom of the
+              // Profile.
             ],
-          ),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-              side: BorderSide(
-                color: Theme.of(context).colorScheme.error,
-                width: 1.5,
-              ),
-            ),
-            onPressed: () async {
-              final auth = context.read<AuthenticationViewModel>();
-              Navigator.of(context).popUntil((r) => r.isFirst);
-              await auth.logout();
-            },
-            icon: const Icon(Icons.logout),
-            label: Text(l10n.signOut),
           ),
         ],
       ),

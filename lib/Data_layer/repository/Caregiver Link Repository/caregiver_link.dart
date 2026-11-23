@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../service/Cloud Database Service/cloud_database.dart';
 import '../../service/Firebase Auth Service/firebase_auth_service.dart';
 import 'caregiver_link_model.dart';
@@ -9,14 +11,34 @@ enum CaregiverLinkError {
   /// The account is not an elderly user's account.
   notElderlyAccount,
 
+  /// The number invited is not a caregiver account.
+  notCaregiverAccount,
+
   /// The caregiver entered their own email.
   ownAccount,
 
   /// A pending or accepted link already exists.
   alreadyLinked,
 
+  /// The server refused it (its security rules), not the connection.
+  notAllowed,
+
   /// The request could not be sent or answered (e.g. no internet).
   unavailable,
+}
+
+/// Whether a linked caregiver's account still exists.
+enum LinkedAccountState {
+  /// Their account, as linked.
+  exists,
+
+  /// Their email now belongs to another account: the linked one was
+  /// certainly deleted.
+  replaced,
+
+  /// Not in the directory: most likely deleted (or not signed in since
+  /// the directory began).
+  missing,
 }
 
 class CaregiverLinkException implements Exception {
@@ -137,9 +159,81 @@ class CaregiverLinkRepository {
   Future<void> decline(CaregiverLink link) =>
       _save(link.copyWith(status: CaregiverLinkStatus.rejected));
 
+  /// The elderly user invites a caregiver account from their contacts:
+  /// the caregiver is asked to accept. [trustedContactId] is the contact
+  /// they become; [elderlyPhone] is shared so the caregiver can call.
+  Future<CaregiverLink> invite({
+    required String elderlyUserId,
+    required String elderlyName,
+    required String elderlyPhone,
+    required String caregiverUserId,
+    required String caregiverName,
+    required String caregiverPhone,
+    required String relationshipType,
+    required String trustedContactId,
+  }) async {
+    final link = CaregiverLink(
+      elderlyUserId: elderlyUserId,
+      elderlyName: elderlyName,
+      caregiverUserId: caregiverUserId,
+      caregiverName: caregiverName,
+      caregiverEmail: '',
+      caregiverPhone: caregiverPhone,
+      elderlyPhone: elderlyPhone,
+      trustedContactId: trustedContactId,
+      relationshipType: relationshipType,
+      status: CaregiverLinkStatus.pending,
+      createdAt: _clock(),
+      invitedBy: elderlyUserId,
+    );
+    await _save(link);
+    return link;
+  }
+
+  /// The caregiver accepts (or declines) an invitation, adding their
+  /// email so the elderly user's phone can tell if the account is ever
+  /// deleted.
+  Future<void> answerInvitation(
+    CaregiverLink link, {
+    required bool accept,
+    String caregiverEmail = '',
+  }) => cloudDatabaseService.updateDocument('$_collection/${link.linkId}', {
+    'status': accept
+        ? CaregiverLinkStatus.accepted.name
+        : CaregiverLinkStatus.rejected.name,
+    if (accept) 'acceptedAt': _clock().toIso8601String(),
+    if (accept && caregiverEmail.isNotEmpty)
+      'caregiverEmail': FirebaseAuthService.normaliseEmail(caregiverEmail),
+  });
+
+  /// Looks [link]'s caregiver up in the account directory, on the server;
+  /// `null` when that cannot be done now (offline).
+  Future<LinkedAccountState?> caregiverAccount(CaregiverLink link) async {
+    final email = link.caregiverEmail.trim().toLowerCase();
+    if (email.isEmpty) return null;
+    try {
+      final entry = await cloudDatabaseService.getDocumentFromServer(
+        'user_directory/$email',
+      );
+      if (entry == null) return LinkedAccountState.missing;
+      return entry['userId'] == link.caregiverUserId
+          ? LinkedAccountState.exists
+          : LinkedAccountState.replaced;
+    } catch (e) {
+      debugPrint('Linked account not checked: $e');
+      return null;
+    }
+  }
+
   /// The elderly user revokes a link (FR4.16); no new alerts are sent.
-  Future<void> revoke(CaregiverLink link) => _save(
-    link.copyWith(status: CaregiverLinkStatus.revoked, revokedAt: _clock()),
+  /// [deletedBy]: either person deleting their account ends it, and the
+  /// other person is told.
+  Future<void> revoke(CaregiverLink link, {String? deletedBy}) => _save(
+    link.copyWith(
+      status: CaregiverLinkStatus.revoked,
+      revokedAt: _clock(),
+      accountDeletedBy: deletedBy,
+    ),
   );
 
   Future<void> setAlertPreferences(

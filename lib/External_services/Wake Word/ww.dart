@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/services.dart' show AssetManifest, rootBundle;
+import 'package:flutter/services.dart'
+    show AssetManifest, MethodChannel, PlatformException, rootBundle;
 import 'package:vosk_flutter_service/vosk_flutter_service.dart';
 
 /// The "Hi Po" settings for Vosk (open source, Apache 2.0): the small
@@ -33,6 +34,7 @@ abstract final class WakeWordConfig {
 /// the recogniser created on first use, so tests never load them.
 class WakeWordExternal {
   SpeechService? _speech;
+  Future<SpeechService>? _creating;
   StreamSubscription<String>? _results;
   void Function() _onWake = _nothing;
 
@@ -54,7 +56,15 @@ class WakeWordExternal {
     void Function(String message)? onError,
   }) async {
     _onWake = onWake;
-    final speech = _speech ??= await _createSpeechService();
+    // One at a time: two starts at once must not both create it.
+    final SpeechService speech;
+    try {
+      speech = _speech ??= await (_creating ??= _createSpeechService());
+    } catch (_) {
+      // Tried again next time (for example once the microphone is allowed).
+      _creating = null;
+      rethrow;
+    }
     _results ??= speech.onResult().listen((json) {
       final decoded = jsonDecode(json);
       final text = decoded is Map ? decoded['text'] as String? ?? '' : '';
@@ -65,6 +75,9 @@ class WakeWordExternal {
 
   Future<void> stop() async => _speech?.stop();
 
+  /// The Vosk plugin's channel (its Android listener answers on it).
+  static const MethodChannel _channel = MethodChannel('vosk_flutter');
+
   static Future<SpeechService> _createSpeechService() async {
     final vosk = VoskFlutterPlugin.instance();
     final path = await ModelLoader().loadFromAssets(WakeWordConfig.modelAsset);
@@ -74,6 +87,14 @@ class WakeWordExternal {
       sampleRate: 16000,
       grammar: WakeWordConfig.grammar,
     );
-    return vosk.initSpeechService(recognizer);
+    try {
+      return await vosk.initSpeechService(recognizer);
+    } on PlatformException catch (e) {
+      // Android keeps its listener when the app's Flutter side restarts
+      // (it already listens for the same "Hi Po" grammar): use that one
+      // instead of failing, or "Hi Po" would stop working.
+      if (!'${e.message}'.contains('already exist')) rethrow;
+      return SpeechService(_channel);
+    }
   }
 }

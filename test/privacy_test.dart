@@ -11,6 +11,43 @@ import 'fakes.dart';
 
 /// PDPA: consent to the privacy notice, and deleting the account and data.
 void main() {
+  test('on this phone too: one phone number, one account', () async {
+    SharedPreferences.setMockInitialValues({});
+    final app = await AppDependencies.initialise(
+      connectFirebase: false,
+      localNotificationsExternal: FakeLocalNotificationsExternal(),
+      textToSpeechExternal: FakeTextToSpeechExternal(autoComplete: true),
+      locationExternal: FakeLocationExternal(),
+      motionSensorsExternal: FakeMotionSensorsExternal(),
+      foregroundServiceExternal: FakeForegroundServiceExternal(),
+    );
+    final auth = app.authViewModel;
+    expect(
+      await auth.register(
+        name: 'Ah Kow',
+        age: 75,
+        role: UserRole.elderly,
+        email: 'ahkow@example.com',
+        password: 'secret1',
+        phoneNumber: '012-777 8888',
+      ),
+      isTrue,
+    );
+    await auth.logout();
+    expect(
+      await auth.register(
+        name: 'Ah Lian',
+        age: 72,
+        role: UserRole.elderly,
+        email: 'ahlian@example.com',
+        password: 'secret1',
+        phoneNumber: '+60127778888',
+      ),
+      isFalse,
+    );
+    expect(auth.error, AuthError.phoneInUse);
+  });
+
   Future<AppDependencies> start() async {
     SharedPreferences.setMockInitialValues({'preferred_language': 'en'});
     return AppDependencies.initialise(

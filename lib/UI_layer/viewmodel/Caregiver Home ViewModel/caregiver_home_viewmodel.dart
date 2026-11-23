@@ -14,6 +14,7 @@ import '../../../Data_layer/repository/Live Location Repository/live_location.da
 import '../Safe Zone ViewModel/outing_text.dart';
 import '../../../Data_layer/repository/Wellbeing Repository/wellbeing.dart';
 import '../../../Data_layer/service/Dialler Service/dialler.dart';
+import '../../../Data_layer/service/Local Database Service/local_database.dart';
 import '../../../Data_layer/service/Map Service/map.dart';
 import '../../../Data_layer/service/Notification Service/notification.dart';
 import '../../../l10n/app_localizations.dart';
@@ -35,6 +36,7 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     required this._strings,
     this._clock = DateTime.now,
     this._reports = const ReportPdfExternal(),
+    this._storage,
   });
 
   /// Makes and shares the weekly report PDF.
@@ -118,9 +120,62 @@ class CaregiverHomeViewModel extends ChangeNotifier {
 
   /// Requests sent and waiting for the elderly user's approval.
   List<CaregiverLink> get pendingRequests =>
-      _links.where((l) => l.isPending).toList();
+      _links.where((l) => l.isRequest).toList();
+
+  /// Elderly users who invited this caregiver, waiting for an answer.
+  List<CaregiverLink> get invitations =>
+      _links.where((l) => l.isInvitation).toList();
+
+  /// Accepts (or declines) [link]'s invitation; `false` if it failed.
+  Future<bool> answerInvitation(
+    CaregiverLink link, {
+    required bool accept,
+  }) async {
+    final repository = _linkRepository;
+    if (repository == null) return false;
+    try {
+      await repository.answerInvitation(
+        link,
+        accept: accept,
+        caregiverEmail: _caregiverEmail,
+      );
+      return true;
+    } catch (e) {
+      debugPrint('Invitation not answered: $e');
+      return false;
+    }
+  }
+
   List<CaregiverLink> get linkedElderly =>
       _links.where((l) => l.isAccepted).toList();
+
+  /// People who deleted their account in the last [deletedShownFor], not
+  /// yet dismissed: "Soon deleted their account".
+  List<CaregiverLink> get deletedAccounts {
+    final now = _clock();
+    return [
+      for (final l in _links)
+        if (l.elderlyDeletedAccount &&
+            !_dismissedDeleted.contains(l.linkId) &&
+            now.difference(l.revokedAt ?? now) < deletedShownFor)
+          l,
+    ];
+  }
+
+  static const Duration deletedShownFor = Duration(days: 30);
+
+  /// Kept on this phone: the notices already dismissed.
+  final LocalDatabaseService? _storage;
+  Set<String> _dismissedDeleted = {};
+
+  String get _dismissedKey => 'dismissed_deleted_links_$_caregiverUserId';
+
+  /// "OK" on a deleted-account notice.
+  Future<void> dismissDeleted(CaregiverLink link) async {
+    _dismissedDeleted = {..._dismissedDeleted, link.linkId};
+    notifyListeners();
+    await _storage?.setValue(_dismissedKey, _dismissedDeleted.join(','));
+  }
 
   /// Alerts from currently accepted links, newest first.
   List<AlertDelivery> get alerts {
@@ -295,6 +350,11 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     final links = _linkRepository;
     final deliveries = _deliveryRepository;
     if (links == null || deliveries == null) return;
+    final dismissed = _storage?.getValue(_dismissedKey) ?? '';
+    _dismissedDeleted = {
+      for (final id in dismissed.split(','))
+        if (id.isNotEmpty) id,
+    };
     _linksSubscription = links.watchForCaregiver(caregiverUserId).listen((
       value,
     ) {
