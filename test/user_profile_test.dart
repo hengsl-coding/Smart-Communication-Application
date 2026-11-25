@@ -8,7 +8,7 @@ import 'package:smart_communication_app/Data_layer/service/Permission Service/pe
 import 'package:smart_communication_app/External_services/Local Storage/ls.dart';
 import 'package:smart_communication_app/External_services/Permissions/permissions.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
-import 'package:smart_communication_app/UI_layer/view/Settings View/settings_view.dart';
+import 'package:smart_communication_app/UI_layer/view/Settings View/profile_view.dart';
 import 'package:smart_communication_app/app_dependencies.dart';
 import 'package:smart_communication_app/main.dart';
 
@@ -140,9 +140,10 @@ void main() {
     await start();
     await tester.pumpWidget(SmartCommunicationApp(dependencies: app));
     await tester.pumpAndSettle();
+    // The profile form is on Profile > Edit info (moved from Settings).
     tester
         .state<NavigatorState>(find.byType(Navigator))
-        .push(MaterialPageRoute<void>(builder: (_) => const SettingsView()));
+        .push(MaterialPageRoute<void>(builder: (_) => const EditProfileView()));
     await tester.pumpAndSettle();
 
     await tester.enterText(

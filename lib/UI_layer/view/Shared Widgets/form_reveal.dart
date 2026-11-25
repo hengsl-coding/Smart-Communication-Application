@@ -40,9 +40,24 @@ bool validateAndReveal(
     curve: Curves.easeOutCubic,
     alignment: 0.2,
   ).then((_) {
-    if (first.mounted) _focusInside(first);
+    if (!first.mounted) return;
+    _focusInside(first);
+    // A field left at the bottom (the end of the page) would be covered by
+    // the message, so the message goes to the top instead.
+    if (context.mounted) {
+      final screen = MediaQuery.sizeOf(context).height;
+      final box = first.findRenderObject();
+      final bottom = box is RenderBox && box.attached
+          ? box.localToGlobal(Offset(0, box.size.height)).dy
+          : 0.0;
+      showAppSnackBar(
+        context,
+        context.l10n.formFixHighlighted,
+        isError: true,
+        atTop: bottom > screen * 0.7,
+      );
+    }
   });
-  showAppSnackBar(context, context.l10n.formFixHighlighted, isError: true);
   return false;
 }
 

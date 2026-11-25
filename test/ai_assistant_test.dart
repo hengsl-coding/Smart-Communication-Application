@@ -331,10 +331,23 @@ void main() {
       },
     );
 
-    test('Gemini busy or switched off: the on-device rules answer', () async {
-      gemini.busy = true;
+    test('cross-checked on the phone: one clear task is done at once, '
+        'without waiting for Gemini', () async {
+      gemini.delay = const Duration(seconds: 30);
       await assistant().send('Call my daughter');
       await settle();
+      expect(gemini.prompts, isEmpty, reason: 'no waiting for Gemini');
+      expect(assistant().lastByAi, isFalse);
+      expect(assistant().turns.single.command.action, ActionCode.callContact);
+      expect(assistant().turns.single.contactName, 'Mei Ling');
+    });
+
+    test('Gemini busy or switched off: the on-device rules answer', () async {
+      gemini.busy = true;
+      // More than one clear task: Gemini is asked; busy, the rules answer.
+      await assistant().send('Call my daughter, I miss her');
+      await settle();
+      expect(gemini.prompts, hasLength(1));
       expect(assistant().lastByAi, isFalse);
       expect(assistant().turns.single.command.action, ActionCode.callContact);
 

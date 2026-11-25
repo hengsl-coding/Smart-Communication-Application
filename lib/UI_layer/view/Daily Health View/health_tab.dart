@@ -733,17 +733,28 @@ class _MiniBars extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
+          // Scaled down rather than overflowing the small chart at large
+          // text sizes.
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                first,
-                style: const TextStyle(color: AppTheme.mutedText, fontSize: 12),
-              ),
-              Text(
-                last,
-                style: const TextStyle(color: AppTheme.mutedText, fontSize: 12),
-              ),
+              for (final (label, align) in [
+                (first, Alignment.centerLeft),
+                (last, Alignment.centerRight),
+              ])
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: align,
+                    child: Text(
+                      label,
+                      style: const TextStyle(
+                        color: AppTheme.mutedText,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ],

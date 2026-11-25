@@ -130,14 +130,26 @@ class AssistantViewModel extends ChangeNotifier {
       // the network. A longer sentence the rules took for an emergency
       // ("tolong call anak saya...": "tolong" is also "please") gets a
       // quick second opinion from Gemini, at most [emergencyCheckLimit].
+      // Cross-checked on the phone first: one clear task the rules are
+      // sure of ("call my daughter") is done at once, without Gemini.
+      final clearTask =
+          command != null && !ruleEmergency && _isClearTask(message, command);
       final askAi =
-          usesAi && (!ruleEmergency || _wordCount(message) > shortCryWords);
+          usesAi &&
+          !clearTask &&
+          (!ruleEmergency || _wordCount(message) > shortCryWords);
       if (askAi) {
         try {
           final asked = _ai!.interpret(message, _contextWith(_aiContext!()));
-          ai = ruleEmergency
-              ? await asked.timeout(emergencyCheckLimit)
-              : await asked;
+          // Never a long wait: a possible emergency, then a task the
+          // rules also found, then a chat, each with its own limit.
+          ai = await asked.timeout(
+            ruleEmergency
+                ? emergencyCheckLimit
+                : command != null
+                ? taskCheckLimit
+                : chatLimit,
+          );
           // Gemini also sees an emergency or distress: the SOS stands.
           if (ruleEmergency &&
               (ai.distress ||
@@ -156,7 +168,9 @@ class AssistantViewModel extends ChangeNotifier {
           debugPrint('Assistant falls back to the rules: $e');
           ai = null;
         } on TimeoutException {
-          // Too slow for a possible emergency: the SOS question shows.
+          // Too slow: the rules' task (or the SOS question), or the
+          // chatbot's own reply.
+          debugPrint('Gemini too slow: the assistant answers on the phone');
           ai = null;
         }
       }
@@ -227,6 +241,50 @@ class AssistantViewModel extends ChangeNotifier {
 
   /// Longest wait for Gemini's second opinion on a possible emergency.
   static const Duration emergencyCheckLimit = Duration(seconds: 4);
+
+  /// Longest wait for Gemini when the rules also found a task (several
+  /// tasks in one sentence): the rules' task is used after that.
+  static const Duration taskCheckLimit = Duration(seconds: 6);
+
+  /// Longest wait for Gemini's chat reply: the chatbot answers after that.
+  static const Duration chatLimit = Duration(seconds: 15);
+
+  /// How sure the rules must be to do a task without asking Gemini.
+  static const double clearTaskConfidence = 0.75;
+
+  /// Words that join two tasks ("call Mei Ling and remind me..."):
+  /// Gemini reads those, as the rules find only one.
+  static final RegExp _joiner = RegExp(
+    r'\b(and|then|also|after that|dan|lepas tu|kemudian|selepas itu)\b|,',
+    caseSensitive: false,
+  );
+
+  /// Words that ask for something to be done (English and Malay).
+  static final RegExp _asksForTask = RegExp(
+    r'\b(call|phone|ring|remind|set|add|open|show|read|tell|turn|switch|start|stop|check|send|message|please|can you|could you|help me|i want|telefon|panggil|hubungi|ingatkan|tetapkan|tambah|buka|tunjuk|baca|beritahu|hidupkan|matikan|tolong|boleh|nak|mahu)\b',
+    caseSensitive: false,
+  );
+
+  /// A statement about something going wrong, not a request ("it never
+  /// rings", "tak bunyi").
+  static final RegExp _negative = RegExp(
+    r"\b(never|not|don't|doesn't|didn't|won't|can't|cannot|isn't|wasn't|no longer|tak|tidak|takde|tiada|bukan)\b",
+    caseSensitive: false,
+  );
+
+  /// One task the rules are sure of, said on its own; a call names exactly
+  /// one contact ("call her" needs the conversation, so Gemini).
+  /// A complaint ("the reminder never rings") or an upset message is
+  /// never one: Gemini reads those (the feedback form, or comfort).
+  bool _isClearTask(String message, PendingCommand command) =>
+      command.intent.confidence >= clearTaskConfidence &&
+      !_joiner.hasMatch(message) &&
+      _asksForTask.hasMatch(message) &&
+      !_negative.hasMatch(message) &&
+      !ComplaintDetector.isComplaint(message) &&
+      !_chatbot.soundsDistressed(message) &&
+      (command.action != ActionCode.callContact ||
+          _commands.namesOneContact(command));
 
   static int _wordCount(String text) =>
       text.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;

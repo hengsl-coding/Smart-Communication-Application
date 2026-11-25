@@ -436,15 +436,19 @@ class _ReminderFormViewState extends State<ReminderFormView> {
                             ),
                           ),
                         if (showDate) const SizedBox(width: 8),
-                        _TapText(
-                          label: l10n.reminderTimeLabel,
-                          text: ReminderText.time(
-                            context,
-                            viewModel.startDateTime,
+                        // Flexible so a large text size wraps the time
+                        // instead of pushing it off the screen.
+                        Flexible(
+                          child: _TapText(
+                            label: l10n.reminderTimeLabel,
+                            text: ReminderText.time(
+                              context,
+                              viewModel.startDateTime,
+                            ),
+                            onTap: () => _pickTime(viewModel),
+                            alignEnd: showDate,
+                            large: true,
                           ),
-                          onTap: () => _pickTime(viewModel),
-                          alignEnd: showDate,
-                          large: true,
                         ),
                       ],
                     ),

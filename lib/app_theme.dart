@@ -29,7 +29,8 @@ abstract final class AppTheme {
   static const Color navy = Color(0xFF1A2B4A);
   static const Color navyLight = Color(0xFF243659);
   static const Color teal = Color(0xFF0E9D8E);
-  static const Color tealDark = Color(0xFF0A8577);
+  // 4.9:1 on [surface], 4.8:1 on [tealSurface], 5.2:1 under white text.
+  static const Color tealDark = Color(0xFF087A6D);
   static const Color tealSurface = Color(0xFFE8F7F5);
   static const Color surface = Color(0xFFF5F7FA);
   static const Color border = Color(0xFFD0DAE8);

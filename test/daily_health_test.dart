@@ -337,14 +337,27 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      // The Steps ring and the Steps card; the card opens its own page.
-      expect(find.text('Steps'), findsNWidgets(2));
+      // The Steps ring label (and the Steps card lower down, built only
+      // when scrolled near at large text) opens the steps page.
+      expect(find.text('Steps'), findsWidgets);
       expect(find.text('Count my steps'), findsNothing);
-      final stepsCard = find.byIcon(Icons.directions_walk_rounded).first;
-      await tester.ensureVisible(stepsCard);
-      await tester.tap(stepsCard);
+      // At 200% the label can sit below the screen, so its tap action is
+      // run directly instead of tapping a point.
+      final stepsLink = find
+          .ancestor(
+            of: find.text('Steps').first,
+            matching: find.byType(InkWell),
+          )
+          .first;
+      tester.widget<InkWell>(stepsLink).onTap!();
       await tester.pumpAndSettle();
-      expect(find.text('Count my steps'), findsOneWidget);
+      // The steps page is a list too; at large text the button is lower.
+      final countButton = find.text('Count my steps');
+      for (var i = 0; i < 20 && countButton.evaluate().isEmpty; i++) {
+        await tester.drag(find.byType(Scrollable).last, const Offset(0, -200));
+        await tester.pumpAndSettle();
+      }
+      expect(countButton, findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pageBack();
       await tester.pumpAndSettle();

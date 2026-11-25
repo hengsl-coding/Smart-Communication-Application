@@ -278,6 +278,14 @@ class VoiceCommandViewModel extends ChangeNotifier {
 
   /// The contact a call or name request means, when exactly one matches
   /// ("my daughter" → Mei Ling), so the confirmation can name them.
+  /// Whether [command] names exactly one of the user's contacts ("call my
+  /// daughter"), not "her" or a name that fits several.
+  bool namesOneContact(PendingCommand command) {
+    final spoken = command.request.parameter(ActionParameter.contactName);
+    if (spoken == null || spoken.trim().isEmpty) return false;
+    return _contacts.matchForCall(spoken).outcome == MatchOutcome.single;
+  }
+
   String? contactNameFor(PendingCommand command) {
     final spoken = command.request.parameter(ActionParameter.contactName);
     if (spoken == null || spoken.trim().isEmpty) return null;
