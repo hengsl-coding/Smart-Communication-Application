@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/app_localizations.dart';
@@ -379,6 +380,18 @@ class AppDependencies {
       messageToRead: (id) => messagingViewModel.messageToRead(messageId: id),
       setWakeWord: (on) => wakeWordViewModel.setEnabled(on),
       wakeWordAvailable: () => wakeWordViewModel.isAvailable,
+      // The view-models below are created later; these run only when the
+      // user asks, after start-up.
+      hooks: AssistantHooks(
+        logReading: (type, value, value2) =>
+            healthViewModel.add(type, value, value2: value2),
+        logSleep: (from, to) => dailyHealthViewModel.logSleep(from, to),
+        healthSummary: _spokenHealthSummary,
+        checkIn: () => checkInViewModel.checkIn(),
+        dailyPlan: () => morningBriefingViewModel.briefingText(),
+        messageRecipients: () => messagingViewModel.recipientNames,
+        sendMessage: (name, text) => messagingViewModel.sendTo(name, text),
+      ),
     );
     messagingViewModel = MessagingViewModel(
       messages: cloudDatabaseService == null
@@ -617,6 +630,50 @@ class AppDependencies {
         healthConnectExternal ?? HealthConnectExternal(),
       ),
       share: wellbeingSharingViewModel.updateActivity,
+      shareWatch: wellbeingSharingViewModel.updateWatch,
+      // A worrying watch reading (very high heart rate, low blood oxygen):
+      // tell the user, and alert caregivers the same way as a low battery
+      // (accepted links with alerts on).
+      onWatchAlert: (userId, kind, value, at) async {
+        final l10n = lookupAppLocalizations(languageViewModel.locale);
+        final (id, title, body, type, detail) = switch (kind) {
+          WatchAlert.highHeartRate => (
+            NotificationService.highHeartRateId,
+            l10n.highHeartRateTitle(value),
+            l10n.highHeartRateBody,
+            SafetyEventType.highHeartRate,
+            '$value bpm',
+          ),
+          WatchAlert.lowBloodOxygen => (
+            NotificationService.lowBloodOxygenId,
+            l10n.lowBloodOxygenTitle(value),
+            l10n.lowBloodOxygenBody,
+            SafetyEventType.lowBloodOxygen,
+            '$value%',
+          ),
+        };
+        try {
+          await notificationService.showSafetyAlert(
+            id: id,
+            title: title,
+            body: body,
+          );
+        } catch (e) {
+          debugPrint('Watch alert notification failed: $e');
+        }
+        final key = '$userId-${type.name}-${at.millisecondsSinceEpoch}';
+        await safetyEventRepository.recordEvent(
+          SafetyEvent(
+            eventId: key,
+            elderlyUserId: userId,
+            eventType: type,
+            triggerSource: 'watch',
+            triggeredAt: at,
+            idempotencyKey: key,
+            detail: detail,
+          ),
+        );
+      },
       pickers: _pickers,
       searchFoods: foodTable.search,
       estimateFood: foodPhotos.isAvailable
@@ -902,6 +959,10 @@ class AppDependencies {
       SafetyEventType.fallEmergency => 'possible fall',
       SafetyEventType.safeZoneExit => 'left their Safe Zone',
       SafetyEventType.missedMedication => 'missed medicine',
+      SafetyEventType.highHeartRate =>
+        'very high heart rate on the watch (${a.detail ?? ''})',
+      SafetyEventType.lowBloodOxygen =>
+        'low blood oxygen on the watch (${a.detail ?? ''})',
       _ => a.eventType.name,
     };
 
@@ -935,6 +996,18 @@ class AppDependencies {
           );
         } else {
           lines.add('- Today: no steps, sleep or food recorded yet.');
+        }
+        final watch = summary.watch;
+        if (watch == null) {
+          lines.add('- Smart watch: none linked, or no readings shared.');
+        } else {
+          lines.add(
+            '- Smart watch (${watch.source ?? 'linked watch'}, read '
+            '${when(watch.syncedAt)}): '
+            '${[if (watch.heartRate != null) 'heart rate ${watch.heartRate} bpm${watch.heartRateAt == null ? '' : ' at ${when(watch.heartRateAt!)}'}', if (watch.restingHeartRate != null) 'resting ${watch.restingHeartRate} bpm', if (watch.lowestToday != null && watch.highestToday != null) 'today ${watch.lowestToday}-${watch.highestToday} bpm', if (watch.oxygen != null) 'blood oxygen ${watch.oxygen}%', if (watch.sleepMinutes != null) 'slept ${hours(watch.sleepMinutes!)} last night'].join(', ')}. '
+            'Usual adult resting heart rate is about 60-100 bpm; '
+            'blood oxygen is usually 95-100%.',
+          );
         }
         final moods = [
           for (final m in summary.moods)
@@ -1059,6 +1132,35 @@ class AppDependencies {
       conditions: card.conditions,
       allergies: card.allergies,
     );
+  }
+
+  /// "How is my health?" for the assistant: today's steps, last night's
+  /// sleep, the watch heart rate and the latest of each reading.
+  String _spokenHealthSummary(AppLocalizations l10n) {
+    final daily = dailyHealthViewModel;
+    final when = DateFormat.MMMd(l10n.localeName).add_jm();
+    final time = DateFormat.jm(l10n.localeName);
+    final lines = <String>[
+      if (daily.stepsToday > 0) l10n.healthSummarySteps('${daily.stepsToday}'),
+      if (daily.lastSleep case final sleep?)
+        l10n.healthSummarySleep(
+          '${sleep.length.inHours}',
+          '${sleep.length.inMinutes % 60}',
+        ),
+      if (daily.watch?.latestHeartRate case final heart?)
+        l10n.healthSummaryWatch(
+          '${heart.value.round()}',
+          time.format(heart.at),
+        ),
+      for (final type in HealthType.values)
+        if (healthViewModel.latest(type) case final r?)
+          l10n.healthSummaryReading(
+            VoiceCommandViewModel.readingLabel(l10n, type),
+            VoiceCommandViewModel.readingValue(type, r.value, r.value2),
+            when.format(r.measuredAt),
+          ),
+    ];
+    return lines.isEmpty ? l10n.healthSummaryNothing : lines.join(' ');
   }
 
   /// Screen time on the Health tab.

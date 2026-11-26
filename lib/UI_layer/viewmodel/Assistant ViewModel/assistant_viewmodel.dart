@@ -9,6 +9,7 @@ import '../../../External_services/Gemini/gemini.dart';
 
 import '../../../Data_layer/repository/Command Repository/action_request.dart';
 import '../../../Data_layer/repository/Command Repository/action_result.dart';
+import '../../../Data_layer/repository/Command Repository/action_validator.dart';
 import '../../../Data_layer/repository/Intent Repository/intent_rules.dart';
 import '../../../l10n/app_localizations.dart';
 import '../Chatbot ViewModel/chatbot_viewmodel.dart';
@@ -359,6 +360,9 @@ class AssistantViewModel extends ChangeNotifier {
 
     final name = contactName ?? param(ActionParameter.contactName);
     final title = param(ActionParameter.title);
+    final reading = ActionValidator.readingOf(command.request);
+    final hours = ActionValidator.sleepHoursOf(command.request);
+    final text = param(ActionParameter.messageText);
     return switch (command.action) {
       ActionCode.callContact =>
         name == null ? l10n.confirmCallSomeone : l10n.confirmCall(name),
@@ -379,6 +383,33 @@ class AssistantViewModel extends ChangeNotifier {
       ActionCode.stopSpeaking => l10n.confirmStopSpeaking,
       ActionCode.replaySpeech => l10n.confirmReplay,
       ActionCode.scamWarning => l10n.confirmDoIt,
+      ActionCode.logHealthReading => switch (reading) {
+        (final type, final value, final value2) => l10n.confirmLogReading(
+          VoiceCommandViewModel.readingLabel(l10n, type),
+          VoiceCommandViewModel.readingValue(type, value, value2),
+        ),
+        null => l10n.confirmLogReadingPlain,
+      },
+      ActionCode.logSleep =>
+        hours == null
+            ? l10n.confirmLogSleepPlain
+            : l10n.confirmLogSleep(
+                hours == hours.roundToDouble()
+                    ? '${hours.round()}'
+                    : hours.toStringAsFixed(1),
+              ),
+      ActionCode.readHealthSummary => l10n.confirmHealthSummary,
+      ActionCode.openHealth => l10n.confirmOpenHealth,
+      ActionCode.dailyCheckIn => l10n.confirmCheckIn,
+      ActionCode.markReminderDone => l10n.confirmReminderDone,
+      ActionCode.readDailyPlan => l10n.confirmDailyPlan,
+      ActionCode.cancelEmergency => l10n.confirmCancelEmergency,
+      ActionCode.sendMessage =>
+        text == null
+            ? l10n.confirmSendMessagePlain
+            : name == null
+            ? l10n.confirmSendMessage(text)
+            : l10n.confirmSendMessageTo(text, name),
       null => switch (command.request.actionName) {
         AssistantAction.checkScamMessage => l10n.confirmScamCheck,
         AssistantAction.openProfileSetting => l10n.confirmProfile,

@@ -20,6 +20,7 @@ String healthTypeLabel(AppLocalizations l10n, HealthType type) =>
       HealthType.bloodSugar => l10n.healthBloodSugar,
       HealthType.heartRate => l10n.healthHeartRate,
       HealthType.weight => l10n.healthWeight,
+      HealthType.bloodOxygen => l10n.healthBloodOxygen,
     };
 
 String healthUnit(HealthType type) => switch (type) {
@@ -27,6 +28,7 @@ String healthUnit(HealthType type) => switch (type) {
   HealthType.bloodSugar => 'mmol/L',
   HealthType.heartRate => '/min',
   HealthType.weight => 'kg',
+  HealthType.bloodOxygen => '%',
 };
 
 IconData healthIcon(HealthType type) => switch (type) {
@@ -34,6 +36,7 @@ IconData healthIcon(HealthType type) => switch (type) {
   HealthType.bloodSugar => Icons.water_drop_rounded,
   HealthType.heartRate => Icons.favorite_rounded,
   HealthType.weight => Icons.monitor_weight_rounded,
+  HealthType.bloodOxygen => Icons.air_rounded,
 };
 
 /// The colour and words for a reading's [HealthFlag].

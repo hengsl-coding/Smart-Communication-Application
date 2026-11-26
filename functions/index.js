@@ -41,6 +41,10 @@ const TITLES = {
     `${name}'s phone has not moved for ${detail || "several"} hours`,
   noCheckIn: (name, detail) =>
     `${name} has not checked in today${detail ? ` (by ${detail})` : ""}`,
+  highHeartRate: (name, detail) =>
+    `${name}'s watch measured a very high heart rate${detail ? ` (${detail})` : ""}`,
+  lowBloodOxygen: (name, detail) =>
+    `${name}'s watch measured low blood oxygen${detail ? ` (${detail})` : ""}`,
 };
 
 exports.submitSafetyAlert = onDocumentCreated(

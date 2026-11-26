@@ -132,6 +132,7 @@ class HealthSnapshot {
       HealthType.bloodSugar => 'Blood sugar ${r.display} mmol/L',
       HealthType.heartRate => 'Heart rate ${r.display} beats a minute',
       HealthType.weight => 'Weight ${r.display} kg',
+      HealthType.bloodOxygen => 'Blood oxygen ${r.display}%',
     };
     final flag = switch (r.flag) {
       HealthFlag.normal => 'usual range',

@@ -51,6 +51,8 @@ Future<void> main() async {
       dependencies.checkInViewModel.noteActivity();
       dependencies.phoneWatchViewModel.noteMoved();
       unawaited(dependencies.morningBriefingViewModel.maybeBrief());
+      // Fresh smart-watch readings (and their alerts) on coming back.
+      unawaited(dependencies.dailyHealthViewModel.appResumed());
       wakeWord.setAppVisible(true);
     },
     onInactive: () => wakeWord.setAppVisible(false),

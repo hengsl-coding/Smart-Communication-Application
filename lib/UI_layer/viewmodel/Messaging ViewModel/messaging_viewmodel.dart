@@ -217,6 +217,32 @@ class MessagingViewModel extends ChangeNotifier {
     return sent;
   }
 
+  /// The names of the people the user can message (voice SEND_MESSAGE).
+  List<String> get recipientNames => [
+    for (final link in _accepted) _otherName(link),
+  ];
+
+  /// Sends [text] to the linked person named [name]; `false` when there
+  /// is no such person or it could not be sent.
+  Future<bool> sendTo(String name, String text) async {
+    final messages = _messages;
+    final userId = _userId;
+    final link = _accepted.where((l) => _otherName(l) == name).firstOrNull;
+    if (messages == null || userId == null || link == null) return false;
+    try {
+      await messages.send(
+        link,
+        senderUserId: userId,
+        senderName: _userName,
+        text: text,
+      );
+      return true;
+    } on MessageException catch (e) {
+      debugPrint('Could not message ${link.linkId}: $e');
+      return false;
+    }
+  }
+
   /// Tells the ViewModel which conversation is on screen (or none).
   void setOpenConversation(String? linkId) {
     if (_openLinkId == linkId) return;

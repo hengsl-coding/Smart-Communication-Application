@@ -15,6 +15,31 @@ enum HealthType {
 
   /// kg.
   weight,
+
+  /// Oxygen saturation (SpO2), %, e.g. from a fingertip oximeter.
+  bloodOxygen,
+}
+
+/// The values a person could really have, so a misheard or mistyped
+/// number is not saved: (lowest, highest) for [HealthReading.value], and
+/// for the diastolic of a blood pressure.
+const Map<HealthType, (double, double)> healthValueRange = {
+  HealthType.bloodPressure: (50, 260),
+  HealthType.bloodSugar: (1, 35),
+  HealthType.heartRate: (25, 250),
+  HealthType.weight: (20, 300),
+  HealthType.bloodOxygen: (50, 100),
+};
+const (double, double) diastolicRange = (30, 160);
+
+/// Whether [value] (and [value2] for a blood pressure) can be saved as a
+/// [type] reading.
+bool isPlausibleReading(HealthType type, double value, [double? value2]) {
+  final (low, high) = healthValueRange[type]!;
+  if (value < low || value > high) return false;
+  if (type != HealthType.bloodPressure) return true;
+  final (dLow, dHigh) = diastolicRange;
+  return value2 != null && value2 >= dLow && value2 <= dHigh && value2 < value;
 }
 
 /// How a reading compares with common adult ranges. Not a diagnosis: a
@@ -55,7 +80,8 @@ class HealthReading {
   /// Common adult ranges (e.g. Malaysian CPG / WHO): blood pressure high at
   /// 140/90, see a doctor now at 180/120, low under 90/60; blood sugar low
   /// under 4.0, high over 11.0, very high from 20.0 mmol/L; heart rate low
-  /// under 50, high over 110, very fast from 130 a minute. Weight has no
+  /// under 50, high over 110, very fast from 130 a minute; blood oxygen low
+  /// under 95%, see a doctor now under 90%. Weight has no
   /// warning.
   HealthFlag get flag {
     switch (type) {
@@ -77,6 +103,10 @@ class HealthReading {
         return HealthFlag.normal;
       case HealthType.weight:
         return HealthFlag.normal;
+      case HealthType.bloodOxygen:
+        if (value < 90) return HealthFlag.urgent;
+        if (value < 95) return HealthFlag.low;
+        return HealthFlag.normal;
     }
   }
 
@@ -85,7 +115,7 @@ class HealthReading {
     HealthType.bloodPressure => '${value.round()}/${(value2 ?? 0).round()}',
     HealthType.bloodSugar || HealthType.weight =>
       value.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), ''),
-    HealthType.heartRate => '${value.round()}',
+    HealthType.heartRate || HealthType.bloodOxygen => '${value.round()}',
   };
 
   Map<String, dynamic> toMap() => {

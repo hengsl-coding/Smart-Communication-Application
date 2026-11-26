@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Voice Command ViewModel/voice_command_viewmodel.dart';
+import '../../../l10n/l10n_extensions.dart';
 import '../Contact Management View/contact_list_view.dart';
+import '../Daily Health View/health_tab.dart';
 import '../Feedback View/feedback_view.dart';
 import '../../viewmodel/Feedback ViewModel/feedback_viewmodel.dart';
 import '../Safe Zone View/safe_zone_view.dart';
@@ -26,6 +28,13 @@ void openCommandDestination(
   switch (destination) {
     case CommandDestination.contacts:
       push(const ContactListView());
+    case CommandDestination.health:
+      push(
+        Scaffold(
+          appBar: AppBar(title: Text(context.l10n.healthTitle)),
+          body: const SafeArea(child: HealthTab()),
+        ),
+      );
     case CommandDestination.reminders:
       push(const ReminderListView());
     case CommandDestination.safeZone:

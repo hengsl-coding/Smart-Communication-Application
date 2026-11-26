@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:smart_communication_app/Data_layer/repository/Contact Repository/contact.dart';
+import 'package:smart_communication_app/Data_layer/repository/Daily Health Repository/watch_data.dart';
 import 'package:smart_communication_app/Data_layer/repository/Live Location Repository/live_location.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_model.dart';
@@ -486,6 +487,14 @@ void main() {
             measuredAt: DateTime(2030, 1, 20, 8),
           ),
         ],
+        watch: SharedWatch(
+          syncedAt: DateTime(2030, 1, 20, 17),
+          source: 'Mi Fitness',
+          heartRate: 76,
+          heartRateAt: DateTime(2030, 1, 20, 16, 50),
+          restingHeartRate: 62,
+          oxygen: 97,
+        ),
       );
       final sections = weeklyReportSections(
         l10n: _en,
@@ -504,6 +513,11 @@ void main() {
       expect(text, contains('Blood pressure: 150/95 mmHg'));
       expect(text, contains('Higher than usual'));
       expect(text, contains('No alerts this week.'));
+      expect(text, contains('Smart watch'));
+      expect(text, contains('Heart rate: 76 bpm'));
+      expect(text, contains('Resting: 62 bpm'));
+      expect(text, contains('Blood oxygen: 97 %'));
+      expect(text, contains('From Mi Fitness'));
 
       final pdf = await const ReportPdfExternal().build(
         title: 'Weekly report: Ah Kow',
@@ -728,5 +742,32 @@ void main() {
       expect((await doc())!['isActive'], isFalse);
       emergency.dispose();
     }, timeout: const Timeout(Duration(minutes: 2)));
+  });
+
+  test('a high watch heart rate is a safety event caregivers can read', () {
+    final event = SafetyEvent(
+      eventId: 'e1',
+      elderlyUserId: 'elder-1',
+      eventType: SafetyEventType.highHeartRate,
+      triggerSource: 'watch',
+      triggeredAt: DateTime(2030, 1, 10, 15),
+      idempotencyKey: 'elder-1-highHeartRate-1',
+      detail: '142 bpm',
+    );
+    final back = SafetyEvent.fromMap(event.toMap());
+    expect(back.eventType, SafetyEventType.highHeartRate);
+    expect(back.detail, '142 bpm');
+    expect(
+      _en.caregiverAlertHighHeartRate('Ah Kow', '142 bpm'),
+      "Ah Kow's watch measured a very high heart rate (142 bpm)",
+    );
+    expect(
+      _en.highHeartRateTitle(142),
+      'Your heart rate is very high: 142 bpm',
+    );
+    expect(
+      lookupAppLocalizations(const Locale('ms')).highHeartRateTitle(142),
+      'Denyutan jantung anda sangat tinggi: 142 dsm',
+    );
   });
 }

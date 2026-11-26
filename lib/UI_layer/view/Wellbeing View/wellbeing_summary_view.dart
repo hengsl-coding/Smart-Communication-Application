@@ -6,6 +6,8 @@ import 'health_charts.dart';
 import 'weekly_report.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Health View/health_view.dart';
+import '../Daily Health View/health_tab.dart' show sleepLengthText;
+import '../../../Data_layer/repository/Daily Health Repository/watch_data.dart';
 import '../../../app_theme.dart';
 import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
 import '../../../Data_layer/repository/Chatbot Repository/chatbot_engine.dart';
@@ -108,6 +110,10 @@ class WellbeingSummaryView extends StatelessWidget {
             if (summary.healthReadings.isNotEmpty) ...[
               const SizedBox(height: 16),
               _HealthSection(summary: summary),
+            ],
+            if (summary.watch case final watch?) ...[
+              const SizedBox(height: 16),
+              WatchSection(watch: watch, now: now),
             ],
             const SizedBox(height: 16),
             _Section(
@@ -596,6 +602,132 @@ class _HealthSection extends StatelessWidget {
               ),
             ),
       ],
+    );
+  }
+}
+
+/// The elderly user's smart-watch readings (e.g. a Xiaomi Watch through
+/// Mi Fitness) as their caregiver sees them: the latest heart rate with
+/// its usual-range label, resting heart rate, today's range, blood oxygen
+/// and last night's sleep. Also used on the caregiver home.
+class WatchSection extends StatelessWidget {
+  const WatchSection({super.key, required this.watch, required this.now});
+
+  final SharedWatch watch;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
+    String when(DateTime t) => DateUtils.isSameDay(t, now)
+        ? DateFormat.jm(locale).format(t)
+        : DateFormat.MMMd(locale).add_jm().format(t);
+
+    Widget line(
+      IconData icon,
+      Color colour,
+      String text, {
+      bool bold = false,
+    }) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: colour),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                color: colour == AppTheme.navy ? AppTheme.navy : colour,
+                fontSize: 17,
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final children = <Widget>[];
+    if (watch.heartRate case final bpm?) {
+      final flag = HealthReading(
+        readingId: '',
+        userId: '',
+        type: HealthType.heartRate,
+        value: bpm.toDouble(),
+        measuredAt: watch.heartRateAt ?? watch.syncedAt,
+      ).flag;
+      final (colour, label) = healthFlagLook(l10n, flag);
+      children.add(
+        line(
+          Icons.favorite_rounded,
+          flag == HealthFlag.normal ? AppTheme.navy : colour,
+          [
+            '${l10n.watchHeartRate}: ${l10n.watchBpm('$bpm')}',
+            if (watch.heartRateAt case final at?) when(at),
+            ?label,
+          ].join(' · '),
+          bold: true,
+        ),
+      );
+    }
+    final restAndRange = [
+      if (watch.restingHeartRate case final r?)
+        '${l10n.watchResting} ${l10n.watchBpm('$r')}',
+      if ((watch.lowestToday, watch.highestToday) case (
+        final low?,
+        final high?,
+      ))
+        l10n.watchRangeToday('$low', '$high'),
+    ];
+    if (restAndRange.isNotEmpty) {
+      children.add(
+        line(Icons.timeline_rounded, AppTheme.navy, restAndRange.join(' · ')),
+      );
+    }
+    if (watch.oxygen case final o?) {
+      final low = o < 94;
+      final (colour, label) = healthFlagLook(
+        l10n,
+        low ? HealthFlag.low : HealthFlag.normal,
+      );
+      children.add(
+        line(
+          Icons.air_rounded,
+          low ? colour : AppTheme.navy,
+          [
+            '${l10n.watchOxygen}: ${l10n.watchPercent('$o')}',
+            if (watch.oxygenAt case final at?) when(at),
+            if (low) ?label,
+          ].join(' · '),
+          bold: low,
+        ),
+      );
+    }
+    if (watch.sleepMinutes case final minutes?) {
+      children.add(
+        line(
+          Icons.bedtime_rounded,
+          AppTheme.navy,
+          '${l10n.watchSleepStages}: '
+          '${sleepLengthText(l10n, Duration(minutes: minutes))}',
+        ),
+      );
+    }
+    children.add(
+      Text(
+        watch.source != null
+            ? l10n.watchFrom(watch.source!, when(watch.syncedAt))
+            : l10n.watchUpdated(when(watch.syncedAt)),
+        style: const TextStyle(color: AppTheme.mutedText, fontSize: 15),
+      ),
+    );
+    return _Section(
+      icon: Icons.watch_rounded,
+      title: l10n.watchTitle,
+      children: children,
     );
   }
 }

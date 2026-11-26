@@ -4456,7 +4456,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get hcIntro =>
-      'Bawa masuk langkah, tidur, makanan dan kalori yang dibakar daripada Google Fit, Samsung Health atau jam pintar. PulseChat hanya membacanya.';
+      'PulseChat membaca data kesihatan anda daripada Health Connect, tempat aplikasi jam tangan dan aplikasi kesihatan lain menyimpannya. PulseChat hanya membacanya.\n\nUntuk jam tangan Xiaomi (contohnya Watch S4):\n1. Buka Mi Fitness dan pastikan jam tangan telah disegerakkan.\n2. Dalam Mi Fitness, buka Profil, kemudian Data pihak ketiga, kemudian Health Connect, dan benarkan kadar jantung, tidur, oksigen darah dan langkah.\n3. Kembali ke sini, ketik Sambung Health Connect, dan benarkan PulseChat membacanya.\n\nSamsung Health, Fitbit, Google Fit dan aplikasi lain berfungsi dengan cara yang sama. Tiada jam tangan? Taip bacaan anda di halaman ini, atau beritahu pembantu, contohnya \"tekanan darah saya 130 per 85\".';
 
   @override
   String get hcConnect => 'Sambung Health Connect';
@@ -4467,13 +4467,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get hcUnavailable =>
       'Health Connect tiada pada telefon ini. Langkah anda masih dikira oleh telefon, dan anda boleh merekod tidur dan makanan di sini.';
-
-  @override
-  String get hcConnected =>
-      'Disambung. Langkah, tidur, makanan dan kalori daripada aplikasi kesihatan lain dipaparkan di sini.';
-
-  @override
-  String get hcRefresh => 'Kemas kini sekarang';
 
   @override
   String get healthGuideNote =>
@@ -4888,7 +4881,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get hcIntroShort =>
-      'Bawa masuk langkah, tidur dan makanan dari aplikasi kesihatan lain.';
+      'Sambung Health Connect untuk melihat kadar jantung, oksigen darah, tidur dan langkah yang direkod oleh jam tangan atau aplikasi kesihatan anda.';
 
   @override
   String get linkPrivacyShort =>
@@ -5454,4 +5447,266 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get healthTipWaterDetail =>
       'Minum segelas air setiap beberapa jam, lebih banyak pada hari panas, walaupun tidak dahaga.';
+
+  @override
+  String get watchTitle => 'Jam tangan pintar';
+
+  @override
+  String get watchSync => 'Segerakkan sekarang';
+
+  @override
+  String get watchNoData =>
+      'Disambung, tetapi belum ada kadar jantung atau oksigen darah. Buka aplikasi jam tangan anda (cth. Mi Fitness) dan segerakkannya, kemudian ketik Segerakkan sekarang. Bacaan baharu mungkin mengambil masa beberapa minit.';
+
+  @override
+  String watchFrom(String app, String time) {
+    return 'Daripada $app · dikemas kini $time';
+  }
+
+  @override
+  String watchUpdated(String time) {
+    return 'Dikemas kini $time';
+  }
+
+  @override
+  String get watchHeartRate => 'Denyutan jantung';
+
+  @override
+  String watchBpm(String bpm) {
+    return '$bpm dsm';
+  }
+
+  @override
+  String watchMeasuredAt(String time) {
+    return 'pada $time';
+  }
+
+  @override
+  String get watchResting => 'Rehat';
+
+  @override
+  String watchRangeToday(String low, String high) {
+    return 'Hari ini $low–$high dsm';
+  }
+
+  @override
+  String get watchOxygen => 'Oksigen darah';
+
+  @override
+  String watchPercent(String value) {
+    return '$value %';
+  }
+
+  @override
+  String get watchSleepStages => 'Malam tadi';
+
+  @override
+  String get watchStageDeep => 'Nyenyak';
+
+  @override
+  String get watchStageLight => 'Ringan';
+
+  @override
+  String get watchStageRem => 'REM';
+
+  @override
+  String get watchStageAwake => 'Terjaga';
+
+  @override
+  String get watchHeartHigh =>
+      'Lebih tinggi daripada biasa. Berehat, dan hubungi doktor jika anda berasa tidak sihat.';
+
+  @override
+  String get watchHeartLow =>
+      'Lebih rendah daripada biasa. Hubungi doktor jika anda berasa pening atau lemah.';
+
+  @override
+  String get watchOxygenLow =>
+      'Rendah. Duduk tegak, bernafas perlahan, dan hubungi doktor jika kekal di bawah 94 %.';
+
+  @override
+  String highHeartRateTitle(int bpm) {
+    return 'Denyutan jantung anda sangat tinggi: $bpm dsm';
+  }
+
+  @override
+  String get highHeartRateBody =>
+      'Duduk dan berehat. Keluarga anda telah dimaklumkan. Jika anda sakit dada, pening atau sesak nafas, tekan SOS atau hubungi 999.';
+
+  @override
+  String caregiverAlertHighHeartRate(String name, String bpm) {
+    return 'Jam tangan $name mengukur denyutan jantung yang sangat tinggi ($bpm)';
+  }
+
+  @override
+  String lowBloodOxygenTitle(int value) {
+    return 'Oksigen darah anda rendah: $value%';
+  }
+
+  @override
+  String get lowBloodOxygenBody =>
+      'Duduk tegak dan bernafas perlahan. Keluarga anda telah dimaklumkan. Jika anda sesak nafas atau keliru, tekan SOS atau hubungi 999.';
+
+  @override
+  String caregiverAlertLowOxygen(String name, String value) {
+    return 'Jam tangan $name mengukur oksigen darah yang rendah ($value)';
+  }
+
+  @override
+  String get watchAlertsSwitch =>
+      'Maklumkan keluarga tentang bacaan yang membimbangkan';
+
+  @override
+  String get watchAlertsSwitchHint =>
+      'Denyutan jantung 130 dsm atau lebih, atau oksigen darah 90% atau kurang.';
+
+  @override
+  String watchReadingFrom(String time) {
+    return 'Daripada jam tangan anda pada $time';
+  }
+
+  @override
+  String get healthBloodOxygen => 'Oksigen darah';
+
+  @override
+  String get askHealthReadingVoice =>
+      'Bacaan apa, dan berapa nombornya? Contohnya: tekanan darah saya 130 per 85.';
+
+  @override
+  String get askSleepHoursVoice => 'Berapa jam anda tidur?';
+
+  @override
+  String get askMessageTextVoice => 'Apakah isi mesej itu?';
+
+  @override
+  String readingSavedVoice(String reading, String value) {
+    return '$reading anda disimpan: $value.';
+  }
+
+  @override
+  String sleepSavedVoice(String hours) {
+    return '$hours jam tidur malam tadi disimpan.';
+  }
+
+  @override
+  String get sleepNotSavedVoice =>
+      'Saya tidak dapat menyimpan tidur itu. Sila tambahkannya di halaman Kesihatan.';
+
+  @override
+  String get openingHealth => 'Membuka halaman kesihatan anda.';
+
+  @override
+  String get checkInDoneVoice =>
+      'Terima kasih. Keluarga anda tahu anda OK hari ini.';
+
+  @override
+  String reminderDoneVoice(String title) {
+    return 'Bagus. $title ditandakan selesai.';
+  }
+
+  @override
+  String get noReminderDueVoice =>
+      'Tiada peringatan yang menunggu anda sekarang.';
+
+  @override
+  String get emergencyResolvedVoice =>
+      'Syukur anda selamat. Kecemasan sudah tamat dan keluarga anda boleh melihatnya.';
+
+  @override
+  String messageSentVoice(String names) {
+    return 'Mesej dihantar kepada $names.';
+  }
+
+  @override
+  String get noOneToMessageVoice =>
+      'Anda belum dipautkan dengan ahli keluarga, jadi tiada sesiapa untuk dihantar mesej.';
+
+  @override
+  String get whoToMessageVoice => 'Kepada siapa saya patut hantar?';
+
+  @override
+  String messageRecipientNotFoundVoice(String name) {
+    return 'Saya tidak menjumpai $name dalam keluarga anda.';
+  }
+
+  @override
+  String get messageNotSentVoice =>
+      'Mesej tidak dapat dihantar. Sila semak internet dan cuba lagi.';
+
+  @override
+  String healthSummarySteps(String steps) {
+    return 'Anda telah berjalan $steps langkah hari ini.';
+  }
+
+  @override
+  String healthSummarySleep(String hours, String minutes) {
+    return 'Malam tadi anda tidur $hours jam $minutes minit.';
+  }
+
+  @override
+  String healthSummaryReading(String reading, String value, String when) {
+    return '$reading terakhir anda $value, pada $when.';
+  }
+
+  @override
+  String healthSummaryWatch(String bpm, String time) {
+    return 'Kadar jantung jam tangan anda $bpm pada $time.';
+  }
+
+  @override
+  String get healthSummaryNothing =>
+      'Belum ada rekod kesihatan anda. Anda boleh beritahu saya bacaan, contohnya: tekanan darah saya 130 per 85.';
+
+  @override
+  String confirmLogReading(String reading, String value) {
+    return 'Simpan $reading anda: $value?';
+  }
+
+  @override
+  String get confirmLogReadingPlain => 'Simpan bacaan kesihatan anda?';
+
+  @override
+  String confirmLogSleep(String hours) {
+    return 'Simpan $hours jam tidur malam tadi?';
+  }
+
+  @override
+  String get confirmLogSleepPlain => 'Simpan tidur anda malam tadi?';
+
+  @override
+  String get confirmHealthSummary =>
+      'Beritahu anda tentang kesihatan hari ini?';
+
+  @override
+  String get confirmOpenHealth => 'Buka halaman kesihatan anda?';
+
+  @override
+  String get confirmCheckIn => 'Daftar masuk bahawa anda OK hari ini?';
+
+  @override
+  String get confirmReminderDone => 'Tandakan peringatan anda sebagai selesai?';
+
+  @override
+  String get confirmDailyPlan => 'Baca rancangan anda hari ini?';
+
+  @override
+  String get confirmCancelEmergency =>
+      'Batalkan kecemasan kerana anda selamat?';
+
+  @override
+  String confirmSendMessage(String text) {
+    return 'Hantar \"$text\" kepada keluarga anda?';
+  }
+
+  @override
+  String confirmSendMessageTo(String text, String name) {
+    return 'Hantar \"$text\" kepada $name?';
+  }
+
+  @override
+  String get confirmSendMessagePlain => 'Hantar mesej kepada keluarga anda?';
+
+  @override
+  String get hcAllowReadings =>
+      'Langkah dan tidur telah disambung. Benarkan juga kadar jantung dan oksigen darah untuk melihatnya di sini dan memaklumkan keluarga tentang bacaan yang membimbangkan.';
 }

@@ -90,9 +90,7 @@ class HealthChart {
 /// [x]: 4300 → 5000, 7.2 → 10.
 double niceCeil(double x) {
   if (x <= 0) return 1;
-  final magnitude = math
-      .pow(10, (math.log(x) / math.ln10).floor())
-      .toDouble();
+  final magnitude = math.pow(10, (math.log(x) / math.ln10).floor()).toDouble();
   for (final step in const <double>[1, 2, 2.5, 5, 10]) {
     if (step * magnitude >= x - 1e-9) return step * magnitude;
   }
@@ -115,11 +113,7 @@ List<HealthChart> healthCharts(
   double? hours(int? minutes) => minutes == null ? null : minutes / 60;
   final charts = <HealthChart>[];
 
-  void daily(
-    HealthChartKind kind,
-    List<HealthSeries> series, {
-    double? goal,
-  }) {
+  void daily(HealthChartKind kind, List<HealthSeries> series, {double? goal}) {
     if (series.every((s) => s.values.every((v) => v == null || v == 0))) {
       return;
     }
@@ -193,13 +187,15 @@ List<HealthChart> healthCharts(
               for (final r in readings) r.value,
             ]),
           ],
+          // Not charted (the watch section shows it).
+          HealthType.bloodOxygen => const [],
         },
         // Where "high" starts, as in [HealthReading.flag].
         normalHigh: switch (type) {
           HealthType.bloodPressure => 140,
           HealthType.bloodSugar => 11,
           HealthType.heartRate => 110,
-          HealthType.weight => null,
+          HealthType.weight || HealthType.bloodOxygen => null,
         },
       ),
     );

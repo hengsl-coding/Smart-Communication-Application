@@ -4,14 +4,16 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Daily Health Repository/daily_health.dart';
+import '../../../Data_layer/repository/Daily Health Repository/watch_data.dart';
 import '../../../Data_layer/service/Activity Service/activity.dart';
 import '../../../Data_layer/service/Food Photo Service/food_photo.dart';
 import '../../../Data_layer/service/Food Database Service/food_database.dart';
 import '../../../Data_layer/service/Picker Service/picker.dart';
 
 export '../../../Data_layer/repository/Daily Health Repository/daily_health.dart';
+export '../../../Data_layer/repository/Daily Health Repository/watch_data.dart';
 export '../../../Data_layer/service/Activity Service/activity.dart'
-    show HealthConnectStatus;
+    show HealthConnectStatus, HcSample, HcSleepStage;
 export '../../../Data_layer/service/Food Photo Service/food_photo.dart'
     show FoodGuess, FoodPhotoEstimate, FoodCheck;
 export '../../../Data_layer/service/Food Database Service/food_database.dart'
@@ -38,6 +40,8 @@ class DailyHealthViewModel extends ChangeNotifier {
     required this._steps,
     required this._healthConnect,
     this._share,
+    this._shareWatch,
+    this._onWatchAlert,
     this._clock = DateTime.now,
     this._pickers,
     this._estimateFood,
@@ -167,6 +171,39 @@ class DailyHealthViewModel extends ChangeNotifier {
   final StepCounterService _steps;
   final HealthConnectService _healthConnect;
   final void Function(List<DailyActivity> week)? _share;
+
+  /// Sends the watch's latest readings to caregivers (with the well-being
+  /// summary, only to those the user shares it with).
+  final void Function(SharedWatch? watch)? _shareWatch;
+
+  /// Tells the user and alerts their caregivers about a worrying watch
+  /// reading: a very high heart rate (bpm) or low blood oxygen (%).
+  final Future<void> Function(
+    String userId,
+    WatchAlert kind,
+    int value,
+    DateTime at,
+  )?
+  _onWatchAlert;
+
+  /// A watch heart rate this high or higher alerts caregivers: the
+  /// "urgent" limit used for typed-in readings too.
+  static const int highHeartRateAt = 130;
+
+  /// Blood oxygen at or below this (per cent) alerts caregivers.
+  static const int lowOxygenAt = 90;
+
+  /// Only readings this recent alert (an old one is no longer news).
+  static const Duration watchAlertFresh = Duration(hours: 2);
+
+  /// At most one alert of each kind in this time, however many readings.
+  static const Duration watchAlertQuiet = Duration(hours: 3);
+
+  /// How often the watch is read while the app runs.
+  static const Duration watchSyncEvery = Duration(minutes: 15);
+
+  final Map<WatchAlert, DateTime> _lastWatchAlert = {};
+  Timer? _watchTimer;
   final DateTime Function() _clock;
 
   /// Days shown in the week view (today included).
@@ -184,6 +221,19 @@ class DailyHealthViewModel extends ChangeNotifier {
   List<SleepEntry> _hcSleep = const [];
   List<FoodEntry> _hcMeals = const [];
   double? _hcBurnedToday;
+
+  bool _watchLinked = false;
+  bool _watchBusy = false;
+  WatchData? _watch;
+  DateTime? _watchSyncedAt;
+
+  /// The watch's data can be read (Health Connect allowed it).
+  bool get watchLinked => _watchLinked;
+  bool get watchBusy => _watchBusy;
+
+  /// The latest watch summary, or null before the first sync.
+  WatchData? get watch => _watch;
+  DateTime? get watchSyncedAt => _watchSyncedAt;
 
   bool _noStepSensor = false;
 
@@ -290,6 +340,12 @@ class DailyHealthViewModel extends ChangeNotifier {
     _hcMeals = const [];
     _hcBurnedToday = null;
     _hcConnected = false;
+    _watchLinked = false;
+    _watch = null;
+    _watchSyncedAt = null;
+    _lastWatchAlert.clear();
+    _watchTimer?.cancel();
+    _watchTimer = null;
     notifyListeners();
     if (elderlyUserId == null) return;
     final saved = _repository.counterState(elderlyUserId);
@@ -302,8 +358,112 @@ class DailyHealthViewModel extends ChangeNotifier {
       _hcConnected = true;
       await refreshHealthConnect();
     }
+    if (_hcStatus == HealthConnectStatus.available &&
+        await _healthConnect.hasWatchAccess()) {
+      _watchLinked = true;
+      await refreshWatch();
+      _startWatchSync();
+    }
     notifyListeners();
     _publish();
+  }
+
+  /// Caregivers are told about a very high heart rate or low blood oxygen.
+  bool get watchAlertsOn =>
+      _userId != null && _repository.watchAlertsOn(_userId!);
+
+  Future<void> setWatchAlerts(bool on) async {
+    final userId = _userId;
+    if (userId == null) return;
+    await _repository.setWatchAlertsOn(userId, on);
+    notifyListeners();
+  }
+
+  /// Reads the watch again every [watchSyncEvery] while the app runs, so
+  /// alerts and caregivers' readings stay current.
+  void _startWatchSync() {
+    _watchTimer?.cancel();
+    _watchTimer = Timer.periodic(
+      watchSyncEvery,
+      (_) => unawaited(refreshWatch()),
+    );
+  }
+
+  /// Coming back to the app: read the watch again (when linked).
+  Future<void> appResumed() async {
+    if (_watchLinked && !_watchBusy) await refreshWatch();
+  }
+
+  /// Alerts caregivers once about the worst recent reading of a kind:
+  /// a heart rate at or above [highHeartRateAt], or blood oxygen at or
+  /// below [lowOxygenAt]. At most once per kind in [watchAlertQuiet], and
+  /// only when the user has not switched watch alerts off.
+  Future<void> _checkWatchAlerts({
+    required List<HcSample> heartRates,
+    required List<HcSample> oxygen,
+    required DateTime now,
+  }) async {
+    final userId = _userId;
+    final alert = _onWatchAlert;
+    if (userId == null || alert == null || !watchAlertsOn) return;
+    bool recent(HcSample s) =>
+        !s.at.isAfter(now) && now.difference(s.at) <= watchAlertFresh;
+    final checks = {
+      WatchAlert.highHeartRate: [
+        for (final s in heartRates)
+          if (recent(s) && s.value >= highHeartRateAt) s,
+      ],
+      WatchAlert.lowBloodOxygen: [
+        for (final s in oxygen)
+          if (recent(s) && s.value <= lowOxygenAt) s,
+      ],
+    };
+    for (final MapEntry(key: kind, value: found) in checks.entries) {
+      if (found.isEmpty) continue;
+      final last = _lastWatchAlert[kind];
+      if (last != null && now.difference(last) < watchAlertQuiet) continue;
+      final worst = found.reduce(
+        (a, b) => switch (kind) {
+          WatchAlert.highHeartRate => b.value > a.value ? b : a,
+          WatchAlert.lowBloodOxygen => b.value < a.value ? b : a,
+        },
+      );
+      _lastWatchAlert[kind] = now;
+      try {
+        await alert(userId, kind, worst.value.round(), worst.at);
+      } catch (e) {
+        debugPrint('Watch alert ${kind.name} failed: $e');
+      }
+    }
+  }
+
+  /// Reads the watch's heart rate, blood oxygen and sleep stages again.
+  Future<void> refreshWatch() async {
+    if (!_watchLinked) return;
+    _watchBusy = true;
+    notifyListeners();
+    try {
+      final now = _clock();
+      final since = _today.subtract(const Duration(days: 1));
+      final heartRates = await _healthConnect.heartRates(since, now);
+      final oxygen = await _healthConnect.bloodOxygen(since, now);
+      _watch = WatchData.from(
+        heartRates: heartRates,
+        restingHeartRates: await _healthConnect.restingHeartRates(
+          _today.subtract(const Duration(days: weekDays)),
+          now,
+        ),
+        oxygen: oxygen,
+        stages: await _healthConnect.sleepStages(since, now),
+        now: now,
+      );
+      _watchSyncedAt = now;
+      _shareWatch?.call(_watch!.shared(now));
+      await _checkWatchAlerts(heartRates: heartRates, oxygen: oxygen, now: now);
+    } finally {
+      _watchBusy = false;
+      notifyListeners();
+    }
   }
 
   /// Asks for the "Physical activity" permission and starts counting.
@@ -357,8 +517,12 @@ class DailyHealthViewModel extends ChangeNotifier {
     }
   }
 
-  /// Connects Health Connect: installs it first when needed, then shows its
-  /// permission screen. Returns whether it is connected.
+  /// Connects Health Connect, where a watch's app (e.g. Mi Fitness for a
+  /// Xiaomi Watch S4) and other health apps save their data. PulseChat
+  /// never talks to a watch itself. Installs Health Connect first when
+  /// needed, then shows one permission screen for everything read: steps,
+  /// sleep, meals, calories burned, heart rate, blood oxygen and sleep
+  /// stages. Returns whether anything was allowed.
   Future<bool> connectHealthConnect() async {
     _hcBusy = true;
     notifyListeners();
@@ -369,14 +533,26 @@ class DailyHealthViewModel extends ChangeNotifier {
         return false;
       }
       if (_hcStatus != HealthConnectStatus.available) return false;
-      _hcConnected = await _healthConnect.requestAccess();
+      await _healthConnect.requestWatchAccess();
+      _hcConnected = await _healthConnect.hasAccess();
+      _watchLinked = await _healthConnect.hasWatchAccess();
       if (_hcConnected) await refreshHealthConnect();
-      return _hcConnected;
+      if (_watchLinked) {
+        await refreshWatch();
+        _startWatchSync();
+      }
+      return _hcConnected || _watchLinked;
     } finally {
       _hcBusy = false;
       notifyListeners();
       _publish();
     }
+  }
+
+  /// "Sync now": reads everything from Health Connect again.
+  Future<void> syncHealthConnect() async {
+    await refreshHealthConnect();
+    await refreshWatch();
   }
 
   /// Reads the last week from Health Connect again.
@@ -493,6 +669,7 @@ class DailyHealthViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _stepSubscription?.cancel();
+    _watchTimer?.cancel();
     super.dispose();
   }
 }

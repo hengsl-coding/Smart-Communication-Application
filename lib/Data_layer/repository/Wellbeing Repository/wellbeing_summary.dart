@@ -1,4 +1,5 @@
 import '../Health Repository/health_reading.dart';
+import '../Daily Health Repository/watch_data.dart';
 import '../Daily Health Repository/daily_health_model.dart';
 import '../Chatbot Repository/chatbot_record.dart';
 import '../Reminder Repository/reminder_model.dart';
@@ -109,6 +110,7 @@ class WellbeingSummary {
     this.healthReadings = const [],
     this.activity = const [],
     this.screenTime = const [],
+    this.watch,
   });
 
   /// How far back the summary looks.
@@ -133,6 +135,7 @@ class WellbeingSummary {
     List<HealthReading> healthReadings = const [],
     List<DailyActivity> activity = const [],
     List<ScreenTimeEntry> screenTime = const [],
+    SharedWatch? watch,
     required List<ChatbotRecord> chatbotRecords,
     required List<Reminder> reminders,
     required List<ReminderOccurrence> occurrences,
@@ -193,6 +196,7 @@ class WellbeingSummary {
       healthReadings: healthReadings,
       activity: activity,
       screenTime: screenTime,
+      watch: watch,
       moods: moods.take(_maxMoods).toList(),
       reminders: entries.take(_maxReminders).toList(),
     );
@@ -217,6 +221,11 @@ class WellbeingSummary {
           for (final s in (map['screenTime'] as List? ?? const []))
             ScreenTimeEntry.fromMap(Map<String, dynamic>.from(s as Map)),
         ],
+        watch: map['watch'] is Map
+            ? SharedWatch.fromMap(
+                Map<String, dynamic>.from(map['watch'] as Map),
+              )
+            : null,
         moods: [
           for (final m in (map['moods'] as List? ?? const []))
             MoodEntry.fromMap(Map<String, dynamic>.from(m as Map)),
@@ -238,6 +247,9 @@ class WellbeingSummary {
 
   /// Health readings of the last two weeks, newest first.
   final List<HealthReading> healthReadings;
+
+  /// The latest readings of a linked smart watch, if any.
+  final SharedWatch? watch;
 
   /// Steps, sleep and calories eaten per day for the last week, oldest
   /// first (from the Health tab).
@@ -305,6 +317,7 @@ class WellbeingSummary {
     'healthReadings': [for (final h in healthReadings) h.toMap()],
     'activity': [for (final a in activity) a.toMap()],
     'screenTime': [for (final s in screenTime) s.toMap()],
+    'watch': watch?.toMap(),
     'moods': [for (final m in moods) m.toMap()],
     'reminders': [for (final r in reminders) r.toMap()],
   };

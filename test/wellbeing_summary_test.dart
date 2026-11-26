@@ -1,4 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_communication_app/Data_layer/repository/Daily Health Repository/watch_data.dart';
+import 'package:smart_communication_app/UI_layer/view/Wellbeing View/wellbeing_summary_view.dart';
+import 'package:smart_communication_app/l10n/app_localizations.dart';
 import 'package:smart_communication_app/Data_layer/repository/Chatbot Repository/chatbot_record.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_occurrence.dart';
@@ -130,5 +134,75 @@ void main() {
     final copy = WellbeingSummary.fromMap(summary.toMap());
     expect(copy.toMap(), summary.toMap());
     expect(copy.moods.single.emotion, ChatbotEmotion.worried);
+  });
+
+  test('the smart watch readings travel with the summary', () {
+    final watch = SharedWatch(
+      syncedAt: DateTime(2030, 1, 1, 20, 30),
+      source: 'Mi Fitness',
+      heartRate: 118,
+      heartRateAt: DateTime(2030, 1, 1, 20, 25),
+      restingHeartRate: 64,
+      lowestToday: 58,
+      highestToday: 121,
+      oxygen: 96,
+      oxygenAt: DateTime(2030, 1, 1, 6),
+      sleepMinutes: 410,
+    );
+    final summary = WellbeingSummary.build(
+      elderlyUserId: 'elder',
+      now: _now,
+      watch: watch,
+      chatbotRecords: const [],
+      reminders: const [],
+      occurrences: const [],
+    );
+    final copy = WellbeingSummary.fromMap(summary.toMap());
+    expect(copy.toMap(), summary.toMap());
+    expect(copy.watch!.heartRate, 118);
+    expect(copy.watch!.source, 'Mi Fitness');
+    expect(copy.watch!.sleepMinutes, 410);
+    // Older summaries without a watch still read.
+    final old = summary.toMap()..remove('watch');
+    expect(WellbeingSummary.fromMap(old).watch, isNull);
+  });
+
+  testWidgets('the caregiver sees the watch heart rate with its label', (
+    tester,
+  ) async {
+    final now = DateTime(2030, 1, 1, 21);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: WatchSection(
+              now: now,
+              watch: SharedWatch(
+                syncedAt: DateTime(2030, 1, 1, 20, 30),
+                source: 'Mi Fitness',
+                heartRate: 118,
+                heartRateAt: DateTime(2030, 1, 1, 20, 25),
+                restingHeartRate: 64,
+                lowestToday: 58,
+                highestToday: 121,
+                oxygen: 92,
+                sleepMinutes: 410,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Smart watch'), findsOneWidget);
+    expect(find.textContaining('Heart rate: 118 bpm'), findsOneWidget);
+    expect(find.textContaining('Resting 64 bpm'), findsOneWidget);
+    expect(find.textContaining('Today 58–121 bpm'), findsOneWidget);
+    expect(find.textContaining('Blood oxygen: 92 %'), findsOneWidget);
+    expect(find.textContaining('Last night: 6 h 50 min'), findsOneWidget);
+    expect(find.textContaining('From Mi Fitness'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

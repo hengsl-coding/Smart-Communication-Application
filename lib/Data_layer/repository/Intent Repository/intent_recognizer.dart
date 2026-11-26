@@ -80,6 +80,21 @@ class IntentRecognizer {
     'tambah peringatan',
   ];
 
+  static const _sendMessagePrefixes = [
+    'send a message to',
+    'send message to',
+    'send a message',
+    'send message',
+    'message my',
+    'tell my',
+    'text my',
+    'tell',
+    'hantar mesej kepada',
+    'hantar mesej',
+    'mesej kepada',
+    'beritahu',
+  ];
+
   /// Recognises [command]. [contactNames] (the user's trusted contacts)
   /// personalise recognition: a contact's name on its own means calling
   /// them (FR5.4).
@@ -117,9 +132,18 @@ class IntentRecognizer {
     });
     final (rule, best, matched) = scored.first;
     final runnerUp = scored.length > 1 ? scored[1].$2 : 0.0;
+    final hasNumber = RegExp(r'\d').hasMatch(text.original);
+    // "What is my blood pressure?" asks, "my blood pressure is 130 over 85"
+    // records; "I slept badly" is a feeling for the chatbot.
+    if (rule.actionCode == 'LOG_SLEEP' && !hasNumber) {
+      return IntentResult.unknown;
+    }
+    final actionCode = rule.actionCode == 'LOG_HEALTH_READING' && !hasNumber
+        ? 'READ_HEALTH_SUMMARY'
+        : rule.actionCode;
     return IntentResult(
       category: rule.category,
-      actionCode: rule.actionCode,
+      actionCode: actionCode,
       confidence: best / (best + runnerUp),
       parameters: {...rule.fixedParameters, ..._parametersFor(rule, text)},
       matchedPhrases: matched,
@@ -210,9 +234,46 @@ class IntentRecognizer {
         return {'selectedReminder': next ? 'next' : name};
       case 'CREATE_REMINDER':
         return _reminderDetails(text.textAfter(_createReminderPrefixes) ?? '');
+      case 'LOG_HEALTH_READING':
+        return readingDetails(text.original);
+      case 'LOG_SLEEP':
+        final hours = _numbers(text.original).firstOrNull;
+        return {'hours': ?hours};
+      case 'SEND_MESSAGE':
+        final rest = text.textAfter(_sendMessagePrefixes) ?? '';
+        return rest.isEmpty ? const {} : {'messageText': rest};
       default:
         return const {};
     }
+  }
+
+  /// The numbers in [text]: "130/85" → 130, 85; "6,5" → 6.5.
+  static List<String> _numbers(String text) => [
+    for (final m in RegExp(r'\d+(?:[.,]\d+)?').allMatches(text))
+      m.group(0)!.replaceAll(',', '.'),
+  ];
+
+  /// "my blood pressure is 130 over 85" → readingType bloodPressure, value
+  /// 130, value2 85. The kind comes from its words; without them, a
+  /// "130/85" is a blood pressure.
+  static Map<String, String> readingDetails(String original) {
+    final text = original.toLowerCase();
+    final numbers = _numbers(text);
+    final type = switch (text) {
+      _ when RegExp(r'pressure|\bbp\b|tekanan').hasMatch(text) =>
+        'bloodPressure',
+      _ when RegExp(r'sugar|glucose|gula').hasMatch(text) => 'bloodSugar',
+      _ when RegExp(r'oxygen|spo2|oksigen').hasMatch(text) => 'bloodOxygen',
+      _ when RegExp(r'heart|pulse|jantung|nadi').hasMatch(text) => 'heartRate',
+      _ when RegExp(r'weigh|berat|\bkg\b').hasMatch(text) => 'weight',
+      _ when RegExp(r'\d\s*/\s*\d').hasMatch(text) => 'bloodPressure',
+      _ => null,
+    };
+    return {
+      'readingType': ?type,
+      'value': ?numbers.firstOrNull,
+      if (type == 'bloodPressure' && numbers.length > 1) 'value2': numbers[1],
+    };
   }
 
   /// "take my medicine at 8 pm" → title, 24-hour time and category.

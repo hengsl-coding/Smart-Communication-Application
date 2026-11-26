@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -70,6 +71,53 @@ class FakeHealthConnectExternal extends HealthConnectExternal {
 
   @override
   Future<List<HcMeal>> meals(DateTime from, DateTime to) async => mealData;
+
+  // A smart watch (e.g. Xiaomi Watch S4 through Mi Fitness).
+  bool watchAccess = false;
+  bool grantWatchOnRequest = true;
+  List<HcSample> heart = [];
+  List<HcSample> resting = [];
+  List<HcSample> oxygen = [];
+  List<HcStage> stages = [];
+
+  @override
+  Future<bool> hasWatchAccess() async => watchAccess;
+
+  @override
+  // One permission screen: the user may allow the everyday data and not
+  // heart rate / oxygen.
+  Future<bool> requestWatchAccess() async {
+    access = grantOnRequest;
+    watchAccess = grantOnRequest && grantWatchOnRequest;
+    return access || watchAccess;
+  }
+
+  @override
+  Future<List<HcSample>> heartRates(DateTime from, DateTime to) async => heart;
+
+  @override
+  Future<List<HcSample>> restingHeartRates(DateTime from, DateTime to) async =>
+      resting;
+
+  @override
+  Future<List<HcSample>> bloodOxygen(DateTime from, DateTime to) async =>
+      oxygen;
+
+  @override
+  Future<List<HcStage>> sleepStages(DateTime from, DateTime to) async => stages;
+}
+
+/// Health Connect that counts each time the watch's heart rate is read.
+class _CountingHealthConnect extends FakeHealthConnectExternal {
+  _CountingHealthConnect(this.onRead);
+
+  final void Function() onRead;
+
+  @override
+  Future<List<HcSample>> heartRates(DateTime from, DateTime to) async {
+    onRead();
+    return heart;
+  }
 }
 
 void main() {
@@ -122,17 +170,20 @@ void main() {
     late DailyHealthViewModel health;
     late DateTime now;
     List<DailyActivity>? shared;
+    SharedWatch? sharedWatch;
 
     setUp(() async {
       now = DateTime(2030, 1, 7, 18);
       pedometer = FakePedometerExternal();
       hc = FakeHealthConnectExternal();
       shared = null;
+      sharedWatch = null;
       health = DailyHealthViewModel(
         repository: DailyHealthRepository(await createTestDatabase()),
         steps: StepCounterService(pedometer),
         healthConnect: HealthConnectService(hc),
         share: (week) => shared = week,
+        shareWatch: (w) => sharedWatch = w,
         clock: () => now,
       );
     });
@@ -271,6 +322,457 @@ void main() {
       expect(await health.connectHealthConnect(), isFalse);
       expect(health.healthConnectConnected, isFalse);
     });
+
+    test('smart watch: linking reads heart rate, blood oxygen and sleep '
+        'stages written by Mi Fitness', () async {
+      hc
+        ..heart = [
+          (
+            at: DateTime(2030, 1, 7, 9),
+            value: 61,
+            source: 'com.xiaomi.wearable',
+          ),
+          (
+            at: DateTime(2030, 1, 7, 17, 50),
+            value: 78,
+            source: 'com.xiaomi.wearable',
+          ),
+          (
+            at: DateTime(2030, 1, 7, 12),
+            value: 104,
+            source: 'com.xiaomi.wearable',
+          ),
+        ]
+        ..resting = [
+          (
+            at: DateTime(2030, 1, 7, 7),
+            value: 63,
+            source: 'com.xiaomi.wearable',
+          ),
+        ]
+        ..oxygen = [
+          (
+            at: DateTime(2030, 1, 7, 6),
+            value: 97,
+            source: 'com.xiaomi.wearable',
+          ),
+        ]
+        ..stages = [
+          (
+            from: DateTime(2030, 1, 6, 23),
+            to: DateTime(2030, 1, 7, 1),
+            stage: HcSleepStage.light,
+          ),
+          (
+            from: DateTime(2030, 1, 7, 1),
+            to: DateTime(2030, 1, 7, 2, 30),
+            stage: HcSleepStage.deep,
+          ),
+          (
+            from: DateTime(2030, 1, 7, 2, 30),
+            to: DateTime(2030, 1, 7, 2, 45),
+            stage: HcSleepStage.awake,
+          ),
+        ];
+      await health.attachUser('elder-1');
+      expect(health.watchLinked, isFalse);
+      expect(health.watch, isNull);
+
+      expect(await health.connectHealthConnect(), isTrue);
+      final watch = health.watch!;
+      expect(watch.source, 'Mi Fitness');
+      expect(watch.latestHeartRate!.value, 78);
+      expect(watch.restingHeartRate, 63);
+      expect(watch.lowestHeartRateToday, 61);
+      expect(watch.highestHeartRateToday, 104);
+      expect(watch.latestOxygen!.value, 97);
+      expect(watch.lastNight[HcSleepStage.deep], const Duration(minutes: 90));
+      // Time awake is not counted as sleep.
+      expect(watch.lastNightAsleep, const Duration(hours: 3, minutes: 30));
+      expect(health.watchSyncedAt, now);
+      // Sent to caregivers with the well-being summary.
+      expect(sharedWatch!.heartRate, 78);
+      expect(sharedWatch!.source, 'Mi Fitness');
+      expect(sharedWatch!.sleepMinutes, 210);
+      // The everyday Health Connect data is allowed on the same screen.
+      expect(health.healthConnectConnected, isTrue);
+
+      // A new reading arrives after the watch syncs again.
+      hc.heart = [
+        ...hc.heart,
+        (
+          at: DateTime(2030, 1, 7, 18),
+          value: 82,
+          source: 'com.xiaomi.wearable',
+        ),
+      ];
+      await health.refreshWatch();
+      expect(health.watch!.latestHeartRate!.value, 82);
+
+      // Linked already: opening the app again reads it straight away.
+      await health.attachUser(null);
+      await health.attachUser('elder-1');
+      expect(health.watchLinked, isTrue);
+      expect(health.watch!.latestHeartRate!.value, 82);
+    });
+
+    test('a very high watch heart rate alerts caregivers once', () async {
+      final alerts = <(String, int, DateTime)>[];
+      final watched = DailyHealthViewModel(
+        repository: DailyHealthRepository(await createTestDatabase()),
+        steps: StepCounterService(pedometer),
+        healthConnect: HealthConnectService(hc),
+        onWatchAlert: (userId, kind, bpm, at) async {
+          expect(kind, WatchAlert.highHeartRate);
+          alerts.add((userId, bpm, at));
+        },
+        clock: () => now,
+      );
+      addTearDown(watched.dispose);
+      const mi = 'com.xiaomi.wearable';
+      hc
+        ..watchAccess = true
+        ..heart = [
+          // Three hours ago: too old to alert.
+          (at: now.subtract(const Duration(hours: 3)), value: 150, source: mi),
+          // Just under the limit.
+          (
+            at: now.subtract(const Duration(minutes: 40)),
+            value: 129,
+            source: mi,
+          ),
+          (
+            at: now.subtract(const Duration(minutes: 30)),
+            value: 135,
+            source: mi,
+          ),
+          (
+            at: now.subtract(const Duration(minutes: 10)),
+            value: 142,
+            source: mi,
+          ),
+        ];
+      await watched.attachUser('elder-1');
+      // The highest recent reading, once.
+      expect(alerts, hasLength(1));
+      expect(alerts.single.$1, 'elder-1');
+      expect(alerts.single.$2, 142);
+      expect(alerts.single.$3, now.subtract(const Duration(minutes: 10)));
+
+      // More high readings within three hours: no second alert.
+      now = now.add(const Duration(hours: 1));
+      hc.heart = [
+        ...hc.heart,
+        (at: now.subtract(const Duration(minutes: 5)), value: 138, source: mi),
+      ];
+      await watched.refreshWatch();
+      expect(alerts, hasLength(1));
+
+      // Later, a new high reading alerts again.
+      now = now.add(const Duration(hours: 3));
+      hc.heart = [
+        ...hc.heart,
+        (at: now.subtract(const Duration(minutes: 5)), value: 133, source: mi),
+      ];
+      await watched.refreshWatch();
+      expect(alerts, hasLength(2));
+      expect(alerts.last.$2, 133);
+    });
+
+    test('a normal or old heart rate does not alert', () async {
+      final alerts = <int>[];
+      final watched = DailyHealthViewModel(
+        repository: DailyHealthRepository(await createTestDatabase()),
+        steps: StepCounterService(pedometer),
+        healthConnect: HealthConnectService(hc),
+        onWatchAlert: (_, _, value, _) async => alerts.add(value),
+        clock: () => now,
+      );
+      addTearDown(watched.dispose);
+      hc
+        ..watchAccess = true
+        ..heart = [
+          (
+            at: now.subtract(const Duration(minutes: 5)),
+            value: 96,
+            source: 'x',
+          ),
+          (at: now.subtract(const Duration(hours: 5)), value: 160, source: 'x'),
+        ]
+        ..oxygen = [
+          (
+            at: now.subtract(const Duration(minutes: 5)),
+            value: 95,
+            source: 'x',
+          ),
+          (at: now.subtract(const Duration(hours: 5)), value: 82, source: 'x'),
+        ];
+      await watched.attachUser('elder-1');
+      expect(alerts, isEmpty);
+    });
+
+    test('low blood oxygen alerts with the lowest recent reading; the '
+        'switch turns watch alerts off', () async {
+      final alerts = <(WatchAlert, int)>[];
+      final watched = DailyHealthViewModel(
+        repository: DailyHealthRepository(await createTestDatabase()),
+        steps: StepCounterService(pedometer),
+        healthConnect: HealthConnectService(hc),
+        onWatchAlert: (_, kind, value, _) async => alerts.add((kind, value)),
+        clock: () => now,
+      );
+      addTearDown(watched.dispose);
+      hc
+        ..watchAccess = true
+        ..oxygen = [
+          (
+            at: now.subtract(const Duration(minutes: 50)),
+            value: 91,
+            source: 'x',
+          ),
+          (
+            at: now.subtract(const Duration(minutes: 20)),
+            value: 88,
+            source: 'x',
+          ),
+          (
+            at: now.subtract(const Duration(minutes: 5)),
+            value: 90,
+            source: 'x',
+          ),
+        ]
+        ..heart = [
+          (
+            at: now.subtract(const Duration(minutes: 5)),
+            value: 131,
+            source: 'x',
+          ),
+        ];
+      await watched.attachUser('elder-1');
+      expect(watched.watchAlertsOn, isTrue);
+      // Both kinds, each once; oxygen with its lowest reading.
+      expect(
+        alerts,
+        containsAll([
+          (WatchAlert.lowBloodOxygen, 88),
+          (WatchAlert.highHeartRate, 131),
+        ]),
+      );
+      expect(alerts, hasLength(2));
+
+      // Switched off: no more alerts, even after the quiet time.
+      await watched.setWatchAlerts(false);
+      expect(watched.watchAlertsOn, isFalse);
+      now = now.add(const Duration(hours: 4));
+      hc.oxygen = [
+        (at: now.subtract(const Duration(minutes: 5)), value: 85, source: 'x'),
+      ];
+      await watched.refreshWatch();
+      expect(alerts, hasLength(2));
+      // ... and the choice is kept for next time.
+      await watched.attachUser(null);
+      await watched.attachUser('elder-1');
+      expect(watched.watchAlertsOn, isFalse);
+    });
+
+    test('the watch is read again every 15 minutes and on coming back to '
+        'the app', () async {
+      final db = await createTestDatabase();
+      fakeAsync((async) {
+        var reads = 0;
+        final counting = _CountingHealthConnect(() => reads++)
+          ..watchAccess = true;
+        final watched = DailyHealthViewModel(
+          repository: DailyHealthRepository(db),
+          steps: StepCounterService(pedometer),
+          healthConnect: HealthConnectService(counting),
+          clock: () => now,
+        );
+        watched.attachUser('elder-1');
+        async.flushMicrotasks();
+        expect(reads, 1);
+        async.elapse(const Duration(minutes: 15));
+        expect(reads, 2);
+        async.elapse(const Duration(minutes: 30));
+        expect(reads, 4);
+        watched.appResumed();
+        async.flushMicrotasks();
+        expect(reads, 5);
+        // Signed out: no more reads.
+        watched.attachUser(null);
+        async.elapse(const Duration(hours: 1));
+        expect(reads, 5);
+        watched.dispose();
+      });
+    });
+
+    test('smart watch: refused or no data yet', () async {
+      hc.grantWatchOnRequest = false;
+      await health.attachUser('elder-1');
+      // Steps and sleep allowed, heart rate and oxygen refused.
+      expect(await health.connectHealthConnect(), isTrue);
+      expect(health.healthConnectConnected, isTrue);
+      expect(health.watchLinked, isFalse);
+      hc.grantWatchOnRequest = true;
+      expect(await health.connectHealthConnect(), isTrue);
+      expect(health.watchLinked, isTrue);
+      expect(health.watch!.hasData, isFalse);
+    });
+  });
+
+  group('WatchData', () {
+    test('today\'s range, last night only, and readable app names', () {
+      final now = DateTime(2030, 1, 7, 10);
+      final watch = WatchData.from(
+        heartRates: [
+          // Yesterday: not part of today's range.
+          (at: DateTime(2030, 1, 6, 20), value: 140, source: 'com.mi.health'),
+          (at: DateTime(2030, 1, 7, 8), value: 70, source: 'com.mi.health'),
+        ],
+        restingHeartRates: const [],
+        oxygen: [
+          // A fraction is turned into a percentage by Health Connect's
+          // gateway; here it is already a percentage.
+          (at: DateTime(2030, 1, 7, 6), value: 95, source: 'Samsung Health'),
+        ],
+        stages: [
+          // The night before last: ignored.
+          (
+            from: DateTime(2030, 1, 5, 23),
+            to: DateTime(2030, 1, 6, 6),
+            stage: HcSleepStage.light,
+          ),
+          (
+            from: DateTime(2030, 1, 6, 23),
+            to: DateTime(2030, 1, 7, 6),
+            stage: HcSleepStage.light,
+          ),
+        ],
+        now: now,
+      );
+      expect(watch.lowestHeartRateToday, 70);
+      expect(watch.highestHeartRateToday, 70);
+      expect(watch.lastNight[HcSleepStage.light], const Duration(hours: 7));
+      expect(watch.source, 'Mi Fitness');
+      expect(
+        WatchData.appName('com.sec.android.app.shealth'),
+        'Samsung Health',
+      );
+      expect(WatchData.appName('My Watch'), 'My Watch');
+      expect(const WatchData().hasData, isFalse);
+    });
+  });
+
+  testWidgets('the Heart rate card shows the watch reading until a newer '
+      'one is typed in', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final db = await createTestDatabase();
+    final hc = FakeHealthConnectExternal()
+      ..watchAccess = true
+      ..heart = [
+        (
+          at: DateTime.now().subtract(const Duration(minutes: 30)),
+          value: 92,
+          source: 'com.xiaomi.wearable',
+        ),
+      ];
+    final health = DailyHealthViewModel(
+      repository: DailyHealthRepository(db),
+      steps: StepCounterService(FakePedometerExternal()),
+      healthConnect: HealthConnectService(hc),
+    );
+    await health.attachUser('elder-1');
+    final readings = HealthViewModel(HealthRepository(db), share: (_) {})
+      ..attachUser('elder-1');
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: health),
+          ChangeNotifierProvider.value(value: readings),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const HealthTab(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final fromWatch = find.textContaining('From your watch at');
+    for (var i = 0; i < 30 && fromWatch.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await tester.pumpAndSettle();
+    }
+    // The Heart rate card (not only the watch card) shows 92 bpm.
+    expect(fromWatch, findsOneWidget);
+    expect(find.text('92 /min'), findsOneWidget);
+    // Blood pressure stays typed-in only.
+    expect(find.text('No readings yet'), findsWidgets);
+
+    // A reading typed in now is newer: the card shows it instead.
+    await readings.add(HealthType.heartRate, 70);
+    await tester.pumpAndSettle();
+    expect(fromWatch, findsNothing);
+    expect(find.text('70 /min'), findsOneWidget);
+    health.dispose();
+  });
+
+  testWidgets('the watch card shows the readings and advice at 200% text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final db = await createTestDatabase();
+    final now = DateTime.now();
+    final hc = FakeHealthConnectExternal()
+      ..watchAccess = true
+      ..heart = [(at: now, value: 118, source: 'com.xiaomi.wearable')]
+      ..oxygen = [(at: now, value: 92, source: 'com.xiaomi.wearable')];
+    final health = DailyHealthViewModel(
+      repository: DailyHealthRepository(db),
+      steps: StepCounterService(FakePedometerExternal()),
+      healthConnect: HealthConnectService(hc),
+    );
+    await health.attachUser('elder-1');
+    final readings = HealthViewModel(HealthRepository(db), share: (_) {})
+      ..attachUser('elder-1');
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: health),
+          ChangeNotifierProvider.value(value: readings),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: const HealthTab(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final card = find.text('Health Connect');
+    for (var i = 0; i < 30 && card.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await tester.pumpAndSettle();
+    }
+    expect(card, findsOneWidget);
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    expect(find.text('118 bpm'), findsOneWidget);
+    expect(find.text('92 %'), findsOneWidget);
+    expect(find.textContaining('Higher than usual'), findsOneWidget);
+    expect(find.textContaining('Low. Sit up'), findsOneWidget);
+    expect(find.textContaining('From Mi Fitness'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    health.dispose();
   });
 
   test('the well-being summary carries the daily totals', () {

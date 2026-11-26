@@ -86,6 +86,32 @@ List<ReportSection> weeklyReportSections({
                 ].join(' · '),
             ],
     ),
+    if (summary.watch case final watch?)
+      (
+        heading: l10n.watchTitle,
+        lines: [
+          if (watch.heartRate case final bpm?)
+            [
+              '${l10n.watchHeartRate}: ${l10n.watchBpm('$bpm')}',
+              if (watch.heartRateAt case final at?) dayTime.format(at),
+            ].join(' · '),
+          if (watch.restingHeartRate case final r?)
+            '${l10n.watchResting}: ${l10n.watchBpm('$r')}',
+          if ((watch.lowestToday, watch.highestToday) case (
+            final low?,
+            final high?,
+          ))
+            l10n.watchRangeToday('$low', '$high'),
+          if (watch.oxygen case final o?)
+            '${l10n.watchOxygen}: ${l10n.watchPercent('$o')}',
+          if (watch.sleepMinutes case final m?)
+            '${l10n.watchSleepStages}: ${m ~/ 60} h ${m % 60} min',
+          if (watch.source case final app?)
+            l10n.watchFrom(app, dayTime.format(watch.syncedAt))
+          else
+            l10n.watchUpdated(dayTime.format(watch.syncedAt)),
+        ],
+      ),
     (
       heading: l10n.reportAlerts,
       lines: alerts.isEmpty

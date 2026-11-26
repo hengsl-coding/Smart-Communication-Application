@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Daily Health Repository/daily_health_model.dart';
+import '../../../Data_layer/repository/Daily Health Repository/watch_data.dart';
 import '../../../Data_layer/repository/Health Repository/health_reading.dart';
 import '../../../Data_layer/repository/Chatbot Repository/chatbot_record.dart';
 import '../../../Data_layer/repository/Reminder Repository/reminder.dart';
@@ -47,6 +48,7 @@ class WellbeingSharingViewModel {
   List<HealthReading> _health = const [];
   List<DailyActivity> _activity = const [];
   List<ScreenTimeEntry> _screenTime = const [];
+  SharedWatch? _watch;
   DateTime? _publishedActiveAt;
   bool _published = false;
   List<ChatbotRecord> _chats = const [];
@@ -60,6 +62,7 @@ class WellbeingSharingViewModel {
     _stop();
     _userId = elderlyUserId;
     _published = false;
+    _watch = null;
     if (elderlyUserId == null || _repository == null) return;
     // The first value of each stream is what is already stored; later ones
     // are the user's own actions, which also count as using the app.
@@ -116,6 +119,13 @@ class WellbeingSharingViewModel {
     _schedule();
   }
 
+  /// The linked smart watch's latest readings (heart rate, blood oxygen,
+  /// sleep), published with the summary; `null` when there are none.
+  void updateWatch(SharedWatch? watch) {
+    _watch = watch;
+    _schedule();
+  }
+
   /// Screen time of the last week, published with the summary.
   void updateScreenTime(List<ScreenTimeEntry> week) {
     _screenTime = week;
@@ -139,6 +149,7 @@ class WellbeingSharingViewModel {
     healthReadings: _health,
     activity: _activity,
     screenTime: _screenTime,
+    watch: _watch,
     chatbotRecords: _chats,
     reminders: _reminderList,
     occurrences: _occurrences,

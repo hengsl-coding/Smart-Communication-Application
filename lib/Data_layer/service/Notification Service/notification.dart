@@ -126,6 +126,12 @@ class NotificationService {
   /// "Please charge your phone".
   static const int lowBatteryId = 99965;
 
+  /// "Your heart rate is very high" (from a linked smart watch).
+  static const int highHeartRateId = 99960;
+
+  /// "Your blood oxygen is low" (from a linked smart watch).
+  static const int lowBloodOxygenId = 99955;
+
   /// A caregiver asks "Are you OK?".
   static const int checkRequestId = 99970;
 

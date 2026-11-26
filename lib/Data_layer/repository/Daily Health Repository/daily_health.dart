@@ -67,6 +67,14 @@ class DailyHealthRepository {
         jsonEncode(state.toMap()),
       );
 
+  /// Caregivers are told about worrying smart-watch readings: on unless
+  /// switched off.
+  bool watchAlertsOn(String userId) =>
+      localDatabaseService.getValue('watch_alerts_$userId') != 'false';
+
+  Future<void> setWatchAlertsOn(String userId, bool on) =>
+      localDatabaseService.setValue('watch_alerts_$userId', '$on');
+
   int stepGoal(String userId) =>
       int.tryParse(localDatabaseService.getValue('step_goal_$userId') ?? '') ??
       defaultStepGoal;

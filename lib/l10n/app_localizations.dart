@@ -7583,7 +7583,7 @@ abstract class AppLocalizations {
   /// No description provided for @hcIntro.
   ///
   /// In en, this message translates to:
-  /// **'Bring in steps, sleep, meals and calories burned from Google Fit, Samsung Health or a smartwatch. PulseChat only reads them.'**
+  /// **'PulseChat reads your health data from Health Connect, where your watch\'s app and other health apps save it. PulseChat only reads it.\n\nFor a Xiaomi watch (for example the Watch S4):\n1. Open Mi Fitness and make sure the watch is synced.\n2. In Mi Fitness, open Profile, then Third-party data, then Health Connect, and allow heart rate, sleep, blood oxygen and steps.\n3. Come back here, tap Connect Health Connect, and allow PulseChat to read them.\n\nSamsung Health, Fitbit, Google Fit and other apps work the same way. No watch? Type your readings in on this page, or tell the assistant, for example \"my blood pressure is 130 over 85\".'**
   String get hcIntro;
 
   /// No description provided for @hcConnect.
@@ -7603,18 +7603,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Health Connect is not available on this phone. Your steps are still counted by the phone, and you can log sleep and food here.'**
   String get hcUnavailable;
-
-  /// No description provided for @hcConnected.
-  ///
-  /// In en, this message translates to:
-  /// **'Connected. Steps, sleep, meals and calories from your other health apps are shown here.'**
-  String get hcConnected;
-
-  /// No description provided for @hcRefresh.
-  ///
-  /// In en, this message translates to:
-  /// **'Update now'**
-  String get hcRefresh;
 
   /// No description provided for @healthGuideNote.
   ///
@@ -8315,7 +8303,7 @@ abstract class AppLocalizations {
   /// No description provided for @hcIntroShort.
   ///
   /// In en, this message translates to:
-  /// **'Bring in steps, sleep and meals from your other health apps.'**
+  /// **'Connect Health Connect to see the heart rate, blood oxygen, sleep and steps your watch or health apps record.'**
   String get hcIntroShort;
 
   /// No description provided for @linkPrivacyShort.
@@ -9271,6 +9259,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drink a glass of water every few hours, more on hot days, even if you do not feel thirsty.'**
   String get healthTipWaterDetail;
+
+  /// No description provided for @watchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart watch'**
+  String get watchTitle;
+
+  /// No description provided for @watchSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get watchSync;
+
+  /// No description provided for @watchNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected, but no heart rate or blood oxygen yet. Open your watch app (e.g. Mi Fitness) and sync it, then tap Sync now. New readings can take a few minutes to arrive.'**
+  String get watchNoData;
+
+  /// No description provided for @watchFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {app} · updated {time}'**
+  String watchFrom(String app, String time);
+
+  /// No description provided for @watchUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String watchUpdated(String time);
+
+  /// No description provided for @watchHeartRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate'**
+  String get watchHeartRate;
+
+  /// No description provided for @watchBpm.
+  ///
+  /// In en, this message translates to:
+  /// **'{bpm} bpm'**
+  String watchBpm(String bpm);
+
+  /// No description provided for @watchMeasuredAt.
+  ///
+  /// In en, this message translates to:
+  /// **'at {time}'**
+  String watchMeasuredAt(String time);
+
+  /// No description provided for @watchResting.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting'**
+  String get watchResting;
+
+  /// No description provided for @watchRangeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {low}–{high} bpm'**
+  String watchRangeToday(String low, String high);
+
+  /// No description provided for @watchOxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood oxygen'**
+  String get watchOxygen;
+
+  /// No description provided for @watchPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} %'**
+  String watchPercent(String value);
+
+  /// No description provided for @watchSleepStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night'**
+  String get watchSleepStages;
+
+  /// No description provided for @watchStageDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep'**
+  String get watchStageDeep;
+
+  /// No description provided for @watchStageLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get watchStageLight;
+
+  /// No description provided for @watchStageRem.
+  ///
+  /// In en, this message translates to:
+  /// **'REM'**
+  String get watchStageRem;
+
+  /// No description provided for @watchStageAwake.
+  ///
+  /// In en, this message translates to:
+  /// **'Awake'**
+  String get watchStageAwake;
+
+  /// No description provided for @watchHeartHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher than usual. Rest, and call a doctor if you feel unwell.'**
+  String get watchHeartHigh;
+
+  /// No description provided for @watchHeartLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower than usual. Call a doctor if you feel dizzy or weak.'**
+  String get watchHeartLow;
+
+  /// No description provided for @watchOxygenLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low. Sit up, breathe slowly, and call a doctor if it stays below 94 %.'**
+  String get watchOxygenLow;
+
+  /// No description provided for @highHeartRateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your heart rate is very high: {bpm} bpm'**
+  String highHeartRateTitle(int bpm);
+
+  /// No description provided for @highHeartRateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sit down and rest. Your family has been told. If you feel chest pain, dizziness or shortness of breath, press SOS or call 999.'**
+  String get highHeartRateBody;
+
+  /// No description provided for @caregiverAlertHighHeartRate.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s watch measured a very high heart rate ({bpm})'**
+  String caregiverAlertHighHeartRate(String name, String bpm);
+
+  /// No description provided for @lowBloodOxygenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your blood oxygen is low: {value}%'**
+  String lowBloodOxygenTitle(int value);
+
+  /// No description provided for @lowBloodOxygenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sit up and breathe slowly. Your family has been told. If you feel breathless or confused, press SOS or call 999.'**
+  String get lowBloodOxygenBody;
+
+  /// No description provided for @caregiverAlertLowOxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s watch measured low blood oxygen ({value})'**
+  String caregiverAlertLowOxygen(String name, String value);
+
+  /// No description provided for @watchAlertsSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell my family about worrying readings'**
+  String get watchAlertsSwitch;
+
+  /// No description provided for @watchAlertsSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A heart rate of 130 bpm or more, or blood oxygen of 90% or less.'**
+  String get watchAlertsSwitchHint;
+
+  /// No description provided for @watchReadingFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From your watch at {time}'**
+  String watchReadingFrom(String time);
+
+  /// No description provided for @healthBloodOxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood oxygen'**
+  String get healthBloodOxygen;
+
+  /// No description provided for @askHealthReadingVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Which reading, and what is the number? For example: my blood pressure is 130 over 85.'**
+  String get askHealthReadingVoice;
+
+  /// No description provided for @askSleepHoursVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'How many hours did you sleep?'**
+  String get askSleepHoursVoice;
+
+  /// No description provided for @askMessageTextVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'What should the message say?'**
+  String get askMessageTextVoice;
+
+  /// No description provided for @readingSavedVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved your {reading}: {value}.'**
+  String readingSavedVoice(String reading, String value);
+
+  /// No description provided for @sleepSavedVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {hours} hours of sleep for last night.'**
+  String sleepSavedVoice(String hours);
+
+  /// No description provided for @sleepNotSavedVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not save that sleep. Please add it on the Health page.'**
+  String get sleepNotSavedVoice;
+
+  /// No description provided for @openingHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening your health page.'**
+  String get openingHealth;
+
+  /// No description provided for @checkInDoneVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Your family knows you are OK today.'**
+  String get checkInDoneVoice;
+
+  /// No description provided for @reminderDoneVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done. {title} is marked done.'**
+  String reminderDoneVoice(String title);
+
+  /// No description provided for @noReminderDueVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder is waiting for you right now.'**
+  String get noReminderDueVoice;
+
+  /// No description provided for @emergencyResolvedVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Glad you are safe. The emergency is over and your family can see it.'**
+  String get emergencyResolvedVoice;
+
+  /// No description provided for @messageSentVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Message sent to {names}.'**
+  String messageSentVoice(String names);
+
+  /// No description provided for @noOneToMessageVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not linked with any family member yet, so there is no one to message.'**
+  String get noOneToMessageVoice;
+
+  /// No description provided for @whoToMessageVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Who should I send it to?'**
+  String get whoToMessageVoice;
+
+  /// No description provided for @messageRecipientNotFoundVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not find {name} among your family.'**
+  String messageRecipientNotFoundVoice(String name);
+
+  /// No description provided for @messageNotSentVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'The message could not be sent. Please check the internet and try again.'**
+  String get messageNotSentVoice;
+
+  /// No description provided for @healthSummarySteps.
+  ///
+  /// In en, this message translates to:
+  /// **'You have walked {steps} steps today.'**
+  String healthSummarySteps(String steps);
+
+  /// No description provided for @healthSummarySleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night you slept {hours} hours {minutes} minutes.'**
+  String healthSummarySleep(String hours, String minutes);
+
+  /// No description provided for @healthSummaryReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last {reading} was {value}, on {when}.'**
+  String healthSummaryReading(String reading, String value, String when);
+
+  /// No description provided for @healthSummaryWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Your watch heart rate was {bpm} at {time}.'**
+  String healthSummaryWatch(String bpm, String time);
+
+  /// No description provided for @healthSummaryNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'I have no health records for you yet. You can tell me a reading, like: my blood pressure is 130 over 85.'**
+  String get healthSummaryNothing;
+
+  /// No description provided for @confirmLogReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your {reading}: {value}?'**
+  String confirmLogReading(String reading, String value);
+
+  /// No description provided for @confirmLogReadingPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your health reading?'**
+  String get confirmLogReadingPlain;
+
+  /// No description provided for @confirmLogSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {hours} hours of sleep for last night?'**
+  String confirmLogSleep(String hours);
+
+  /// No description provided for @confirmLogSleepPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your sleep for last night?'**
+  String get confirmLogSleepPlain;
+
+  /// No description provided for @confirmHealthSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell you about your health today?'**
+  String get confirmHealthSummary;
+
+  /// No description provided for @confirmOpenHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your health page?'**
+  String get confirmOpenHealth;
+
+  /// No description provided for @confirmCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in that you are OK today?'**
+  String get confirmCheckIn;
+
+  /// No description provided for @confirmReminderDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark your reminder as done?'**
+  String get confirmReminderDone;
+
+  /// No description provided for @confirmDailyPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Read your plan for today?'**
+  String get confirmDailyPlan;
+
+  /// No description provided for @confirmCancelEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the emergency because you are safe?'**
+  String get confirmCancelEmergency;
+
+  /// No description provided for @confirmSendMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send \"{text}\" to your family?'**
+  String confirmSendMessage(String text);
+
+  /// No description provided for @confirmSendMessageTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send \"{text}\" to {name}?'**
+  String confirmSendMessageTo(String text, String name);
+
+  /// No description provided for @confirmSendMessagePlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a message to your family?'**
+  String get confirmSendMessagePlain;
+
+  /// No description provided for @hcAllowReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps and sleep are connected. Allow heart rate and blood oxygen too, to see them here and alert your family about worrying readings.'**
+  String get hcAllowReadings;
 }
 
 class _AppLocalizationsDelegate

@@ -17,6 +17,16 @@ typedef HcSleep = ({DateTime from, DateTime to});
 /// One meal or drink read from Health Connect.
 typedef HcMeal = ({String name, double kcal, DateTime at});
 
+/// One measurement from a watch (heart rate in beats a minute, blood
+/// oxygen in per cent), with the app that wrote it (e.g. Mi Fitness).
+typedef HcSample = ({DateTime at, double value, String source});
+
+/// A stage of sleep recorded by a watch.
+enum HcSleepStage { awake, light, deep, rem }
+
+/// One stretch of sleep in a single stage.
+typedef HcStage = ({DateTime from, DateTime to, HcSleepStage stage});
+
 /// Gateway to Google Health Connect (the `health` plugin): reads the steps,
 /// sleep, calories burned and meals that other apps and watches record
 /// (Google Fit, Samsung Health, Fitbit, ...). Read only; nothing is
@@ -33,6 +43,19 @@ class HealthConnectExternal {
     HealthDataType.SLEEP_SESSION,
     HealthDataType.TOTAL_CALORIES_BURNED,
     HealthDataType.NUTRITION,
+  ];
+
+  /// What a smart watch (Xiaomi Watch through Mi Fitness, Samsung, Fitbit,
+  /// ...) writes to Health Connect. Asked for separately, so an existing
+  /// Health Connect link keeps working without them.
+  static const List<HealthDataType> watchTypes = [
+    HealthDataType.HEART_RATE,
+    HealthDataType.RESTING_HEART_RATE,
+    HealthDataType.BLOOD_OXYGEN,
+    HealthDataType.SLEEP_AWAKE,
+    HealthDataType.SLEEP_LIGHT,
+    HealthDataType.SLEEP_DEEP,
+    HealthDataType.SLEEP_REM,
   ];
 
   Future<void> _configure() async {
@@ -84,6 +107,87 @@ class HealthConnectExternal {
       return false;
     }
   }
+
+  Future<bool> hasWatchAccess() async {
+    try {
+      await _configure();
+      return await _health.hasPermissions(watchTypes) ?? false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// Shows Health Connect's permission screen for the watch data (and the
+  /// everyday data, if not allowed yet).
+  Future<bool> requestWatchAccess() async {
+    try {
+      await _configure();
+      final ok = await _health.requestAuthorization([...types, ...watchTypes]);
+      if (ok) await _allowBackgroundReads();
+      return ok;
+    } catch (e) {
+      debugPrint('Health Connect watch access failed: $e');
+      return false;
+    }
+  }
+
+  /// Lets the watch be read while PulseChat is not on screen (needed for
+  /// alerts to caregivers). Optional: without it, the watch is read when
+  /// the app is opened.
+  Future<void> _allowBackgroundReads() async {
+    try {
+      if (!await _health.isHealthDataInBackgroundAvailable()) return;
+      if (await _health.isHealthDataInBackgroundAuthorized()) return;
+      await _health.requestHealthDataInBackgroundAuthorization();
+    } catch (e) {
+      debugPrint('Health Connect background reads not allowed: $e');
+    }
+  }
+
+  Future<List<HcSample>> heartRates(DateTime from, DateTime to) =>
+      _samples(HealthDataType.HEART_RATE, from, to);
+
+  Future<List<HcSample>> restingHeartRates(DateTime from, DateTime to) =>
+      _samples(HealthDataType.RESTING_HEART_RATE, from, to);
+
+  /// Blood oxygen in per cent (0-100).
+  Future<List<HcSample>> bloodOxygen(DateTime from, DateTime to) async => [
+    for (final s in await _samples(HealthDataType.BLOOD_OXYGEN, from, to))
+      // Some sources give a fraction (0.97) instead of a percentage.
+      (
+        at: s.at,
+        value: s.value <= 1 ? s.value * 100 : s.value,
+        source: s.source,
+      ),
+  ];
+
+  Future<List<HcStage>> sleepStages(DateTime from, DateTime to) async {
+    const stages = {
+      HealthDataType.SLEEP_AWAKE: HcSleepStage.awake,
+      HealthDataType.SLEEP_LIGHT: HcSleepStage.light,
+      HealthDataType.SLEEP_DEEP: HcSleepStage.deep,
+      HealthDataType.SLEEP_REM: HcSleepStage.rem,
+    };
+    return [
+      for (final MapEntry(key: type, value: stage) in stages.entries)
+        for (final p in await _read(type, from, to))
+          (from: p.dateFrom, to: p.dateTo, stage: stage),
+    ];
+  }
+
+  Future<List<HcSample>> _samples(
+    HealthDataType type,
+    DateTime from,
+    DateTime to,
+  ) async => [
+    for (final p in await _read(type, from, to))
+      if (p.value case final NumericHealthValue v)
+        (
+          at: p.dateFrom,
+          value: v.numericValue.toDouble(),
+          source: p.sourceName.isNotEmpty ? p.sourceName : p.sourceId,
+        ),
+  ];
 
   Future<int?> steps(DateTime from, DateTime to) async {
     try {

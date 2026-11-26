@@ -2,7 +2,7 @@ import '../../../External_services/Health Connect/health_connect.dart';
 import '../../../External_services/Pedometer/pedometer.dart';
 
 export '../../../External_services/Health Connect/health_connect.dart'
-    show HealthConnectStatus, HcSleep, HcMeal;
+    show HealthConnectStatus, HcSleep, HcMeal, HcSample, HcSleepStage, HcStage;
 
 /// The phone's step counter.
 class StepCounterService {
@@ -32,4 +32,17 @@ class HealthConnectService {
       _external.caloriesBurned(from, to);
   Future<List<HcMeal>> meals(DateTime from, DateTime to) =>
       _external.meals(from, to);
+
+  // A smart watch's data, written to Health Connect by its own app
+  // (e.g. Mi Fitness for a Xiaomi Watch).
+  Future<bool> hasWatchAccess() => _external.hasWatchAccess();
+  Future<bool> requestWatchAccess() => _external.requestWatchAccess();
+  Future<List<HcSample>> heartRates(DateTime from, DateTime to) =>
+      _external.heartRates(from, to);
+  Future<List<HcSample>> restingHeartRates(DateTime from, DateTime to) =>
+      _external.restingHeartRates(from, to);
+  Future<List<HcSample>> bloodOxygen(DateTime from, DateTime to) =>
+      _external.bloodOxygen(from, to);
+  Future<List<HcStage>> sleepStages(DateTime from, DateTime to) =>
+      _external.sleepStages(from, to);
 }

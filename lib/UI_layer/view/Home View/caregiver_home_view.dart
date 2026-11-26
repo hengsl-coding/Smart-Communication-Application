@@ -6,6 +6,7 @@ import '../Check In View/check_request_card.dart';
 import '../../../app_theme.dart';
 import '../Wellbeing View/wellbeing_summary_view.dart';
 import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
+import '../../../Data_layer/repository/Daily Health Repository/watch_data.dart';
 import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
@@ -772,6 +773,12 @@ class _AlertCard extends StatelessWidget {
         AppTheme.reminders,
         Icons.airline_seat_flat_rounded,
       ),
+      // Red, like the other health emergencies.
+      SafetyEventType.highHeartRate => (
+        AppTheme.fall,
+        Icons.monitor_heart_rounded,
+      ),
+      SafetyEventType.lowBloodOxygen => (AppTheme.fall, Icons.air_rounded),
     };
 
     return Card(
@@ -1529,6 +1536,35 @@ class _WellbeingGlance extends StatelessWidget {
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
+            ),
+          ),
+        if (summary?.watch case SharedWatch(
+          heartRate: final bpm?,
+          :final heartRateAt,
+          :final syncedAt,
+        ))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.favorite_rounded,
+                  color: Color(0xFFD0384E),
+                  size: 20,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '${l10n.watchHeartRate} ${l10n.watchBpm('$bpm')} · '
+                    '${l10n.watchMeasuredAt(MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(heartRateAt ?? syncedAt)))}',
+                    style: const TextStyle(
+                      color: AppTheme.navy,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         if (summary != null)

@@ -255,6 +255,7 @@ class _HealthTabState extends State<HealthTab> {
             days: days,
             onTap: () => _open(l10n.foodTitle, const [_FoodCard()]),
           ),
+          const _WatchCard(),
           for (final type in HealthType.values)
             _ReadingMetricCard(
               type: type,
@@ -263,8 +264,6 @@ class _HealthTabState extends State<HealthTab> {
                 HealthReadingCard(type: type),
               ]),
             ),
-          const SizedBox(height: 4),
-          const _HealthConnectCard(),
           Padding(
             padding: const EdgeInsets.only(top: 16),
             child: Text(
@@ -657,9 +656,34 @@ class _ReadingMetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final latest = readings.latest(type);
+    var latest = readings.latest(type);
     final trend = readings.trend(type, count: 7);
+    // Heart rate and blood oxygen: a linked watch's reading, when it is
+    // newer than any typed in (without a watch they are typed in or said
+    // to the assistant, like blood pressure, blood sugar and weight).
+    String? fromWatch;
+    if (type == HealthType.heartRate || type == HealthType.bloodOxygen) {
+      final watch = context.watch<DailyHealthViewModel>().watch;
+      final sample = type == HealthType.heartRate
+          ? watch?.latestHeartRate
+          : watch?.latestOxygen;
+      if (sample != null &&
+          (latest == null || sample.at.isAfter(latest.measuredAt))) {
+        latest = HealthReading(
+          readingId: 'watch',
+          userId: '',
+          type: type,
+          value: sample.value.roundToDouble(),
+          measuredAt: sample.at,
+        );
+        fromWatch = l10n.watchReadingFrom(
+          MaterialLocalizations.of(context)
+              .formatTimeOfDay(TimeOfDay.fromDateTime(sample.at)),
+        );
+      }
+    }
     final look = latest == null ? null : healthFlagLook(l10n, latest.flag);
+    final detail = [?fromWatch, ?look?.$2];
     return _MetricCard(
       icon: healthIcon(type),
       colour: switch (type) {
@@ -667,6 +691,7 @@ class _ReadingMetricCard extends StatelessWidget {
         HealthType.bloodSugar => const Color(0xFFC2185B),
         HealthType.heartRate => const Color(0xFFE53935),
         HealthType.weight => AppTheme.tealDark,
+        HealthType.bloodOxygen => const Color(0xFF1565C0),
       },
       title: healthTypeLabel(l10n, type),
       value: latest == null
@@ -675,7 +700,7 @@ class _ReadingMetricCard extends StatelessWidget {
       valueColour: latest == null || latest.flag == HealthFlag.normal
           ? null
           : look!.$1,
-      detail: look?.$2,
+      detail: detail.isEmpty ? null : detail.join(' · '),
       values: [for (final r in trend) r.value],
       days: [for (final r in trend) r.measuredAt],
       onTap: onTap,
@@ -2605,54 +2630,252 @@ class _FoodCard extends StatelessWidget {
   }
 }
 
-class _HealthConnectCard extends StatelessWidget {
-  const _HealthConnectCard();
+const Color _heartColour = Color(0xFFD0384E);
+
+/// The one connection for outside health data: Health Connect, where a
+/// watch's app (e.g. Mi Fitness for a Xiaomi Watch S4) or other health
+/// apps save it. Shows the heart rate, blood oxygen and last night's sleep
+/// stages read from it; steps, sleep, meals and calories go to their own
+/// cards.
+class _WatchCard extends StatelessWidget {
+  const _WatchCard();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final health = context.watch<DailyHealthViewModel>();
     final status = health.healthConnectStatus;
-    final connected = health.healthConnectConnected;
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: _TabCard(
-        icon: Icons.sync_rounded,
-        colour: AppTheme.safeGreen,
-        title: l10n.hcTitle,
-        children: [
-          if (connected || status == HealthConnectStatus.unavailable)
-            Text(
-              connected ? l10n.hcConnected : l10n.hcUnavailable,
-              style: const TextStyle(fontSize: 16),
-            )
-          else
-            MoreInfo(summary: l10n.hcIntroShort, details: l10n.hcIntro),
-          const SizedBox(height: 8),
-          if (connected)
-            OutlinedButton.icon(
-              onPressed: health.healthConnectBusy
-                  ? null
-                  : health.refreshHealthConnect,
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(l10n.hcRefresh),
-            )
-          else if (status != HealthConnectStatus.unavailable)
-            FilledButton.icon(
-              onPressed: health.healthConnectBusy
-                  ? null
-                  : health.connectHealthConnect,
-              icon: const Icon(Icons.link_rounded),
-              label: Text(
-                status == HealthConnectStatus.needsInstall
-                    ? l10n.hcInstall
-                    : l10n.hcConnect,
-              ),
-            ),
-        ],
+    final connected = health.healthConnectConnected || health.watchLinked;
+    final busy = health.healthConnectBusy || health.watchBusy;
+    final watch = health.watch;
+    final synced = health.watchSyncedAt;
+    String time(DateTime t) =>
+        MaterialLocalizations.of(context)
+            .formatTimeOfDay(TimeOfDay.fromDateTime(t));
+    String bpm(double v) => l10n.watchBpm(v.round().toString());
+
+    final children = <Widget>[];
+    final connectButton = FilledButton.icon(
+      onPressed: busy ? null : health.connectHealthConnect,
+      icon: const Icon(Icons.link_rounded),
+      label: Text(
+        status == HealthConnectStatus.needsInstall
+            ? l10n.hcInstall
+            : l10n.hcConnect,
       ),
     );
+    if (status == HealthConnectStatus.unavailable) {
+      children.add(
+        Text(l10n.hcUnavailable, style: const TextStyle(fontSize: 16)),
+      );
+    } else if (!connected) {
+      children.addAll([
+        MoreInfo(summary: l10n.hcIntroShort, details: l10n.hcIntro),
+        const SizedBox(height: 8),
+        connectButton,
+      ]);
+    } else if (!health.watchLinked) {
+      // Steps and sleep allowed, heart rate and oxygen not (yet).
+      children.addAll([
+        Text(l10n.hcAllowReadings, style: const TextStyle(fontSize: 16)),
+        const SizedBox(height: 8),
+        connectButton,
+      ]);
+    } else if (watch == null || !watch.hasData) {
+      children.add(
+        Text(l10n.watchNoData, style: const TextStyle(fontSize: 16)),
+      );
+    } else {
+      final heart = watch.latestHeartRate;
+      if (heart != null) {
+        final flag = HealthReading(
+          readingId: '',
+          userId: '',
+          type: HealthType.heartRate,
+          value: heart.value,
+          measuredAt: heart.at,
+        ).flag;
+        children.add(
+          _WatchRow(
+            icon: Icons.favorite_rounded,
+            colour: _heartColour,
+            label: l10n.watchHeartRate,
+            value: bpm(heart.value),
+            detail: [
+              l10n.watchMeasuredAt(time(heart.at)),
+              if (watch.restingHeartRate case final r?)
+                '${l10n.watchResting} ${bpm(r)}',
+              if (watch.lowestHeartRateToday case final low?)
+                l10n.watchRangeToday(
+                  low.round().toString(),
+                  watch.highestHeartRateToday!.round().toString(),
+                ),
+            ].join(' · '),
+            warning: switch (flag) {
+              HealthFlag.high || HealthFlag.urgent => l10n.watchHeartHigh,
+              HealthFlag.low => l10n.watchHeartLow,
+              HealthFlag.normal => null,
+            },
+          ),
+        );
+      }
+      if (watch.latestOxygen case final o?) {
+        children.add(
+          _WatchRow(
+            icon: Icons.air_rounded,
+            colour: AppTheme.tealDark,
+            label: l10n.watchOxygen,
+            value: l10n.watchPercent(o.value.round().toString()),
+            detail: l10n.watchMeasuredAt(time(o.at)),
+            warning: o.value < 94 ? l10n.watchOxygenLow : null,
+          ),
+        );
+      }
+      if (watch.lastNight.isNotEmpty) {
+        String stage(HcSleepStage s) => switch (s) {
+          HcSleepStage.deep => l10n.watchStageDeep,
+          HcSleepStage.light => l10n.watchStageLight,
+          HcSleepStage.rem => l10n.watchStageRem,
+          HcSleepStage.awake => l10n.watchStageAwake,
+        };
+        children.add(
+          _WatchRow(
+            icon: Icons.bedtime_rounded,
+            colour: _sleepColour,
+            label: l10n.watchSleepStages,
+            value: sleepLengthText(l10n, watch.lastNightAsleep),
+            detail: [
+              for (final s in HcSleepStage.values)
+                if (watch.lastNight[s] case final d?)
+                  '${stage(s)} ${sleepLengthText(l10n, d)}',
+            ].join(' · '),
+          ),
+        );
+      }
+    }
+    if (connected) {
+      children.addAll([
+        if (synced != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            child: Text(
+              watch?.source != null
+                  ? l10n.watchFrom(watch!.source!, time(synced))
+                  : l10n.watchUpdated(time(synced)),
+              style: const TextStyle(color: AppTheme.mutedText, fontSize: 15),
+            ),
+          ),
+        OutlinedButton.icon(
+          onPressed: busy ? null : health.syncHealthConnect,
+          icon: const Icon(Icons.sync_rounded),
+          label: Text(l10n.watchSync),
+        ),
+        const SizedBox(height: 4),
+        if (health.watchLinked)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              l10n.watchAlertsSwitch,
+              style: const TextStyle(
+                color: AppTheme.navy,
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            subtitle: Text(
+              l10n.watchAlertsSwitchHint,
+              style: const TextStyle(color: AppTheme.mutedText, fontSize: 15),
+            ),
+            value: health.watchAlertsOn,
+            onChanged: health.setWatchAlerts,
+          ),
+      ]);
+    }
+    return _TabCard(
+      icon: Icons.sync_rounded,
+      colour: _heartColour,
+      title: l10n.hcTitle,
+      children: children,
+    );
   }
+}
+
+/// One measurement on the watch card: a large value with its details and,
+/// when it is outside the usual range, a short piece of advice.
+class _WatchRow extends StatelessWidget {
+  const _WatchRow({
+    required this.icon,
+    required this.colour,
+    required this.label,
+    required this.value,
+    required this.detail,
+    this.warning,
+  });
+
+  final IconData icon;
+  final Color colour;
+  final String label;
+  final String value;
+  final String detail;
+  final String? warning;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    child: Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Icon(icon, color: colour, size: 26),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: AppTheme.mutedText,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    color: AppTheme.navy,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (detail.isNotEmpty)
+                  Text(
+                    detail,
+                    style: const TextStyle(color: AppTheme.navy, fontSize: 15),
+                  ),
+                if (warning != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      warning!,
+                      style: const TextStyle(
+                        color: AppTheme.orangeDark,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// The food photo cross-check so far: how often Gemini agreed with the

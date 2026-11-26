@@ -20,6 +20,14 @@ enum SafetyEventType {
 
   /// The phone has not moved for hours ([SafetyEvent.detail]: hours).
   noMovement,
+
+  /// A linked smart watch measured a very high heart rate
+  /// ([SafetyEvent.detail]: e.g. "134 bpm").
+  highHeartRate,
+
+  /// A linked smart watch measured low blood oxygen
+  /// ([SafetyEvent.detail]: e.g. "88%").
+  lowBloodOxygen,
 }
 
 enum SafetyEventStatus { recorded, resolved }

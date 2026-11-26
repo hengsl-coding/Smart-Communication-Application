@@ -37,6 +37,15 @@ void main() {
         'REPLAY_SPEECH',
         'SET_SPEECH_RATE',
         'SCAM_WARNING',
+        'LOG_HEALTH_READING',
+        'LOG_SLEEP',
+        'READ_HEALTH_SUMMARY',
+        'OPEN_HEALTH',
+        'DAILY_CHECK_IN',
+        'MARK_REMINDER_DONE',
+        'READ_DAILY_PLAN',
+        'CANCEL_EMERGENCY',
+        'SEND_MESSAGE',
       ];
       expect([for (final c in ActionCode.values) c.wireName], agreed);
     });

@@ -4447,7 +4447,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hcIntro =>
-      'Bring in steps, sleep, meals and calories burned from Google Fit, Samsung Health or a smartwatch. PulseChat only reads them.';
+      'PulseChat reads your health data from Health Connect, where your watch\'s app and other health apps save it. PulseChat only reads it.\n\nFor a Xiaomi watch (for example the Watch S4):\n1. Open Mi Fitness and make sure the watch is synced.\n2. In Mi Fitness, open Profile, then Third-party data, then Health Connect, and allow heart rate, sleep, blood oxygen and steps.\n3. Come back here, tap Connect Health Connect, and allow PulseChat to read them.\n\nSamsung Health, Fitbit, Google Fit and other apps work the same way. No watch? Type your readings in on this page, or tell the assistant, for example \"my blood pressure is 130 over 85\".';
 
   @override
   String get hcConnect => 'Connect Health Connect';
@@ -4458,13 +4458,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hcUnavailable =>
       'Health Connect is not available on this phone. Your steps are still counted by the phone, and you can log sleep and food here.';
-
-  @override
-  String get hcConnected =>
-      'Connected. Steps, sleep, meals and calories from your other health apps are shown here.';
-
-  @override
-  String get hcRefresh => 'Update now';
 
   @override
   String get healthGuideNote =>
@@ -4875,7 +4868,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hcIntroShort =>
-      'Bring in steps, sleep and meals from your other health apps.';
+      'Connect Health Connect to see the heart rate, blood oxygen, sleep and steps your watch or health apps record.';
 
   @override
   String get linkPrivacyShort => 'What you will receive once they approve.';
@@ -5437,4 +5430,263 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthTipWaterDetail =>
       'Drink a glass of water every few hours, more on hot days, even if you do not feel thirsty.';
+
+  @override
+  String get watchTitle => 'Smart watch';
+
+  @override
+  String get watchSync => 'Sync now';
+
+  @override
+  String get watchNoData =>
+      'Connected, but no heart rate or blood oxygen yet. Open your watch app (e.g. Mi Fitness) and sync it, then tap Sync now. New readings can take a few minutes to arrive.';
+
+  @override
+  String watchFrom(String app, String time) {
+    return 'From $app · updated $time';
+  }
+
+  @override
+  String watchUpdated(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get watchHeartRate => 'Heart rate';
+
+  @override
+  String watchBpm(String bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String watchMeasuredAt(String time) {
+    return 'at $time';
+  }
+
+  @override
+  String get watchResting => 'Resting';
+
+  @override
+  String watchRangeToday(String low, String high) {
+    return 'Today $low–$high bpm';
+  }
+
+  @override
+  String get watchOxygen => 'Blood oxygen';
+
+  @override
+  String watchPercent(String value) {
+    return '$value %';
+  }
+
+  @override
+  String get watchSleepStages => 'Last night';
+
+  @override
+  String get watchStageDeep => 'Deep';
+
+  @override
+  String get watchStageLight => 'Light';
+
+  @override
+  String get watchStageRem => 'REM';
+
+  @override
+  String get watchStageAwake => 'Awake';
+
+  @override
+  String get watchHeartHigh =>
+      'Higher than usual. Rest, and call a doctor if you feel unwell.';
+
+  @override
+  String get watchHeartLow =>
+      'Lower than usual. Call a doctor if you feel dizzy or weak.';
+
+  @override
+  String get watchOxygenLow =>
+      'Low. Sit up, breathe slowly, and call a doctor if it stays below 94 %.';
+
+  @override
+  String highHeartRateTitle(int bpm) {
+    return 'Your heart rate is very high: $bpm bpm';
+  }
+
+  @override
+  String get highHeartRateBody =>
+      'Sit down and rest. Your family has been told. If you feel chest pain, dizziness or shortness of breath, press SOS or call 999.';
+
+  @override
+  String caregiverAlertHighHeartRate(String name, String bpm) {
+    return '$name\'s watch measured a very high heart rate ($bpm)';
+  }
+
+  @override
+  String lowBloodOxygenTitle(int value) {
+    return 'Your blood oxygen is low: $value%';
+  }
+
+  @override
+  String get lowBloodOxygenBody =>
+      'Sit up and breathe slowly. Your family has been told. If you feel breathless or confused, press SOS or call 999.';
+
+  @override
+  String caregiverAlertLowOxygen(String name, String value) {
+    return '$name\'s watch measured low blood oxygen ($value)';
+  }
+
+  @override
+  String get watchAlertsSwitch => 'Tell my family about worrying readings';
+
+  @override
+  String get watchAlertsSwitchHint =>
+      'A heart rate of 130 bpm or more, or blood oxygen of 90% or less.';
+
+  @override
+  String watchReadingFrom(String time) {
+    return 'From your watch at $time';
+  }
+
+  @override
+  String get healthBloodOxygen => 'Blood oxygen';
+
+  @override
+  String get askHealthReadingVoice =>
+      'Which reading, and what is the number? For example: my blood pressure is 130 over 85.';
+
+  @override
+  String get askSleepHoursVoice => 'How many hours did you sleep?';
+
+  @override
+  String get askMessageTextVoice => 'What should the message say?';
+
+  @override
+  String readingSavedVoice(String reading, String value) {
+    return 'Saved your $reading: $value.';
+  }
+
+  @override
+  String sleepSavedVoice(String hours) {
+    return 'Saved $hours hours of sleep for last night.';
+  }
+
+  @override
+  String get sleepNotSavedVoice =>
+      'I could not save that sleep. Please add it on the Health page.';
+
+  @override
+  String get openingHealth => 'Opening your health page.';
+
+  @override
+  String get checkInDoneVoice =>
+      'Thank you. Your family knows you are OK today.';
+
+  @override
+  String reminderDoneVoice(String title) {
+    return 'Well done. $title is marked done.';
+  }
+
+  @override
+  String get noReminderDueVoice => 'No reminder is waiting for you right now.';
+
+  @override
+  String get emergencyResolvedVoice =>
+      'Glad you are safe. The emergency is over and your family can see it.';
+
+  @override
+  String messageSentVoice(String names) {
+    return 'Message sent to $names.';
+  }
+
+  @override
+  String get noOneToMessageVoice =>
+      'You are not linked with any family member yet, so there is no one to message.';
+
+  @override
+  String get whoToMessageVoice => 'Who should I send it to?';
+
+  @override
+  String messageRecipientNotFoundVoice(String name) {
+    return 'I could not find $name among your family.';
+  }
+
+  @override
+  String get messageNotSentVoice =>
+      'The message could not be sent. Please check the internet and try again.';
+
+  @override
+  String healthSummarySteps(String steps) {
+    return 'You have walked $steps steps today.';
+  }
+
+  @override
+  String healthSummarySleep(String hours, String minutes) {
+    return 'Last night you slept $hours hours $minutes minutes.';
+  }
+
+  @override
+  String healthSummaryReading(String reading, String value, String when) {
+    return 'Your last $reading was $value, on $when.';
+  }
+
+  @override
+  String healthSummaryWatch(String bpm, String time) {
+    return 'Your watch heart rate was $bpm at $time.';
+  }
+
+  @override
+  String get healthSummaryNothing =>
+      'I have no health records for you yet. You can tell me a reading, like: my blood pressure is 130 over 85.';
+
+  @override
+  String confirmLogReading(String reading, String value) {
+    return 'Save your $reading: $value?';
+  }
+
+  @override
+  String get confirmLogReadingPlain => 'Save your health reading?';
+
+  @override
+  String confirmLogSleep(String hours) {
+    return 'Save $hours hours of sleep for last night?';
+  }
+
+  @override
+  String get confirmLogSleepPlain => 'Save your sleep for last night?';
+
+  @override
+  String get confirmHealthSummary => 'Tell you about your health today?';
+
+  @override
+  String get confirmOpenHealth => 'Open your health page?';
+
+  @override
+  String get confirmCheckIn => 'Check in that you are OK today?';
+
+  @override
+  String get confirmReminderDone => 'Mark your reminder as done?';
+
+  @override
+  String get confirmDailyPlan => 'Read your plan for today?';
+
+  @override
+  String get confirmCancelEmergency =>
+      'Cancel the emergency because you are safe?';
+
+  @override
+  String confirmSendMessage(String text) {
+    return 'Send \"$text\" to your family?';
+  }
+
+  @override
+  String confirmSendMessageTo(String text, String name) {
+    return 'Send \"$text\" to $name?';
+  }
+
+  @override
+  String get confirmSendMessagePlain => 'Send a message to your family?';
+
+  @override
+  String get hcAllowReadings =>
+      'Steps and sleep are connected. Allow heart rate and blood oxygen too, to see them here and alert your family about worrying readings.';
 }

@@ -1,3 +1,4 @@
+import '../Health Repository/health_reading.dart';
 import 'action_request.dart';
 
 /// Why a request cannot be executed as received (FR6.2).
@@ -45,7 +46,43 @@ abstract final class ActionValidator {
       [ActionParameter.warningText],
       [ActionParameter.riskLevel],
     ],
+    ActionCode.logHealthReading: [
+      [ActionParameter.readingType],
+      [ActionParameter.value],
+    ],
+    ActionCode.logSleep: [
+      [ActionParameter.hours],
+    ],
+    ActionCode.sendMessage: [
+      [ActionParameter.messageText],
+    ],
   };
+
+  /// The reading in a LOG_HEALTH_READING request, or `null` when its type
+  /// is unknown or a number is missing or not humanly possible (a
+  /// misheard "1300" is never saved).
+  static (HealthType, double, double?)? readingOf(ActionRequest request) {
+    final type = HealthType.values
+        .where((t) => t.name == request.parameter(ActionParameter.readingType))
+        .firstOrNull;
+    final value = _number(request.parameter(ActionParameter.value));
+    final value2 = _number(request.parameter(ActionParameter.value2));
+    if (type == null || value == null) return null;
+    final second = type == HealthType.bloodPressure ? value2 : null;
+    return isPlausibleReading(type, value, second)
+        ? (type, value, second)
+        : null;
+  }
+
+  /// Hours of sleep in a LOG_SLEEP request (more than 0, at most 16).
+  static double? sleepHoursOf(ActionRequest request) {
+    final hours = _number(request.parameter(ActionParameter.hours));
+    return hours == null || hours <= 0 || hours > 16 ? null : hours;
+  }
+
+  /// "130", "6.5" or "6,5".
+  static double? _number(String? text) =>
+      text == null ? null : double.tryParse(text.replaceAll(',', '.'));
 
   static ActionValidation validate(ActionRequest request) {
     final action = request.action;
@@ -69,6 +106,17 @@ abstract final class ActionValidator {
         !riskLevels.contains(risk!.toLowerCase())) {
       return const ActionValidation._(ValidationIssue.invalidParameter, [
         ActionParameter.riskLevel,
+      ]);
+    }
+    if (action == ActionCode.logHealthReading && readingOf(request) == null) {
+      return const ActionValidation._(ValidationIssue.invalidParameter, [
+        ActionParameter.readingType,
+        ActionParameter.value,
+      ]);
+    }
+    if (action == ActionCode.logSleep && sleepHoursOf(request) == null) {
+      return const ActionValidation._(ValidationIssue.invalidParameter, [
+        ActionParameter.hours,
       ]);
     }
     return ActionValidation.valid;

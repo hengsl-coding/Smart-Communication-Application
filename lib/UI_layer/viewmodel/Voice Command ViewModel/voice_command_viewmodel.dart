@@ -8,6 +8,7 @@ import '../../../Data_layer/repository/Command Repository/action_result.dart';
 import '../../../Data_layer/repository/Command Repository/action_validator.dart';
 import '../../../Data_layer/repository/Contact Repository/contact_matcher.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
+import '../../../Data_layer/repository/Health Repository/health_reading.dart';
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
@@ -29,6 +30,7 @@ import '../Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 /// or one of the AI subsystem's own routes (chatbot, scam check, profile).
 enum CommandDestination {
   contacts,
+  health,
   reminders,
   newReminder,
   safeZone,
@@ -36,6 +38,49 @@ enum CommandDestination {
   scamCheck,
   profile,
   feedback,
+}
+
+/// What the assistant can do in the modules that are not passed in
+/// directly (health readings, sleep, check-in, the day's plan, messages to
+/// caregivers). Each one is optional: without it, the action is reported
+/// as not available.
+class AssistantHooks {
+  const AssistantHooks({
+    this.logReading,
+    this.logSleep,
+    this.healthSummary,
+    this.checkIn,
+    this.dailyPlan,
+    this.messageRecipients,
+    this.sendMessage,
+  });
+
+  /// Saves a reading as if typed in on the Health page.
+  final Future<HealthReading?> Function(
+    HealthType type,
+    double value,
+    double? value2,
+  )?
+  logReading;
+
+  /// Saves a night's sleep; `false` when the times make no sense.
+  final Future<bool> Function(DateTime from, DateTime to)? logSleep;
+
+  /// Today's health in a few spoken sentences (steps, sleep, readings).
+  final String Function(AppLocalizations l10n)? healthSummary;
+
+  /// The daily "I'm OK" check-in.
+  final Future<void> Function()? checkIn;
+
+  /// The day's plan (medicines, appointments, tasks), as spoken.
+  final String Function()? dailyPlan;
+
+  /// The names of the caregivers the user can message.
+  final List<String> Function()? messageRecipients;
+
+  /// Sends [text] to [name] (one of [messageRecipients]); `false` when it
+  /// could not be sent.
+  final Future<bool> Function(String name, String text)? sendMessage;
 }
 
 /// A task recognised in the AI Assistant chat, waiting for the user to
@@ -82,7 +127,12 @@ class VoiceCommandViewModel extends ChangeNotifier {
     this._messageToRead = _noMessages,
     this._setWakeWord,
     this._wakeWordAvailable = _never,
-  });
+    this._hooks = const AssistantHooks(),
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
+
+  final AssistantHooks _hooks;
+  final DateTime Function() _clock;
 
   static String? _noMessages(String? messageId) => null;
   static bool _never() => false;
@@ -134,6 +184,8 @@ class VoiceCommandViewModel extends ChangeNotifier {
   ActionRequest? _choiceRequest;
   List<TrustedContact> _contactChoices = const [];
   List<Reminder> _reminderChoices = const [];
+  List<ReminderSlot> _dueChoices = const [];
+  List<String> _recipientChoices = const [];
   CommandDestination? _destination;
   ReminderDraft? _reminderDraft;
 
@@ -221,7 +273,14 @@ class VoiceCommandViewModel extends ChangeNotifier {
     'CREATE_REMINDER' ||
     'READ_REMINDER' ||
     'OPEN_REMINDERS' => IntentCategory.reminder,
-    'TRIGGER_EMERGENCY' => IntentCategory.emergency,
+    'MARK_REMINDER_DONE' || 'READ_DAILY_PLAN' => IntentCategory.reminder,
+    'SEND_MESSAGE' => IntentCategory.communication,
+    'TRIGGER_EMERGENCY' || 'CANCEL_EMERGENCY' => IntentCategory.emergency,
+    'LOG_HEALTH_READING' ||
+    'LOG_SLEEP' ||
+    'READ_HEALTH_SUMMARY' ||
+    'OPEN_HEALTH' ||
+    'DAILY_CHECK_IN' => IntentCategory.health,
     'CHECK_SAFE_ZONE' || 'OPEN_SAFE_ZONE' => IntentCategory.safeZone,
     AssistantAction.checkScamMessage => IntentCategory.scamCheck,
     AssistantAction.openProfileSetting => IntentCategory.profileUpdate,
@@ -489,6 +548,8 @@ class VoiceCommandViewModel extends ChangeNotifier {
     final l10n = _strings();
     final contacts = _contactChoices;
     final reminders = _reminderChoices;
+    final due = _dueChoices;
+    final recipients = _recipientChoices;
     _isBusy = true;
     _clearChoices();
     notifyListeners();
@@ -503,6 +564,10 @@ class VoiceCommandViewModel extends ChangeNotifier {
         result = _readReminder(request, reminders[index], l10n);
       case ActionCode.setSpeechRate when index < SpeechRate.values.length:
         result = await _setSpeechRate(request, SpeechRate.values[index], l10n);
+      case ActionCode.markReminderDone when index < due.length:
+        result = await _markDone(request, due[index], l10n);
+      case ActionCode.sendMessage when index < recipients.length:
+        result = await _send(request, recipients[index], l10n);
       default:
         _isBusy = false;
         notifyListeners();
@@ -630,6 +695,37 @@ class VoiceCommandViewModel extends ChangeNotifier {
         );
         return _setSpeechRate(request, rate, l10n);
 
+      case ActionCode.logHealthReading:
+        return _logReading(request, l10n);
+
+      case ActionCode.logSleep:
+        return _logSleep(request, l10n);
+
+      case ActionCode.readHealthSummary:
+        final summary = _hooks.healthSummary;
+        if (summary == null) return _notAvailable(request, l10n);
+        return _result(request, ActionStatus.success, summary(l10n));
+
+      case ActionCode.openHealth:
+        return _open(request, CommandDestination.health, l10n.openingHealth);
+
+      case ActionCode.dailyCheckIn:
+        return _checkIn(request, l10n);
+
+      case ActionCode.markReminderDone:
+        return _findDue(request, l10n);
+
+      case ActionCode.readDailyPlan:
+        final plan = _hooks.dailyPlan;
+        if (plan == null) return _notAvailable(request, l10n);
+        return _result(request, ActionStatus.success, plan());
+
+      case ActionCode.cancelEmergency:
+        return _cancelEmergency(request, l10n);
+
+      case ActionCode.sendMessage:
+        return _findRecipient(request, l10n);
+
       case ActionCode.scamWarning:
         _voice.announceScamWarning(
           request.parameter(ActionParameter.warningText)!,
@@ -661,6 +757,280 @@ class VoiceCommandViewModel extends ChangeNotifier {
       }),
     );
   }
+
+  // ---- Health & Well-Being ----------------------------------------------
+
+  /// The words for a reading kind, as on the Health page.
+  static String readingLabel(AppLocalizations l10n, HealthType type) =>
+      switch (type) {
+        HealthType.bloodPressure => l10n.healthBloodPressure,
+        HealthType.bloodSugar => l10n.healthBloodSugar,
+        HealthType.heartRate => l10n.healthHeartRate,
+        HealthType.weight => l10n.healthWeight,
+        HealthType.bloodOxygen => l10n.healthBloodOxygen,
+      };
+
+  /// "130/85 mmHg", "6.5 mmol/L", "72 bpm", "58 kg", "97%".
+  static String readingValue(HealthType type, double value, double? value2) {
+    final shown = HealthReading(
+      readingId: '',
+      userId: '',
+      type: type,
+      value: value,
+      value2: value2,
+      measuredAt: DateTime(2000),
+    ).display;
+    return switch (type) {
+      HealthType.bloodPressure => '$shown mmHg',
+      HealthType.bloodSugar => '$shown mmol/L',
+      HealthType.heartRate => '$shown bpm',
+      HealthType.weight => '$shown kg',
+      HealthType.bloodOxygen => '$shown%',
+    };
+  }
+
+  Future<ActionResult> _logReading(
+    ActionRequest request,
+    AppLocalizations l10n,
+  ) async {
+    final save = _hooks.logReading;
+    if (save == null) return _notAvailable(request, l10n);
+    // Checked by the validator.
+    final (type, value, value2) = ActionValidator.readingOf(request)!;
+    final reading = await save(type, value, value2);
+    if (reading == null) return _notAvailable(request, l10n);
+    final saved = l10n.readingSavedVoice(
+      readingLabel(l10n, type),
+      readingValue(type, value, value2),
+    );
+    final warning = switch (reading.flag) {
+      HealthFlag.normal => null,
+      HealthFlag.low => l10n.healthFlagLow,
+      HealthFlag.high => l10n.healthFlagHigh,
+      HealthFlag.urgent => l10n.healthFlagUrgent,
+    };
+    return _result(
+      request,
+      ActionStatus.success,
+      warning == null ? saved : '$saved $warning',
+    );
+  }
+
+  /// "I slept 7 hours": a night ending at 7 am today (or now, if earlier).
+  Future<ActionResult> _logSleep(
+    ActionRequest request,
+    AppLocalizations l10n,
+  ) async {
+    final save = _hooks.logSleep;
+    if (save == null) return _notAvailable(request, l10n);
+    final hours = ActionValidator.sleepHoursOf(request)!;
+    final now = _clock();
+    final morning = DateTime(now.year, now.month, now.day, 7);
+    final end = now.isBefore(morning) ? now : morning;
+    final start = end.subtract(Duration(minutes: (hours * 60).round()));
+    final ok = await save(start, end);
+    final shown = hours == hours.roundToDouble()
+        ? '${hours.round()}'
+        : hours.toStringAsFixed(1);
+    return ok
+        ? _result(request, ActionStatus.success, l10n.sleepSavedVoice(shown))
+        : _result(
+            request,
+            ActionStatus.failure,
+            l10n.sleepNotSavedVoice,
+            reason: ActionReason.executionFailed,
+          );
+  }
+
+  Future<ActionResult> _checkIn(
+    ActionRequest request,
+    AppLocalizations l10n,
+  ) async {
+    final checkIn = _hooks.checkIn;
+    if (checkIn == null) return _notAvailable(request, l10n);
+    await checkIn();
+    return _result(request, ActionStatus.success, l10n.checkInDoneVoice);
+  }
+
+  // ---- Medication & Reminders ---------------------------------------------
+
+  /// "I took my medicine": the reminder waiting for an answer (the one
+  /// named, when several are waiting).
+  Future<ActionResult> _findDue(
+    ActionRequest request,
+    AppLocalizations l10n,
+  ) async {
+    var due = _reminders.dueNow;
+    final named = request.parameter(ActionParameter.selectedReminder);
+    if (named != null && named.toLowerCase() != 'next') {
+      final query = named.toLowerCase();
+      final matching = [
+        for (final slot in due)
+          if (slot.reminder.title.toLowerCase().contains(query)) slot,
+      ];
+      if (matching.isNotEmpty) due = matching;
+    }
+    if (due.isEmpty) return _notFound(request, l10n.noReminderDueVoice);
+    if (due.length == 1) return _markDone(request, due.single, l10n);
+    _choiceRequest = request;
+    _dueChoices = due;
+    return _result(
+      request,
+      ActionStatus.clarification,
+      l10n.whichReminder,
+      reason: ActionReason.multipleMatches,
+      options: [for (final slot in due) slot.reminder.title],
+    );
+  }
+
+  Future<ActionResult> _markDone(
+    ActionRequest request,
+    ReminderSlot slot,
+    AppLocalizations l10n,
+  ) async {
+    final error = await _reminders.markDone(slot);
+    return error == null
+        ? _result(
+            request,
+            ActionStatus.success,
+            l10n.reminderDoneVoice(slot.reminder.title),
+          )
+        : _result(
+            request,
+            ActionStatus.failure,
+            l10n.commandFailed,
+            reason: ActionReason.executionFailed,
+          );
+  }
+
+  // ---- Emergency cancel ----------------------------------------------------
+
+  /// "I am safe": cancels a fall countdown or ends an active SOS. With no
+  /// emergency on, "I am OK" is the daily check-in.
+  Future<ActionResult> _cancelEmergency(
+    ActionRequest request,
+    AppLocalizations l10n,
+  ) async {
+    switch (_emergency.phase) {
+      case EmergencyPhase.confirmingFall:
+        _emergency.confirmSafe();
+        return _result(
+          request,
+          ActionStatus.success,
+          l10n.emergencyCancelledMessage,
+        );
+      case EmergencyPhase.active:
+        await _emergency.resolve();
+        return _result(
+          request,
+          ActionStatus.success,
+          l10n.emergencyResolvedVoice,
+        );
+      default:
+        return _checkIn(request, l10n);
+    }
+  }
+
+  // ---- Messages to caregivers ----------------------------------------------
+
+  Future<ActionResult> _findRecipient(
+    ActionRequest request,
+    AppLocalizations l10n,
+  ) async {
+    final names = _hooks.messageRecipients?.call() ?? const <String>[];
+    if (_hooks.sendMessage == null || names.isEmpty) {
+      return _result(
+        request,
+        ActionStatus.failure,
+        l10n.noOneToMessageVoice,
+        reason: ActionReason.notAvailable,
+      );
+    }
+    final spoken = request.parameter(ActionParameter.contactName);
+    var matching = names;
+    if (spoken != null && !_meansEveryone(spoken)) {
+      final query = spoken.toLowerCase();
+      matching = [
+        for (final n in names)
+          if (n.toLowerCase().contains(query) ||
+              query.contains(n.toLowerCase()))
+            n,
+      ];
+      if (matching.isEmpty) {
+        // "my daughter": a trusted contact with that relationship and the
+        // same name as a linked caregiver.
+        final match = _contacts.matchForCall(spoken);
+        if (match.outcome == MatchOutcome.single) {
+          final name = match.candidates.single.name.toLowerCase();
+          matching = [
+            for (final n in names)
+              if (n.toLowerCase().contains(name) ||
+                  name.contains(n.toLowerCase()))
+                n,
+          ];
+        }
+      }
+      if (matching.isEmpty) {
+        return _notFound(request, l10n.messageRecipientNotFoundVoice(spoken));
+      }
+    }
+    if (matching.length == 1 || spoken == null || _meansEveryone(spoken)) {
+      return _sendAll(request, matching, l10n);
+    }
+    _choiceRequest = request;
+    _recipientChoices = matching;
+    return _result(
+      request,
+      ActionStatus.clarification,
+      l10n.whoToMessageVoice,
+      reason: ActionReason.multipleMatches,
+      options: matching,
+    );
+  }
+
+  static bool _meansEveryone(String spoken) => RegExp(
+    r'family|everyone|everybody|all|keluarga|semua',
+    caseSensitive: false,
+  ).hasMatch(spoken);
+
+  Future<ActionResult> _send(
+    ActionRequest request,
+    String name,
+    AppLocalizations l10n,
+  ) => _sendAll(request, [name], l10n);
+
+  Future<ActionResult> _sendAll(
+    ActionRequest request,
+    List<String> names,
+    AppLocalizations l10n,
+  ) async {
+    final text = request.parameter(ActionParameter.messageText)!;
+    final sent = <String>[];
+    for (final name in names) {
+      if (await _hooks.sendMessage!(name, text)) sent.add(name);
+    }
+    if (sent.isEmpty) {
+      return _result(
+        request,
+        ActionStatus.failure,
+        l10n.messageNotSentVoice,
+        reason: ActionReason.executionFailed,
+      );
+    }
+    return _result(
+      request,
+      ActionStatus.success,
+      l10n.messageSentVoice(sent.join(', ')),
+    );
+  }
+
+  ActionResult _notAvailable(ActionRequest request, AppLocalizations l10n) =>
+      _result(
+        request,
+        ActionStatus.failure,
+        l10n.commandFailed,
+        reason: ActionReason.notAvailable,
+      );
 
   // ---- Contacts ----------------------------------------------------------
 
@@ -927,6 +1297,9 @@ class VoiceCommandViewModel extends ChangeNotifier {
           ActionCode.readNotification => l10n.askWhichNotification,
           ActionCode.readReminder => l10n.askWhichReminder,
           ActionCode.setSpeechRate => l10n.askSpeechRate,
+          ActionCode.logHealthReading => l10n.askHealthReadingVoice,
+          ActionCode.logSleep => l10n.askSleepHoursVoice,
+          ActionCode.sendMessage => l10n.askMessageTextVoice,
           _ => null,
         };
         if (request.action == ActionCode.setSpeechRate) {
@@ -993,6 +1366,8 @@ class VoiceCommandViewModel extends ChangeNotifier {
     _choiceRequest = null;
     _contactChoices = const [];
     _reminderChoices = const [];
+    _dueChoices = const [];
+    _recipientChoices = const [];
   }
 
   static bool? _yesOrNo(String text) {

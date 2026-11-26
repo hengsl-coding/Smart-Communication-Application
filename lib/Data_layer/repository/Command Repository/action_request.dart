@@ -16,7 +16,18 @@ enum ActionCode {
   stopSpeaking('STOP_SPEAKING'),
   replaySpeech('REPLAY_SPEECH'),
   setSpeechRate('SET_SPEECH_RATE'),
-  scamWarning('SCAM_WARNING');
+  scamWarning('SCAM_WARNING'),
+
+  // Added so the assistant can work in every module (Siah Soon Kang).
+  logHealthReading('LOG_HEALTH_READING'),
+  logSleep('LOG_SLEEP'),
+  readHealthSummary('READ_HEALTH_SUMMARY'),
+  openHealth('OPEN_HEALTH'),
+  dailyCheckIn('DAILY_CHECK_IN'),
+  markReminderDone('MARK_REMINDER_DONE'),
+  readDailyPlan('READ_DAILY_PLAN'),
+  cancelEmergency('CANCEL_EMERGENCY'),
+  sendMessage('SEND_MESSAGE');
 
   const ActionCode(this.wireName);
 
@@ -53,6 +64,19 @@ abstract final class ActionParameter {
   static const date = 'date';
   static const time = 'time';
   static const recurrence = 'recurrence';
+
+  /// LOG_HEALTH_READING: bloodPressure, bloodSugar, heartRate, weight or
+  /// bloodOxygen; value (systolic for blood pressure) and value2
+  /// (diastolic), as numbers.
+  static const readingType = 'readingType';
+  static const value = 'value';
+  static const value2 = 'value2';
+
+  /// LOG_SLEEP: hours slept last night, e.g. "7" or "6.5".
+  static const hours = 'hours';
+
+  /// SEND_MESSAGE: what to send (contactName optional: everyone linked).
+  static const messageText = 'messageText';
 }
 
 /// One recognised action received from the AI subsystem (FR6.1).

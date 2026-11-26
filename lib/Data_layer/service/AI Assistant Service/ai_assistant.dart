@@ -113,6 +113,25 @@ class AiAssistantService {
     'OPEN_FEEDBACK':
         'open the feedback form when the user complains about the app or '
         'about you, or wants to give feedback or a suggestion (topic)',
+    'LOG_HEALTH_READING':
+        'save a health reading the user measured (readingType, value, and '
+        'value2 for the lower blood pressure number)',
+    'LOG_SLEEP': 'save how many hours they slept last night (hours)',
+    'READ_HEALTH_SUMMARY':
+        "tell them about today's health: steps, sleep, latest readings",
+    'OPEN_HEALTH': 'open the Health page',
+    'DAILY_CHECK_IN':
+        'the daily "I am OK" check-in, so family knows they are fine today',
+    'MARK_REMINDER_DONE':
+        'mark a reminder that has rung as done, e.g. "I took my medicine" '
+        '(selectedReminder: its title, when said)',
+    'READ_DAILY_PLAN': "read today's plan: medicines, appointments and tasks",
+    'CANCEL_EMERGENCY':
+        'cancel a fall alarm or SOS because they are safe now ("I am OK", '
+        '"false alarm")',
+    'SEND_MESSAGE':
+        'send a chat message to a family caregiver (messageText; '
+        'contactName, or leave it out for all family)',
   };
 
   static const List<String> _parameterNames = [
@@ -125,6 +144,11 @@ class AiAssistantService {
     'selectedReminder',
     'speechRate',
     'topic',
+    'readingType',
+    'value',
+    'value2',
+    'hours',
+    'messageText',
   ];
 
   static const String _system = '''
@@ -147,6 +171,16 @@ they mean.
      recurrence once, daily or weekly ("every day" -> daily; one date ->
      once). Leave out what was not said.
    - SET_SPEECH_RATE: speechRate slow, normal or fast.
+   - LOG_HEALTH_READING: only when they say a number they measured.
+     readingType bloodPressure ("130 over 85": value 130, value2 85),
+     bloodSugar (mmol/L), heartRate (beats a minute), weight (kg) or
+     bloodOxygen (%). Numbers as digits ("seratus tiga puluh" -> 130).
+     Asking "what is my blood pressure?" is READ_HEALTH_SUMMARY.
+   - LOG_SLEEP: hours as a number ("tujuh jam setengah" -> 7.5).
+   - SEND_MESSAGE: messageText is what to tell them, written as the user
+     would ("I am home", "Saya dah sampai rumah"), not "tell her that...".
+   - "I am OK" with no emergency is DAILY_CHECK_IN; with a fall alarm or
+     SOS on, or "false alarm", it is CANCEL_EMERGENCY.
    - Never invent a task. Feelings, stories and questions are not tasks.
    - Use TRIGGER_EMERGENCY only for urgent danger now (fell and cannot
      get up, chest pain, someone breaking in, "help me", "SOS"). The user
@@ -225,6 +259,32 @@ Their reminders: {reminders}.
                 'other',
               ],
             },
+            'readingType': {
+              'type': 'STRING',
+              'enum': [
+                'bloodPressure',
+                'bloodSugar',
+                'heartRate',
+                'weight',
+                'bloodOxygen',
+              ],
+            },
+            'value': {
+              'type': 'STRING',
+              'description': 'The number, e.g. "130" or "6.5"',
+            },
+            'value2': {
+              'type': 'STRING',
+              'description': 'The lower blood pressure number, e.g. "85"',
+            },
+            'hours': {
+              'type': 'STRING',
+              'description': 'Hours slept, e.g. "7" or "6.5"',
+            },
+            'messageText': {
+              'type': 'STRING',
+              'description': 'The message to send, in the user\'s words',
+            },
           },
           'required': ['action'],
           // Gemini fills the fields in this order.
@@ -239,6 +299,11 @@ Their reminders: {reminders}.
             'selectedReminder',
             'speechRate',
             'topic',
+            'readingType',
+            'value',
+            'value2',
+            'hours',
+            'messageText',
           ],
         },
       },
@@ -319,6 +384,10 @@ Their reminders: {reminders}.
       'date' =>
         RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value) &&
             DateTime.tryParse(value) != null,
+      'value' ||
+      'value2' ||
+      'hours' => RegExp(r'^\d{1,4}([.,]\d{1,2})?$').hasMatch(value),
+      'messageText' => value.length <= 300,
       // Short and plain: no run-on text or other scripts.
       'title' || 'contactName' || 'selectedReminder' =>
         value.length <= 60 &&

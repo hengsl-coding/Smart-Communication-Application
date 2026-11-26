@@ -74,6 +74,15 @@ this fails safe.
 | `REPLAY_SPEECH` | none | Replays the last spoken item |
 | `SET_SPEECH_RATE` | `speechRate`: `slow` / `normal` / `fast` | Changes the speaking speed |
 | `SCAM_WARNING` | `warningText`, `riskLevel`: `low` / `medium` / `high` (optional `suspiciousContent`) | Speaks the warning before the suspicious content |
+| `LOG_HEALTH_READING` | `readingType` (`bloodPressure` / `bloodSugar` / `heartRate` / `weight` / `bloodOxygen`), `value` (and `value2`, the diastolic, for blood pressure) | Saves the reading as if typed on the Health page and says it back with any warning; a missing or impossible number (e.g. heart rate 1300) asks again |
+| `LOG_SLEEP` | `hours` (0–16) | Saves last night's sleep, ending 7 am (or now if earlier) |
+| `READ_HEALTH_SUMMARY` | none | Reads today's steps, last night's sleep, the watch heart rate and the latest of each reading |
+| `OPEN_HEALTH` | none | Opens the Health page |
+| `DAILY_CHECK_IN` | none | The daily "I'm OK" check-in |
+| `MARK_REMINDER_DONE` | optional `selectedReminder` | Marks the reminder waiting for an answer Taken / Done (several waiting: asks which; none: says so) |
+| `READ_DAILY_PLAN` | none | Reads today's plan (medicines, appointments, tasks, medicines running low) |
+| `CANCEL_EMERGENCY` | none | Cancels a fall countdown or ends an active SOS; with no emergency on it is the daily check-in |
+| `SEND_MESSAGE` | `messageText` (optional `contactName`; none or "family" = everyone linked) | Sends a chat message to the linked caregiver(s); several matches ask which one |
 
 ## Result (this subsystem → AI subsystem)
 
