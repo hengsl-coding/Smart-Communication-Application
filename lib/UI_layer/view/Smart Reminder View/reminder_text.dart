@@ -70,10 +70,20 @@ abstract final class ReminderText {
     };
   }
 
+  /// "Taken" for medicine, "OK, I'm going" for an appointment, "Done"
+  /// for a daily task.
   static String doneLabel(BuildContext context, Reminder reminder) =>
-      reminder.isMedication
-      ? context.l10n.takenButton
-      : context.l10n.completedButton;
+      switch (reminder.category) {
+        ReminderCategory.medication => context.l10n.takenButton,
+        ReminderCategory.appointment => context.l10n.appointmentGoingButton,
+        ReminderCategory.dailyTask => context.l10n.completedButton,
+      };
+
+  /// "Snooze 10 min", or "Remind me in 10 min" for an appointment.
+  static String snoozeLabel(BuildContext context, Reminder reminder) =>
+      reminder.category == ReminderCategory.appointment
+      ? context.l10n.appointmentLaterButton(reminder.snoozeMinutes)
+      : context.l10n.snoozeButton(reminder.snoozeMinutes);
 
   static IconData icon(ReminderCategory category) => switch (category) {
     ReminderCategory.medication => Icons.medication,

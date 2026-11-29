@@ -329,11 +329,20 @@ class DailyHealthViewModel extends ChangeNotifier {
   /// Calories burned today from Health Connect, if connected.
   int? get kcalBurnedToday => _hcBurnedToday?.round();
 
+  /// Changes with every sign-in or sign-out, so a Health Connect read
+  /// started for one user is dropped if it finishes after another signed
+  /// in (their readings, sharing and alerts must not mix).
+  int _session = 0;
+
   Future<void> attachUser(String? elderlyUserId) async {
     if (elderlyUserId == _userId) return;
+    _session++;
     await _stepSubscription?.cancel();
     _stepSubscription = null;
     _userId = elderlyUserId;
+    _watchBusy = false;
+    _hcBusy = false;
+    _watchAlertSending.clear();
     _phoneStepsToday = 0;
     _hcSteps.clear();
     _hcSleep = const [];
@@ -368,6 +377,9 @@ class DailyHealthViewModel extends ChangeNotifier {
     _publish();
   }
 
+  /// Watch alerts being sent right now (one at a time per kind).
+  final Set<WatchAlert> _watchAlertSending = {};
+
   /// Caregivers are told about a very high heart rate or low blood oxygen.
   bool get watchAlertsOn =>
       _userId != null && _repository.watchAlertsOn(_userId!);
@@ -397,15 +409,18 @@ class DailyHealthViewModel extends ChangeNotifier {
   /// Alerts caregivers once about the worst recent reading of a kind:
   /// a heart rate at or above [highHeartRateAt], or blood oxygen at or
   /// below [lowOxygenAt]. At most once per kind in [watchAlertQuiet], and
-  /// only when the user has not switched watch alerts off.
+  /// only when the user has not switched watch alerts off. The quiet time
+  /// starts once the alert was saved; a failed one is tried again on the
+  /// next read.
   Future<void> _checkWatchAlerts({
+    required String userId,
+    required int session,
     required List<HcSample> heartRates,
     required List<HcSample> oxygen,
     required DateTime now,
   }) async {
-    final userId = _userId;
     final alert = _onWatchAlert;
-    if (userId == null || alert == null || !watchAlertsOn) return;
+    if (alert == null || !_repository.watchAlertsOn(userId)) return;
     bool recent(HcSample s) =>
         !s.at.isAfter(now) && now.difference(s.at) <= watchAlertFresh;
     final checks = {
@@ -422,24 +437,31 @@ class DailyHealthViewModel extends ChangeNotifier {
       if (found.isEmpty) continue;
       final last = _lastWatchAlert[kind];
       if (last != null && now.difference(last) < watchAlertQuiet) continue;
+      // Already being sent by an overlapping read.
+      if (!_watchAlertSending.add(kind)) continue;
       final worst = found.reduce(
         (a, b) => switch (kind) {
           WatchAlert.highHeartRate => b.value > a.value ? b : a,
           WatchAlert.lowBloodOxygen => b.value < a.value ? b : a,
         },
       );
-      _lastWatchAlert[kind] = now;
       try {
         await alert(userId, kind, worst.value.round(), worst.at);
+        if (session == _session) _lastWatchAlert[kind] = now;
       } catch (e) {
         debugPrint('Watch alert ${kind.name} failed: $e');
+      } finally {
+        if (session == _session) _watchAlertSending.remove(kind);
       }
     }
   }
 
   /// Reads the watch's heart rate, blood oxygen and sleep stages again.
+  /// Dropped if another user signs in before it finishes.
   Future<void> refreshWatch() async {
-    if (!_watchLinked) return;
+    final userId = _userId;
+    if (!_watchLinked || userId == null) return;
+    final session = _session;
     _watchBusy = true;
     notifyListeners();
     try {
@@ -447,22 +469,34 @@ class DailyHealthViewModel extends ChangeNotifier {
       final since = _today.subtract(const Duration(days: 1));
       final heartRates = await _healthConnect.heartRates(since, now);
       final oxygen = await _healthConnect.bloodOxygen(since, now);
-      _watch = WatchData.from(
+      final resting = await _healthConnect.restingHeartRates(
+        _today.subtract(const Duration(days: weekDays)),
+        now,
+      );
+      final stages = await _healthConnect.sleepStages(since, now);
+      if (session != _session) return;
+      final watch = WatchData.from(
         heartRates: heartRates,
-        restingHeartRates: await _healthConnect.restingHeartRates(
-          _today.subtract(const Duration(days: weekDays)),
-          now,
-        ),
+        restingHeartRates: resting,
         oxygen: oxygen,
-        stages: await _healthConnect.sleepStages(since, now),
+        stages: stages,
         now: now,
       );
+      _watch = watch;
       _watchSyncedAt = now;
-      _shareWatch?.call(_watch!.shared(now));
-      await _checkWatchAlerts(heartRates: heartRates, oxygen: oxygen, now: now);
+      _shareWatch?.call(watch.shared(now));
+      await _checkWatchAlerts(
+        userId: userId,
+        session: session,
+        heartRates: heartRates,
+        oxygen: oxygen,
+        now: now,
+      );
     } finally {
-      _watchBusy = false;
-      notifyListeners();
+      if (session == _session) {
+        _watchBusy = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -558,16 +592,24 @@ class DailyHealthViewModel extends ChangeNotifier {
   /// Reads the last week from Health Connect again.
   Future<void> refreshHealthConnect() async {
     if (!_hcConnected) return;
+    final session = _session;
     final now = _clock();
+    final steps = <DateTime, int>{};
     for (var i = 0; i < weekDays; i++) {
       final day = _today.subtract(Duration(days: i));
       final end = i == 0 ? now : day.add(const Duration(days: 1));
-      final steps = await _healthConnect.steps(day, end);
-      if (steps != null) _hcSteps[day] = steps;
+      final count = await _healthConnect.steps(day, end);
+      if (count != null) steps[day] = count;
     }
     final weekStart = _today.subtract(const Duration(days: weekDays));
+    final sleep = await _healthConnect.sleep(weekStart, now);
+    final meals = await _healthConnect.meals(weekStart, now);
+    final burned = await _healthConnect.caloriesBurned(_today, now);
+    // Another user signed in meanwhile: not theirs.
+    if (session != _session) return;
+    _hcSteps.addAll(steps);
     _hcSleep = [
-      for (final (i, s) in (await _healthConnect.sleep(weekStart, now)).indexed)
+      for (final (i, s) in sleep.indexed)
         SleepEntry(
           sleepId: 'hc-sleep-$i',
           from: s.from,
@@ -576,7 +618,7 @@ class DailyHealthViewModel extends ChangeNotifier {
         ),
     ];
     _hcMeals = [
-      for (final (i, m) in (await _healthConnect.meals(weekStart, now)).indexed)
+      for (final (i, m) in meals.indexed)
         FoodEntry(
           foodId: 'hc-food-$i',
           name: m.name,
@@ -585,7 +627,7 @@ class DailyHealthViewModel extends ChangeNotifier {
           source: HealthSource.healthConnect,
         ),
     ];
-    _hcBurnedToday = await _healthConnect.caloriesBurned(_today, now);
+    _hcBurnedToday = burned;
     notifyListeners();
     _publish();
   }

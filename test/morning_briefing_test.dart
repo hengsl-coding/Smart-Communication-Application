@@ -145,4 +145,20 @@ void main() {
     expect(spoken, hasLength(3));
     briefing.dispose();
   });
+
+  test(
+    'the X hides the card until tomorrow; the plan can still be read',
+    () async {
+      final briefing = build()..attachUser('elder-1');
+      expect(briefing.showCard, isTrue);
+      await briefing.hideCardForToday();
+      expect(briefing.showCard, isFalse);
+      briefing.readNow();
+      expect(spoken, hasLength(1));
+
+      now = DateTime(2030, 1, 2, 8);
+      expect(briefing.showCard, isTrue);
+      briefing.dispose();
+    },
+  );
 }

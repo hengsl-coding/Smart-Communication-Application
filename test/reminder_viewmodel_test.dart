@@ -64,6 +64,44 @@ void main() {
     expect(viewModel.nextUpcoming!.scheduledAt, DateTime(2030, 1, 11, 9));
   });
 
+  test('a time already past when the reminder was made is not due', () async {
+    // A daily 6 am task (e.g. a mis-heard "6.00pm") added at noon today.
+    final made = DateTime(2030, 1, 10, 12);
+    now = made.add(const Duration(minutes: 1));
+    final sixAm = buildReminder(
+      start: DateTime(2030, 1, 10, 6),
+      recurrence: ReminderRecurrence.daily,
+    );
+    await attachWith([
+      Reminder.fromMap({
+        ...sixAm.toMap(),
+        'createdAt': made.toIso8601String(),
+        'updatedAt': made.toIso8601String(),
+      }),
+    ]);
+    expect(viewModel.dueNow, isEmpty);
+    expect(viewModel.nextUpcoming!.scheduledAt, DateTime(2030, 1, 11, 6));
+  });
+
+  test('notification buttons suit the kind of reminder', () async {
+    final appointment = buildReminder(
+      id: 'appt',
+      title: 'See doctor',
+      category: ReminderCategory.appointment,
+      start: DateTime(2030, 1, 10, 18),
+      notificationId: 2,
+    );
+    await attachWith([daily, appointment]);
+    expect(notifications.scheduled[daily.mainNotificationId]!.actionLabels, [
+      'Taken',
+      'Snooze 10 min',
+    ]);
+    expect(
+      notifications.scheduled[appointment.mainNotificationId]!.actionLabels,
+      ["OK, I'm going", 'Remind me in 10 min'],
+    );
+  });
+
   test('Taken removes it from Due now', () async {
     await attachWith([daily]);
     expect(await viewModel.markDone(viewModel.dueNow.single), isNull);
@@ -253,7 +291,7 @@ void main() {
       expect(saved.startDateTime, DateTime(2030, 2, 1, 10, 15));
       expect(
         notifications.scheduled[saved.mainNotificationId]!.actionLabels.first,
-        'Done',
+        "OK, I'm going",
       );
     });
 

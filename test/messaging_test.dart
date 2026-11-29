@@ -1539,11 +1539,18 @@ void main() {
       expect(elder.phase, CallPhase.ended);
       expect(elder.endReason, CallEndReason.failed);
       expect(elder.offersPhoneCall, isTrue);
+      // The phone app does not open: the number and Try again stay.
+      elderly.dialler.fail = true;
+      await elder.callByPhone();
+      expect(elder.phase, CallPhase.ended);
+      expect(elder.phoneCallFailed, isTrue);
+      expect(elder.fallbackPhone, '+60123456789');
+      elderly.dialler.fail = false;
       await elder.callByPhone();
       expect(elder.phase, CallPhase.idle);
       expect(elderly.dialler.dialled, ['+60123456789']);
 
-      // An emergency always uses the phone line.
+      // "Call by phone" is always there (the SOS screen's other way).
       await settle();
       await Future<void>.delayed(const Duration(seconds: 2));
       await contacts.callByPhone(meiLing);
@@ -1567,6 +1574,41 @@ void main() {
       final ahSeng = contacts.contacts.firstWhere((c) => c.name == 'Ah Seng');
       expect(await contacts.call(ahSeng), isTrue);
       expect(elderly.dialler.dialled.last, '+60129998888');
+    });
+
+    test('SOS: the call rings in the caregiver\'s app first; declined or not '
+        'answered, the phone line opens by itself', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final contacts = elderly.app.contactListViewModel;
+      final elder = elderly.app.callViewModel;
+      final meiLing = contacts.contacts.single;
+
+      expect(await contacts.call(meiLing, emergency: true), isTrue);
+      await settle();
+      expect(elder.phase, CallPhase.outgoing);
+      expect(caregiver.app.callViewModel.phase, CallPhase.incoming);
+      expect(elderly.dialler.dialled, isEmpty, reason: 'in the app first');
+
+      await caregiver.app.callViewModel.decline();
+      await settle();
+      expect(elder.endReason, CallEndReason.declined);
+      expect(elder.switchingToPhone, isTrue);
+      await Future<void>.delayed(
+        CallViewModel.emergencyPhoneAfter + const Duration(milliseconds: 500),
+      );
+      await settle();
+      expect(elderly.dialler.dialled, ['+60123456789']);
+      expect(elder.phase, CallPhase.idle);
+
+      // An ordinary call declined: no phone call by itself.
+      await Future<void>.delayed(const Duration(seconds: 2));
+      expect(await contacts.call(meiLing), isTrue);
+      await settle();
+      await caregiver.app.callViewModel.decline();
+      await settle();
+      expect(elder.offersPhoneCall, isFalse);
+      await Future<void>.delayed(const Duration(seconds: 4));
+      expect(elderly.dialler.dialled, hasLength(1));
     });
 
     test('declined, refused permission, and not answered', () async {

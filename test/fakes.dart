@@ -280,8 +280,12 @@ class FakeMotionSensorsExternal extends MotionSensorsExternal {
 class FakePhoneDiallerExternal extends PhoneDiallerExternal {
   final List<String> dialled = [];
 
+  /// The phone app does not open (e.g. none installed).
+  bool fail = false;
+
   @override
   Future<bool> launchDialler(String phoneNumber) async {
+    if (fail) return false;
     dialled.add(phoneNumber);
     return true;
   }

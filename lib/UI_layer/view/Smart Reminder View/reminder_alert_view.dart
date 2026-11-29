@@ -192,7 +192,7 @@ class _ReminderAlertViewState extends State<ReminderAlertView> {
                 onPressed: () =>
                     _run(() => ReminderActions.snooze(context, slot)),
                 icon: const Icon(Icons.snooze),
-                label: Text(l10n.snoozeButton(reminder.snoozeMinutes)),
+                label: Text(ReminderText.snoozeLabel(context, reminder)),
               ),
               const SizedBox(height: 12),
             ],

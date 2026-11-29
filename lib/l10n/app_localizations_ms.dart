@@ -5709,4 +5709,24 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get hcAllowReadings =>
       'Langkah dan tidur telah disambung. Benarkan juga kadar jantung dan oksigen darah untuk melihatnya di sini dan memaklumkan keluarga tentang bacaan yang membimbangkan.';
+
+  @override
+  String get callSwitchingToPhone =>
+      'Tidak dijawab. Memanggil melalui telefon sekarang…';
+
+  @override
+  String get appointmentGoingButton => 'OK, saya pergi';
+
+  @override
+  String appointmentLaterButton(int minutes) {
+    return 'Ingatkan dalam $minutes minit';
+  }
+
+  @override
+  String callPhoneFailed(String number) {
+    return 'Aplikasi telefon tidak dibuka. Sila hubungi $number.';
+  }
+
+  @override
+  String get callPhoneTryAgain => 'Cuba lagi';
 }

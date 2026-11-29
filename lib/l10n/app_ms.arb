@@ -1593,5 +1593,10 @@
   "confirmSendMessage": "Hantar \"{text}\" kepada keluarga anda?",
   "confirmSendMessageTo": "Hantar \"{text}\" kepada {name}?",
   "confirmSendMessagePlain": "Hantar mesej kepada keluarga anda?",
-  "hcAllowReadings": "Langkah dan tidur telah disambung. Benarkan juga kadar jantung dan oksigen darah untuk melihatnya di sini dan memaklumkan keluarga tentang bacaan yang membimbangkan."
+  "hcAllowReadings": "Langkah dan tidur telah disambung. Benarkan juga kadar jantung dan oksigen darah untuk melihatnya di sini dan memaklumkan keluarga tentang bacaan yang membimbangkan.",
+  "callSwitchingToPhone": "Tidak dijawab. Memanggil melalui telefon sekarang…",
+  "appointmentGoingButton": "OK, saya pergi",
+  "appointmentLaterButton": "Ingatkan dalam {minutes} minit",
+  "callPhoneFailed": "Aplikasi telefon tidak dibuka. Sila hubungi {number}.",
+  "callPhoneTryAgain": "Cuba lagi"
 }

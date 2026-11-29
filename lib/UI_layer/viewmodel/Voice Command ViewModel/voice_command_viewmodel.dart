@@ -1180,11 +1180,21 @@ class VoiceCommandViewModel extends ChangeNotifier {
       return values.where((v) => v.name == name).firstOrNull;
     }
 
+    final category = byName(ReminderCategory.values, ActionParameter.category);
+    final date = DateTime.tryParse(
+      request.parameter(ActionParameter.date) ?? '',
+    );
     return ReminderDraft(
       title: request.parameter(ActionParameter.title),
-      category: byName(ReminderCategory.values, ActionParameter.category),
-      recurrence: byName(ReminderRecurrence.values, ActionParameter.recurrence),
-      date: DateTime.tryParse(request.parameter(ActionParameter.date) ?? ''),
+      category: category,
+      // Not said: an appointment, or anything on a given day, happens
+      // once (not every day, the form's default for routine tasks).
+      recurrence:
+          byName(ReminderRecurrence.values, ActionParameter.recurrence) ??
+          (category == ReminderCategory.appointment || date != null
+              ? ReminderRecurrence.once
+              : null),
+      date: date,
       hour: validTime ? hour : null,
       minute: validTime ? minute : null,
     );

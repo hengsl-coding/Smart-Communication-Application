@@ -324,6 +324,20 @@ void main() {
         expect(app.dependencies.reminderViewModel.reminders, isEmpty);
       },
     );
+
+    test('an appointment said without "every day" happens once', () async {
+      await app.send('CREATE_REMINDER', {
+        'title': 'See doctor',
+        'time': '18:00',
+        'category': 'appointment',
+      });
+      final form = app.dependencies.createReminderFormViewModel(
+        elderlyUserId: app.userId,
+        draft: app.commands.reminderDraft,
+      );
+      expect(form.recurrence, ReminderRecurrence.once);
+      expect((form.hour, form.minute), (18, 0));
+    });
   });
 
   test('typed phrases go through the AI subsystem first', () async {

@@ -5689,4 +5689,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hcAllowReadings =>
       'Steps and sleep are connected. Allow heart rate and blood oxygen too, to see them here and alert your family about worrying readings.';
+
+  @override
+  String get callSwitchingToPhone => 'Not answered. Calling by phone now…';
+
+  @override
+  String get appointmentGoingButton => 'OK, I\'m going';
+
+  @override
+  String appointmentLaterButton(int minutes) {
+    return 'Remind me in $minutes min';
+  }
+
+  @override
+  String callPhoneFailed(String number) {
+    return 'The phone app did not open. Please call $number.';
+  }
+
+  @override
+  String get callPhoneTryAgain => 'Try again';
 }

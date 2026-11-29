@@ -9649,6 +9649,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Steps and sleep are connected. Allow heart rate and blood oxygen too, to see them here and alert your family about worrying readings.'**
   String get hcAllowReadings;
+
+  /// No description provided for @callSwitchingToPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answered. Calling by phone now…'**
+  String get callSwitchingToPhone;
+
+  /// No description provided for @appointmentGoingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'OK, I\'m going'**
+  String get appointmentGoingButton;
+
+  /// No description provided for @appointmentLaterButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me in {minutes} min'**
+  String appointmentLaterButton(int minutes);
+
+  /// No description provided for @callPhoneFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone app did not open. Please call {number}.'**
+  String callPhoneFailed(String number);
+
+  /// No description provided for @callPhoneTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get callPhoneTryAgain;
 }
 
 class _AppLocalizationsDelegate

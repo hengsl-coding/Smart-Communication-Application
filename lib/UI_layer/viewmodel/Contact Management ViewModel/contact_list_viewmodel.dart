@@ -367,16 +367,17 @@ class ContactListViewModel extends ChangeNotifier {
 
   /// Starts a PulseChat voice call with [contact] when possible (a linked
   /// account, online); `false` when it cannot, so the phone is used.
-  /// Set by AppDependencies; `null` in on-device mode.
-  Future<bool> Function(TrustedContact contact)? appCall;
+  /// [emergency]: from the SOS screen (a short ring, then the phone line
+  /// by itself). Set by AppDependencies; `null` in on-device mode.
+  Future<bool> Function(TrustedContact contact, {bool emergency})? appCall;
 
   /// Calls [contact]: in the app when possible, otherwise the phone
-  /// dialler opens with their number.
-  Future<bool> call(TrustedContact contact) async {
+  /// dialler opens with their number. [emergency]: from the SOS screen.
+  Future<bool> call(TrustedContact contact, {bool emergency = false}) async {
     final inApp = appCall;
     if (inApp != null) {
       try {
-        if (await inApp(contact)) return true;
+        if (await inApp(contact, emergency: emergency)) return true;
       } catch (_) {
         // Falls back to the phone.
       }
@@ -384,8 +385,8 @@ class ContactListViewModel extends ChangeNotifier {
     return callByPhone(contact);
   }
 
-  /// Always the phone line, e.g. during an emergency: it works without
-  /// internet and does not need the other person's app to be open.
+  /// Always the phone line: it works without internet and does not need
+  /// the other person's app.
   Future<bool> callByPhone(TrustedContact contact) =>
       _diallerService.openDialler(contact.phoneNumber);
 

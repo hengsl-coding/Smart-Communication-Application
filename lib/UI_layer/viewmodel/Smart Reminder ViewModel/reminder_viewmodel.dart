@@ -208,6 +208,9 @@ class ReminderViewModel extends ChangeNotifier {
       if (slot == null || now.difference(slot.scheduledAt) > dueWindow) {
         continue;
       }
+      // A time that had already passed when the reminder was made (e.g.
+      // a daily 6 am task added at noon) never rang: not due.
+      if (slot.scheduledAt.isBefore(reminder.createdAt)) continue;
       final occurrence = slot.occurrence;
       final snoozedUntil = occurrence?.snoozedUntil;
       final isDue = switch (slot.status) {
@@ -372,6 +375,8 @@ class ReminderViewModel extends ChangeNotifier {
         }
         final slot = latestSlotOf(reminder);
         if (slot == null ||
+            // A dose time before the reminder existed was never missed.
+            slot.scheduledAt.isBefore(reminder.createdAt) ||
             slot.status == OccurrenceStatus.taken ||
             slot.status == OccurrenceStatus.completed ||
             now.difference(slot.scheduledAt) > missedMedicationWindow) {
@@ -430,10 +435,15 @@ class ReminderViewModel extends ChangeNotifier {
       title: reminder.title,
       // A meal asks for a photo when the notification is opened.
       body: reminder.mealPhoto ? '$body • ${l10n.mealPhotoNotify}' : body,
-      doneActionLabel: reminder.isMedication
-          ? l10n.takenButton
-          : l10n.completedButton,
-      snoozeActionLabel: l10n.snoozeButton(reminder.snoozeMinutes),
+      doneActionLabel: switch (reminder.category) {
+        ReminderCategory.medication => l10n.takenButton,
+        ReminderCategory.appointment => l10n.appointmentGoingButton,
+        ReminderCategory.dailyTask => l10n.completedButton,
+      },
+      // An appointment is not "snoozed": the user is reminded again.
+      snoozeActionLabel: reminder.category == ReminderCategory.appointment
+          ? l10n.appointmentLaterButton(reminder.snoozeMinutes)
+          : l10n.snoozeButton(reminder.snoozeMinutes),
       leaveTitle: reminder.leaveReminder == null
           ? null
           : l10n.leaveNowTitle(reminder.title),

@@ -102,6 +102,13 @@ class SettingsRepository {
   Future<void> setMorningBriefingDay(String userId, String day) =>
       localDatabaseService.setValue('morning_briefing_day_$userId', day);
 
+  /// The day (yyyy-MM-dd) the "Today's plan" card was closed with its X.
+  String? morningBriefingHiddenOn(String userId) =>
+      localDatabaseService.getValue('morning_briefing_hidden_$userId');
+
+  Future<void> setMorningBriefingHiddenOn(String userId, String day) =>
+      localDatabaseService.setValue('morning_briefing_hidden_$userId', day);
+
   /// Low battery alert to caregivers: on unless switched off.
   bool isLowBatteryAlertEnabled(String userId) =>
       localDatabaseService.getValue('low_battery_alert_$userId') != 'false';

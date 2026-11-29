@@ -92,8 +92,20 @@ class FakeHealthConnectExternal extends HealthConnectExternal {
     return access || watchAccess;
   }
 
+  /// When set, the next heart-rate read waits for it (once), returning
+  /// the readings as they were when it was asked.
+  Completer<void>? holdNextRead;
+
   @override
-  Future<List<HcSample>> heartRates(DateTime from, DateTime to) async => heart;
+  Future<List<HcSample>> heartRates(DateTime from, DateTime to) async {
+    final readings = heart;
+    final hold = holdNextRead;
+    if (hold != null) {
+      holdNextRead = null;
+      await hold.future;
+    }
+    return readings;
+  }
 
   @override
   Future<List<HcSample>> restingHeartRates(DateTime from, DateTime to) async =>
@@ -478,6 +490,100 @@ void main() {
       expect(alerts, hasLength(2));
       expect(alerts.last.$2, 133);
     });
+
+    test('a watch read still running when another user signs in is '
+        'dropped: no readings, sharing or alert for the new user', () async {
+      final alerts = <(String, int)>[];
+      final shares = <SharedWatch?>[];
+      final watched = DailyHealthViewModel(
+        repository: DailyHealthRepository(await createTestDatabase()),
+        steps: StepCounterService(pedometer),
+        healthConnect: HealthConnectService(hc),
+        shareWatch: shares.add,
+        onWatchAlert: (userId, _, bpm, _) async => alerts.add((userId, bpm)),
+        clock: () => now,
+      );
+      addTearDown(watched.dispose);
+      hc
+        ..watchAccess = true
+        ..heart = [
+          (
+            at: now.subtract(const Duration(minutes: 5)),
+            value: 80,
+            source: 'x',
+          ),
+        ];
+      await watched.attachUser('user-a');
+      shares.clear();
+
+      // A's refresh is held while Health Connect has a very high reading.
+      hc
+        ..heart = [
+          (
+            at: now.subtract(const Duration(minutes: 2)),
+            value: 150,
+            source: 'x',
+          ),
+        ]
+        ..holdNextRead = Completer<void>();
+      final hold = hc.holdNextRead!;
+      final aRefresh = watched.refreshWatch();
+      await settle();
+
+      // B signs in; their own read sees a normal heart rate.
+      hc.heart = [
+        (at: now.subtract(const Duration(minutes: 1)), value: 75, source: 'x'),
+      ];
+      await watched.attachUser('user-b');
+      expect(watched.watch!.latestHeartRate!.value, 75);
+      final sharedForB = shares.length;
+
+      // A's read finishes now: it changes nothing.
+      hold.complete();
+      await aRefresh;
+      expect(watched.watch!.latestHeartRate!.value, 75);
+      expect(shares, hasLength(sharedForB), reason: 'not shared for B');
+      expect(alerts, isEmpty);
+      expect(watched.watchBusy, isFalse);
+    });
+
+    test(
+      'a watch alert that fails to send is tried again on the next read',
+      () async {
+        var fail = true;
+        final alerts = <int>[];
+        final watched = DailyHealthViewModel(
+          repository: DailyHealthRepository(await createTestDatabase()),
+          steps: StepCounterService(pedometer),
+          healthConnect: HealthConnectService(hc),
+          onWatchAlert: (_, _, bpm, _) async {
+            if (fail) throw Exception('offline');
+            alerts.add(bpm);
+          },
+          clock: () => now,
+        );
+        addTearDown(watched.dispose);
+        hc
+          ..watchAccess = true
+          ..heart = [
+            (
+              at: now.subtract(const Duration(minutes: 5)),
+              value: 140,
+              source: 'x',
+            ),
+          ];
+        await watched.attachUser('elder-1');
+        expect(alerts, isEmpty);
+
+        // Back online a few minutes later: the alert is sent, then quiet.
+        fail = false;
+        now = now.add(const Duration(minutes: 15));
+        await watched.refreshWatch();
+        expect(alerts, [140]);
+        await watched.refreshWatch();
+        expect(alerts, [140]);
+      },
+    );
 
     test('a normal or old heart rate does not alert', () async {
       final alerts = <int>[];

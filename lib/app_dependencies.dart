@@ -420,7 +420,7 @@ class AppDependencies {
     );
     // "Call" on a contact (and "call ..." in the AI Assistant): a PulseChat
     // voice call when they have a linked account, otherwise the phone.
-    contactListViewModel.appCall = (contact) async {
+    contactListViewModel.appCall = (contact, {emergency = false}) async {
       final link = caregiverLinkViewModel.linkFor(contact);
       if (link == null || !link.isAccepted) return false;
       final conversation = messagingViewModel.conversations
@@ -431,6 +431,7 @@ class AppDependencies {
         conversation,
         video: false,
         fallbackPhone: contact.phoneNumber,
+        emergency: emergency,
       );
       return result == CallStartResult.started;
     };

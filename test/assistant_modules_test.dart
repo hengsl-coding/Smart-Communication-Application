@@ -85,6 +85,26 @@ void main() {
       expect(m.parameters, {'messageText': 'i am home'});
     });
 
+    test('times written with a dot or "p.m." keep their afternoon', () {
+      for (final said in [
+        'remind me to see doctor at 6.00pm',
+        'remind me to see doctor at 6.00 p.m.',
+        'remind me to see doctor at 6 p.m.',
+      ]) {
+        expect(recognise(said).parameters, {
+          'time': '18:00',
+          'title': 'See doctor',
+          'category': 'appointment',
+        }, reason: said);
+      }
+      expect(
+        recognise('ingatkan saya jumpa doktor pukul 6.30 petang')
+            .parameters['time'],
+        '18:30',
+      );
+      expect(recognise('my weight is 58.25 kg').parameters['value'], '58.25');
+    });
+
     test('reminders still win over health words', () {
       expect(
         recognise('Set a reminder for my blood pressure pill').actionCode,

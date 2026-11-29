@@ -93,8 +93,9 @@ class DueReminderCard extends StatelessWidget {
                       icon: const Icon(Icons.snooze),
                       label: Text(
                         l10n.minutesLabel(reminder.snoozeMinutes),
-                        semanticsLabel: l10n.snoozeButton(
-                          reminder.snoozeMinutes,
+                        semanticsLabel: ReminderText.snoozeLabel(
+                          context,
+                          reminder,
                         ),
                       ),
                     ),

@@ -211,6 +211,32 @@ class _CallViewState extends State<CallView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          if (call.phoneCallFailed)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Text(
+                                l10n.callPhoneFailed(call.fallbackPhone ?? ''),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          if (call.switchingToPhone)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Text(
+                                l10n.callSwitchingToPhone,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
                           FilledButton.icon(
                             style: FilledButton.styleFrom(
                               backgroundColor: const Color(0xFF2E7D32),
@@ -218,7 +244,11 @@ class _CallViewState extends State<CallView> {
                             ),
                             onPressed: call.callByPhone,
                             icon: const Icon(Icons.phone_rounded),
-                            label: Text(l10n.callByPhoneInstead),
+                            label: Text(
+                              call.phoneCallFailed
+                                  ? l10n.callPhoneTryAgain
+                                  : l10n.callByPhoneInstead,
+                            ),
                           ),
                           const SizedBox(height: 8),
                           TextButton(

@@ -62,8 +62,26 @@ class MorningBriefingViewModel extends ChangeNotifier {
     return hour >= fromHour && hour < toHour;
   }
 
-  /// The home card: in the morning, while switched on.
-  bool get showCard => enabled && isMorning;
+  /// The home card: in the morning, while switched on, unless closed
+  /// today.
+  bool get showCard => enabled && isMorning && !cardHiddenToday;
+
+  String get _today => DateFormat('yyyy-MM-dd').format(_clock());
+
+  /// The card was closed with its X today: hidden until tomorrow. The
+  /// briefing can still be asked for ("what do I have today").
+  bool get cardHiddenToday {
+    final userId = _userId;
+    return userId != null &&
+        _settings.morningBriefingHiddenOn(userId) == _today;
+  }
+
+  Future<void> hideCardForToday() async {
+    final userId = _userId;
+    if (userId == null) return;
+    await _settings.setMorningBriefingHiddenOn(userId, _today);
+    notifyListeners();
+  }
 
   void attachUser(String? elderlyUserId) {
     if (elderlyUserId == _userId) return;

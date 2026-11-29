@@ -6,8 +6,8 @@
 // indigo-to-blue gradient; inside it, a family member and an elderly person
 // with a walking stick stand behind a heart with a heartbeat line:
 // PulseChat, communication and care between them), so every size is sharp
-// and the design can be changed in one place. The small notification and
-// themed icons keep only the bubble and heart, which read at that size.
+// and the design can be changed in one place. The notification and themed
+// icons are white silhouettes of the same logo (bubble, people and heart).
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -203,7 +203,59 @@ void _paintMark(
     ..strokeWidth = size * 0.05
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round;
-  if (heart == null) {
+  if (heart == null && people) {
+    // Silhouette of the full logo (notification and themed icons): the
+    // white bubble with the two people cut out of it, the heart in white
+    // in front of them with a gap around it, and the pulse cut out of the
+    // heart. Cut-outs use BlendMode.clear on a layer, so they are
+    // transparent, as Android expects of a notification icon.
+    final clear = Paint()..blendMode = BlendMode.clear;
+    final full = Rect.fromLTWH(0, 0, extent, extent);
+    canvas.saveLayer(full, Paint());
+    canvas.drawPath(bubblePath, Paint()..color = bubble);
+    canvas.save();
+    canvas.clipRRect(
+      RRect.fromRectAndRadius(
+        body.deflate(size * 0.035),
+        Radius.circular(size * 0.19),
+      ),
+    );
+    canvas.drawPath(_peoplePath(body), clear);
+    canvas.drawPath(
+      _stickPath(body),
+      Paint()
+        ..blendMode = BlendMode.clear
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = size * 0.04
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.restore();
+    // The gap between the heart and the people (half the stroke shows
+    // outside the heart).
+    canvas.drawPath(
+      heartPath,
+      Paint()
+        ..blendMode = BlendMode.clear
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = size * 0.10
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(heartPath, Paint()..color = bubble);
+    canvas.save();
+    canvas.clipPath(heartPath);
+    canvas.drawPath(
+      _pulsePath(heartCentre, heartSize),
+      Paint()
+        ..blendMode = BlendMode.clear
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = size * 0.05
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.restore();
+    canvas.restore();
+  } else if (heart == null) {
     // Silhouette: the heart is cut out of the bubble.
     canvas.drawPath(
       Path.combine(PathOperation.difference, bubblePath, heartPath),
@@ -343,15 +395,25 @@ void main() {
         await _write(
           '$_res/mipmap-$density/ic_launcher_monochrome.png',
           (108 * scale).round(),
-          (canvas, extent) =>
-              _paintMark(canvas, extent, fraction: 0.46, bubble: Colors.white),
+          (canvas, extent) => _paintMark(
+            canvas,
+            extent,
+            fraction: 0.50,
+            bubble: Colors.white,
+            people: true,
+          ),
         );
         // Notification icon (24 dp white silhouette).
         await _write(
           '$_res/drawable-$density/ic_stat_notify.png',
           (24 * scale).round(),
-          (canvas, extent) =>
-              _paintMark(canvas, extent, fraction: 0.86, bubble: Colors.white),
+          (canvas, extent) => _paintMark(
+            canvas,
+            extent,
+            fraction: 0.92,
+            bubble: Colors.white,
+            people: true,
+          ),
         );
       }
     });

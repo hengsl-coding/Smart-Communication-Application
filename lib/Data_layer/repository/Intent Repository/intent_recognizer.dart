@@ -167,6 +167,22 @@ class IntentRecognizer {
     for (final entry in _contractions.entries) {
       text = text.replaceAll(entry.key, entry.value);
     }
+    // Times as speech recognition writes them: "6.00pm", "6.30 p.m.",
+    // "6 p.m." → "6:00 pm", "6:30 pm", "6 pm" (the dot would otherwise be
+    // dropped, turning "6.00pm" into 6 am).
+    text = text.replaceAllMapped(
+      RegExp(r'\b([ap])\.\s?m\.?', caseSensitive: false),
+      (m) => '${m[1]!.toLowerCase()}m',
+    );
+    text = text.replaceAllMapped(
+      RegExp(r'\b(\d{1,2})[.:](\d{2})\s?(am|pm)\b', caseSensitive: false),
+      (m) => '${m[1]}:${m[2]} ${m[3]!.toLowerCase()}',
+    );
+    // "pukul 6.30 petang", "at 8.15": a time, not a decimal reading.
+    text = text.replaceAllMapped(
+      RegExp(r'\b(at|pukul|jam)\s(\d{1,2})\.(\d{2})\b', caseSensitive: false),
+      (m) => '${m[1]} ${m[2]}:${m[3]}',
+    );
     return text;
   }
 

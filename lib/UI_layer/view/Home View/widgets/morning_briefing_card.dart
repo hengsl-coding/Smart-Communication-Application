@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../app_theme.dart';
 import '../../../../l10n/l10n_extensions.dart';
 import '../../../viewmodel/Morning Briefing ViewModel/morning_briefing_viewmodel.dart';
+import '../../Shared Widgets/haptics.dart';
 
 /// In the morning: "Today's plan" with the briefing text and a button
 /// that reads it aloud. Hidden after noon or when switched off.
@@ -42,6 +43,19 @@ class MorningBriefingCard extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.checkInHide,
+                    color: AppTheme.mutedText,
+                    iconSize: 26,
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: () {
+                      Haptics.select();
+                      briefing.hideCardForToday();
+                    },
+                    icon: const Icon(Icons.close_rounded),
                   ),
                 ],
               ),

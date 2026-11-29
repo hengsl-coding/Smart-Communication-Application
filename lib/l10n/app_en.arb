@@ -2949,5 +2949,12 @@
   "confirmSendMessageTo": "Send \"{text}\" to {name}?",
   "@confirmSendMessageTo": {"placeholders":{"text":{"type":"String"},"name":{"type":"String"}}},
   "confirmSendMessagePlain": "Send a message to your family?",
-  "hcAllowReadings": "Steps and sleep are connected. Allow heart rate and blood oxygen too, to see them here and alert your family about worrying readings."
+  "hcAllowReadings": "Steps and sleep are connected. Allow heart rate and blood oxygen too, to see them here and alert your family about worrying readings.",
+  "callSwitchingToPhone": "Not answered. Calling by phone now…",
+  "appointmentGoingButton": "OK, I'm going",
+  "appointmentLaterButton": "Remind me in {minutes} min",
+  "@appointmentLaterButton": {"placeholders":{"minutes":{"type":"int"}}},
+  "callPhoneFailed": "The phone app did not open. Please call {number}.",
+  "@callPhoneFailed": {"placeholders":{"number":{"type":"String"}}},
+  "callPhoneTryAgain": "Try again"
 }
