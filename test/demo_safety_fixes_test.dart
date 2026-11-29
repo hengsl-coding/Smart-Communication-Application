@@ -102,6 +102,15 @@ class _AskWhileRevoking extends CloudDatabaseService {
   }
 }
 
+/// The caregiver asks during the revoke; then deleting fails.
+class _AskThenFailDelete extends _AskWhileRevoking {
+  _AskThenFailDelete(super.firestore);
+
+  @override
+  Future<void> deleteDocument(String path) =>
+      throw Exception('permission-denied');
+}
+
 /// Deleting a document fails.
 class _NoDeleteCloud extends CloudDatabaseService {
   _NoDeleteCloud(FakeFirebaseFirestore firestore)
@@ -382,6 +391,8 @@ void main() {
       await firestore.doc('caregiver_links/${link.linkId}').set(link.toMap());
       final racing = _AskWhileRevoking(firestore);
       await CaregiverLinkRepository(racing).revoke(link);
+      // The second clean-up runs on its own after the revoke.
+      await settle();
       expect(racing.asked, isTrue);
       expect(
         (await firestore.doc('check_requests/${link.linkId}').get()).exists,
@@ -389,6 +400,52 @@ void main() {
       );
     },
   );
+
+  test('unlinking succeeds once revoked, even if the later clean-up '
+      'fails', () async {
+    final link = CaregiverLink(
+      elderlyUserId: 'elder-1',
+      elderlyName: 'Ah Kow',
+      caregiverUserId: 'carer-1',
+      caregiverName: 'Mei Ling',
+      caregiverEmail: 'meiling@example.com',
+      trustedContactId: '',
+      relationshipType: 'Daughter',
+      status: CaregiverLinkStatus.accepted,
+      createdAt: DateTime(2030),
+    );
+    await firestore.doc('caregiver_links/${link.linkId}').set(link.toMap());
+    final cloudy = _AskThenFailDelete(firestore);
+    await CaregiverLinkRepository(cloudy).revoke(link);
+    final stored = (await firestore.doc('caregiver_links/${link.linkId}').get())
+        .data()!;
+    expect(stored['status'], 'revoked');
+  });
+
+  test('after a restart, an old notification of an unlinked caregiver is '
+      'cleared once the links have loaded', () async {
+    final notes = FakeLocalNotificationsExternal();
+    var ready = false;
+    final checks = CheckRequestViewModel(
+      CheckRequestRepository(cloud),
+      strings: () => _en,
+      notifications: NotificationService(notes),
+      isLinked: (_) => false,
+      // Announced before the app was closed.
+      loadAnnounced: (_) => {'elder-1_carer-1/2030-01-01T09:00:00.000'},
+      saveAnnounced: (_, _) async {},
+      linksReady: () => ready,
+    )..attachUser('elder-1', isElderly: true);
+    addTearDown(checks.dispose);
+    await settle();
+    expect(notes.cancelled, isEmpty, reason: 'links not loaded yet');
+    ready = true;
+    checks.linksChanged();
+    await settle();
+    expect(notes.cancelled, [
+      NotificationService.checkRequestIdFor('elder-1_carer-1'),
+    ]);
+  });
 
   test(
     'if the question cannot be closed, the link is not revoked either',

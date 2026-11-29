@@ -154,6 +154,9 @@ class CallViewModel extends ChangeNotifier {
   bool _frontCamera = true;
   bool _answerApplied = false;
 
+  /// This phone answered and its answer is stored (the call is accepted).
+  bool _answerSent = false;
+
   /// This phone's camera has been started for the call.
   bool _cameraStarted = false;
 
@@ -425,7 +428,15 @@ class CallViewModel extends ChangeNotifier {
       }
       _watchCandidates();
       final answer = await _service.answer(offer);
+      // Hung up while the answer was being made: it is not sent.
+      if (!_isCurrent(call)) return CallStartResult.failed;
       await calls.accept(call, answer);
+      _answerSent = true;
+      // Hung up while it was being sent: the call, now accepted, is ended.
+      if (!_isCurrent(call)) {
+        await _safely(() => calls.end(call, Duration.zero));
+        return CallStartResult.failed;
+      }
       return CallStartResult.started;
     } catch (e) {
       debugPrint('Call not answered: $e');
@@ -465,9 +476,15 @@ class CallViewModel extends ChangeNotifier {
       case CallPhase.connecting:
       case CallPhase.connected:
         final talked = talkTime;
+        // This phone tapped Accept but its answer is not stored yet: the
+        // call is still ringing for the caller, so it is declined (an
+        // answer still on its way is then refused, or ended by accept()).
+        final declining = !_isCaller && !_answerSent;
         _finish(CallEndReason.ended);
         if (call != null && calls != null) {
-          await _safely(() => calls.end(call, talked));
+          await _safely(
+            () => declining ? calls.decline(call) : calls.end(call, talked),
+          );
         }
     }
   }
@@ -795,6 +812,7 @@ class CallViewModel extends ChangeNotifier {
     _ids = null;
     _offerPhone = false;
     _phoneFailed = false;
+    _answerSent = false;
     _emergency = false;
     _fallbackPhone = null;
     _call = null;

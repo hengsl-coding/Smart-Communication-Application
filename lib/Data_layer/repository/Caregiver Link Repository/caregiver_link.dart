@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../service/Cloud Database Service/cloud_database.dart';
@@ -243,7 +245,26 @@ class CaregiverLinkRepository {
         accountDeletedBy: deletedBy,
       ),
     );
-    await _closeQuestion(link);
+    // Revoked: that is done. The second clean-up is retried on its own
+    // and never reported as a failed unlink (the elderly user's app hides
+    // questions of revoked links meanwhile).
+    unawaited(_closeQuestionLater(link));
+  }
+
+  /// Tries the clean-up a few times, a little later each time.
+  Future<void> _closeQuestionLater(
+    CaregiverLink link, {
+    int attempts = 3,
+  }) async {
+    for (var i = 0; i < attempts; i++) {
+      try {
+        await _closeQuestion(link);
+        return;
+      } catch (e) {
+        debugPrint('Check request not closed yet: $e');
+        await Future<void>.delayed(Duration(seconds: 2 << i));
+      }
+    }
   }
 
   Future<void> _closeQuestion(CaregiverLink link) async {

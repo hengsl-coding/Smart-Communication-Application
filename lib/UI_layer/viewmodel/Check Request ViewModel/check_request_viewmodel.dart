@@ -32,8 +32,16 @@ class CheckRequestViewModel extends ChangeNotifier {
     this._isLinked,
     this._loadAnnounced,
     this._saveAnnounced,
+    this._linksReady,
     this._clock = DateTime.now,
   });
+
+  /// Whether the caregiver links have loaded, so a question not pending
+  /// can safely have its notification cleared.
+  final bool Function()? _linksReady;
+
+  /// Questions and links have both loaded once since sign-in.
+  bool _requestsLoaded = false;
 
   /// The questions already announced (spoken and notified), kept across
   /// restarts so each is announced once, also one that arrived while the
@@ -102,6 +110,7 @@ class CheckRequestViewModel extends ChangeNotifier {
     _requests = const {};
     _announced = null;
     _notified.clear();
+    _requestsLoaded = false;
     _delivery.clear();
     _answers.clear();
     notifyListeners();
@@ -119,6 +128,7 @@ class CheckRequestViewModel extends ChangeNotifier {
 
   void _onRequests(List<CheckRequest> requests) {
     _requests = {for (final r in requests) r.linkId: r};
+    _requestsLoaded = true;
     notifyListeners();
     _update();
   }
@@ -141,13 +151,23 @@ class CheckRequestViewModel extends ChangeNotifier {
   void _update() {
     final userId = _userId;
     if (!_isElderly || userId == null) return;
-    final open = {for (final r in pending) r.linkId};
-    for (final linkId in _notified.difference(open)) {
-      unawaited(_cancelNotificationFor(linkId));
+    var announced = _announced;
+    if (announced == null) {
+      announced = _announced = {...?_loadAnnounced?.call(userId)};
+      // Notifications Android may still show from before the app was last
+      // closed: each announced question's caregiver.
+      _notified.addAll(announced.map((k) => k.split('/').first));
     }
-    _notified.retainAll(open);
+    final open = {for (final r in pending) r.linkId};
+    // Cleared only once the questions and the links have loaded, so a
+    // valid question's notification is never cleared while loading.
+    if (_requestsLoaded && (_linksReady?.call() ?? true)) {
+      for (final linkId in _notified.difference(open)) {
+        unawaited(_cancelNotificationFor(linkId));
+      }
+      _notified.retainAll(open);
+    }
     final requests = _requests.values;
-    final announced = _announced ??= {...?_loadAnnounced?.call(userId)};
     // Every question not yet answered and not yet announced, including
     // one that arrived while the app was closed: announced once.
     var changed = false;

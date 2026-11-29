@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:typed_data';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -1508,6 +1510,36 @@ void main() {
       await carer.hangUp();
       await elder.hangUp();
       await settle();
+      await elderly.app.authViewModel.logout();
+      await caregiver.app.authViewModel.logout();
+    });
+
+    test('hanging up right after Accept, before the answer is stored: the '
+        'caller stops ringing and the late answer is not sent', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final carer = caregiver.app.callViewModel;
+      final elder = elderly.app.callViewModel;
+      final conversation =
+          caregiver.app.messagingViewModel.conversations.single;
+      await carer.startCall(conversation, video: false);
+      await settle();
+      final hold = Completer<void>();
+      elderly.media.holdAnswer = hold;
+      final accepting = elder.accept();
+      await settle();
+      expect(elder.phase, CallPhase.connecting);
+      await elder.hangUp();
+      await settle();
+      expect(carer.phase, CallPhase.ended);
+      hold.complete();
+      expect(await accepting, CallStartResult.failed);
+      await settle();
+      final calls = await firestore
+          .collection('caregiver_links/${conversation.link.linkId}/calls')
+          .get();
+      expect(calls.docs.single.data()['status'], 'declined');
+      expect(calls.docs.single.data()['answer'], isNull);
+      await Future<void>.delayed(const Duration(seconds: 3));
       await elderly.app.authViewModel.logout();
       await caregiver.app.authViewModel.logout();
     });

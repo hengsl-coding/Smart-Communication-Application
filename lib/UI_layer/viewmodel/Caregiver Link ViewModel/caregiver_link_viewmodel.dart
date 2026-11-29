@@ -36,6 +36,10 @@ class CaregiverLinkViewModel extends ChangeNotifier {
   /// The signed-in elderly user's own number, shared on approval.
   String _myPhone = '';
   List<CaregiverLink> _links = const [];
+
+  /// The first list of links has arrived since sign-in.
+  bool _linksLoaded = false;
+  bool get linksLoaded => _linksLoaded;
   bool _isBusy = false;
 
   /// Linked caregivers already looked up this session.
@@ -117,6 +121,7 @@ class CaregiverLinkViewModel extends ChangeNotifier {
     _subscription?.cancel();
     _elderlyUserId = elderlyUserId;
     _links = const [];
+    _linksLoaded = false;
     _checked.clear();
     _missing = {};
     notifyListeners();
@@ -124,6 +129,7 @@ class CaregiverLinkViewModel extends ChangeNotifier {
     if (elderlyUserId == null || repository == null) return;
     _subscription = repository.watchForElderly(elderlyUserId).listen((links) {
       _links = links;
+      _linksLoaded = true;
       notifyListeners();
       unawaited(_restoreContacts(elderlyUserId));
       unawaited(_checkAccounts(elderlyUserId));

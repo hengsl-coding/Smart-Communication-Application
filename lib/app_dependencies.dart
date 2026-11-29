@@ -777,6 +777,7 @@ class AppDependencies {
         'check_requests_announced_$userId',
         keys.join('\n'),
       ),
+      linksReady: () => caregiverLinkViewModel.linksLoaded,
     );
     // Questions are checked again when the links load or change.
     caregiverLinkViewModel.addListener(checkRequestViewModel.linksChanged);
