@@ -76,8 +76,8 @@ exports.submitSafetyAlert = onDocumentCreated(
 
     const title = (TITLES[delivery.eventType] || TITLES.manualEmergency)(
         delivery.elderlyName, delivery.detail);
-    const response = await admin.messaging().sendEachForMulticast({
-      tokens,
+    const message = (to) => ({
+      tokens: to,
       notification: {
         title,
         body: "Open the app to see the details and acknowledge. / " +
@@ -93,6 +93,7 @@ exports.submitSafetyAlert = onDocumentCreated(
         notification: {channelId: "safety_alerts"},
       },
     });
+    const response = await sendWithRetries(tokens, message, snapshot.ref);
 
     // Tokens FCM no longer accepts are marked inactive.
     await Promise.all(response.responses.map((r, i) => {
@@ -108,6 +109,63 @@ exports.submitSafetyAlert = onDocumentCreated(
     return fail(response.responses[0].error?.code || "sendFailed");
   },
 );
+
+/** FCM errors worth trying again: the service was briefly unavailable. */
+const TEMPORARY = new Set([
+  "messaging/internal-error",
+  "messaging/server-unavailable",
+  "messaging/unavailable",
+  "messaging/quota-exceeded",
+  "messaging/message-rate-exceeded",
+]);
+
+/** Tries this many times in all, waiting longer each time. */
+const MAX_ATTEMPTS = 3;
+
+/**
+ * Sends to [tokens], trying the ones that failed for a temporary reason
+ * again (up to MAX_ATTEMPTS, 2 s then 4 s apart), but only while the alert
+ * is still open and unacknowledged. Returns the combined result, one
+ * response per token in the original order.
+ */
+async function sendWithRetries(tokens, message, ref) {
+  const results = new Array(tokens.length);
+  let pending = tokens.map((token, i) => ({token, i}));
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS && pending.length; attempt++) {
+    if (attempt > 1) {
+      await new Promise((r) => setTimeout(r, 1000 * 2 ** (attempt - 1)));
+      const current = await ref.get();
+      const data = current.exists ? current.data() : null;
+      // Resolved or acknowledged meanwhile: no more pushes.
+      if (!data || data.eventResolvedAt ||
+          data.deliveryStatus === "acknowledged") break;
+    }
+    let response;
+    try {
+      response = await admin.messaging().sendEachForMulticast(
+          message(pending.map((p) => p.token)));
+    } catch (e) {
+      // The whole request failed (e.g. network): every token is retried.
+      logger.warn(`Push attempt ${attempt} failed: ${e.message}`);
+      for (const p of pending) {
+        results[p.i] = {success: false, error: {code: "messaging/unavailable"}};
+      }
+      continue;
+    }
+    const retry = [];
+    response.responses.forEach((r, k) => {
+      const p = pending[k];
+      results[p.i] = r;
+      if (!r.success && TEMPORARY.has(r.error && r.error.code)) retry.push(p);
+    });
+    pending = retry;
+  }
+  return {
+    successCount: results.filter((r) => r && r.success).length,
+    responses: results.map((r) =>
+      r || {success: false, error: {code: "sendFailed"}}),
+  };
+}
 
 /** Records a submission result without ever overwriting Acknowledged. */
 async function record(ref, status, failureReason = null) {

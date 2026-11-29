@@ -60,12 +60,10 @@ class AlertDeliveryRepository {
     final eligible = includeBackups || allEligible.every((l) => l.isBackup)
         ? allEligible
         : allEligible.where((l) => !l.isBackup);
-    final existing = {
-      for (final d in await cloudDatabaseService.getCollection(
-        _deliveriesPath(event.eventId),
-      ))
-        d['caregiverLinkId'],
-    };
+    final stored = await cloudDatabaseService.getCollection(
+      _deliveriesPath(event.eventId),
+    );
+    final existing = {for (final d in stored) d['caregiverLinkId']};
     final now = _clock();
     final created = [
       for (final link in eligible)
@@ -86,6 +84,19 @@ class AlertDeliveryRepository {
             },
           ),
       ]);
+    }
+    // Resolved, but an existing caregiver's delivery does not say so yet
+    // (that write failed earlier): it is marked now, so their screen does
+    // not keep showing the alert as open.
+    final resolved = event.resolvedAt ?? resolvedAt;
+    if (resolved != null) {
+      for (final d in stored) {
+        if (d['eventResolvedAt'] != null) continue;
+        await cloudDatabaseService.updateDocument(
+          '${_deliveriesPath(event.eventId)}/${d['deliveryId']}',
+          {'eventResolvedAt': resolved.toIso8601String()},
+        );
+      }
     }
     return created;
   }

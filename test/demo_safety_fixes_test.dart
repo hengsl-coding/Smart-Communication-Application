@@ -4,6 +4,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery.dart';
 import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
 import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_model.dart';
@@ -478,6 +479,47 @@ void main() {
       expect(stored['status'], 'accepted');
     },
   );
+
+  test('an alert resolved while its delivery update failed is resolved for '
+      'the caregiver when the app publishes again', () async {
+    final link = CaregiverLink(
+      elderlyUserId: 'elder-1',
+      elderlyName: 'Ah Kow',
+      caregiverUserId: 'carer-1',
+      caregiverName: 'Mei Ling',
+      caregiverEmail: 'meiling@example.com',
+      trustedContactId: '',
+      relationshipType: 'Daughter',
+      status: CaregiverLinkStatus.accepted,
+      createdAt: DateTime(2030),
+    );
+    await firestore.doc('caregiver_links/${link.linkId}').set(link.toMap());
+    final deliveries = AlertDeliveryRepository(
+      cloud,
+      CaregiverLinkRepository(cloud),
+    );
+    final event = SafetyEvent(
+      eventId: 'e1',
+      elderlyUserId: 'elder-1',
+      eventType: SafetyEventType.manualEmergency,
+      triggerSource: 'test',
+      triggeredAt: DateTime(2030, 1, 1, 9),
+      idempotencyKey: 'e1',
+    );
+    await deliveries.publish(event, elderlyName: 'Ah Kow');
+    // Resolved on the phone; the caregiver's delivery was not updated.
+    final resolved = event.copyWith(
+      eventStatus: SafetyEventStatus.resolved,
+      resolvedAt: DateTime(2030, 1, 1, 9, 10),
+    );
+    // Reopened and reconnected: published again.
+    await deliveries.publish(resolved, elderlyName: 'Ah Kow');
+    final stored = await firestore
+        .collection('safety_events/e1/deliveries')
+        .get();
+    expect(stored.docs, hasLength(1));
+    expect(stored.docs.single.data()['eventResolvedAt'], isNotNull);
+  });
 
   test('two quick changes to a caregiver\'s alerts keep both', () async {
     final links = CaregiverLinkRepository(cloud);
