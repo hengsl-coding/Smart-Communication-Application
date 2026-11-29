@@ -95,6 +95,22 @@ void main() {
       expect(screen.advice, ScreenTimeAdvice.lateNight);
     });
 
+    test('usage access turned off: caregivers get an empty week, not the '
+        'old figures', () async {
+      final usage = FakeUsageStatsExternal();
+      final shared = <List<Object>>[];
+      final screen = ScreenTimeViewModel(
+        ScreenTimeService(usage, clock: () => at(14)),
+        share: shared.add,
+      );
+      await screen.refresh();
+      expect(shared.last, hasLength(7));
+      usage.access = false;
+      await screen.refresh();
+      expect(screen.week, isEmpty);
+      expect(shared.last, isEmpty);
+    });
+
     test('without usage access it asks for it', () async {
       final usage = FakeUsageStatsExternal()..access = false;
       final screen = ScreenTimeViewModel(ScreenTimeService(usage));

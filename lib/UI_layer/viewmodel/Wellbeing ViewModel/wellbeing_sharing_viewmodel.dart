@@ -50,19 +50,20 @@ class WellbeingSharingViewModel {
   List<ScreenTimeEntry> _screenTime = const [];
   SharedWatch? _watch;
   DateTime? _publishedActiveAt;
-  bool _published = false;
   List<ChatbotRecord> _chats = const [];
   List<Reminder> _reminderList = const [];
   List<ReminderOccurrence> _occurrences = const [];
   final List<StreamSubscription<void>> _subscriptions = [];
   Timer? _timer;
 
+  /// The publish being written now, so removing the summary waits for it
+  /// (otherwise the publish could put it back).
+  Future<void>? _publishing;
+
   void attachUser(String? elderlyUserId) {
     if (elderlyUserId == _userId) return;
     _stop();
     _userId = elderlyUserId;
-    _published = false;
-    _watch = null;
     if (elderlyUserId == null || _repository == null) return;
     // The first value of each stream is what is already stored; later ones
     // are the user's own actions, which also count as using the app.
@@ -167,16 +168,27 @@ class WellbeingSharingViewModel {
     _schedule();
   }
 
-  /// Sharing was switched on or off for a caregiver.
+  /// Sharing was switched on or off for a caregiver. Off for the last one:
+  /// the stored summary is removed, also one published before the app was
+  /// last opened, and only after a publish still being written.
   void sharingChanged() {
     if (_isSharing()) {
       _schedule();
-    } else if (_published) {
-      _timer?.cancel();
-      final userId = _userId;
-      _published = false;
-      if (userId != null) unawaited(_safely(() => _repository!.remove(userId)));
+      return;
     }
+    _timer?.cancel();
+    final userId = _userId;
+    final repository = _repository;
+    if (userId == null || repository == null) return;
+    final pending = _publishing;
+    unawaited(
+      _safely(() async {
+        if (pending != null) await pending;
+        // Turned back on meanwhile: keep it.
+        if (_isSharing() && _userId == userId) return;
+        await repository.remove(userId);
+      }),
+    );
   }
 
   void _schedule() {
@@ -190,8 +202,10 @@ class WellbeingSharingViewModel {
     final repository = _repository;
     if (userId == null || repository == null || !_isSharing()) return;
     final summary = _build(userId);
-    await _safely(() => repository.publish(summary));
-    _published = true;
+    final write = _safely(() => repository.publish(summary));
+    _publishing = write;
+    await write;
+    if (identical(_publishing, write)) _publishing = null;
     _publishedActiveAt = _lastActiveAt;
   }
 
@@ -215,6 +229,14 @@ class WellbeingSharingViewModel {
     _occurrences = const [];
     _lastActiveAt = null;
     _publishedActiveAt = null;
+    // Everything about the previous account, so none of it reaches the
+    // next one's summary or report before their own figures arrive.
+    _lastCheckInAt = null;
+    _checkInHour = null;
+    _health = const [];
+    _activity = const [];
+    _screenTime = const [];
+    _watch = null;
   }
 
   void dispose() => _stop();

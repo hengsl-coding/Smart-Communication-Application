@@ -80,17 +80,17 @@ class ScreenTimeViewModel extends ChangeNotifier {
       _hasAccess = await _service.hasAccess();
       _week = _hasAccess ? await _service.lastDays() : const [];
       _failed = false;
-      if (_week.isNotEmpty) {
-        _share?.call([
-          for (final d in _week)
-            ScreenTimeEntry(
-              day: d.day,
-              onMinutes: d.onScreen.inMinutes,
-              offMinutes: d.offScreen.inMinutes,
-              lateNightMinutes: d.lateNight.inMinutes,
-            ),
-        ]);
-      }
+      // Also when empty (usage access was turned off): caregivers must
+      // not keep seeing the old figures.
+      _share?.call([
+        for (final d in _week)
+          ScreenTimeEntry(
+            day: d.day,
+            onMinutes: d.onScreen.inMinutes,
+            offMinutes: d.offScreen.inMinutes,
+            lateNightMinutes: d.lateNight.inMinutes,
+          ),
+      ]);
     } catch (e) {
       debugPrint('Screen time unavailable: $e');
       _failed = _hasAccess;
