@@ -624,8 +624,12 @@ class FakeCallMediaExternal implements CallMediaExternal {
     'type': 'offer',
   };
 
+  /// Answering fails while setting up (e.g. the microphone is busy).
+  bool failAnswer = false;
+
   @override
   Future<Map<String, dynamic>> answer(Map<String, dynamic> offer) async {
+    if (failAnswer) throw Exception('could not set up the call');
     remoteDescription = offer;
     return {'sdp': 'answer-sdp', 'type': 'answer'};
   }

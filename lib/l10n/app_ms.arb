@@ -1598,5 +1598,6 @@
   "appointmentGoingButton": "OK, saya pergi",
   "appointmentLaterButton": "Ingatkan dalam {minutes} minit",
   "callPhoneFailed": "Aplikasi telefon tidak dibuka. Sila hubungi {number}.",
-  "callPhoneTryAgain": "Cuba lagi"
+  "callPhoneTryAgain": "Cuba lagi",
+  "callSwitchFailed": "Tidak dapat menukar. Sila semak internet dan cuba lagi."
 }

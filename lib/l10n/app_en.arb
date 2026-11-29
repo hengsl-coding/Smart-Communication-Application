@@ -2956,5 +2956,6 @@
   "@appointmentLaterButton": {"placeholders":{"minutes":{"type":"int"}}},
   "callPhoneFailed": "The phone app did not open. Please call {number}.",
   "@callPhoneFailed": {"placeholders":{"number":{"type":"String"}}},
-  "callPhoneTryAgain": "Try again"
+  "callPhoneTryAgain": "Try again",
+  "callSwitchFailed": "Could not switch. Please check the internet and try again."
 }

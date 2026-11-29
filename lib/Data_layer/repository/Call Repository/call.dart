@@ -94,6 +94,9 @@ class CallRepository {
   /// The callee refuses (or is already on another call).
   Future<void> decline(CallRecord call) => _finish(call, CallStatus.declined);
 
+  /// The callee answered, but the call could not be set up.
+  Future<void> fail(CallRecord call) => _finish(call, CallStatus.failed);
+
   /// The caller gives up before it is answered.
   Future<void> cancel(CallRecord call) => _finish(call, CallStatus.missed);
 

@@ -429,7 +429,8 @@ class CallViewModel extends ChangeNotifier {
       return CallStartResult.started;
     } catch (e) {
       debugPrint('Call not answered: $e');
-      if (_isCurrent(call)) _finish(CallEndReason.failed);
+      // Ends it on both phones: the caller stops ringing at once.
+      if (_isCurrent(call)) _fail();
       return CallStartResult.failed;
     }
   }
@@ -507,20 +508,38 @@ class CallViewModel extends ChangeNotifier {
     await _applyMode(true);
   }
 
+  /// The last voice ↔ video switch could not be saved (not the camera
+  /// permission): the screen says to check the internet.
+  bool _switchFailed = false;
+  bool get switchFailed => _switchFailed;
+
   /// Switches the call to video ([video]) or back to voice, on both
-  /// phones. `false` if it cannot now, or the camera is not allowed.
+  /// phones. `false` if it cannot now, the camera is not allowed, or the
+  /// change could not be saved for the other phone (then nothing changes
+  /// here either, so both phones stay in the same mode).
   Future<bool> setVideo(bool video) async {
     final call = _call;
     final calls = _calls;
+    _switchFailed = false;
     if (!canSwitchMode || call == null || calls == null) return false;
     if (video == _video) return true;
     if (video && !await _permissions.request(AppPermission.camera)) {
       return false;
     }
     if (!canSwitchMode || _call?.callId != call.callId) return false;
+    _switching = true;
+    try {
+      await calls.setVideo(call, video);
+    } catch (e) {
+      debugPrint('Call mode not switched: $e');
+      _switching = false;
+      _switchFailed = true;
+      if (!_disposed) notifyListeners();
+      return false;
+    }
+    if (_call?.callId != call.callId) return false;
     _switchedByOther = false;
     await _applyMode(video);
-    await _safely(() => calls.setVideo(call, video));
     return true;
   }
 
@@ -610,6 +629,9 @@ class CallViewModel extends ChangeNotifier {
         }
       case CallStatus.declined:
         if (_isCaller) _finish(CallEndReason.declined);
+      case CallStatus.failed:
+        // The other phone could not set up the call it answered.
+        if (_isCaller) _finish(CallEndReason.failed);
       case CallStatus.missed:
         // The caller gave up before this phone answered.
         if (!_isCaller) _finish(CallEndReason.missed);
@@ -711,7 +733,7 @@ class CallViewModel extends ChangeNotifier {
             ? calls.end(call, talked)
             : _isCaller
             ? calls.cancel(call)
-            : calls.decline(call),
+            : calls.fail(call),
       ),
     );
   }

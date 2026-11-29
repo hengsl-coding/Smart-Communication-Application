@@ -9679,6 +9679,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get callPhoneTryAgain;
+
+  /// No description provided for @callSwitchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not switch. Please check the internet and try again.'**
+  String get callSwitchFailed;
 }
 
 class _AppLocalizationsDelegate

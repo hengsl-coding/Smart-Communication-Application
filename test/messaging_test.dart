@@ -1477,6 +1477,62 @@ void main() {
       await caregiver.app.authViewModel.logout();
     });
 
+    test('a voice/video switch that cannot be saved changes neither '
+        'phone', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final carer = caregiver.app.callViewModel;
+      final elder = elderly.app.callViewModel;
+      final conversation =
+          caregiver.app.messagingViewModel.conversations.single;
+      await carer.startCall(conversation, video: false);
+      await settle();
+      expect(await elder.accept(), CallStartResult.started);
+      await settle();
+      caregiver.media.connect();
+      elderly.media.connect();
+
+      // The call record cannot be written (as when the rules refuse it).
+      final calls = await firestore
+          .collection('caregiver_links/${conversation.link.linkId}/calls')
+          .get();
+      for (final doc in calls.docs) {
+        await doc.reference.delete();
+      }
+      expect(await elder.setVideo(true), isFalse);
+      expect(elder.switchFailed, isTrue);
+      await settle();
+      expect(elder.isVideo, isFalse);
+      expect(elderly.media.videoChanges, isEmpty);
+      expect(carer.isVideo, isFalse);
+
+      await carer.hangUp();
+      await elder.hangUp();
+      await settle();
+      await elderly.app.authViewModel.logout();
+      await caregiver.app.authViewModel.logout();
+    });
+
+    test('answering fails while setting up: the caller is told at once, not '
+        'after the ring time', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final carer = caregiver.app.callViewModel;
+      final elder = elderly.app.callViewModel;
+      await carer.startCall(
+        caregiver.app.messagingViewModel.conversations.single,
+        video: false,
+      );
+      await settle();
+      elderly.media.failAnswer = true;
+      expect(await elder.accept(), CallStartResult.failed);
+      await settle();
+      expect(elder.endReason, CallEndReason.failed);
+      expect(carer.phase, CallPhase.ended);
+      expect(carer.endReason, CallEndReason.failed);
+      await Future<void>.delayed(const Duration(seconds: 3));
+      await elderly.app.authViewModel.logout();
+      await caregiver.app.authViewModel.logout();
+    });
+
     test('the caller can turn on video while it rings: the other phone '
         'rings as a video call and answers with video', () async {
       final (elderly, caregiver) = await _linkedPair(firestore);

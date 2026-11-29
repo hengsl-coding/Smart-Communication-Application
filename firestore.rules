@@ -338,17 +338,21 @@ service cloud.firestore {
         && request.resource.data.status == 'ringing'
         && request.resource.data.video is bool;
 
-      allow update: if inCall()
-        && changesOnly(['status', 'answer', 'answeredAt', 'endedAt', 'talkSeconds'])
-        && (
-          (resource.data.status == 'ringing'
-            && request.auth.uid == resource.data.calleeUserId
-            && request.resource.data.status in ['accepted', 'declined'])
-          || (resource.data.status == 'ringing'
-            && request.auth.uid == resource.data.callerUserId
-            && request.resource.data.status == 'missed')
-          || (resource.data.status == 'accepted'
-            && request.resource.data.status == 'ended'));
+      allow update: if inCall() && (
+        (changesOnly(['status', 'answer', 'answeredAt', 'endedAt', 'talkSeconds'])
+          && (
+            (resource.data.status == 'ringing'
+              && request.auth.uid == resource.data.calleeUserId
+              && request.resource.data.status in ['accepted', 'declined', 'failed'])
+            || (resource.data.status == 'ringing'
+              && request.auth.uid == resource.data.callerUserId
+              && request.resource.data.status == 'missed')
+            || (resource.data.status == 'accepted'
+              && request.resource.data.status == 'ended')))
+        // Either person switches voice <-> video while it rings or talks.
+        || (changesOnly(['video'])
+          && resource.data.status in ['ringing', 'accepted']
+          && request.resource.data.video is bool));
 
       // Network routes each phone finds, for the other phone to try.
       match /candidates/{candidateId} {

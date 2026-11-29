@@ -5708,4 +5708,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get callPhoneTryAgain => 'Try again';
+
+  @override
+  String get callSwitchFailed =>
+      'Could not switch. Please check the internet and try again.';
 }

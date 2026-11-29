@@ -1,6 +1,8 @@
 /// Where a call is: ringing → accepted (answered) → ended, or ringing →
 /// declined (refused) / missed (no answer, or the caller gave up).
-enum CallStatus { ringing, accepted, declined, ended, missed }
+/// [failed]: the callee tried to answer but the call could not be set up
+/// (the caller is told at once, not after the ring time).
+enum CallStatus { ringing, accepted, declined, ended, missed, failed }
 
 /// One voice or video call between the two people of a caregiver link.
 /// Stored at `caregiver_links/{linkId}/calls/{callId}`, next to the

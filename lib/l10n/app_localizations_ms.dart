@@ -5729,4 +5729,8 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get callPhoneTryAgain => 'Cuba lagi';
+
+  @override
+  String get callSwitchFailed =>
+      'Tidak dapat menukar. Sila semak internet dan cuba lagi.';
 }

@@ -377,7 +377,9 @@ class _CallButtons extends StatelessWidget {
                         if (!switched && context.mounted) {
                           showAppSnackBar(
                             context,
-                            l10n.callPermissionNeeded,
+                            call.switchFailed
+                                ? l10n.callSwitchFailed
+                                : l10n.callPermissionNeeded,
                             isError: true,
                           );
                         }
