@@ -70,6 +70,10 @@ class SafeZoneViewModel extends ChangeNotifier {
 
   /// What the user told their caregivers they are doing, while it lasts.
   OutingKind? get outing => isOut ? _outing : null;
+
+  /// The outing's location has been shared with the family (`false`
+  /// until the first position is known).
+  bool get outingShared => isOut && _liveSharedAt != null;
   DateTime? get outingUntil => isOut ? _outingUntil : null;
   bool get isOut {
     final until = _outingUntil;
@@ -677,10 +681,23 @@ class SafeZoneViewModel extends ChangeNotifier {
     bool stillCurrent() =>
         _elderlyUserId == userId && identical(_monitor, monitor);
 
-    // Outside the watching times: readings are not used (no exit alerts),
-    // and an exit's location sharing stops (an SOS share carries on).
+    // Outside the watching times: no exit alerts, and an exit's location
+    // sharing stops (an SOS share carries on). An "I'm out" the user
+    // started still uses the fix, so the family sees where they are.
     if (!zone.isWatchedAt(reading.timestamp)) {
       _stopLiveLocation(reading.timestamp);
+      if (_outing != null && reading.accuracyMetres <= 100) {
+        _latitude = reading.latitude;
+        _longitude = reading.longitude;
+        _accuracyMetres = reading.accuracyMetres;
+        _lastCheckedAt = reading.timestamp;
+        final last = _liveSharedAt;
+        if (isOut &&
+            (last == null ||
+                reading.timestamp.difference(last) >= liveInterval)) {
+          _shareOuting(reading.timestamp);
+        }
+      }
       notifyListeners();
       return;
     }

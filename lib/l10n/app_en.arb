@@ -2960,5 +2960,8 @@
   "callSwitchFailed": "Could not switch. Please check the internet and try again.",
   "checkAnswerSending": "Sending your answer…",
   "checkAnswerFailed": "Your answer was not sent. Please check the internet and try again.",
-  "checkAnswerRetry": "Send again"
+  "checkAnswerRetry": "Send again",
+  "outingWaitingForLocation": "Finding your location to share with your family…",
+  "stepsFromEarlierSync": "From the last update at {time} (could not update now)",
+  "@stepsFromEarlierSync": {"placeholders":{"time":{"type":"String"}}}
 }

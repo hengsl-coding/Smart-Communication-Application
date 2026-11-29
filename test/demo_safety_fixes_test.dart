@@ -8,6 +8,11 @@ import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Rep
 import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
 import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_model.dart';
+import 'package:smart_communication_app/Data_layer/repository/Contact Repository/contact.dart';
+import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder.dart';
+import 'package:smart_communication_app/Data_layer/service/Dialler Service/dialler.dart';
+import 'package:smart_communication_app/Data_layer/service/Voice Assistance Service/voice_assistance.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
 import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event.dart';
 import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Settings Repository/settings.dart';
@@ -120,6 +125,15 @@ class _NoDeleteCloud extends CloudDatabaseService {
   @override
   Future<void> deleteDocument(String path) =>
       throw Exception('permission-denied');
+}
+
+/// Removing a contact fails.
+class _NoRemoveContacts extends ContactRepository {
+  _NoRemoveContacts(super.localDatabaseService);
+
+  @override
+  Future<void> removeContact(String elderlyUserId, String contactId) =>
+      throw const ContactException(ContactError.notFound);
 }
 
 /// Saving a card takes a while.
@@ -519,6 +533,69 @@ void main() {
         .get();
     expect(stored.docs, hasLength(1));
     expect(stored.docs.single.data()['eventResolvedAt'], isNotNull);
+  });
+
+  test('an edit that cannot be scheduled keeps the old alarm', () async {
+    final notes = FakeLocalNotificationsExternal();
+    final service = NotificationService(notes);
+    await service.initialise();
+    final reminders = ReminderRepository(db, service);
+    final pill = buildReminder(
+      start: DateTime.now().add(const Duration(days: 1)),
+      recurrence: ReminderRecurrence.daily,
+    );
+    const content = NotificationContent(
+      title: 'Pill',
+      body: 'Medication',
+      doneActionLabel: 'Taken',
+      snoozeActionLabel: 'Snooze',
+    );
+    await reminders.saveReminder(pill, content);
+    expect(notes.scheduled, contains(pill.mainNotificationId));
+    notes.failSchedule = true;
+    await expectLater(
+      reminders.saveReminder(
+        pill.copyWith(
+          startDateTime: pill.startDateTime.add(const Duration(hours: 2)),
+        ),
+        content,
+      ),
+      throwsA(isA<ReminderException>()),
+    );
+    expect(notes.cancelled, isNot(contains(pill.mainNotificationId)));
+    expect(notes.scheduled, contains(pill.mainNotificationId));
+  });
+
+  test(
+    'another account cannot replay what was read for the previous one',
+    () async {
+      final tts = FakeTextToSpeechExternal(autoComplete: true);
+      final voice = VoiceAssistanceService(tts);
+      voice.speak('Message from Mei Ling: your PIN is 1234');
+      await settle();
+      expect(voice.canReplay, isTrue);
+      await voice.forget();
+      expect(voice.canReplay, isFalse);
+    },
+  );
+
+  test('a contact that cannot be removed stays the primary contact', () async {
+    final contacts = _NoRemoveContacts(db);
+    await contacts.saveContact(
+      buildContact(id: 'a', phone: '+60111111111', isPrimary: true),
+    );
+    await contacts.saveContact(buildContact(id: 'b', phone: '+60122222222'));
+    final list = ContactListViewModel(
+      contacts,
+      DiallerService(FakePhoneDiallerExternal()),
+    );
+    final all = await contacts.getActiveContacts('elder-1');
+    final a = all.firstWhere((c) => c.contactId == 'a');
+    final b = all.firstWhere((c) => c.contactId == 'b');
+    expect(await list.remove(a, newPrimary: b), isNotNull);
+    final after = await contacts.getActiveContacts('elder-1');
+    expect(after.firstWhere((c) => c.contactId == 'a').isPrimary, isTrue);
+    expect(after.firstWhere((c) => c.contactId == 'b').isPrimary, isFalse);
   });
 
   test('two quick changes to a caregiver\'s alerts keep both', () async {

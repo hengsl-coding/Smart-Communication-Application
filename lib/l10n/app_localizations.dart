@@ -9703,6 +9703,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send again'**
   String get checkAnswerRetry;
+
+  /// No description provided for @outingWaitingForLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your location to share with your family…'**
+  String get outingWaitingForLocation;
+
+  /// No description provided for @stepsFromEarlierSync.
+  ///
+  /// In en, this message translates to:
+  /// **'From the last update at {time} (could not update now)'**
+  String stepsFromEarlierSync(String time);
 }
 
 class _AppLocalizationsDelegate

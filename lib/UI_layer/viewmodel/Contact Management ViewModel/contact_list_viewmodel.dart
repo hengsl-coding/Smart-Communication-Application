@@ -359,10 +359,21 @@ class ContactListViewModel extends ChangeNotifier {
         newPrimary.contactId,
       );
     }
-    await _contactRepository.removeContact(
-      contact.elderlyUserId,
-      contact.contactId,
-    );
+    try {
+      await _contactRepository.removeContact(
+        contact.elderlyUserId,
+        contact.contactId,
+      );
+    } catch (_) {
+      // Not removed: it stays the primary contact, as before.
+      if (newPrimary != null && contact.isPrimary) {
+        await _contactRepository.setPrimary(
+          contact.elderlyUserId,
+          contact.contactId,
+        );
+      }
+      rethrow;
+    }
   });
 
   /// Starts a PulseChat voice call with [contact] when possible (a linked

@@ -5743,4 +5743,13 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get checkAnswerRetry => 'Hantar semula';
+
+  @override
+  String get outingWaitingForLocation =>
+      'Mencari lokasi anda untuk dikongsi dengan keluarga…';
+
+  @override
+  String stepsFromEarlierSync(String time) {
+    return 'Daripada kemas kini terakhir pada $time (tidak dapat dikemas kini sekarang)';
+  }
 }

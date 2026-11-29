@@ -103,6 +103,14 @@ class VoiceAssistanceService {
     await textToSpeechExternal.stop();
   }
 
+  /// Another account signed in: what was said, or is waiting to be said,
+  /// for the previous one is dropped, so it can never be replayed.
+  Future<void> forget() async {
+    await stop();
+    _lastSpoken = null;
+    _changes.add(null);
+  }
+
   /// Speaks the current or most recent item again from the start.
   Future<void> replay() async {
     final request = _current ?? _lastSpoken;

@@ -238,11 +238,16 @@ class ReminderRepository {
     }
   }
 
+  /// Schedules [reminder]'s notification. Scheduling with the same id
+  /// replaces the old one only when it succeeds, so a failed edit keeps
+  /// the previous alarm; it is cancelled only when nothing should ring.
   Future<void> _schedule(Reminder reminder, NotificationContent content) async {
     try {
-      await notificationService.cancel(reminder.mainNotificationId);
       final next = ReminderSchedule.nextAfter(reminder, DateTime.now());
-      if (!reminder.isActive || next == null) return;
+      if (!reminder.isActive || next == null) {
+        await notificationService.cancel(reminder.mainNotificationId);
+        return;
+      }
       await notificationService.schedule(
         id: reminder.mainNotificationId,
         at: next,
@@ -266,13 +271,16 @@ class ReminderRepository {
     NotificationContent content,
   ) async {
     try {
-      await notificationService.cancel(reminder.leaveNotificationId);
       final leave = reminder.leaveReminder;
       final title = content.leaveTitle;
       final body = content.leaveBody;
-      if (!reminder.isActive || leave == null || title == null) return;
-      final at = ReminderSchedule.nextAfter(leave, DateTime.now());
-      if (at == null) return;
+      final at = leave == null
+          ? null
+          : ReminderSchedule.nextAfter(leave, DateTime.now());
+      if (!reminder.isActive || at == null || title == null) {
+        await notificationService.cancel(reminder.leaveNotificationId);
+        return;
+      }
       await notificationService.scheduleNotice(
         id: reminder.leaveNotificationId,
         at: at,

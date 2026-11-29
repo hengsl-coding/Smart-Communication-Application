@@ -1602,5 +1602,7 @@
   "callSwitchFailed": "Tidak dapat menukar. Sila semak internet dan cuba lagi.",
   "checkAnswerSending": "Menghantar jawapan anda…",
   "checkAnswerFailed": "Jawapan anda tidak dihantar. Sila semak internet dan cuba lagi.",
-  "checkAnswerRetry": "Hantar semula"
+  "checkAnswerRetry": "Hantar semula",
+  "outingWaitingForLocation": "Mencari lokasi anda untuk dikongsi dengan keluarga…",
+  "stepsFromEarlierSync": "Daripada kemas kini terakhir pada {time} (tidak dapat dikemas kini sekarang)"
 }

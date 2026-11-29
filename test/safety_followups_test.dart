@@ -893,6 +893,48 @@ void main() {
     });
   });
 
+  test('SOS live location starts once GPS works, even if the first fix '
+      'failed', () async {
+    EmergencyViewModel.liveInterval = const Duration(milliseconds: 20);
+    addTearDown(
+      () => EmergencyViewModel.liveInterval = const Duration(seconds: 30),
+    );
+    final firestore = FakeFirebaseFirestore();
+    final live = LiveLocationRepository(
+      CloudDatabaseService(
+        FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore),
+      ),
+    );
+    final gps = FakeLocationExternal(); // No fix yet.
+    final emergency = EmergencyViewModel(
+      safetyEventRepository: SafetyEventRepository(db),
+      contactRepository: ContactRepository(db),
+      settingsRepository: SettingsRepository(db),
+      locationService: LocationService(gps),
+      motionSensorService: MotionSensorService(FakeMotionSensorsExternal()),
+      alarmService: AlarmService(
+        NotificationService(FakeLocalNotificationsExternal()),
+      ),
+      voiceAssistanceService: VoiceAssistanceService(
+        FakeTextToSpeechExternal(autoComplete: true),
+      ),
+      strings: () => _en,
+      liveLocations: live,
+    )..attachUser('elder-1');
+    addTearDown(emergency.dispose);
+    await emergency.triggerManualSos();
+    await settle();
+    expect(
+      (await firestore.doc('live_locations/elder-1').get()).exists,
+      isFalse,
+    );
+    gps.current = readingNear();
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    await settle();
+    final shared = (await firestore.doc('live_locations/elder-1').get()).data();
+    expect(shared?['isActive'], isTrue);
+  });
+
   test('a resolution and a new event at the same time both survive', () async {
     final repo = SafetyEventRepository(db);
     final sosEvent = await repo.recordEvent(

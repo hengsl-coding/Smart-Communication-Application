@@ -84,6 +84,8 @@ class VoiceAssistanceViewModel extends ChangeNotifier {
     if (userId == _userId) return;
     _profileSubscription?.cancel();
     _profileSubscription = null;
+    // Nothing read for the previous account can be heard or replayed.
+    if (_userId != null) unawaited(_voiceService.forget());
     _userId = userId;
     _profile = userId == null ? null : _profileRepository.getProfile(userId);
     unawaited(_voiceService.setSpeechRate(speechRate.engineRate));

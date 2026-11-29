@@ -127,7 +127,8 @@ class EmergencyViewModel extends ChangeNotifier {
 
   /// During an emergency the position is shared this often, so a caregiver
   /// can find the user even if they move (or are moved).
-  static const Duration liveInterval = Duration(seconds: 30);
+  @visibleForTesting
+  static Duration liveInterval = const Duration(seconds: 30);
   Timer? _liveTimer;
 
   /// No caregiver has acknowledged the emergency this long after it began:
@@ -589,10 +590,12 @@ class EmergencyViewModel extends ChangeNotifier {
 
   /// Shares [first] now and a new position every [liveInterval] until the
   /// emergency is resolved (only with location access).
+  /// Without a first fix (GPS slow to start), the timer still runs, so the
+  /// position is shared as soon as one arrives.
   void _startLiveSharing(String userId, LocationReading? first) {
     final repository = _liveLocations;
-    if (repository == null || first == null) return;
-    _shareLive(repository, userId, first);
+    if (repository == null) return;
+    if (first != null) _shareLive(repository, userId, first);
     _liveTimer?.cancel();
     _liveTimer = Timer.periodic(liveInterval, (_) async {
       if (_phase != EmergencyPhase.active || _elderlyUserId != userId) return;

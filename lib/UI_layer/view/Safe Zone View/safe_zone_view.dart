@@ -868,7 +868,9 @@ class _OutingCardState extends State<OutingCard> {
                 ),
               ),
             Text(
-              l10n.outingSharing,
+              viewModel.outingShared
+                  ? l10n.outingSharing
+                  : l10n.outingWaitingForLocation,
               style: const TextStyle(color: AppTheme.navy, fontSize: 16),
             ),
             const SizedBox(height: 12),

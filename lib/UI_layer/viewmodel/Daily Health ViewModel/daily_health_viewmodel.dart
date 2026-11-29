@@ -265,6 +265,18 @@ class DailyHealthViewModel extends ChangeNotifier {
 
   int get stepsToday => math.max(_phoneStepsToday, _hcSteps[_today] ?? 0);
 
+  bool _hcStepsStale = false;
+  DateTime? _hcStepsSyncedAt;
+
+  /// Today's steps come from an earlier Health Connect read (the last one
+  /// could not read them): when that was, else `null`.
+  DateTime? get stepsFromEarlierSync =>
+      _hcStepsStale &&
+          (_hcSteps[_today] ?? 0) > _phoneStepsToday &&
+          _hcStepsSyncedAt != null
+      ? _hcStepsSyncedAt
+      : null;
+
   /// The last [weekDays] days, oldest first (today last).
   List<StepDay> get stepWeek {
     final userId = _userId;
@@ -608,6 +620,9 @@ class DailyHealthViewModel extends ChangeNotifier {
     // Another user signed in meanwhile: not theirs.
     if (session != _session) return;
     _hcSteps.addAll(steps);
+    // Today's count could not be read: the earlier one is shown, marked.
+    _hcStepsStale = !steps.containsKey(_today) && _hcSteps.containsKey(_today);
+    if (!_hcStepsStale) _hcStepsSyncedAt = now;
     _hcSleep = [
       for (final (i, s) in sleep.indexed)
         SleepEntry(

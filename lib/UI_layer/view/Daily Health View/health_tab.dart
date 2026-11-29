@@ -1212,6 +1212,14 @@ class _StepsCard extends StatelessWidget {
             ),
           ),
         ),
+        if (health.stepsFromEarlierSync case final at?)
+          Text(
+            l10n.stepsFromEarlierSync(
+              MaterialLocalizations.of(context)
+                  .formatTimeOfDay(TimeOfDay.fromDateTime(at)),
+            ),
+            style: const TextStyle(color: AppTheme.mutedText, fontSize: 15),
+          ),
         const SizedBox(height: 8),
         ClipRRect(
           borderRadius: BorderRadius.circular(8),

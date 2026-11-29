@@ -5722,4 +5722,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkAnswerRetry => 'Send again';
+
+  @override
+  String get outingWaitingForLocation =>
+      'Finding your location to share with your family…';
+
+  @override
+  String stepsFromEarlierSync(String time) {
+    return 'From the last update at $time (could not update now)';
+  }
 }
