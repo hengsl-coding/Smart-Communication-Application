@@ -9,6 +9,7 @@ class MedicineStock {
     required this.perDose,
     required this.setAt,
     this.lowNotified = false,
+    this.takenDoses = const [],
   });
 
   factory MedicineStock.fromMap(Map<String, dynamic> map) => MedicineStock(
@@ -17,6 +18,7 @@ class MedicineStock {
     perDose: (map['perDose'] as num?)?.toInt() ?? 1,
     setAt: DateTime.parse(map['setAt'] as String),
     lowNotified: map['lowNotified'] as bool? ?? false,
+    takenDoses: (map['takenDoses'] as List? ?? const []).cast<String>(),
   );
 
   final String reminderId;
@@ -30,12 +32,24 @@ class MedicineStock {
   /// "Running low" was already shown for this refill.
   final bool lowNotified;
 
-  MedicineStock copyWith({int? left, bool? lowNotified}) => MedicineStock(
+  /// The doses (occurrence ids) already taken off this count, saved with
+  /// it in one write: the same dose is never taken off twice.
+  final List<String> takenDoses;
+
+  /// Most dose ids kept (a few weeks of doses).
+  static const int keepDoses = 60;
+
+  MedicineStock copyWith({
+    int? left,
+    bool? lowNotified,
+    List<String>? takenDoses,
+  }) => MedicineStock(
     reminderId: reminderId,
     left: left ?? this.left,
     perDose: perDose,
     setAt: setAt,
     lowNotified: lowNotified ?? this.lowNotified,
+    takenDoses: takenDoses ?? this.takenDoses,
   );
 
   Map<String, dynamic> toMap() => {
@@ -44,6 +58,7 @@ class MedicineStock {
     'perDose': perDose,
     'setAt': setAt.toIso8601String(),
     'lowNotified': lowNotified,
+    if (takenDoses.isNotEmpty) 'takenDoses': takenDoses,
   };
 }
 

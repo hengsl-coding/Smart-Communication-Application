@@ -60,11 +60,35 @@ class CheckRequestRepository {
         'answeredAt': null,
       });
 
-  Future<void> answer(String linkId, CheckAnswer answer, DateTime at) =>
-      cloudDatabaseService.updateDocument('$collection/$linkId', {
-        'answer': answer.name,
-        'answeredAt': at.toIso8601String(),
-      });
+  /// Answers [request], the question the user saw. `answeredFor` names
+  /// it: the rules accept the answer only while that question is still
+  /// the one stored, so an old card never answers a newer question. Also
+  /// checked here first.
+  Future<bool> answer(
+    CheckRequest request,
+    CheckAnswer answer,
+    DateTime at,
+  ) async {
+    final path = '$collection/${request.linkId}';
+    final current = await cloudDatabaseService.getDocument(path);
+    final askedAt = request.requestedAt.toIso8601String();
+    if (current == null ||
+        current['requestedAt'] != askedAt ||
+        current['answer'] != null) {
+      return false;
+    }
+    await cloudDatabaseService.updateDocument(path, {
+      'answer': answer.name,
+      'answeredAt': at.toIso8601String(),
+      'answeredFor': askedAt,
+    });
+    return true;
+  }
+
+  /// Removes the question of a link that ended, so it is neither shown
+  /// nor answered any more.
+  Future<void> close(String linkId) =>
+      cloudDatabaseService.deleteDocument('$collection/$linkId');
 
   /// The elderly user's questions, from all their caregivers.
   Stream<List<CheckRequest>> watchForElderly(String elderlyUserId) =>

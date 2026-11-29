@@ -21,6 +21,23 @@ import 'package:smart_communication_app/l10n/app_localizations.dart';
 import 'fakes.dart';
 import 'test_helpers.dart';
 
+/// Fails to store the first [failures] events (e.g. the phone's storage
+/// is full for a moment).
+class _FlakyEvents extends SafetyEventRepository {
+  _FlakyEvents(super.localDatabaseService);
+
+  int failures = 1;
+
+  @override
+  Future<SafetyEvent> recordEvent(SafetyEvent event) {
+    if (failures > 0) {
+      failures--;
+      throw Exception('not saved');
+    }
+    return super.recordEvent(event);
+  }
+}
+
 void main() {
   late FakeLocationExternal gps;
   late FakeLocalNotificationsExternal notifications;
@@ -258,6 +275,84 @@ void main() {
       expect(notifications.safetyAlerts.single.title, 'You have left Home');
     },
   );
+
+  test('an exit whose event could not be saved still warns the user once, '
+      'and is saved on the next outside fix', () async {
+    final db = await createTestDatabase();
+    final flaky = _FlakyEvents(db);
+    viewModel.dispose();
+    viewModel = SafeZoneViewModel(
+      safeZoneRepository: zones,
+      safetyEventRepository: flaky,
+      settingsRepository: SettingsRepository(db),
+      locationService: locationService,
+      notificationService: NotificationService(notifications),
+      voiceAssistanceService: VoiceAssistanceService(tts),
+      strings: () => lookupAppLocalizations(const Locale('en')),
+    )..attachUser('elder-1');
+    await settle();
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    gps.emit(readingNear(metresNorth: 20));
+    await settle();
+
+    // Third outside fix: confirmed, but the event is not saved.
+    for (var i = 0; i < 3; i++) {
+      gps.emit(readingNear(metresNorth: 600, at: DateTime(2030, 1, 1, 9, i)));
+      await settle();
+    }
+    expect(await flaky.watchEvents('elder-1').first, isEmpty);
+    expect(tts.spoken, hasLength(1), reason: 'warned anyway');
+    expect(notifications.safetyAlerts, hasLength(1));
+
+    // Fourth: saved now, without warning again.
+    gps.emit(readingNear(metresNorth: 610, at: DateTime(2030, 1, 1, 9, 3)));
+    await settle();
+    final saved = await flaky.watchEvents('elder-1').first;
+    expect(saved.single.eventType, SafetyEventType.safeZoneExit);
+    expect(tts.spoken, hasLength(1));
+    expect(notifications.safetyAlerts, hasLength(1));
+    // Later fixes: nothing more.
+    gps.emit(readingNear(metresNorth: 620, at: DateTime(2030, 1, 1, 9, 4)));
+    await settle();
+    expect(await flaky.watchEvents('elder-1').first, hasLength(1));
+  });
+
+  test('an outing does not carry over to the next account', () async {
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    gps.emit(readingNear(metresNorth: 20));
+    await settle();
+    await viewModel.startOuting(OutingKind.meal, const Duration(hours: 2));
+    expect(viewModel.isOut, isTrue);
+
+    // Someone else signs in on this phone.
+    viewModel.attachUser('elder-2');
+    await settle();
+    expect(viewModel.isOut, isFalse);
+    expect(viewModel.outing, isNull);
+    final form = SafeZoneFormViewModel(
+      safeZoneRepository: zones,
+      locationService: locationService,
+      elderlyUserId: 'elder-2',
+      defaultName: 'Home',
+    );
+    await form.useCurrentLocation();
+    expect(await form.save(), isNotNull);
+    await settle();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    gps.emit(readingNear(metresNorth: 20, at: DateTime(2030, 1, 1, 10)));
+    await settle();
+    for (var i = 1; i <= 3; i++) {
+      gps.emit(readingNear(metresNorth: 600, at: DateTime(2030, 1, 1, 10, i)));
+      await settle();
+    }
+    // Their exit: warned out loud, no outing reason.
+    final exit = (await events.watchEvents('elder-2').first).single;
+    expect(exit.detail, isNull);
+    expect(tts.spoken, isNotEmpty);
+    expect(notifications.safetyAlerts, hasLength(1));
+  });
 
   test('turning monitoring off stops location readings', () async {
     await createHome();

@@ -58,6 +58,8 @@ class MedicalCardViewModel extends ChangeNotifier {
       updatedAt: _clock(),
     );
     await _repository.save(userId, saved);
+    // Someone else signed in while it was saving: theirs is not replaced.
+    if (_userId != userId) return;
     _card = saved;
     notifyListeners();
   }

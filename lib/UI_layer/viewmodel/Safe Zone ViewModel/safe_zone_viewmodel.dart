@@ -396,6 +396,11 @@ class SafeZoneViewModel extends ChangeNotifier {
 
   void attachUser(String? elderlyUserId) {
     if (elderlyUserId == _elderlyUserId) return;
+    // An outing belongs to the account that started it: ended (and its
+    // sharing stopped) under that account, never carried to the next.
+    endOuting();
+    _liveSharedAt = null;
+    _warnedExitKey = null;
     _stopReadings();
     _zoneSubscription?.cancel();
     _eventsSubscription?.cancel();
@@ -674,32 +679,29 @@ class SafeZoneViewModel extends ChangeNotifier {
     }
   }
 
+  /// The exit already warned about on this phone (its idempotency key),
+  /// so a retried save does not warn again.
+  String? _warnedExitKey;
+
   Future<void> _handleConfirmedExit(
     SafeZone zone,
     LocationReading reading,
     SafeZoneCheck check,
   ) async {
     final l10n = _strings();
-    await _safetyEventRepository.recordEvent(
-      SafetyEvent(
-        eventId: _uuid.v4(),
-        elderlyUserId: zone.elderlyUserId,
-        safeZoneId: zone.safeZoneId,
-        eventType: SafetyEventType.safeZoneExit,
-        triggerSource: 'location_monitor',
-        triggeredAt: reading.timestamp,
-        latitude: reading.latitude,
-        longitude: reading.longitude,
-        locationAccuracy: reading.accuracyMetres,
-        zoneLatitude: zone.centreLatitude,
-        zoneLongitude: zone.centreLongitude,
-        zoneRadiusMetres: zone.radiusMetres,
-        detail: isOut ? OutingText.detailFor(_outing!) : null,
-        idempotencyKey:
-            '${zone.safeZoneId}-exit-'
-            '${check.exitStartedAt!.millisecondsSinceEpoch}',
-      ),
-    );
+    final key =
+        '${zone.safeZoneId}-exit-'
+        '${check.exitStartedAt!.millisecondsSinceEpoch}';
+    try {
+      await _recordExit(zone, reading, key);
+      // Saved: the monitor stops confirming this exit.
+      _monitor?.exitRecorded();
+    } catch (e) {
+      // Tried again on the next outside reading; the user is still warned.
+      debugPrint('Safe-Zone exit not saved yet: $e');
+    }
+    if (_warnedExitKey == key) return;
+    _warnedExitKey = key;
     // The user said they are out: no warning on their own phone.
     if (isOut) return;
     _voiceAssistanceService.speak(
@@ -716,6 +718,31 @@ class SafeZoneViewModel extends ChangeNotifier {
       // The in-app and spoken warnings still reach the user.
       debugPrint('Safe-Zone notification failed: $e');
     }
+  }
+
+  Future<void> _recordExit(
+    SafeZone zone,
+    LocationReading reading,
+    String key,
+  ) async {
+    await _safetyEventRepository.recordEvent(
+      SafetyEvent(
+        eventId: _uuid.v4(),
+        elderlyUserId: zone.elderlyUserId,
+        safeZoneId: zone.safeZoneId,
+        eventType: SafetyEventType.safeZoneExit,
+        triggerSource: 'location_monitor',
+        triggeredAt: reading.timestamp,
+        latitude: reading.latitude,
+        longitude: reading.longitude,
+        locationAccuracy: reading.accuracyMetres,
+        zoneLatitude: zone.centreLatitude,
+        zoneLongitude: zone.centreLongitude,
+        zoneRadiusMetres: zone.radiusMetres,
+        detail: isOut ? OutingText.detailFor(_outing!) : null,
+        idempotencyKey: key,
+      ),
+    );
   }
 
   @override

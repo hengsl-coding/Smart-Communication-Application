@@ -66,7 +66,8 @@ class ReminderViewModel extends ChangeNotifier {
   final SafetyEventRepository? safetyEvents;
 
   /// A medication reminder was marked Taken (refill counting).
-  final Future<void> Function(Reminder reminder)? onMedicineTaken;
+  final Future<void> Function(Reminder reminder, String occurrenceId)?
+  onMedicineTaken;
 
   /// A medication reminder not marked Taken this long after it rang (or
   /// after its snooze ended) alerts linked caregivers.
@@ -361,7 +362,7 @@ class ReminderViewModel extends ChangeNotifier {
         takeStock &&
         _reminderRepository.pendingDoses().contains(id)) {
       try {
-        await onMedicineTaken!(reminder);
+        await onMedicineTaken!(reminder, id);
         await _reminderRepository.setDosePending(id, false);
       } catch (e) {
         debugPrint('Medicine stock not updated yet: $e');

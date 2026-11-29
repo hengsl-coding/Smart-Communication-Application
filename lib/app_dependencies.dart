@@ -293,7 +293,8 @@ class AppDependencies {
         liveUpdatesExternal ?? LiveUpdatesExternal(),
       ),
       safetyEvents: safetyEventRepository,
-      onMedicineTaken: (reminder) => medicineStockViewModel.doseTaken(reminder),
+      onMedicineTaken: (reminder, occurrenceId) => medicineStockViewModel
+          .doseTaken(reminder, occurrenceId: occurrenceId),
     );
     medicineStockViewModel = MedicineStockViewModel(
       MedicineStockRepository(localDatabaseService),
@@ -763,6 +764,9 @@ class AppDependencies {
       ),
       onOk: () => checkInViewModel.checkIn(),
       onNeedHelp: () => emergencyViewModel.triggerManualSos(),
+      isLinked: (linkId) => caregiverLinkViewModel.links.any(
+        (l) => l.linkId == linkId && l.isAccepted,
+      ),
     );
     checkInViewModel = CheckInViewModel(
       settings: settingsRepository,

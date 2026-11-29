@@ -209,9 +209,18 @@ service cloud.firestore {
         && request.resource.data.caregiverUserId == request.auth.uid
         && request.resource.data.elderlyUserId == get(linkPath(linkId)).data.elderlyUserId
         && request.resource.data.answer == null;
+      // Answered once, only the question the elderly user saw
+      // (answeredFor), and only while the link is still accepted.
       allow update: if isUser(resource.data.elderlyUserId)
-        && changesOnly(['answer', 'answeredAt'])
-        && request.resource.data.answer in ['ok', 'help'];
+        && changesOnly(['answer', 'answeredAt', 'answeredFor'])
+        && resource.data.answer == null
+        && request.resource.data.answer in ['ok', 'help']
+        && request.resource.data.answeredFor == resource.data.requestedAt
+        && get(linkPath(linkId)).data.status == 'accepted';
+      // Closed when the link ends (either person).
+      allow delete: if signedIn()
+        && (resource.data.elderlyUserId == request.auth.uid
+            || resource.data.caregiverUserId == request.auth.uid);
     }
 
     match /live_locations/{uid} {

@@ -56,6 +56,13 @@ class PhoneWatchViewModel extends ChangeNotifier {
   String? _userId;
   Timer? _timer;
   DateTime? _lastMovedAt;
+
+  /// When the motion sensor last gave usable readings. Without recent
+  /// ones the phone's stillness is unknown, so nothing is concluded.
+  DateTime? _lastSensedAt;
+
+  /// Readings older than this do not show the phone was still.
+  static const Duration sensedWithin = Duration(minutes: 30);
   int? _batteryLevel;
 
   int? get batteryLevel => _batteryLevel;
@@ -71,12 +78,13 @@ class PhoneWatchViewModel extends ChangeNotifier {
     _timer?.cancel();
     _timer = null;
     _userId = elderlyUserId;
+    _lastSensedAt = null;
     // Opening the app: the phone was just picked up.
     _lastMovedAt = elderlyUserId == null ? null : _clock();
     notifyListeners();
     if (elderlyUserId == null) return;
-    _timer = Timer.periodic(sampleEvery, (_) => unawaited(checkNow()));
-    unawaited(checkNow());
+    _timer = Timer.periodic(sampleEvery, (_) => unawaited(_checkSafely()));
+    unawaited(_checkSafely());
   }
 
   Future<void> setLowBatteryAlert(bool on) async {
@@ -101,6 +109,16 @@ class PhoneWatchViewModel extends ChangeNotifier {
     unawaited(_checkStill());
   }
 
+  /// A background round: a failure (e.g. an alert not saved) is logged
+  /// and the next round, ten minutes later, tries again.
+  Future<void> _checkSafely() async {
+    try {
+      await checkNow();
+    } catch (e) {
+      debugPrint('Phone check failed, retried next round: $e');
+    }
+  }
+
   /// One round: battery, then a short motion sample.
   Future<void> checkNow() async {
     await _checkBattery();
@@ -118,9 +136,11 @@ class PhoneWatchViewModel extends ChangeNotifier {
     final charging = await battery.isCharging();
     if (charging || level >= rechargedAt) {
       // Charged again: the next low battery warns again.
-      if (_settings.lowBatteryWarned(userId)) {
-        await _settings.setLowBatteryWarned(userId, false);
+      if (_settings.lowBatteryWarned(userId) ||
+          _batteryKey(userId).isNotEmpty) {
         await _resolve(_safetyEvents.eventWithKey(_batteryKey(userId)));
+        await _settings.setLowBatteryKey(userId, '');
+        await _settings.setLowBatteryWarned(userId, false);
       }
       return;
     }
@@ -129,7 +149,25 @@ class PhoneWatchViewModel extends ChangeNotifier {
         _settings.lowBatteryWarned(userId)) {
       return;
     }
-    await _settings.setLowBatteryWarned(userId, true);
+    // This low-battery episode's alert: one key, kept until recharged, so
+    // a failed save is retried on the next check without doubling it.
+    var key = _batteryKey(userId);
+    final now = _clock();
+    if (key.isEmpty) {
+      key = '$userId-lowBattery-${now.millisecondsSinceEpoch}';
+      await _settings.setLowBatteryKey(userId, key);
+    }
+    await _safetyEvents.recordEvent(
+      SafetyEvent(
+        eventId: key,
+        elderlyUserId: userId,
+        eventType: SafetyEventType.lowBattery,
+        triggerSource: 'battery',
+        triggeredAt: now,
+        idempotencyKey: key,
+        detail: '$level%',
+      ),
+    );
     final l10n = _strings();
     try {
       await _notifications?.showSafetyAlert(
@@ -140,22 +178,8 @@ class PhoneWatchViewModel extends ChangeNotifier {
     } catch (e) {
       debugPrint('Low battery notification failed: $e');
     }
-    final now = _clock();
-    await _safetyEvents.recordEvent(
-      SafetyEvent(
-        eventId: '$userId-lowBattery-${now.microsecondsSinceEpoch}',
-        elderlyUserId: userId,
-        eventType: SafetyEventType.lowBattery,
-        triggerSource: 'battery',
-        triggeredAt: now,
-        idempotencyKey: '$userId-lowBattery-${now.millisecondsSinceEpoch}',
-        detail: '$level%',
-      ),
-    );
-    await _settings.setLowBatteryKey(
-      userId,
-      '$userId-lowBattery-${now.millisecondsSinceEpoch}',
-    );
+    // Only now: the caregivers' alert is saved.
+    await _settings.setLowBatteryWarned(userId, true);
   }
 
   String _batteryKey(String userId) => _settings.lowBatteryKey(userId) ?? '';
@@ -175,17 +199,33 @@ class PhoneWatchViewModel extends ChangeNotifier {
     } finally {
       await sub?.cancel();
     }
+    recordSample(magnitudes);
+  }
+
+  /// One accelerometer sample (also used by tests): usable readings show
+  /// the sensor works; a clear change means the phone was moved.
+  @visibleForTesting
+  void recordSample(List<double> magnitudes) {
     if (magnitudes.length < 2) return;
+    _lastSensedAt = _clock();
     final spread = magnitudes.reduce(math.max) - magnitudes.reduce(math.min);
     if (spread > movedAbove) _lastMovedAt = _clock();
   }
 
-  /// Exposed for tests: [samples] as if read from the accelerometer.
-  @visibleForTesting
-  void recordSample(List<double> magnitudes) {
-    if (magnitudes.length < 2) return;
-    final spread = magnitudes.reduce(math.max) - magnitudes.reduce(math.min);
-    if (spread > movedAbove) _lastMovedAt = _clock();
+  /// Waking time (from [wakingFromHour] to [wakingToHour]) between [from]
+  /// and [to]: sleeping hours never count as being still.
+  static Duration wakingTimeBetween(DateTime from, DateTime to) {
+    var total = Duration.zero;
+    var day = DateTime(from.year, from.month, from.day);
+    while (day.isBefore(to)) {
+      final start = DateTime(day.year, day.month, day.day, wakingFromHour);
+      final end = DateTime(day.year, day.month, day.day, wakingToHour);
+      final a = start.isAfter(from) ? start : from;
+      final b = end.isBefore(to) ? end : to;
+      if (b.isAfter(a)) total += b.difference(a);
+      day = DateTime(day.year, day.month, day.day + 1);
+    }
+    return total;
   }
 
   String _stillKey(String userId, DateTime since) =>
@@ -204,7 +244,15 @@ class PhoneWatchViewModel extends ChangeNotifier {
     if (!noMovementAlertOn) return;
     final now = _clock();
     final waking = now.hour >= wakingFromHour && now.hour < wakingToHour;
-    if (!waking || now.difference(since) < stillFor) return;
+    // Only waking hours count (asleep from 10 pm to 8 am is not "still"),
+    // and only while the sensor is actually giving readings.
+    final sensed = _lastSensedAt;
+    if (!waking ||
+        wakingTimeBetween(since, now) < stillFor ||
+        sensed == null ||
+        now.difference(sensed) > sensedWithin) {
+      return;
+    }
     final key = _stillKey(userId, since);
     if (_safetyEvents.eventWithKey(key) != null) return;
     await _safetyEvents.recordEvent(
@@ -215,7 +263,7 @@ class PhoneWatchViewModel extends ChangeNotifier {
         triggerSource: 'motion_sensor',
         triggeredAt: now,
         idempotencyKey: key,
-        detail: '${now.difference(since).inHours}',
+        detail: '${wakingTimeBetween(since, now).inHours}',
       ),
     );
     await _settings.addNoMovementKey(userId, key);

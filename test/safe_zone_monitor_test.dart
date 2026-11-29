@@ -50,23 +50,47 @@ void main() {
 
   test('three consecutive valid outside readings confirm one exit', () {
     final monitor = SafeZoneMonitor(buildZone());
-    final first = monitor.evaluate(
-      readingNear(metresNorth: 400, at: DateTime(2030, 1, 1, 9, 0)),
-    );
-    final second = monitor.evaluate(readingNear(metresNorth: 420));
+    final first = monitor.evaluate(next(400));
+    final second = monitor.evaluate(next(420));
     expect(first.status, SafeZoneStatus.leaving);
     expect(second.exitConfirmed, isFalse);
 
-    final third = monitor.evaluate(readingNear(metresNorth: 450));
+    final third = monitor.evaluate(next(450));
     expect(third.exitConfirmed, isTrue);
     expect(third.status, SafeZoneStatus.outsideAlerted);
-    expect(third.exitStartedAt, DateTime(2030, 1, 1, 9, 0));
+    expect(third.exitStartedAt, DateTime(2030, 1, 1, 9, 0, 15));
+    monitor.exitRecorded();
 
     // Staying outside does not alert again (constraint C6).
-    expect(
-      monitor.evaluate(readingNear(metresNorth: 500)).exitConfirmed,
-      isFalse,
-    );
+    expect(monitor.evaluate(next(500)).exitConfirmed, isFalse);
+  });
+
+  test('a delayed older fix does not count as a new one', () {
+    final monitor = SafeZoneMonitor(buildZone());
+    final a = next(400);
+    final b = next(420);
+    expect(monitor.evaluate(a).exitConfirmed, isFalse);
+    expect(monitor.evaluate(b).exitConfirmed, isFalse);
+    // A arrives again late: two real fixes are not three.
+    expect(monitor.evaluate(a).exitConfirmed, isFalse);
+    expect(monitor.evaluate(a).status, SafeZoneStatus.leaving);
+    // A genuinely newer fix confirms it.
+    expect(monitor.evaluate(next(440)).exitConfirmed, isTrue);
+  });
+
+  test('an exit whose alert was not saved is confirmed again on the next '
+      'outside fix, with the same start; once saved, no more', () {
+    final monitor = SafeZoneMonitor(buildZone());
+    monitor.evaluate(next(400));
+    monitor.evaluate(next(400));
+    final third = monitor.evaluate(next(400));
+    expect(third.exitConfirmed, isTrue);
+    // Saving failed: the fourth fix tries again.
+    final fourth = monitor.evaluate(next(410));
+    expect(fourth.exitConfirmed, isTrue);
+    expect(fourth.exitStartedAt, third.exitStartedAt);
+    monitor.exitRecorded();
+    expect(monitor.evaluate(next(420)).exitConfirmed, isFalse);
   });
 
   test('a GPS jump back inside resets the count', () {

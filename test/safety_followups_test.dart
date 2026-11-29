@@ -61,7 +61,8 @@ void main() {
 
     Future<void> start(
       List<Reminder> list, {
-      Future<void> Function(Reminder reminder)? onMedicineTaken,
+      Future<void> Function(Reminder reminder, String occurrenceId)?
+      onMedicineTaken,
     }) async {
       final notifications = NotificationService(
         FakeLocalNotificationsExternal(),
@@ -155,7 +156,7 @@ void main() {
           start: DateTime(2030, 1, 10, 9),
           recurrence: ReminderRecurrence.daily,
         ),
-      ], onMedicineTaken: (r) async => taken.add(r.reminderId));
+      ], onMedicineTaken: (r, _) async => taken.add(r.reminderId));
       final slot = reminders.dueNow.single;
       // A double tap, and Taken again later from the notification.
       await Future.wait([reminders.markDone(slot), reminders.markDone(slot)]);
@@ -173,9 +174,10 @@ void main() {
       now = DateTime(2030, 1, 10, 9, 5);
       final pill = buildReminder(id: 'p', start: DateTime(2030, 1, 10, 9));
       var taken = 0;
-      await start([
-        pill,
-      ], onMedicineTaken: (_) async => throw Exception('stock write failed'));
+      await start(
+        [pill],
+        onMedicineTaken: (_, _) async => throw Exception('stock write failed'),
+      );
       await reminders.markDone(reminders.dueNow.single);
       expect(reminders.latestSlotOf(pill)!.status, OccurrenceStatus.taken);
       expect(taken, 0);
@@ -183,7 +185,7 @@ void main() {
       // The app is opened again; the dose is shown as Taken, then Taken
       // is pressed once more (e.g. from the notification).
       reminders.dispose();
-      await start([pill], onMedicineTaken: (_) async => taken++);
+      await start([pill], onMedicineTaken: (_, _) async => taken++);
       final slot = reminders.latestSlotOf(pill)!;
       await reminders.markDone(slot);
       await reminders.markDone(slot);
@@ -731,6 +733,8 @@ void main() {
       // Lying still on a table: tiny changes only.
       watch.recordSample([9.80, 9.81, 9.80]);
       now = DateTime(2030, 1, 11, 16, 30);
+      // The sensor kept reading (every 10 minutes): still the whole time.
+      watch.recordSample([9.80, 9.81, 9.80]);
       await watch.checkNow();
       final alert = stored(SafetyEventType.noMovement).single;
       expect(alert.detail, '6');
@@ -746,6 +750,45 @@ void main() {
       now = DateTime(2030, 1, 12, 3);
       await watch.checkNow();
       expect(stored(SafetyEventType.noMovement), hasLength(1));
+    });
+
+    test('a night\'s sleep is not "still": last moved at 10 pm, nothing at '
+        '8 am; and no readings from the sensor means no alert', () async {
+      now = DateTime(2030, 1, 10, 21);
+      watch.attachUser('elder-1');
+      await settle();
+      await watch.setNoMovementAlert(true);
+      now = DateTime(2030, 1, 10, 22);
+      watch.recordSample([9.8, 11.5, 8.2]);
+      // 8 a.m.: ten hours, but none of them waking hours.
+      now = DateTime(2030, 1, 11, 8, 5);
+      watch.recordSample([9.80, 9.81, 9.80]);
+      await watch.checkNow();
+      expect(stored(SafetyEventType.noMovement), isEmpty);
+      // 2 p.m. the next day: six waking hours still, sensor working.
+      now = DateTime(2030, 1, 11, 14, 5);
+      watch.recordSample([9.80, 9.81, 9.80]);
+      await watch.checkNow();
+      expect(stored(SafetyEventType.noMovement), hasLength(1));
+      expect(
+        PhoneWatchViewModel.wakingTimeBetween(
+          DateTime(2030, 1, 10, 22),
+          DateTime(2030, 1, 11, 8),
+        ),
+        Duration.zero,
+      );
+    });
+
+    test('without recent sensor readings nothing is concluded', () async {
+      now = DateTime(2030, 1, 11, 8);
+      watch.attachUser('elder-1');
+      await settle();
+      await watch.setNoMovementAlert(true);
+      watch.recordSample([9.80, 9.81, 9.80]);
+      // Seven waking hours later, but the sensor gave nothing since 8:00.
+      now = DateTime(2030, 1, 11, 15);
+      await watch.checkNow();
+      expect(stored(SafetyEventType.noMovement), isEmpty);
     });
   });
 

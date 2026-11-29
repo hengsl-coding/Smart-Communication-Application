@@ -1,0 +1,336 @@
+import 'dart:async';
+
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
+import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
+import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_model.dart';
+import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event.dart';
+import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event_model.dart';
+import 'package:smart_communication_app/Data_layer/repository/Settings Repository/settings.dart';
+import 'package:smart_communication_app/Data_layer/service/Battery Service/battery.dart';
+import 'package:smart_communication_app/Data_layer/service/Cloud Database Service/cloud_database.dart';
+import 'package:smart_communication_app/Data_layer/service/Local Database Service/local_database.dart';
+import 'package:smart_communication_app/Data_layer/service/Notification Service/notification.dart';
+import 'package:smart_communication_app/External_services/Firebase/firebase.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Check Request ViewModel/check_request_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Medical Card ViewModel/medical_card_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Medicine Stock ViewModel/medicine_stock_viewmodel.dart';
+import 'package:smart_communication_app/UI_layer/viewmodel/Phone Watch ViewModel/phone_watch_viewmodel.dart';
+import 'package:smart_communication_app/l10n/app_localizations.dart';
+
+import 'fakes.dart';
+import 'test_helpers.dart';
+
+final _en = lookupAppLocalizations(const Locale('en'));
+
+/// Fails to store the first [failures] events.
+class _FlakyEvents extends SafetyEventRepository {
+  _FlakyEvents(super.localDatabaseService);
+
+  int failures = 1;
+
+  @override
+  Future<SafetyEvent> recordEvent(SafetyEvent event) {
+    if (failures > 0) {
+      failures--;
+      throw Exception('not saved');
+    }
+    return super.recordEvent(event);
+  }
+}
+
+/// Clearing a notification throws (e.g. the plugin is not ready).
+class _BrokenNotifications extends NotificationService {
+  _BrokenNotifications() : super(FakeLocalNotificationsExternal());
+
+  @override
+  Future<void> cancel(int id) => throw Exception('plugin not ready');
+}
+
+/// An answer write that never finishes (no network).
+class _StalledRequests extends CheckRequestRepository {
+  _StalledRequests(super.cloudDatabaseService);
+
+  @override
+  Future<bool> answer(CheckRequest request, CheckAnswer answer, DateTime at) =>
+      Completer<bool>().future;
+}
+
+/// Saving a card takes a while.
+class _SlowCards extends MedicalCardRepository {
+  _SlowCards(super.localDatabaseService);
+
+  final gate = Completer<void>();
+
+  @override
+  Future<void> save(String userId, MedicalCard card) async {
+    await gate.future;
+    await super.save(userId, card);
+  }
+}
+
+void main() {
+  late LocalDatabaseService db;
+  late FakeFirebaseFirestore firestore;
+  late CloudDatabaseService cloud;
+
+  setUp(() async {
+    db = await createTestDatabase();
+    firestore = FakeFirebaseFirestore();
+    cloud = CloudDatabaseService(
+      FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore),
+    );
+  });
+
+  CheckRequest question(DateTime at) => CheckRequest(
+    linkId: 'elder-1_carer-1',
+    elderlyUserId: 'elder-1',
+    caregiverUserId: 'carer-1',
+    caregiverName: 'Mei Ling',
+    requestedAt: at,
+  );
+
+  group('"Are you OK?"', () {
+    test(
+      '"I need help" starts the SOS at once, even if the notification '
+      'cannot be cleared and the answer never reaches the caregiver',
+      () async {
+        var sos = 0;
+        final checks = CheckRequestViewModel(
+          _StalledRequests(cloud),
+          strings: () => _en,
+          notifications: _BrokenNotifications(),
+          onNeedHelp: () async => sos++,
+        );
+        addTearDown(checks.dispose);
+        await checks.answer(question(DateTime(2030)), CheckAnswer.help);
+        expect(sos, 1);
+      },
+    );
+
+    test('an old card does not answer a newer question', () async {
+      final repository = CheckRequestRepository(cloud);
+      final first = question(DateTime(2030, 1, 1, 9));
+      final second = question(DateTime(2030, 1, 1, 9, 30));
+      await firestore.doc('check_requests/${first.linkId}').set({
+        'linkId': first.linkId,
+        'elderlyUserId': 'elder-1',
+        'caregiverUserId': 'carer-1',
+        'caregiverName': 'Mei Ling',
+        'requestedAt': second.requestedAt.toIso8601String(),
+        'answer': null,
+        'answeredAt': null,
+      });
+      // The card still shows the 9:00 question.
+      expect(
+        await repository.answer(
+          first,
+          CheckAnswer.ok,
+          DateTime(2030, 1, 1, 10),
+        ),
+        isFalse,
+      );
+      final stored =
+          (await firestore.doc('check_requests/${first.linkId}').get()).data()!;
+      expect(stored['answer'], isNull);
+      // The current one is answered.
+      expect(
+        await repository.answer(
+          second,
+          CheckAnswer.ok,
+          DateTime(2030, 1, 1, 10),
+        ),
+        isTrue,
+      );
+    });
+
+    test('a question from an unlinked caregiver is not shown, and ending the '
+        'link closes it', () async {
+      var linked = true;
+      final checks = CheckRequestViewModel(
+        CheckRequestRepository(cloud),
+        strings: () => _en,
+        isLinked: (_) => linked,
+      )..attachUser('elder-1', isElderly: true);
+      addTearDown(checks.dispose);
+      await firestore.doc('check_requests/elder-1_carer-1').set({
+        'linkId': 'elder-1_carer-1',
+        'elderlyUserId': 'elder-1',
+        'caregiverUserId': 'carer-1',
+        'caregiverName': 'Mei Ling',
+        'requestedAt': DateTime(2030).toIso8601String(),
+        'answer': null,
+      });
+      await settle();
+      expect(checks.pending, hasLength(1));
+      linked = false;
+      expect(checks.pending, isEmpty);
+
+      final link = CaregiverLink(
+        elderlyUserId: 'elder-1',
+        elderlyName: 'Ah Kow',
+        caregiverUserId: 'carer-1',
+        caregiverName: 'Mei Ling',
+        caregiverEmail: 'meiling@example.com',
+        trustedContactId: '',
+        relationshipType: 'Daughter',
+        status: CaregiverLinkStatus.accepted,
+        createdAt: DateTime(2030),
+      );
+      await CaregiverLinkRepository(cloud).revoke(link);
+      expect(
+        (await firestore.doc('check_requests/elder-1_carer-1').get()).exists,
+        isFalse,
+      );
+    });
+  });
+
+  test('two quick changes to a caregiver\'s alerts keep both', () async {
+    final links = CaregiverLinkRepository(cloud);
+    final link = CaregiverLink(
+      elderlyUserId: 'elder-1',
+      elderlyName: 'Ah Kow',
+      caregiverUserId: 'carer-1',
+      caregiverName: 'Mei Ling',
+      caregiverEmail: 'meiling@example.com',
+      trustedContactId: '',
+      relationshipType: 'Daughter',
+      status: CaregiverLinkStatus.accepted,
+      createdAt: DateTime(2030),
+    );
+    await firestore.doc('caregiver_links/${link.linkId}').set(link.toMap());
+    // Both start from the same (old) copy on screen.
+    await links.setAlertPreferences(link, wellbeingSharing: true);
+    await links.setAlertPreferences(link, safeZoneAlerts: false);
+    final stored = (await firestore.doc('caregiver_links/${link.linkId}').get())
+        .data()!;
+    expect(stored['wellbeingSharingEnabled'], isTrue);
+    expect(stored['safeZoneAlertEnabled'], isFalse);
+  });
+
+  test(
+    'a card saved while another user signs in is not shown to them',
+    () async {
+      final cards = _SlowCards(db);
+      await MedicalCardRepository(db)
+          .save('user-b', const MedicalCard(allergies: 'None'));
+      final medical = MedicalCardViewModel(
+        cards,
+        reminderMedicines: () => const [],
+      )..attachUser('user-a');
+      final saving = medical.save(const MedicalCard(allergies: 'Penicillin'));
+      medical.attachUser('user-b');
+      cards.gate.complete();
+      await saving;
+      expect(medical.card.allergies, 'None');
+      expect(
+        MedicalCardRepository(db).cardFor('user-a').allergies,
+        'Penicillin',
+      );
+    },
+  );
+
+  group('Medicine stock', () {
+    final pill = buildReminder(
+      title: 'Amlodipine',
+      start: DateTime(2030, 1, 1, 9),
+      recurrence: ReminderRecurrence.daily,
+    );
+
+    test(
+      'the same dose is taken off once, even after an interruption',
+      () async {
+        final stock = MedicineStockViewModel(
+          MedicineStockRepository(db),
+          safetyEvents: SafetyEventRepository(db),
+          strings: () => _en,
+        );
+        await stock.setStock(pill, left: 10);
+        await stock.doseTaken(pill, occurrenceId: 'dose-1');
+        // Run again (the pending flag was not cleared in time).
+        await stock.doseTaken(pill, occurrenceId: 'dose-1');
+        expect(stock.stockOf(pill.reminderId)!.left, 9);
+        // Reopened: the record knows the dose too.
+        final reopened = MedicineStockViewModel(
+          MedicineStockRepository(db),
+          safetyEvents: SafetyEventRepository(db),
+          strings: () => _en,
+        );
+        await reopened.doseTaken(pill, occurrenceId: 'dose-1');
+        expect(reopened.stockOf(pill.reminderId)!.left, 9);
+        await reopened.doseTaken(pill, occurrenceId: 'dose-2');
+        expect(reopened.stockOf(pill.reminderId)!.left, 8);
+      },
+    );
+
+    test('a running-low alert that fails to save is tried again', () async {
+      final events = _FlakyEvents(db);
+      final stock = MedicineStockViewModel(
+        MedicineStockRepository(db),
+        safetyEvents: events,
+        strings: () => _en,
+      );
+      await stock.setStock(pill, left: 3);
+      expect(stock.stockOf(pill.reminderId)!.lowNotified, isFalse);
+      await stock.doseTaken(pill, occurrenceId: 'dose-1');
+      final low = [
+        for (final map in db.getCollection('safety_events'))
+          if (map['eventType'] == SafetyEventType.medicineRunningLow.name) map,
+      ];
+      expect(low, hasLength(1));
+      expect(stock.stockOf(pill.reminderId)!.lowNotified, isTrue);
+    });
+
+    test('days left count whole doses only', () async {
+      final stock = MedicineStockViewModel(
+        MedicineStockRepository(db),
+        safetyEvents: SafetyEventRepository(db),
+        strings: () => _en,
+      );
+      final weekly = buildReminder(
+        id: 'w',
+        title: 'Weekly pill',
+        start: DateTime(2030, 1, 1, 9),
+        recurrence: ReminderRecurrence.weekly,
+      );
+      await stock.setStock(weekly, left: 1, perDose: 2);
+      expect(stock.daysLeft(weekly), 0);
+      await stock.setStock(weekly, left: 5, perDose: 2);
+      expect(stock.daysLeft(weekly), 14);
+    });
+  });
+
+  test(
+    'a low-battery alert that fails to save is sent on the next check',
+    () async {
+      final events = _FlakyEvents(db);
+      final battery = FakeBatteryExternal()..percent = 12;
+      final watch = PhoneWatchViewModel(
+        settings: SettingsRepository(db),
+        safetyEvents: events,
+        strings: () => _en,
+        battery: BatteryService(battery),
+        notifications: NotificationService(FakeLocalNotificationsExternal()),
+        clock: () => DateTime(2030, 1, 10, 9),
+      );
+      addTearDown(watch.dispose);
+      watch.attachUser('elder-1');
+      await settle();
+      // The first save fails (on whichever check comes first).
+      try {
+        await watch.checkNow();
+      } catch (_) {}
+      expect(events.failures, 0);
+      await watch.checkNow();
+      await watch.checkNow();
+      final low = [
+        for (final map in db.getCollection('safety_events'))
+          if (map['eventType'] == SafetyEventType.lowBattery.name) map,
+      ];
+      expect(low, hasLength(1));
+    },
+  );
+}

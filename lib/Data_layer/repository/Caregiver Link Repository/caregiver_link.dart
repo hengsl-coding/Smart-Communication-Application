@@ -228,13 +228,23 @@ class CaregiverLinkRepository {
   /// The elderly user revokes a link (FR4.16); no new alerts are sent.
   /// [deletedBy]: either person deleting their account ends it, and the
   /// other person is told.
-  Future<void> revoke(CaregiverLink link, {String? deletedBy}) => _save(
-    link.copyWith(
-      status: CaregiverLinkStatus.revoked,
-      revokedAt: _clock(),
-      accountDeletedBy: deletedBy,
-    ),
-  );
+  Future<void> revoke(CaregiverLink link, {String? deletedBy}) async {
+    await _save(
+      link.copyWith(
+        status: CaregiverLinkStatus.revoked,
+        revokedAt: _clock(),
+        accountDeletedBy: deletedBy,
+      ),
+    );
+    // An unanswered "Are you OK?" of this link is closed with it.
+    try {
+      await cloudDatabaseService.deleteDocument(
+        'check_requests/${link.linkId}',
+      );
+    } catch (e) {
+      debugPrint('Check request not closed: $e');
+    }
+  }
 
   Future<void> setAlertPreferences(
     CaregiverLink link, {
@@ -242,14 +252,13 @@ class CaregiverLinkRepository {
     bool? safeZoneAlerts,
     bool? wellbeingSharing,
     bool? backup,
-  }) => _save(
-    link.copyWith(
-      emergencyAlertEnabled: emergencyAlerts,
-      safeZoneAlertEnabled: safeZoneAlerts,
-      wellbeingSharingEnabled: wellbeingSharing,
-      isBackup: backup,
-    ),
-  );
+  }) => cloudDatabaseService.updateDocument('$_collection/${link.linkId}', {
+    // Only what was changed: two quick changes never undo each other.
+    'emergencyAlertEnabled': ?emergencyAlerts,
+    'safeZoneAlertEnabled': ?safeZoneAlerts,
+    'wellbeingSharingEnabled': ?wellbeingSharing,
+    'isBackup': ?backup,
+  });
 
   Future<CaregiverLink?> _get(String id) async {
     final record = await cloudDatabaseService.getDocument('$_collection/$id');

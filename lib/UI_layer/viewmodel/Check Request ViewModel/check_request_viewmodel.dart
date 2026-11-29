@@ -26,8 +26,13 @@ class CheckRequestViewModel extends ChangeNotifier {
     this._speak,
     this._onOk,
     this._onNeedHelp,
+    this._isLinked,
     this._clock = DateTime.now,
   });
+
+  /// Whether the elderly user's link is still accepted (a question from a
+  /// caregiver who was unlinked is not shown).
+  final bool Function(String linkId)? _isLinked;
 
   /// `null` in on-device mode.
   final CheckRequestRepository? _repository;
@@ -48,7 +53,9 @@ class CheckRequestViewModel extends ChangeNotifier {
 
   /// Elderly user: questions not answered yet, newest first.
   List<CheckRequest> get pending => _isElderly
-      ? (_requests.values.where((r) => !r.isAnswered).toList()
+      ? (_requests.values
+            .where((r) => !r.isAnswered && (_isLinked?.call(r.linkId) ?? true))
+            .toList()
           ..sort((a, b) => b.requestedAt.compareTo(a.requestedAt)))
       : const [];
 
@@ -120,21 +127,41 @@ class CheckRequestViewModel extends ChangeNotifier {
     }
   }
 
-  /// Elderly user: answers [request]; "I need help" starts an SOS.
+  /// Elderly user: answers [request]. "I need help" starts the SOS at
+  /// once, on this phone: it never waits for the network, and a failing
+  /// notification or caregiver write cannot stop it.
   Future<void> answer(CheckRequest request, CheckAnswer answer) async {
+    final help = answer == CheckAnswer.help ? _onNeedHelp?.call() : null;
     final repository = _repository;
-    if (repository == null) return;
-    await _notifications?.cancel(NotificationService.checkRequestId);
+    unawaited(_cancelNotification());
+    if (repository != null) {
+      unawaited(_send(repository, request, answer));
+    }
+    if (help != null) {
+      await help;
+    } else {
+      await _onOk?.call();
+    }
+  }
+
+  Future<void> _cancelNotification() async {
     try {
-      await repository.answer(request.linkId, answer, _clock());
+      await _notifications?.cancel(NotificationService.checkRequestId);
+    } catch (e) {
+      debugPrint('Check request notification not cleared: $e');
+    }
+  }
+
+  Future<void> _send(
+    CheckRequestRepository repository,
+    CheckRequest request,
+    CheckAnswer answer,
+  ) async {
+    try {
+      final sent = await repository.answer(request, answer, _clock());
+      if (!sent) debugPrint('Check answer not sent: a newer question');
     } catch (e) {
       debugPrint('Check answer not sent: $e');
-    }
-    switch (answer) {
-      case CheckAnswer.ok:
-        await _onOk?.call();
-      case CheckAnswer.help:
-        await _onNeedHelp?.call();
     }
   }
 

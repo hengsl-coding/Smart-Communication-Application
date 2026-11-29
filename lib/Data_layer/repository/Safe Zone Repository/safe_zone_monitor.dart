@@ -42,9 +42,12 @@ class SafeZoneCheck {
 ///   Indoors, a phone that has not moved can report places 50-100 m away;
 ///   such a reading is "uncertain" and, like an inaccurate one, neither
 ///   counts towards nor resets the sequence;
-/// - the same fix delivered again (same place and time) is counted once;
+/// - a fix no newer than the last counted one (the same fix again, or a
+///   delayed older one) is not counted;
 /// - after an exit is alerted, no new alert is raised until a valid reading
-///   confirms the user is back inside;
+///   confirms the user is back inside; until its alert is saved
+///   ([exitRecorded]), each new outside reading confirms it again (same
+///   [SafeZoneCheck.exitStartedAt], so it is never recorded twice);
 /// - the zone's other safe places count as inside too: an exit needs the
 ///   reading to be clearly outside all of them.
 class SafeZoneMonitor {
@@ -52,6 +55,12 @@ class SafeZoneMonitor {
     : _status = zone.lastKnownState == SafeZoneStatus.outsideAlerted
           ? SafeZoneStatus.outsideAlerted
           : SafeZoneStatus.unknown;
+
+  /// The confirmed exit's alert has been saved (or there is none).
+  bool _exitSaved = true;
+
+  /// The alert for the confirmed exit was saved: stop confirming it.
+  void exitRecorded() => _exitSaved = true;
 
   static const int requiredOutsideReadings = 3;
 
@@ -98,6 +107,7 @@ class SafeZoneMonitor {
 
     if (distance <= zone.radiusMetres || place != null) {
       _status = SafeZoneStatus.inside;
+      _exitSaved = true;
       _outsideCount = 0;
       _firstOutsideAt = null;
       _lastOutside = null;
@@ -113,11 +123,22 @@ class SafeZoneMonitor {
         distance - reading.accuracyMetres > zone.radiusMetres &&
         clearlyOutsidePlaces;
     final last = _lastOutside;
-    final repeated =
-        last != null &&
-        last.timestamp == reading.timestamp &&
-        last.latitude == reading.latitude &&
-        last.longitude == reading.longitude;
+    // The same fix again, or an older one delivered late: not new.
+    final repeated = last != null && !reading.timestamp.isAfter(last.timestamp);
+    if (_status == SafeZoneStatus.outsideAlerted &&
+        !_exitSaved &&
+        clearlyOutside &&
+        !repeated) {
+      // Its alert could not be saved yet: confirmed again, to retry.
+      _lastOutside = reading;
+      return SafeZoneCheck(
+        isValid: true,
+        status: _status,
+        distanceMetres: distance,
+        exitConfirmed: true,
+        exitStartedAt: _firstOutsideAt,
+      );
+    }
     if (_status == SafeZoneStatus.outsideAlerted ||
         !clearlyOutside ||
         repeated) {
@@ -146,6 +167,7 @@ class SafeZoneMonitor {
     }
 
     _status = SafeZoneStatus.outsideAlerted;
+    _exitSaved = false;
     return SafeZoneCheck(
       isValid: true,
       status: _status,
