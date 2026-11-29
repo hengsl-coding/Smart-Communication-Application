@@ -1599,5 +1599,8 @@
   "appointmentLaterButton": "Ingatkan dalam {minutes} minit",
   "callPhoneFailed": "Aplikasi telefon tidak dibuka. Sila hubungi {number}.",
   "callPhoneTryAgain": "Cuba lagi",
-  "callSwitchFailed": "Tidak dapat menukar. Sila semak internet dan cuba lagi."
+  "callSwitchFailed": "Tidak dapat menukar. Sila semak internet dan cuba lagi.",
+  "checkAnswerSending": "Menghantar jawapan anda…",
+  "checkAnswerFailed": "Jawapan anda tidak dihantar. Sila semak internet dan cuba lagi.",
+  "checkAnswerRetry": "Hantar semula"
 }

@@ -228,7 +228,15 @@ class CaregiverLinkRepository {
   /// The elderly user revokes a link (FR4.16); no new alerts are sent.
   /// [deletedBy]: either person deleting their account ends it, and the
   /// other person is told.
+  ///
+  /// Its "Are you OK?" question is closed first: if that fails, the link is
+  /// not revoked either (the user can try again), so a question can never
+  /// be left that no one may answer.
   Future<void> revoke(CaregiverLink link, {String? deletedBy}) async {
+    final question = 'check_requests/${link.linkId}';
+    if (await cloudDatabaseService.getDocument(question) != null) {
+      await cloudDatabaseService.deleteDocument(question);
+    }
     await _save(
       link.copyWith(
         status: CaregiverLinkStatus.revoked,
@@ -236,14 +244,6 @@ class CaregiverLinkRepository {
         accountDeletedBy: deletedBy,
       ),
     );
-    // An unanswered "Are you OK?" of this link is closed with it.
-    try {
-      await cloudDatabaseService.deleteDocument(
-        'check_requests/${link.linkId}',
-      );
-    } catch (e) {
-      debugPrint('Check request not closed: $e');
-    }
   }
 
   Future<void> setAlertPreferences(

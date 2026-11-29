@@ -135,6 +135,19 @@ class NotificationService {
   /// A caregiver asks "Are you OK?".
   static const int checkRequestId = 99970;
 
+  /// "Are you OK?" notifications: one per caregiver link, from this id up
+  /// (98000 – 98499), so two caregivers' questions do not replace each
+  /// other.
+  static const int checkRequestBaseId = 98000;
+
+  static int checkRequestIdFor(String linkId) {
+    var hash = 0;
+    for (final unit in linkId.codeUnits) {
+      hash = (hash * 31 + unit) & 0x7fffffff;
+    }
+    return checkRequestBaseId + hash % 500;
+  }
+
   /// "Running low" medicine warnings, from this id up (one per reminder).
   static const int medicineLowBaseId = 97000;
 

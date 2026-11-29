@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter/widgets.dart';
@@ -34,6 +36,19 @@ class _FlakyEvents extends SafetyEventRepository {
       failures--;
       throw Exception('not saved');
     }
+    return super.recordEvent(event);
+  }
+}
+
+/// Saving an event waits for [gate].
+class _SlowEvents extends SafetyEventRepository {
+  _SlowEvents(super.localDatabaseService);
+
+  final gate = Completer<void>();
+
+  @override
+  Future<SafetyEvent> recordEvent(SafetyEvent event) async {
+    await gate.future;
     return super.recordEvent(event);
   }
 }
@@ -293,7 +308,7 @@ void main() {
     await settle();
     await createHome();
     expect(await viewModel.setMonitoringEnabled(true), isTrue);
-    gps.emit(readingNear(metresNorth: 20));
+    gps.emit(readingNear(metresNorth: 20, at: DateTime(2030, 1, 1, 8, 59)));
     await settle();
 
     // Third outside fix: confirmed, but the event is not saved.
@@ -353,6 +368,153 @@ void main() {
     expect(tts.spoken, isNotEmpty);
     expect(notifications.safetyAlerts, hasLength(1));
   });
+
+  test('a late older fix changes neither the status nor the map', () async {
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    gps.emit(readingNear(metresNorth: 20, at: DateTime(2030, 1, 1, 8, 59)));
+    await settle();
+    for (var i = 1; i <= 3; i++) {
+      gps.emit(readingNear(metresNorth: 600, at: DateTime(2030, 1, 1, 9, i)));
+      await settle();
+    }
+    expect(viewModel.status, SafeZoneStatus.outsideAlerted);
+    final latitude = viewModel.latitude;
+    final checked = viewModel.lastCheckedAt;
+    gps.emit(readingNear(metresNorth: 10, at: DateTime(2030, 1, 1, 9, 2, 30)));
+    await settle();
+    expect(viewModel.status, SafeZoneStatus.outsideAlerted);
+    expect(viewModel.latitude, latitude);
+    expect(viewModel.lastCheckedAt, checked);
+    gps.emit(readingNear(metresNorth: 10, at: DateTime(2030, 1, 1, 9, 5)));
+    await settle();
+    expect(viewModel.status, SafeZoneStatus.inside);
+  });
+
+  test('an unsaved exit is not stored as alerted, so after a restart it is '
+      'confirmed and saved again', () async {
+    final db = await createTestDatabase();
+    final flaky = _FlakyEvents(db);
+    SafeZoneViewModel build(SafetyEventRepository repo) => SafeZoneViewModel(
+      safeZoneRepository: zones,
+      safetyEventRepository: repo,
+      settingsRepository: SettingsRepository(db),
+      locationService: locationService,
+      notificationService: NotificationService(notifications),
+      voiceAssistanceService: VoiceAssistanceService(tts),
+      strings: () => lookupAppLocalizations(const Locale('en')),
+    )..attachUser('elder-1');
+    viewModel.dispose();
+    viewModel = build(flaky);
+    await settle();
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    gps.emit(readingNear(metresNorth: 20, at: DateTime(2030, 1, 1, 8, 59)));
+    await settle();
+    for (var i = 1; i <= 3; i++) {
+      gps.emit(readingNear(metresNorth: 600, at: DateTime(2030, 1, 1, 9, i)));
+      await settle();
+    }
+    expect(await flaky.watchEvents('elder-1').first, isEmpty);
+    expect(
+      zones.getSafeZone('elder-1')!.lastKnownState,
+      isNot(SafeZoneStatus.outsideAlerted),
+    );
+
+    // The app restarts before the next reading.
+    viewModel.dispose();
+    viewModel = build(flaky);
+    await settle();
+    for (var i = 4; i <= 6; i++) {
+      gps.emit(readingNear(metresNorth: 600, at: DateTime(2030, 1, 1, 9, i)));
+      await settle();
+    }
+    expect(await flaky.watchEvents('elder-1').first, hasLength(1));
+    expect(
+      zones.getSafeZone('elder-1')!.lastKnownState,
+      SafeZoneStatus.outsideAlerted,
+    );
+  });
+
+  test('an exit still being saved when another user signs in does not warn '
+      'or share for them', () async {
+    final db = await createTestDatabase();
+    final slow = _SlowEvents(db);
+    viewModel.dispose();
+    viewModel = SafeZoneViewModel(
+      safeZoneRepository: zones,
+      safetyEventRepository: slow,
+      settingsRepository: SettingsRepository(db),
+      locationService: locationService,
+      notificationService: NotificationService(notifications),
+      voiceAssistanceService: VoiceAssistanceService(tts),
+      strings: () => lookupAppLocalizations(const Locale('en')),
+    )..attachUser('elder-1');
+    await settle();
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    gps.emit(readingNear(metresNorth: 20, at: DateTime(2030, 1, 1, 8, 59)));
+    await settle();
+    for (var i = 1; i <= 3; i++) {
+      gps.emit(readingNear(metresNorth: 600, at: DateTime(2030, 1, 1, 9, i)));
+      await settle();
+    }
+    // Saving is slow; someone else signs in meanwhile.
+    viewModel.attachUser('elder-2');
+    slow.gate.complete();
+    await settle();
+    expect(tts.spoken, isEmpty);
+    expect(notifications.safetyAlerts, isEmpty);
+    expect(zones.getSafeZone('elder-2'), isNull);
+    // A's own event is still saved.
+    expect(await slow.watchEvents('elder-1').first, hasLength(1));
+  });
+
+  test(
+    'when the watching time ends, an exit\'s location stops being shared',
+    () async {
+      final firestore = FakeFirebaseFirestore();
+      final live = LiveLocationRepository(
+        CloudDatabaseService(
+          FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore),
+        ),
+      );
+      viewModel.dispose();
+      viewModel = SafeZoneViewModel(
+        safeZoneRepository: zones,
+        safetyEventRepository: events,
+        settingsRepository: SettingsRepository(await createTestDatabase()),
+        locationService: locationService,
+        notificationService: NotificationService(notifications),
+        voiceAssistanceService: VoiceAssistanceService(tts),
+        strings: () => lookupAppLocalizations(const Locale('en')),
+        liveLocations: live,
+      )..attachUser('elder-1');
+      await settle();
+      await createHome();
+      expect(await viewModel.setMonitoringEnabled(true), isTrue);
+      // Watched until 10:00 (1 Jan 2030 is a Tuesday).
+      await viewModel.setSchedule(
+        const SafeZoneSchedule(fromHour: 8, toHour: 10, days: [1, 2, 3, 4, 5]),
+      );
+      await settle();
+      gps.emit(readingNear(metresNorth: 20, at: DateTime(2030, 1, 1, 9, 50)));
+      await settle();
+      for (var i = 1; i <= 3; i++) {
+        gps.emit(
+          readingNear(metresNorth: 600, at: DateTime(2030, 1, 1, 9, 50 + i)),
+        );
+        await settle();
+      }
+      Future<Map<String, dynamic>?> shared() async =>
+          (await firestore.doc('live_locations/elder-1').get()).data();
+      expect((await shared())!['isActive'], isTrue);
+      // 10:01: the watching time is over.
+      gps.emit(readingNear(metresNorth: 650, at: DateTime(2030, 1, 1, 10, 1)));
+      await settle();
+      expect((await shared())!['isActive'], isFalse);
+    },
+  );
 
   test('turning monitoring off stops location readings', () async {
     await createHome();
@@ -415,7 +577,7 @@ void main() {
           (await firestore.doc('live_locations/elder-1').get()).data();
 
       // Inside: nothing shared.
-      gps.emit(readingNear(metresNorth: 20));
+      gps.emit(readingNear(metresNorth: 20, at: DateTime(2030, 1, 1, 8, 59)));
       await settle();
       expect(await shared(), isNull);
 

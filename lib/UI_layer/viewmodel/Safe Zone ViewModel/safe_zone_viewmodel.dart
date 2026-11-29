@@ -637,10 +637,17 @@ class SafeZoneViewModel extends ChangeNotifier {
   Future<void> _onReading(LocationReading reading) async {
     final zone = _zone;
     final monitor = _monitor;
-    if (zone == null || monitor == null) return;
+    final userId = _elderlyUserId;
+    if (zone == null || monitor == null || userId == null) return;
+    // Another account signed in (or the zone moved) while this reading was
+    // being handled: what is left of it is dropped.
+    bool stillCurrent() =>
+        _elderlyUserId == userId && identical(_monitor, monitor);
 
-    // Outside the watching times: readings are not used (no exit alerts).
+    // Outside the watching times: readings are not used (no exit alerts),
+    // and an exit's location sharing stops (an SOS share carries on).
     if (!zone.isWatchedAt(reading.timestamp)) {
+      _stopLiveLocation(reading.timestamp);
       notifyListeners();
       return;
     }
@@ -651,6 +658,8 @@ class SafeZoneViewModel extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    // An older fix delivered late: the status and the map stay as they are.
+    if (check.isStale) return;
     final previousStatus = zone.lastKnownState;
     _problem = null;
     _status = check.status;
@@ -668,12 +677,21 @@ class SafeZoneViewModel extends ChangeNotifier {
     _lastCheckedAt = reading.timestamp;
     notifyListeners();
 
-    if (check.exitConfirmed) await _handleConfirmedExit(zone, reading, check);
+    if (check.exitConfirmed) {
+      await _handleConfirmedExit(zone, reading, check, monitor);
+    }
+    if (!stillCurrent()) return;
     _updateLiveLocation(reading, check.status);
-    if (check.status != previousStatus) {
+    // "Outside, alerted" is stored only once its event is saved, so after a
+    // restart an unsaved exit is confirmed (and saved) again.
+    final stored = monitor.exitPending ? SafeZoneStatus.leaving : check.status;
+    if (stored != previousStatus) {
+      final current = _zone;
       await _safeZoneRepository.updateMonitoringState(
-        _zone ?? zone,
-        check.status,
+        current != null && current.safeZoneId == zone.safeZoneId
+            ? current
+            : zone,
+        stored,
         reading.timestamp,
       );
     }
@@ -687,6 +705,7 @@ class SafeZoneViewModel extends ChangeNotifier {
     SafeZone zone,
     LocationReading reading,
     SafeZoneCheck check,
+    SafeZoneMonitor monitor,
   ) async {
     final l10n = _strings();
     final key =
@@ -695,11 +714,13 @@ class SafeZoneViewModel extends ChangeNotifier {
     try {
       await _recordExit(zone, reading, key);
       // Saved: the monitor stops confirming this exit.
-      _monitor?.exitRecorded();
+      monitor.exitRecorded();
     } catch (e) {
       // Tried again on the next outside reading; the user is still warned.
       debugPrint('Safe-Zone exit not saved yet: $e');
     }
+    // Someone else signed in meanwhile: this warning was not for them.
+    if (_elderlyUserId != zone.elderlyUserId) return;
     if (_warnedExitKey == key) return;
     _warnedExitKey = key;
     // The user said they are out: no warning on their own phone.

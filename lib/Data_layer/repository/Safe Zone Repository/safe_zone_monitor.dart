@@ -12,7 +12,12 @@ class SafeZoneCheck {
     this.exitConfirmed = false,
     this.exitStartedAt,
     this.placeName,
+    this.isStale = false,
   });
+
+  /// A fix no newer than one already used, delivered late: it changes
+  /// nothing (not the status, not the position shown).
+  final bool isStale;
 
   /// `false` for readings that are too inaccurate to use (constraint C7).
   final bool isValid;
@@ -59,6 +64,13 @@ class SafeZoneMonitor {
   /// The confirmed exit's alert has been saved (or there is none).
   bool _exitSaved = true;
 
+  /// A confirmed exit whose alert is not saved yet.
+  bool get exitPending =>
+      _status == SafeZoneStatus.outsideAlerted && !_exitSaved;
+
+  /// Time of the newest valid fix used.
+  DateTime? _latestAt;
+
   /// The alert for the confirmed exit was saved: stop confirming it.
   void exitRecorded() => _exitSaved = true;
 
@@ -79,6 +91,13 @@ class SafeZoneMonitor {
     if (reading.accuracyMetres > maxAccuracyMetres) {
       return SafeZoneCheck(isValid: false, status: _status);
     }
+    // Older than (or the same as) a fix already used: e.g. a 10:04 "inside"
+    // arriving after 10:05 "outside" must not say the user came back.
+    final latest = _latestAt;
+    if (latest != null && !reading.timestamp.isAfter(latest)) {
+      return SafeZoneCheck(isValid: true, isStale: true, status: _status);
+    }
+    _latestAt = reading.timestamp;
 
     final distance = distanceMetres(
       reading.latitude,

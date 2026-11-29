@@ -767,6 +767,16 @@ class AppDependencies {
       isLinked: (linkId) => caregiverLinkViewModel.links.any(
         (l) => l.linkId == linkId && l.isAccepted,
       ),
+      loadAnnounced: (userId) => {
+        ...?localDatabaseService
+            .getValue('check_requests_announced_$userId')
+            ?.split('\n')
+            .where((k) => k.isNotEmpty),
+      },
+      saveAnnounced: (userId, keys) => localDatabaseService.setValue(
+        'check_requests_announced_$userId',
+        keys.join('\n'),
+      ),
     );
     checkInViewModel = CheckInViewModel(
       settings: settingsRepository,

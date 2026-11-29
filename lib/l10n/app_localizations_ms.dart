@@ -5733,4 +5733,14 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get callSwitchFailed =>
       'Tidak dapat menukar. Sila semak internet dan cuba lagi.';
+
+  @override
+  String get checkAnswerSending => 'Menghantar jawapan anda…';
+
+  @override
+  String get checkAnswerFailed =>
+      'Jawapan anda tidak dihantar. Sila semak internet dan cuba lagi.';
+
+  @override
+  String get checkAnswerRetry => 'Hantar semula';
 }

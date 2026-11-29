@@ -9,6 +9,9 @@ import '../../../l10n/app_localizations.dart';
 
 export '../../../Data_layer/repository/Check Request Repository/check_request.dart';
 
+/// Whether the caregiver got the elderly user's answer.
+enum CheckAnswerDelivery { sending, sent, failed }
+
 /// "Are you OK?" from a caregiver, answered with one big button:
 /// - caregiver: [ask] on a linked person's card, and [requestFor] shows
 ///   whether and how they answered;
@@ -27,8 +30,36 @@ class CheckRequestViewModel extends ChangeNotifier {
     this._onOk,
     this._onNeedHelp,
     this._isLinked,
+    this._loadAnnounced,
+    this._saveAnnounced,
     this._clock = DateTime.now,
   });
+
+  /// The questions already announced (spoken and notified), kept across
+  /// restarts so each is announced once, also one that arrived while the
+  /// app was closed.
+  final Set<String> Function(String userId)? _loadAnnounced;
+  final Future<void> Function(String userId, Set<String> keys)? _saveAnnounced;
+
+  /// Delivery of each answered question's answer, by [_keyOf].
+  final Map<String, CheckAnswerDelivery> _delivery = {};
+  final Map<String, CheckAnswer> _answers = {};
+
+  static String _keyOf(CheckRequest r) =>
+      '${r.linkId}/${r.requestedAt.toIso8601String()}';
+
+  /// Elderly user: whether the answer to [request] reached the caregiver
+  /// (`null` before it is answered).
+  CheckAnswerDelivery? deliveryOf(CheckRequest request) =>
+      _delivery[_keyOf(request)];
+
+  /// Sends the answer to [request] again (after it failed).
+  Future<void> retry(CheckRequest request) async {
+    final answer = _answers[_keyOf(request)];
+    final repository = _repository;
+    if (answer == null || repository == null) return;
+    await _send(repository, request, answer);
+  }
 
   /// Whether the elderly user's link is still accepted (a question from a
   /// caregiver who was unlinked is not shown).
@@ -70,6 +101,8 @@ class CheckRequestViewModel extends ChangeNotifier {
     _isElderly = isElderly;
     _requests = const {};
     _announced = null;
+    _delivery.clear();
+    _answers.clear();
     notifyListeners();
     final repository = _repository;
     if (userId == null || repository == null) return;
@@ -86,17 +119,23 @@ class CheckRequestViewModel extends ChangeNotifier {
   void _onRequests(List<CheckRequest> requests) {
     _requests = {for (final r in requests) r.linkId: r};
     notifyListeners();
-    if (!_isElderly) return;
-    String keyOf(CheckRequest r) =>
-        '${r.linkId}/${r.requestedAt.toIso8601String()}';
-    final keys = {for (final r in requests) keyOf(r)};
-    final announced = _announced;
-    _announced = {...?announced, ...keys};
-    // The first snapshot is history: only questions asked from now on.
-    if (announced == null) return;
+    final userId = _userId;
+    if (!_isElderly || userId == null) return;
+    final announced = _announced ??= {...?_loadAnnounced?.call(userId)};
+    // Every question not yet answered and not yet announced, including
+    // one that arrived while the app was closed: announced once.
+    var changed = false;
     for (final request in pending) {
-      if (announced.contains(keyOf(request))) continue;
+      if (!announced.add(_keyOf(request))) continue;
+      changed = true;
       unawaited(_announce(request));
+    }
+    // Only the questions still stored are remembered.
+    final keys = {for (final r in requests) _keyOf(r)};
+    final before = announced.length;
+    announced.retainAll(keys);
+    if (changed || announced.length != before) {
+      unawaited(_saveAnnounced?.call(userId, {...announced}));
     }
   }
 
@@ -105,7 +144,7 @@ class CheckRequestViewModel extends ChangeNotifier {
     _speak?.call(l10n.checkRequestSpoken(request.caregiverName));
     try {
       await _notifications?.showSafetyAlert(
-        id: NotificationService.checkRequestId,
+        id: NotificationService.checkRequestIdFor(request.linkId),
         title: l10n.checkRequestTitle(request.caregiverName),
         body: l10n.checkRequestBody,
       );
@@ -133,7 +172,8 @@ class CheckRequestViewModel extends ChangeNotifier {
   Future<void> answer(CheckRequest request, CheckAnswer answer) async {
     final help = answer == CheckAnswer.help ? _onNeedHelp?.call() : null;
     final repository = _repository;
-    unawaited(_cancelNotification());
+    unawaited(_cancelNotification(request));
+    _answers[_keyOf(request)] = answer;
     if (repository != null) {
       unawaited(_send(repository, request, answer));
     }
@@ -144,9 +184,12 @@ class CheckRequestViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> _cancelNotification() async {
+  /// Clears only the notification of [request]'s caregiver.
+  Future<void> _cancelNotification(CheckRequest request) async {
     try {
-      await _notifications?.cancel(NotificationService.checkRequestId);
+      await _notifications?.cancel(
+        NotificationService.checkRequestIdFor(request.linkId),
+      );
     } catch (e) {
       debugPrint('Check request notification not cleared: $e');
     }
@@ -157,12 +200,23 @@ class CheckRequestViewModel extends ChangeNotifier {
     CheckRequest request,
     CheckAnswer answer,
   ) async {
+    final key = _keyOf(request);
+    _delivery[key] = CheckAnswerDelivery.sending;
+    notifyListeners();
     try {
       final sent = await repository.answer(request, answer, _clock());
-      if (!sent) debugPrint('Check answer not sent: a newer question');
+      if (sent) {
+        _delivery[key] = CheckAnswerDelivery.sent;
+      } else {
+        // A newer question took its place (shown as its own card).
+        debugPrint('Check answer not sent: a newer question');
+        _delivery.remove(key);
+      }
     } catch (e) {
       debugPrint('Check answer not sent: $e');
+      _delivery[key] = CheckAnswerDelivery.failed;
     }
+    if (_userId != null) notifyListeners();
   }
 
   @override

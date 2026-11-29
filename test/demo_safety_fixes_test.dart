@@ -59,6 +59,32 @@ class _StalledRequests extends CheckRequestRepository {
       Completer<bool>().future;
 }
 
+/// The first answer fails (no network), then works.
+class _FailingOnceRequests extends CheckRequestRepository {
+  _FailingOnceRequests(super.cloudDatabaseService);
+
+  var failed = false;
+
+  @override
+  Future<bool> answer(CheckRequest request, CheckAnswer answer, DateTime at) {
+    if (!failed) {
+      failed = true;
+      throw Exception('offline');
+    }
+    return super.answer(request, answer, at);
+  }
+}
+
+/// Deleting a document fails.
+class _NoDeleteCloud extends CloudDatabaseService {
+  _NoDeleteCloud(FakeFirebaseFirestore firestore)
+    : super(FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore));
+
+  @override
+  Future<void> deleteDocument(String path) =>
+      throw Exception('permission-denied');
+}
+
 /// Saving a card takes a while.
 class _SlowCards extends MedicalCardRepository {
   _SlowCards(super.localDatabaseService);
@@ -187,6 +213,102 @@ void main() {
       );
     });
   });
+
+  group('"Are you OK?" from two caregivers', () {
+    Future<void> ask(String carer, DateTime at) =>
+        firestore.doc('check_requests/elder-1_$carer').set({
+          'linkId': 'elder-1_$carer',
+          'elderlyUserId': 'elder-1',
+          'caregiverUserId': carer,
+          'caregiverName': carer,
+          'requestedAt': at.toIso8601String(),
+          'answer': null,
+        });
+
+    test('each has its own notification; a question asked while the app '
+        'was closed is announced once, also after a restart', () async {
+      final notes = FakeLocalNotificationsExternal();
+      final store = <String, Set<String>>{};
+      CheckRequestViewModel build() => CheckRequestViewModel(
+        CheckRequestRepository(cloud),
+        strings: () => _en,
+        notifications: NotificationService(notes),
+        loadAnnounced: (u) => {...?store[u]},
+        saveAnnounced: (u, keys) async => store[u] = keys,
+      )..attachUser('elder-1', isElderly: true);
+      // Asked while the app was closed.
+      await ask('carer-1', DateTime(2030, 1, 1, 9));
+      final checks = build();
+      addTearDown(checks.dispose);
+      await settle();
+      expect(notes.safetyAlerts, hasLength(1));
+      await ask('carer-2', DateTime(2030, 1, 1, 9, 5));
+      await settle();
+      expect(notes.safetyAlerts, hasLength(2));
+      expect(
+        notes.safetyAlerts.map((a) => a.id).toSet(),
+        hasLength(2),
+        reason: 'one notification each',
+      );
+      // Opened again: nothing announced twice.
+      final again = build();
+      addTearDown(again.dispose);
+      await settle();
+      expect(notes.safetyAlerts, hasLength(2));
+    });
+
+    test('the elderly user sees when an answer did not reach the caregiver, '
+        'and can send it again', () async {
+      await ask('carer-1', DateTime(2030, 1, 1, 9));
+      final failing = _FailingOnceRequests(cloud);
+      final checks = CheckRequestViewModel(failing, strings: () => _en)
+        ..attachUser('elder-1', isElderly: true);
+      addTearDown(checks.dispose);
+      await settle();
+      final request = checks.pending.single;
+      await checks.answer(request, CheckAnswer.ok);
+      await settle();
+      expect(checks.deliveryOf(request), CheckAnswerDelivery.failed);
+      await checks.retry(request);
+      await settle();
+      expect(checks.deliveryOf(request), CheckAnswerDelivery.sent);
+      final stored =
+          (await firestore.doc('check_requests/elder-1_carer-1').get()).data()!;
+      expect(stored['answer'], 'ok');
+    });
+  });
+
+  test(
+    'if the question cannot be closed, the link is not revoked either',
+    () async {
+      final link = CaregiverLink(
+        elderlyUserId: 'elder-1',
+        elderlyName: 'Ah Kow',
+        caregiverUserId: 'carer-1',
+        caregiverName: 'Mei Ling',
+        caregiverEmail: 'meiling@example.com',
+        trustedContactId: '',
+        relationshipType: 'Daughter',
+        status: CaregiverLinkStatus.accepted,
+        createdAt: DateTime(2030),
+      );
+      await firestore.doc('caregiver_links/${link.linkId}').set(link.toMap());
+      await firestore.doc('check_requests/${link.linkId}').set({
+        'linkId': link.linkId,
+        'elderlyUserId': 'elder-1',
+        'caregiverUserId': 'carer-1',
+        'requestedAt': DateTime(2030).toIso8601String(),
+      });
+      final broken = _NoDeleteCloud(firestore);
+      await expectLater(
+        CaregiverLinkRepository(broken).revoke(link),
+        throwsException,
+      );
+      final stored =
+          (await firestore.doc('caregiver_links/${link.linkId}').get()).data()!;
+      expect(stored['status'], 'accepted');
+    },
+  );
 
   test('two quick changes to a caregiver\'s alerts keep both', () async {
     final links = CaregiverLinkRepository(cloud);

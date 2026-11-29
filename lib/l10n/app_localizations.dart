@@ -9685,6 +9685,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not switch. Please check the internet and try again.'**
   String get callSwitchFailed;
+
+  /// No description provided for @checkAnswerSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending your answer…'**
+  String get checkAnswerSending;
+
+  /// No description provided for @checkAnswerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer was not sent. Please check the internet and try again.'**
+  String get checkAnswerFailed;
+
+  /// No description provided for @checkAnswerRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get checkAnswerRetry;
 }
 
 class _AppLocalizationsDelegate

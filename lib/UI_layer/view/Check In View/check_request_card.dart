@@ -47,6 +47,48 @@ class CheckRequestCards extends StatelessWidget {
                         ),
                       ),
                     ),
+                    // Whether the caregiver got the answer (and a retry).
+                    switch (checks.deliveryOf(request)) {
+                      CheckAnswerDelivery.sending => Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          l10n.checkAnswerSending,
+                          style: const TextStyle(
+                            color: AppTheme.mutedText,
+                            fontSize: 17,
+                          ),
+                        ),
+                      ),
+                      CheckAnswerDelivery.failed => Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                l10n.checkAnswerFailed,
+                                style: const TextStyle(
+                                  color: AppTheme.sosRed,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size.fromHeight(52),
+                              ),
+                              onPressed: () => checks.retry(request),
+                              icon: const Icon(Icons.refresh_rounded),
+                              label: Text(l10n.checkAnswerRetry),
+                            ),
+                          ],
+                        ),
+                      ),
+                      _ => const SizedBox.shrink(),
+                    },
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       style: FilledButton.styleFrom(

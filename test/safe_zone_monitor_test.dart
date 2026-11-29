@@ -65,6 +65,25 @@ void main() {
     expect(monitor.evaluate(next(500)).exitConfirmed, isFalse);
   });
 
+  test('a late older "inside" fix does not say the user came back', () {
+    final monitor = SafeZoneMonitor(buildZone());
+    for (var i = 0; i < 3; i++) {
+      monitor.evaluate(next(400));
+    }
+    monitor.exitRecorded();
+    expect(monitor.status, SafeZoneStatus.outsideAlerted);
+    // 10:04 inside, arriving after the 10:05 outside fix.
+    final late = readingNear(
+      metresNorth: 10,
+      at: clock.subtract(const Duration(minutes: 1)),
+    );
+    final check = monitor.evaluate(late);
+    expect(check.isStale, isTrue);
+    expect(monitor.status, SafeZoneStatus.outsideAlerted);
+    // A genuinely newer inside fix ends the exit.
+    expect(monitor.evaluate(next(10)).status, SafeZoneStatus.inside);
+  });
+
   test('a delayed older fix does not count as a new one', () {
     final monitor = SafeZoneMonitor(buildZone());
     final a = next(400);

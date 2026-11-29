@@ -5712,4 +5712,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get callSwitchFailed =>
       'Could not switch. Please check the internet and try again.';
+
+  @override
+  String get checkAnswerSending => 'Sending your answer…';
+
+  @override
+  String get checkAnswerFailed =>
+      'Your answer was not sent. Please check the internet and try again.';
+
+  @override
+  String get checkAnswerRetry => 'Send again';
 }

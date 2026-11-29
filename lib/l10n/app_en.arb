@@ -2957,5 +2957,8 @@
   "callPhoneFailed": "The phone app did not open. Please call {number}.",
   "@callPhoneFailed": {"placeholders":{"number":{"type":"String"}}},
   "callPhoneTryAgain": "Try again",
-  "callSwitchFailed": "Could not switch. Please check the internet and try again."
+  "callSwitchFailed": "Could not switch. Please check the internet and try again.",
+  "checkAnswerSending": "Sending your answer…",
+  "checkAnswerFailed": "Your answer was not sent. Please check the internet and try again.",
+  "checkAnswerRetry": "Send again"
 }
