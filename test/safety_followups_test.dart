@@ -8,6 +8,7 @@ import 'package:smart_communication_app/Data_layer/repository/Daily Health Repos
 import 'package:smart_communication_app/Data_layer/repository/Live Location Repository/live_location.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_model.dart';
+import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_occurrence.dart';
 import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event.dart';
 import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Settings Repository/settings.dart';
@@ -167,6 +168,28 @@ void main() {
       expect(taken, ['p', 'p']);
     });
 
+    test('stock not updated because the app stopped: Taken again after '
+        'reopening takes it once', () async {
+      now = DateTime(2030, 1, 10, 9, 5);
+      final pill = buildReminder(id: 'p', start: DateTime(2030, 1, 10, 9));
+      var taken = 0;
+      await start([
+        pill,
+      ], onMedicineTaken: (_) async => throw Exception('stock write failed'));
+      await reminders.markDone(reminders.dueNow.single);
+      expect(reminders.latestSlotOf(pill)!.status, OccurrenceStatus.taken);
+      expect(taken, 0);
+
+      // The app is opened again; the dose is shown as Taken, then Taken
+      // is pressed once more (e.g. from the notification).
+      reminders.dispose();
+      await start([pill], onMedicineTaken: (_) async => taken++);
+      final slot = reminders.latestSlotOf(pill)!;
+      await reminders.markDone(slot);
+      await reminders.markDone(slot);
+      expect(taken, 1);
+    });
+
     test('a snooze moves the deadline; other reminders and old ones are not '
         'alerted', () async {
       now = DateTime(2030, 1, 10, 9, 5);
@@ -259,6 +282,46 @@ void main() {
         SafetyEventStatus.resolved,
       );
       expect(settings.lastCheckIn('elder-1'), now);
+    });
+
+    test('missed on Monday, "I am OK" on Tuesday morning resolves '
+        "Monday's alert", () async {
+      now = DateTime(2030, 1, 10, 23);
+      checkIn.attachUser('elder-1');
+      await settle();
+      // Monday: no sign all day; caregivers are told.
+      now = DateTime(2030, 1, 11, 10, 31);
+      await checkIn.evaluateNow();
+      expect(
+        stored(SafetyEventType.noCheckIn).single.eventStatus,
+        SafetyEventStatus.recorded,
+      );
+      // Tuesday after 5 a.m. (a new check-in day): "I'm OK".
+      now = DateTime(2030, 1, 12, 7);
+      await checkIn.checkIn();
+      expect(
+        stored(SafetyEventType.noCheckIn).single.eventStatus,
+        SafetyEventStatus.resolved,
+      );
+    });
+
+    test('a check-in question that fails to show is asked again; the '
+        'caregiver alert keeps its time', () async {
+      now = DateTime(2030, 1, 10, 23);
+      checkIn.attachUser('elder-1');
+      await settle();
+      notifications.failSafetyAlerts = 1;
+      now = DateTime(2030, 1, 11, 10);
+      await checkIn.evaluateNow();
+      expect(notifications.safetyAlerts, isEmpty);
+      now = DateTime(2030, 1, 11, 10, 1);
+      await checkIn.evaluateNow();
+      expect(notifications.safetyAlerts.single.title, _en.checkInPromptTitle);
+      await checkIn.evaluateNow();
+      expect(notifications.safetyAlerts, hasLength(1), reason: 'asked once');
+      now = DateTime(2030, 1, 11, 10, 31);
+      await checkIn.evaluateNow();
+      expect(stored(SafetyEventType.noCheckIn), hasLength(1));
     });
 
     test('opening the app that morning counts; switched off, nothing '

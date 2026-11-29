@@ -128,6 +128,26 @@ class ReminderRepository {
     ]);
   }
 
+  static const String _pendingDosesKey = 'pending_dose_stock';
+
+  /// Doses marked Taken whose medicine stock has not been taken off yet
+  /// (by occurrence id). Saved before the dose is marked Taken and cleared
+  /// once the stock is updated, so an interruption between the two (the
+  /// app closed, a failed write) is finished on the next try.
+  Set<String> pendingDoses() {
+    final raw = localDatabaseService.getValue(_pendingDosesKey);
+    return raw == null ? {} : (jsonDecode(raw) as List).cast<String>().toSet();
+  }
+
+  Future<void> setDosePending(String occurrenceId, bool pending) {
+    final doses = pendingDoses();
+    pending ? doses.add(occurrenceId) : doses.remove(occurrenceId);
+    return localDatabaseService.setValue(
+      _pendingDosesKey,
+      jsonEncode(doses.toList()),
+    );
+  }
+
   /// Whether the occurrence at [scheduledAt] is already Taken or Completed.
   bool isDone(Reminder reminder, DateTime scheduledAt) {
     final id = ReminderOccurrence.idFor(reminder.reminderId, scheduledAt);

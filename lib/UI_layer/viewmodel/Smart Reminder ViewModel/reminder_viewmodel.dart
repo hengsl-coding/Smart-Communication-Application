@@ -338,19 +338,34 @@ class ReminderViewModel extends ChangeNotifier {
   }
 
   Future<ReminderError?> _markDone(ReminderSlot slot) async {
-    final alreadyDone = _reminderRepository.isDone(
-      slot.reminder,
-      slot.scheduledAt,
-    );
+    final reminder = slot.reminder;
+    final id = ReminderOccurrence.idFor(reminder.reminderId, slot.scheduledAt);
+    final alreadyDone = _reminderRepository.isDone(reminder, slot.scheduledAt);
+    final takeStock = reminder.isMedication && onMedicineTaken != null;
+    // Stock is owed for this dose until it is taken off: kept across an
+    // interruption, so Taken again finishes it (and never takes it twice).
+    if (takeStock && !alreadyDone) {
+      await _reminderRepository.setDosePending(id, true);
+    }
     final error = await _guard(
       () => _reminderRepository.recordDone(
-        slot.reminder,
+        reminder,
         slot.scheduledAt,
         now: _clock(),
       ),
     );
-    if (error == null && !alreadyDone && slot.reminder.isMedication) {
-      await onMedicineTaken?.call(slot.reminder);
+    if (error != null && takeStock && !alreadyDone) {
+      await _reminderRepository.setDosePending(id, false);
+    }
+    if (error == null &&
+        takeStock &&
+        _reminderRepository.pendingDoses().contains(id)) {
+      try {
+        await onMedicineTaken!(reminder);
+        await _reminderRepository.setDosePending(id, false);
+      } catch (e) {
+        debugPrint('Medicine stock not updated yet: $e');
+      }
     }
     // Taken after all: the caregivers' missed-medication alert is resolved.
     final userId = _elderlyUserId;

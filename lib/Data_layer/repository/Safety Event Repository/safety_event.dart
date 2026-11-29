@@ -94,6 +94,12 @@ class SafetyEventRepository {
     }
   }
 
+  /// [elderlyUserId]'s events of [type] not yet resolved.
+  List<SafetyEvent> openEvents(String elderlyUserId, SafetyEventType type) => [
+    for (final e in _eventsFor(elderlyUserId))
+      if (e.eventType == type && e.eventStatus == SafetyEventStatus.recorded) e,
+  ];
+
   /// The event recorded with [idempotencyKey], if any.
   SafetyEvent? eventWithKey(String idempotencyKey) =>
       _readAll().where((e) => e.idempotencyKey == idempotencyKey).firstOrNull;

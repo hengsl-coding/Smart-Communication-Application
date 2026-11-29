@@ -184,8 +184,14 @@ class CheckInViewModel extends ChangeNotifier {
         if (seenToday) {
           await _notifications?.cancel(NotificationService.checkInPromptId);
         }
-        if (alert != null && alert.eventStatus == SafetyEventStatus.recorded) {
-          await _safetyEvents.resolveEvent(alert.eventId, now);
+        // The user is fine now: every open "has not checked in" alert is
+        // resolved, also one from an earlier day (missed on Monday, "I'm
+        // OK" on Tuesday morning).
+        for (final open in _safetyEvents.openEvents(
+          userId,
+          SafetyEventType.noCheckIn,
+        )) {
+          await _safetyEvents.resolveEvent(open.eventId, now);
         }
         return;
       }
@@ -199,13 +205,16 @@ class CheckInViewModel extends ChangeNotifier {
       final l10n = _strings();
       final time = '${checkInHour.toString().padLeft(2, '0')}:00';
       if (_settings.checkInPromptedOn(userId) != _day(start)) {
-        await _settings.setCheckInPromptedOn(userId, _day(start));
+        // Marked as asked only once it was shown: a failed notification
+        // is tried again on the next check (the caregiver alert keeps its
+        // own deadline).
         try {
           await _notifications?.showSafetyAlert(
             id: NotificationService.checkInPromptId,
             title: l10n.checkInPromptTitle,
             body: l10n.checkInPromptBody,
           );
+          await _settings.setCheckInPromptedOn(userId, _day(start));
         } catch (e) {
           debugPrint('Check-in prompt failed: $e');
         }
@@ -213,7 +222,7 @@ class CheckInViewModel extends ChangeNotifier {
       if (now.isBefore(deadline.add(grace)) || alert != null) return;
       await _safetyEvents.recordEvent(
         SafetyEvent(
-          eventId: '$userId-noCheckIn-${now.microsecondsSinceEpoch}',
+          eventId: key,
           elderlyUserId: userId,
           eventType: SafetyEventType.noCheckIn,
           triggerSource: 'daily_check_in',

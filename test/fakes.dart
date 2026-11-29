@@ -119,12 +119,19 @@ class FakeLocalNotificationsExternal extends LocalNotificationsExternal {
     );
   }
 
+  /// The next safety alerts throw (e.g. notifications blocked).
+  int failSafetyAlerts = 0;
+
   @override
   Future<void> showSafetyAlert({
     required int id,
     required String title,
     required String body,
   }) async {
+    if (failSafetyAlerts > 0) {
+      failSafetyAlerts--;
+      throw Exception('notification not shown');
+    }
     safetyAlerts.add((id: id, title: title, body: body));
   }
 
