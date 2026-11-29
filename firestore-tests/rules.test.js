@@ -448,10 +448,31 @@ test('"Are you OK?": the linked caregiver asks, only the elderly user answers', 
   await assertSucceeds(getDoc(doc(db(ELDER), path)));
   await assertFails(getDoc(doc(db(STRANGER), path)));
   // The caregiver cannot answer for them; the elderly user answers only.
-  await assertFails(updateDoc(doc(db(CARER), path), {answer: "ok", answeredAt: "x"}));
-  await assertFails(updateDoc(doc(db(ELDER), path), {answer: "maybe", answeredAt: "x"}));
-  await assertFails(updateDoc(doc(db(ELDER), path), {answer: "ok", caregiverName: "x"}));
-  await assertSucceeds(updateDoc(doc(db(ELDER), path), {answer: "ok", answeredAt: "2030-01-01T09:01:00.000"}));
+  const answer = {
+    answer: "ok",
+    answeredAt: "2030-01-01T09:01:00.000",
+    answeredFor: ask.requestedAt,
+  };
+  await assertFails(updateDoc(doc(db(CARER), path), answer));
+  await assertFails(updateDoc(doc(db(ELDER), path), {...answer, answer: "maybe"}));
+  await assertFails(updateDoc(doc(db(ELDER), path), {...answer, caregiverName: "x"}));
+  // An answer must name the question it is for: an old card's answer
+  // (another time, or none) is refused.
+  await assertFails(updateDoc(doc(db(ELDER), path), {answer: "ok", answeredAt: "x"}));
+  await assertFails(updateDoc(doc(db(ELDER), path),
+      {...answer, answeredFor: "2030-01-01T08:00:00.000"}));
+  await assertSucceeds(updateDoc(doc(db(ELDER), path), answer));
+  // Answered once only.
+  await assertFails(updateDoc(doc(db(ELDER), path), {...answer, answer: "help"}));
+  // A stranger cannot remove it; either person of the link can.
+  await assertFails(deleteDoc(doc(db(STRANGER), path)));
+  await assertSucceeds(deleteDoc(doc(db(ELDER), path)));
+  // After the link is revoked, a question left over cannot be answered.
+  await seed({
+    [`caregiver_links/${LINK}`]: link("revoked"),
+    [path]: ask,
+  });
+  await assertFails(updateDoc(doc(db(ELDER), path), answer));
 });
 
 test("account deletion: only the elderly user deletes their safety alerts", async () => {
