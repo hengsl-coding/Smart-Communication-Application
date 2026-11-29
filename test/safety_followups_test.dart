@@ -39,6 +39,41 @@ import 'test_helpers.dart';
 
 final _en = lookupAppLocalizations(const Locale('en'));
 
+/// Fails to save the first [failures] events and the first
+/// [backupFailures] backup alerts.
+class _FlakySos extends SafetyEventRepository {
+  _FlakySos(
+    super.localDatabaseService, {
+    this.failures = 0,
+    this.backupFailures = 0,
+  });
+
+  int failures;
+  int backupFailures;
+  int backupCalls = 0;
+  int backupsAlerted = 0;
+
+  @override
+  Future<SafetyEvent> recordEvent(SafetyEvent event) {
+    if (failures > 0) {
+      failures--;
+      throw Exception('not saved');
+    }
+    return super.recordEvent(event);
+  }
+
+  @override
+  Future<bool> alertBackups(SafetyEvent event) async {
+    backupCalls++;
+    if (backupFailures > 0) {
+      backupFailures--;
+      return false;
+    }
+    backupsAlerted++;
+    return true;
+  }
+}
+
 /// Missed medication alerts, the daily check-in, and live location during
 /// an emergency: each reaches caregivers as a safety event, like an SOS.
 void main() {
@@ -790,6 +825,105 @@ void main() {
       await watch.checkNow();
       expect(stored(SafetyEventType.noMovement), isEmpty);
     });
+  });
+
+  group('SOS robustness', () {
+    EmergencyViewModel sos(SafetyEventRepository repo, ContactRepository c) =>
+        EmergencyViewModel(
+          safetyEventRepository: repo,
+          contactRepository: c,
+          settingsRepository: SettingsRepository(db),
+          locationService: LocationService(
+            FakeLocationExternal()..current = readingNear(),
+          ),
+          motionSensorService: MotionSensorService(FakeMotionSensorsExternal()),
+          alarmService: AlarmService(
+            NotificationService(FakeLocalNotificationsExternal()),
+          ),
+          voiceAssistanceService: VoiceAssistanceService(
+            FakeTextToSpeechExternal(autoComplete: true),
+          ),
+          strings: () => _en,
+          openUri: (_) async => true,
+        )..attachUser('elder-1');
+
+    setUp(() {
+      EmergencyViewModel.eventRetryEvery = const Duration(milliseconds: 20);
+      EmergencyViewModel.backupRetryEvery = const Duration(milliseconds: 20);
+    });
+    tearDown(() {
+      EmergencyViewModel.eventRetryEvery = const Duration(seconds: 10);
+      EmergencyViewModel.backupRetryEvery = const Duration(seconds: 30);
+    });
+
+    test('the SOS event cannot be saved: the contacts, call and SMS still '
+        'work, and the event is saved on a retry', () async {
+      final contacts = ContactRepository(db);
+      await contacts.saveContact(
+        buildContact(id: 'a', phone: '+60111111111', isPrimary: true),
+      );
+      final flaky = _FlakySos(db, failures: 1);
+      final emergency = sos(flaky, contacts);
+      addTearDown(emergency.dispose);
+      await emergency.triggerManualSos();
+      await settle();
+      expect(emergency.phase, EmergencyPhase.active);
+      expect(emergency.primaryContact?.phoneNumber, '+60111111111');
+      expect(await emergency.sendSmsToContacts(), isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      await settle();
+      expect(emergency.event, isNotNull);
+      expect(stored(SafetyEventType.manualEmergency), hasLength(1));
+    });
+
+    test('backup caregivers: a failed first try is retried until it works, '
+        'once', () async {
+      final repo = _FlakySos(db, backupFailures: 1);
+      final emergency = sos(repo, ContactRepository(db));
+      addTearDown(emergency.dispose);
+      await emergency.triggerManualSos();
+      await settle();
+      emergency.escalateNow();
+      await settle();
+      expect(repo.backupCalls, 1);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      await settle();
+      expect(repo.backupCalls, 2, reason: 'retried once, then done');
+      expect(repo.backupsAlerted, 1);
+    });
+  });
+
+  test('a resolution and a new event at the same time both survive', () async {
+    final repo = SafetyEventRepository(db);
+    final sosEvent = await repo.recordEvent(
+      SafetyEvent(
+        eventId: 'sos',
+        elderlyUserId: 'elder-1',
+        eventType: SafetyEventType.manualEmergency,
+        triggerSource: 'manual',
+        triggeredAt: DateTime(2030, 1, 1, 9),
+        idempotencyKey: 'sos',
+      ),
+    );
+    await Future.wait([
+      repo.resolveEvent(sosEvent.eventId, DateTime(2030, 1, 1, 9, 5)),
+      SafetyEventRepository(db).recordEvent(
+        SafetyEvent(
+          eventId: 'pill',
+          elderlyUserId: 'elder-1',
+          eventType: SafetyEventType.missedMedication,
+          triggerSource: 'medication_reminder',
+          triggeredAt: DateTime(2030, 1, 1, 9, 5),
+          idempotencyKey: 'pill',
+        ),
+      ),
+    ]);
+    final reloaded = SafetyEventRepository(db);
+    expect(
+      reloaded.eventWithKey('sos')!.eventStatus,
+      SafetyEventStatus.resolved,
+    );
+    expect(reloaded.eventWithKey('pill'), isNotNull);
   });
 
   group('SOS by SMS', () {

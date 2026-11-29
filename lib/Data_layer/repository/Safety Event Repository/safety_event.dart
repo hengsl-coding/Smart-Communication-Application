@@ -32,17 +32,41 @@ class SafetyEventRepository {
 
   static const String _collection = 'safety_events';
 
+  /// The end of the queue of read-modify-write changes to the stored
+  /// events, per phone database. Each change waits for the one before, so
+  /// two at once (e.g. resolving an SOS while a missed-medicine alert is
+  /// recorded) never undo each other, also across repositories sharing
+  /// the database.
+  static final Expando<Future<void>> _queues = Expando('safety events');
+
+  Future<T> _serially<T>(Future<T> Function() change) {
+    final done = Completer<T>();
+    final previous = _queues[localDatabaseService] ?? Future<void>.value();
+    _queues[localDatabaseService] = previous.then((_) async {
+      try {
+        done.complete(await change());
+      } catch (e, s) {
+        done.completeError(e, s);
+      }
+    });
+    return done.future;
+  }
+
   /// Stores [event] unless an event with the same idempotency key already
   /// exists, in which case the existing one is returned (no duplicates).
   Future<SafetyEvent> recordEvent(SafetyEvent event) async {
-    final all = _readAll();
-    for (final existing in all) {
-      if (existing.idempotencyKey == event.idempotencyKey) return existing;
-    }
-    await localDatabaseService.setCollection(_collection, [
-      for (final e in all) e.toMap(),
-      event.toMap(),
-    ]);
+    final stored = await _serially(() async {
+      final all = _readAll();
+      for (final existing in all) {
+        if (existing.idempotencyKey == event.idempotencyKey) return existing;
+      }
+      await localDatabaseService.setCollection(_collection, [
+        for (final e in all) e.toMap(),
+        event.toMap(),
+      ]);
+      return null;
+    });
+    if (stored != null) return stored;
     final alerts = alertDeliveryRepository;
     if (alerts != null) {
       unawaited(
@@ -79,18 +103,21 @@ class SafetyEventRepository {
   }
 
   /// Nobody acknowledged [event] in time: backup caregivers are alerted
-  /// too (those already alerted are not alerted again).
-  Future<void> alertBackups(SafetyEvent event) async {
+  /// too (those already alerted are not alerted again). `false` when it
+  /// could not be done now (try again).
+  Future<bool> alertBackups(SafetyEvent event) async {
     final alerts = alertDeliveryRepository;
-    if (alerts == null) return;
+    if (alerts == null) return true;
     try {
       await alerts.publish(
         event,
         elderlyName: elderlyName(),
         includeBackups: true,
       );
+      return true;
     } catch (e) {
       debugPrint('Backup caregivers not alerted yet: $e');
+      return false;
     }
   }
 
@@ -111,17 +138,21 @@ class SafetyEventRepository {
 
   /// Marks the event as resolved (e.g. the elderly user is safe again).
   Future<SafetyEvent?> resolveEvent(String eventId, DateTime at) async {
-    final all = _readAll();
-    final index = all.indexWhere((e) => e.eventId == eventId);
-    if (index < 0) return null;
-    final resolved = all[index].copyWith(
-      eventStatus: SafetyEventStatus.resolved,
-      resolvedAt: at,
-    );
-    all[index] = resolved;
-    await localDatabaseService.setCollection(_collection, [
-      for (final e in all) e.toMap(),
-    ]);
+    final resolved = await _serially(() async {
+      final all = _readAll();
+      final index = all.indexWhere((e) => e.eventId == eventId);
+      if (index < 0) return null;
+      final resolved = all[index].copyWith(
+        eventStatus: SafetyEventStatus.resolved,
+        resolvedAt: at,
+      );
+      all[index] = resolved;
+      await localDatabaseService.setCollection(_collection, [
+        for (final e in all) e.toMap(),
+      ]);
+      return resolved;
+    });
+    if (resolved == null) return null;
     unawaited(
       alertDeliveryRepository?.publishResolved(resolved).catchError((Object e) {
         debugPrint('Resolution not published yet: $e');

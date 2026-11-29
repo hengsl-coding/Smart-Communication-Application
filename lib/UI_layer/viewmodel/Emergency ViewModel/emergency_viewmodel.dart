@@ -137,6 +137,18 @@ class EmergencyViewModel extends ChangeNotifier {
   /// Malaysia's emergency number (police and ambulance).
   static const String emergencyNumber = '999';
   Timer? _escalationTimer;
+
+  /// Backup caregivers are to be alerted but are not yet (it failed, or
+  /// the event is not saved yet): tried again until it works.
+  bool _backupsPending = false;
+  Timer? _backupRetry;
+  @visibleForTesting
+  static Duration backupRetryEvery = const Duration(seconds: 30);
+
+  /// The SOS event could not be saved yet: tried again with the same key.
+  Timer? _eventRetry;
+  @visibleForTesting
+  static Duration eventRetryEvery = const Duration(seconds: 10);
   EmergencyEscalation _escalation = EmergencyEscalation.none;
 
   StreamSubscription<MotionSample>? _accelerometerSubscription;
@@ -393,35 +405,42 @@ class EmergencyViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final emergencyContacts = (await _contactRepository.getActiveContacts(
-        userId,
-      )).where((c) => c.isEmergencyContact);
-      final contacts = [
-        ...emergencyContacts.where((c) => c.isPrimary),
-        ...emergencyContacts.where((c) => !c.isPrimary),
-      ];
+      // The contacts first: calling and SMS never wait for anything else.
+      try {
+        final emergencyContacts = (await _contactRepository.getActiveContacts(
+          userId,
+        )).where((c) => c.isEmergencyContact);
+        if (_elderlyUserId != userId || _phase != EmergencyPhase.active) {
+          return;
+        }
+        _emergencyContacts = [
+          ...emergencyContacts.where((c) => c.isPrimary),
+          ...emergencyContacts.where((c) => !c.isPrimary),
+        ];
+        notifyListeners();
+      } catch (e) {
+        debugPrint('Emergency contacts not loaded: $e');
+      }
       final reading = await _readLocation();
-      final event = await _safetyEventRepository.recordEvent(
-        SafetyEvent(
-          eventId: _uuid.v4(),
-          elderlyUserId: userId,
-          eventType: type,
-          triggerSource: triggerSource,
-          triggeredAt: triggeredAt,
-          latitude: reading?.latitude,
-          longitude: reading?.longitude,
-          locationAccuracy: reading?.accuracyMetres,
-          idempotencyKey:
-              '$userId-${type.name}-${triggeredAt.millisecondsSinceEpoch}',
-        ),
-      );
       if (_elderlyUserId != userId || _phase != EmergencyPhase.active) return;
-      _emergencyContacts = contacts;
-      _event = event;
-      _watchDeliveries(event.eventId);
       _startLiveSharing(userId, reading);
       _startEscalation();
       _showMedicalCard();
+      // The caregivers' alert. If it cannot be saved now, the SOS screen
+      // still works (call, SMS, 999) and the save is tried again.
+      final event = SafetyEvent(
+        eventId: _uuid.v4(),
+        elderlyUserId: userId,
+        eventType: type,
+        triggerSource: triggerSource,
+        triggeredAt: triggeredAt,
+        latitude: reading?.latitude,
+        longitude: reading?.longitude,
+        locationAccuracy: reading?.accuracyMetres,
+        idempotencyKey:
+            '$userId-${type.name}-${triggeredAt.millisecondsSinceEpoch}',
+      );
+      await _saveEvent(userId, event);
     } finally {
       _isProcessing = false;
       notifyListeners();
@@ -430,6 +449,54 @@ class EmergencyViewModel extends ChangeNotifier {
       _spokenStatus(),
       priority: SpeechPriority.emergency,
     );
+  }
+
+  /// Saves the SOS event (same key on every try, so never twice); on
+  /// failure tries again every [eventRetryEvery] while the SOS is on.
+  Future<void> _saveEvent(String userId, SafetyEvent event) async {
+    try {
+      final saved = await _safetyEventRepository.recordEvent(event);
+      if (_elderlyUserId != userId || _phase != EmergencyPhase.active) return;
+      _eventRetry?.cancel();
+      _eventRetry = null;
+      _event = saved;
+      _watchDeliveries(saved.eventId);
+      notifyListeners();
+      if (_backupsPending) unawaited(_alertBackups());
+    } catch (e) {
+      debugPrint('SOS event not saved yet: $e');
+      if (_elderlyUserId != userId || _phase != EmergencyPhase.active) return;
+      _eventRetry ??= Timer.periodic(eventRetryEvery, (_) {
+        if (_phase != EmergencyPhase.active || _elderlyUserId != userId) {
+          _eventRetry?.cancel();
+          _eventRetry = null;
+          return;
+        }
+        unawaited(_saveEvent(userId, event));
+      });
+    }
+  }
+
+  /// Brings in the backup caregivers; retried until their alerts exist.
+  Future<void> _alertBackups() async {
+    final event = _event;
+    if (!_backupsPending || event == null) return;
+    final done = await _safetyEventRepository.alertBackups(event);
+    if (done) {
+      _backupsPending = false;
+      _backupRetry?.cancel();
+      _backupRetry = null;
+      return;
+    }
+    if (_phase != EmergencyPhase.active) return;
+    _backupRetry ??= Timer.periodic(backupRetryEvery, (_) {
+      if (_phase != EmergencyPhase.active || isAcknowledged) {
+        _backupRetry?.cancel();
+        _backupRetry = null;
+        return;
+      }
+      unawaited(_alertBackups());
+    });
   }
 
   /// Location is attempted only when permission and location services are
@@ -490,10 +557,11 @@ class EmergencyViewModel extends ChangeNotifier {
     }
     final l10n = _strings();
     final next = nextContact;
-    // First step: backup caregivers are brought in as well.
-    final event = _event;
-    if (_escalation == EmergencyEscalation.none && event != null) {
-      unawaited(_safetyEventRepository.alertBackups(event));
+    // First step: backup caregivers are brought in as well (retried until
+    // it works; if the event is not saved yet, once it is).
+    if (_escalation == EmergencyEscalation.none) {
+      _backupsPending = true;
+      unawaited(_alertBackups());
     }
     if (_escalation == EmergencyEscalation.none && next != null) {
       _escalation = EmergencyEscalation.callNextContact;
@@ -650,6 +718,11 @@ class EmergencyViewModel extends ChangeNotifier {
     _escalationTimer?.cancel();
     _escalationTimer = null;
     _escalation = EmergencyEscalation.none;
+    _backupsPending = false;
+    _backupRetry?.cancel();
+    _backupRetry = null;
+    _eventRetry?.cancel();
+    _eventRetry = null;
     _deliveriesSubscription?.cancel();
     _deliveriesSubscription = null;
     _deliveryRetry?.cancel();
