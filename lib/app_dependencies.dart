@@ -778,6 +778,8 @@ class AppDependencies {
         keys.join('\n'),
       ),
     );
+    // Questions are checked again when the links load or change.
+    caregiverLinkViewModel.addListener(checkRequestViewModel.linksChanged);
     checkInViewModel = CheckInViewModel(
       settings: settingsRepository,
       safetyEvents: safetyEventRepository,

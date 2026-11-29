@@ -233,6 +233,31 @@ class SafeZoneViewModel extends ChangeNotifier {
   /// [retryAfter] (and on "Check now"), so a short location problem never
   /// leaves the Safe Zone unwatched with the switch still on.
   Timer? _retryTimer;
+
+  /// While an exit's location is shared under a schedule: checks each
+  /// minute whether the watching time has ended, without waiting for a
+  /// new GPS fix.
+  Timer? _windowTimer;
+
+  /// Stops the exit's location sharing once the watching time is over
+  /// (an SOS share carries on). Run every minute while sharing.
+  @visibleForTesting
+  void checkWatchingTime() {
+    final zone = _zone;
+    if (!_liveActive || zone == null) {
+      _windowTimer?.cancel();
+      _windowTimer = null;
+      return;
+    }
+    final now = _clock();
+    if (!zone.isWatchedAt(now)) {
+      _stopLiveLocation(now);
+      _windowTimer?.cancel();
+      _windowTimer = null;
+      notifyListeners();
+    }
+  }
+
   @visibleForTesting
   static Duration retryAfter = const Duration(minutes: 1);
   bool _isStarting = false;
@@ -598,6 +623,12 @@ class SafeZoneViewModel extends ChangeNotifier {
       }
       _liveSharedAt = reading.timestamp;
       _liveActive = true;
+      if (_zone?.schedule != null) {
+        _windowTimer ??= Timer.periodic(
+          const Duration(minutes: 1),
+          (_) => checkWatchingTime(),
+        );
+      }
       unawaited(
         _shareSafely(
           () => repository.share(
@@ -617,6 +648,8 @@ class SafeZoneViewModel extends ChangeNotifier {
   }
 
   void _stopLiveLocation(DateTime at) {
+    _windowTimer?.cancel();
+    _windowTimer = null;
     final repository = _liveLocations;
     final userId = _elderlyUserId;
     if (!_liveActive || repository == null || userId == null) return;
@@ -769,6 +802,7 @@ class SafeZoneViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _retryTimer?.cancel();
+    _windowTimer?.cancel();
     _stopReadings();
     _zoneSubscription?.cancel();
     _eventsSubscription?.cancel();

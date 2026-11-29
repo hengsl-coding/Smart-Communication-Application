@@ -101,6 +101,7 @@ class CheckRequestViewModel extends ChangeNotifier {
     _isElderly = isElderly;
     _requests = const {};
     _announced = null;
+    _notified.clear();
     _delivery.clear();
     _answers.clear();
     notifyListeners();
@@ -119,8 +120,33 @@ class CheckRequestViewModel extends ChangeNotifier {
   void _onRequests(List<CheckRequest> requests) {
     _requests = {for (final r in requests) r.linkId: r};
     notifyListeners();
+    _update();
+  }
+
+  /// The caregiver links changed (e.g. they finished loading after the
+  /// questions, or one was unlinked): questions are announced or cleared
+  /// again.
+  void linksChanged() {
+    if (!_isElderly || _userId == null) return;
+    notifyListeners();
+    _update();
+  }
+
+  /// Links whose question has a notification showing on this phone.
+  final Set<String> _notified = {};
+
+  /// Announces new pending questions once, and clears the notification of
+  /// any question no longer pending (answered elsewhere, removed, or its
+  /// caregiver unlinked).
+  void _update() {
     final userId = _userId;
     if (!_isElderly || userId == null) return;
+    final open = {for (final r in pending) r.linkId};
+    for (final linkId in _notified.difference(open)) {
+      unawaited(_cancelNotificationFor(linkId));
+    }
+    _notified.retainAll(open);
+    final requests = _requests.values;
     final announced = _announced ??= {...?_loadAnnounced?.call(userId)};
     // Every question not yet answered and not yet announced, including
     // one that arrived while the app was closed: announced once.
@@ -128,6 +154,7 @@ class CheckRequestViewModel extends ChangeNotifier {
     for (final request in pending) {
       if (!announced.add(_keyOf(request))) continue;
       changed = true;
+      _notified.add(request.linkId);
       unawaited(_announce(request));
     }
     // Only the questions still stored are remembered.
@@ -185,10 +212,14 @@ class CheckRequestViewModel extends ChangeNotifier {
   }
 
   /// Clears only the notification of [request]'s caregiver.
-  Future<void> _cancelNotification(CheckRequest request) async {
+  Future<void> _cancelNotification(CheckRequest request) =>
+      _cancelNotificationFor(request.linkId);
+
+  Future<void> _cancelNotificationFor(String linkId) async {
+    _notified.remove(linkId);
     try {
       await _notifications?.cancel(
-        NotificationService.checkRequestIdFor(request.linkId),
+        NotificationService.checkRequestIdFor(linkId),
       );
     } catch (e) {
       debugPrint('Check request notification not cleared: $e');

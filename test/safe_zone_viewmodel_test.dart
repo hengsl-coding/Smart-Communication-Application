@@ -516,6 +516,66 @@ void main() {
     },
   );
 
+  test('the share stops at the end of the watching time even without '
+      'another fix; an SOS share carries on', () async {
+    final firestore = FakeFirebaseFirestore();
+    final live = LiveLocationRepository(
+      CloudDatabaseService(
+        FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore),
+      ),
+    );
+    var now = DateTime(2030, 1, 1, 9, 50);
+    viewModel.dispose();
+    viewModel = SafeZoneViewModel(
+      safeZoneRepository: zones,
+      safetyEventRepository: events,
+      settingsRepository: SettingsRepository(await createTestDatabase()),
+      locationService: locationService,
+      notificationService: NotificationService(notifications),
+      voiceAssistanceService: VoiceAssistanceService(tts),
+      strings: () => lookupAppLocalizations(const Locale('en')),
+      liveLocations: live,
+      clock: () => now,
+    )..attachUser('elder-1');
+    await settle();
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    await viewModel.setSchedule(
+      const SafeZoneSchedule(fromHour: 8, toHour: 10, days: [1, 2, 3, 4, 5]),
+    );
+    await settle();
+    gps.emit(readingNear(metresNorth: 20, at: DateTime(2030, 1, 1, 9, 50)));
+    await settle();
+    for (var i = 1; i <= 3; i++) {
+      gps.emit(
+        readingNear(metresNorth: 600, at: DateTime(2030, 1, 1, 9, 55 + i)),
+      );
+      await settle();
+    }
+    Future<Map<String, dynamic>?> shared() async =>
+        (await firestore.doc('live_locations/elder-1').get()).data();
+    expect((await shared())!['isActive'], isTrue);
+
+    // 10:01, no new fix: the watching time is over.
+    now = DateTime(2030, 1, 1, 10, 1);
+    viewModel.checkWatchingTime();
+    await settle();
+    expect((await shared())!['isActive'], isFalse);
+
+    // With an SOS sharing too, the Safe-Zone stop leaves it active.
+    await live.share(
+      LiveLocation(
+        elderlyUserId: 'elder-1',
+        latitude: 3.14,
+        longitude: 101.69,
+        updatedAt: now,
+      ),
+      reason: LiveLocationReason.emergency,
+    );
+    await live.stop('elder-1', now);
+    expect((await shared())!['isActive'], isTrue);
+  });
+
   test('turning monitoring off stops location readings', () async {
     await createHome();
     await viewModel.setMonitoringEnabled(true);

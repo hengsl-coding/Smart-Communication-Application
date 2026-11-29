@@ -75,6 +75,33 @@ class _FailingOnceRequests extends CheckRequestRepository {
   }
 }
 
+/// The caregiver asks again just as the link is being revoked.
+class _AskWhileRevoking extends CloudDatabaseService {
+  _AskWhileRevoking(this.firestore)
+    : super(FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore));
+
+  final FakeFirebaseFirestore firestore;
+  var asked = false;
+
+  @override
+  Future<void> setDocument(
+    String path,
+    Map<String, dynamic> data, {
+    bool merge = false,
+  }) async {
+    if (path.startsWith('caregiver_links/') && !asked) {
+      asked = true;
+      await firestore.doc('check_requests/elder-1_carer-1').set({
+        'linkId': 'elder-1_carer-1',
+        'elderlyUserId': 'elder-1',
+        'caregiverUserId': 'carer-1',
+        'requestedAt': DateTime(2030, 1, 2).toIso8601String(),
+      });
+    }
+    return super.setDocument(path, data, merge: merge);
+  }
+}
+
 /// Deleting a document fails.
 class _NoDeleteCloud extends CloudDatabaseService {
   _NoDeleteCloud(FakeFirebaseFirestore firestore)
@@ -277,6 +304,91 @@ void main() {
       expect(stored['answer'], 'ok');
     });
   });
+
+  test('a question that loads before the links is announced once when they '
+      'arrive', () async {
+    final notes = FakeLocalNotificationsExternal();
+    var linked = false;
+    final checks = CheckRequestViewModel(
+      CheckRequestRepository(cloud),
+      strings: () => _en,
+      notifications: NotificationService(notes),
+      isLinked: (_) => linked,
+    )..attachUser('elder-1', isElderly: true);
+    addTearDown(checks.dispose);
+    await firestore.doc('check_requests/elder-1_carer-1').set({
+      'linkId': 'elder-1_carer-1',
+      'elderlyUserId': 'elder-1',
+      'caregiverUserId': 'carer-1',
+      'caregiverName': 'Mei Ling',
+      'requestedAt': DateTime(2030).toIso8601String(),
+      'answer': null,
+    });
+    await settle();
+    expect(notes.safetyAlerts, isEmpty, reason: 'links not loaded yet');
+    linked = true;
+    checks.linksChanged();
+    checks.linksChanged();
+    await settle();
+    expect(notes.safetyAlerts, hasLength(1));
+  });
+
+  test('unlinking one of two caregivers clears only that one\'s '
+      'notification', () async {
+    final notes = FakeLocalNotificationsExternal();
+    final linked = {'elder-1_carer-1', 'elder-1_carer-2'};
+    final checks = CheckRequestViewModel(
+      CheckRequestRepository(cloud),
+      strings: () => _en,
+      notifications: NotificationService(notes),
+      isLinked: linked.contains,
+    )..attachUser('elder-1', isElderly: true);
+    addTearDown(checks.dispose);
+    for (final carer in ['carer-1', 'carer-2']) {
+      await firestore.doc('check_requests/elder-1_$carer').set({
+        'linkId': 'elder-1_$carer',
+        'elderlyUserId': 'elder-1',
+        'caregiverUserId': carer,
+        'caregiverName': carer,
+        'requestedAt': DateTime(2030).toIso8601String(),
+        'answer': null,
+      });
+    }
+    await settle();
+    expect(notes.safetyAlerts, hasLength(2));
+    notes.cancelled.clear();
+    linked.remove('elder-1_carer-2');
+    checks.linksChanged();
+    await settle();
+    expect(notes.cancelled, [
+      NotificationService.checkRequestIdFor('elder-1_carer-2'),
+    ]);
+  });
+
+  test(
+    'a question sent while the link is being revoked is removed too',
+    () async {
+      final link = CaregiverLink(
+        elderlyUserId: 'elder-1',
+        elderlyName: 'Ah Kow',
+        caregiverUserId: 'carer-1',
+        caregiverName: 'Mei Ling',
+        caregiverEmail: 'meiling@example.com',
+        trustedContactId: '',
+        relationshipType: 'Daughter',
+        status: CaregiverLinkStatus.accepted,
+        createdAt: DateTime(2030),
+      );
+      await firestore.doc('caregiver_links/${link.linkId}').set(link.toMap());
+      final racing = _AskWhileRevoking(firestore);
+      await CaregiverLinkRepository(racing).revoke(link);
+      expect(racing.asked, isTrue);
+      expect(
+        (await firestore.doc('check_requests/${link.linkId}').get()).exists,
+        isFalse,
+      );
+    },
+  );
 
   test(
     'if the question cannot be closed, the link is not revoked either',

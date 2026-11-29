@@ -230,13 +230,12 @@ class CaregiverLinkRepository {
   /// other person is told.
   ///
   /// Its "Are you OK?" question is closed first: if that fails, the link is
-  /// not revoked either (the user can try again), so a question can never
+  /// not revoked either (the user can try again). It is closed again after
+  /// the link is revoked: a question the caregiver sent in between is
+  /// removed too, and once revoked the rules refuse new ones, so none can
   /// be left that no one may answer.
   Future<void> revoke(CaregiverLink link, {String? deletedBy}) async {
-    final question = 'check_requests/${link.linkId}';
-    if (await cloudDatabaseService.getDocument(question) != null) {
-      await cloudDatabaseService.deleteDocument(question);
-    }
+    await _closeQuestion(link);
     await _save(
       link.copyWith(
         status: CaregiverLinkStatus.revoked,
@@ -244,6 +243,14 @@ class CaregiverLinkRepository {
         accountDeletedBy: deletedBy,
       ),
     );
+    await _closeQuestion(link);
+  }
+
+  Future<void> _closeQuestion(CaregiverLink link) async {
+    final question = 'check_requests/${link.linkId}';
+    if (await cloudDatabaseService.getDocument(question) != null) {
+      await cloudDatabaseService.deleteDocument(question);
+    }
   }
 
   Future<void> setAlertPreferences(
