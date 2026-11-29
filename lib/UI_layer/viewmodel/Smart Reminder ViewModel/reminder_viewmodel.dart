@@ -319,8 +319,29 @@ class ReminderViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Doses being marked done right now (by occurrence id), so a double
+  /// tap, or Taken on the notification and in the app, counts once.
+  final Set<String> _markingDone = {};
+
   /// Marks the occurrence Taken (medication) or Completed (FR3.8, FR3.9).
+  /// A dose already taken is not counted again (medicine stock goes down
+  /// once per dose).
   Future<ReminderError?> markDone(ReminderSlot slot) async {
+    final reminder = slot.reminder;
+    final id = ReminderOccurrence.idFor(reminder.reminderId, slot.scheduledAt);
+    if (!_markingDone.add(id)) return null;
+    try {
+      return await _markDone(slot);
+    } finally {
+      _markingDone.remove(id);
+    }
+  }
+
+  Future<ReminderError?> _markDone(ReminderSlot slot) async {
+    final alreadyDone = _reminderRepository.isDone(
+      slot.reminder,
+      slot.scheduledAt,
+    );
     final error = await _guard(
       () => _reminderRepository.recordDone(
         slot.reminder,
@@ -328,7 +349,7 @@ class ReminderViewModel extends ChangeNotifier {
         now: _clock(),
       ),
     );
-    if (error == null && slot.reminder.isMedication) {
+    if (error == null && !alreadyDone && slot.reminder.isMedication) {
       await onMedicineTaken?.call(slot.reminder);
     }
     // Taken after all: the caregivers' missed-medication alert is resolved.
@@ -388,7 +409,9 @@ class ReminderViewModel extends ChangeNotifier {
         if (events.eventWithKey(key) != null) continue;
         await events.recordEvent(
           SafetyEvent(
-            eventId: '$userId-${now.microsecondsSinceEpoch}',
+            // One id per missed dose (the user, the medicine and its
+            // time), never shared by two medicines missed together.
+            eventId: key,
             elderlyUserId: userId,
             eventType: SafetyEventType.missedMedication,
             triggerSource: 'medication_reminder',

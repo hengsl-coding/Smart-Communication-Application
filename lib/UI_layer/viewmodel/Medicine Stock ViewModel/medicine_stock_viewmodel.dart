@@ -122,17 +122,18 @@ class MedicineStockViewModel extends ChangeNotifier {
       debugPrint('Medicine low notification failed: $e');
     }
     final now = _clock();
+    final key =
+        '${reminder.elderlyUserId}-lowMedicine-${reminder.reminderId}-'
+        '${stock.setAt.millisecondsSinceEpoch}';
     await _safetyEvents.recordEvent(
       SafetyEvent(
-        eventId:
-            '${reminder.elderlyUserId}-lowMedicine-${now.microsecondsSinceEpoch}',
+        // One id per medicine and refill, like the key.
+        eventId: key,
         elderlyUserId: reminder.elderlyUserId,
         eventType: SafetyEventType.medicineRunningLow,
         triggerSource: 'medicine_stock',
         triggeredAt: now,
-        idempotencyKey:
-            '${reminder.elderlyUserId}-lowMedicine-${reminder.reminderId}-'
-            '${stock.setAt.millisecondsSinceEpoch}',
+        idempotencyKey: key,
         detail: reminder.title,
       ),
     );

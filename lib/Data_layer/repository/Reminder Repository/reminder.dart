@@ -128,6 +128,12 @@ class ReminderRepository {
     ]);
   }
 
+  /// Whether the occurrence at [scheduledAt] is already Taken or Completed.
+  bool isDone(Reminder reminder, DateTime scheduledAt) {
+    final id = ReminderOccurrence.idFor(reminder.reminderId, scheduledAt);
+    return _readOccurrences().any((o) => o.occurrenceId == id && o.isDone);
+  }
+
   /// Marks one occurrence Taken or Completed and cancels any pending snooze.
   Future<ReminderOccurrence> recordDone(
     Reminder reminder,

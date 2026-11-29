@@ -58,7 +58,10 @@ void main() {
   group('Missed medication', () {
     late ReminderViewModel reminders;
 
-    Future<void> start(List<Reminder> list) async {
+    Future<void> start(
+      List<Reminder> list, {
+      Future<void> Function(Reminder reminder)? onMedicineTaken,
+    }) async {
       final notifications = NotificationService(
         FakeLocalNotificationsExternal(),
       );
@@ -70,6 +73,7 @@ void main() {
         () => _en,
         clock: () => now,
         safetyEvents: events,
+        onMedicineTaken: onMedicineTaken,
       );
       for (final r in list) {
         await repository.saveReminder(r, reminders.notificationContentFor(r));
@@ -105,6 +109,62 @@ void main() {
         stored(SafetyEventType.missedMedication).single.eventStatus,
         SafetyEventStatus.resolved,
       );
+    });
+
+    test('two medicines missed together get their own alerts; Taking one '
+        'resolves only its own', () async {
+      now = DateTime(2030, 1, 10, 9, 31);
+      await start([
+        buildReminder(
+          id: 'a',
+          title: 'Medicine A',
+          start: DateTime(2030, 1, 10, 9),
+        ),
+        buildReminder(
+          id: 'b',
+          title: 'Medicine B',
+          start: DateTime(2030, 1, 10, 9),
+          notificationId: 2,
+        ),
+      ]);
+      await reminders.checkMissedMedicationNow();
+      final missed = stored(SafetyEventType.missedMedication);
+      expect(missed, hasLength(2));
+      expect(missed.map((e) => e.eventId).toSet(), hasLength(2));
+
+      await reminders.markDone(
+        reminders.dueNow.firstWhere((s) => s.reminder.reminderId == 'b'),
+      );
+      final status = {
+        for (final e in stored(SafetyEventType.missedMedication))
+          e.detail: e.eventStatus,
+      };
+      expect(status, {
+        'Medicine A': SafetyEventStatus.recorded,
+        'Medicine B': SafetyEventStatus.resolved,
+      });
+    });
+
+    test('a dose marked Taken twice takes stock once', () async {
+      now = DateTime(2030, 1, 10, 9, 5);
+      final taken = <String>[];
+      await start([
+        buildReminder(
+          id: 'p',
+          start: DateTime(2030, 1, 10, 9),
+          recurrence: ReminderRecurrence.daily,
+        ),
+      ], onMedicineTaken: (r) async => taken.add(r.reminderId));
+      final slot = reminders.dueNow.single;
+      // A double tap, and Taken again later from the notification.
+      await Future.wait([reminders.markDone(slot), reminders.markDone(slot)]);
+      await reminders.markDone(slot);
+      expect(taken, ['p']);
+
+      // The next day's dose counts again.
+      now = DateTime(2030, 1, 11, 9, 5);
+      await reminders.markDone(reminders.dueNow.single);
+      expect(taken, ['p', 'p']);
     });
 
     test('a snooze moves the deadline; other reminders and old ones are not '
