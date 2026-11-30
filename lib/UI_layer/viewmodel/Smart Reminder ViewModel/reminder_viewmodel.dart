@@ -442,7 +442,28 @@ class ReminderViewModel extends ChangeNotifier {
     }
   }
 
-  Future<ReminderError?> snooze(ReminderSlot slot) => _guard(
+  /// Snooze is offered only this long after a reminder rang (or its snooze
+  /// ended): later it is a missed dose, not something to put off.
+  static const Duration snoozeAllowedFor = missedMedicationAfter;
+
+  /// How late [slot] is now (`Duration.zero` when not late yet).
+  Duration lateBy(ReminderSlot slot) {
+    final from = slot.occurrence?.snoozedUntil ?? slot.scheduledAt;
+    final late = _clock().difference(from);
+    return late.isNegative ? Duration.zero : late;
+  }
+
+  /// Whether Snooze still makes sense for [slot].
+  bool canSnooze(ReminderSlot slot) => lateBy(slot) <= snoozeAllowedFor;
+
+  /// Too late to snooze (e.g. "Snooze" pressed on an old notification):
+  /// nothing happens; the reminder stays waiting for Taken.
+  Future<ReminderError?> snooze(ReminderSlot slot) async {
+    if (!canSnooze(slot)) return null;
+    return _snooze(slot);
+  }
+
+  Future<ReminderError?> _snooze(ReminderSlot slot) => _guard(
     () => _reminderRepository.snooze(
       slot.reminder,
       slot.scheduledAt,

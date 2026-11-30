@@ -1604,5 +1604,7 @@
   "checkAnswerFailed": "Jawapan anda tidak dihantar. Sila semak internet dan cuba lagi.",
   "checkAnswerRetry": "Hantar semula",
   "outingWaitingForLocation": "Mencari lokasi anda untuk dikongsi dengan keluarga…",
-  "stepsFromEarlierSync": "Daripada kemas kini terakhir pada {time} (tidak dapat dikemas kini sekarang)"
+  "stepsFromEarlierSync": "Daripada kemas kini terakhir pada {time} (tidak dapat dikemas kini sekarang)",
+  "reminderLate": "Lewat {time}",
+  "hoursLabel": "{hours} j"
 }

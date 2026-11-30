@@ -70,6 +70,20 @@ abstract final class ReminderText {
     };
   }
 
+  /// "2 h 45 min late" (or "40 min late").
+  static String late(BuildContext context, Duration late) {
+    final l10n = context.l10n;
+    final hours = late.inHours;
+    final minutes = late.inMinutes % 60;
+    return l10n.reminderLate(
+      hours == 0
+          ? l10n.minutesLabel(minutes)
+          : minutes == 0
+          ? l10n.hoursLabel(hours)
+          : '${l10n.hoursLabel(hours)} ${l10n.minutesLabel(minutes)}',
+    );
+  }
+
   /// "Taken" for medicine, "OK, I'm going" for an appointment, "Done"
   /// for a daily task.
   static String doneLabel(BuildContext context, Reminder reminder) =>

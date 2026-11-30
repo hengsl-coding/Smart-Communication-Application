@@ -102,6 +102,21 @@ void main() {
     );
   });
 
+  test('more than 30 minutes late: no Snooze, and how late it is', () async {
+    await attachWith([daily]);
+    // 9:30 for the 9:00 dose: still fine to snooze.
+    expect(viewModel.canSnooze(viewModel.dueNow.single), isTrue);
+    // 11:45: a missed dose, not something to put off.
+    now = DateTime(2030, 1, 10, 11, 45);
+    final slot = viewModel.dueNow.single;
+    expect(viewModel.canSnooze(slot), isFalse);
+    expect(viewModel.lateBy(slot), const Duration(hours: 2, minutes: 45));
+    // "Snooze" on an old notification does nothing; it still waits.
+    await viewModel.snooze(slot);
+    await settle();
+    expect(viewModel.dueNow.single.status, OccurrenceStatus.pending);
+  });
+
   test('Taken removes it from Due now', () async {
     await attachWith([daily]);
     expect(await viewModel.markDone(viewModel.dueNow.single), isNull);

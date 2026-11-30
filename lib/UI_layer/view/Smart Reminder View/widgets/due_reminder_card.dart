@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../app_theme.dart';
 import '../../../../Data_layer/repository/Reminder Repository/reminder_occurrence.dart';
@@ -21,6 +22,8 @@ class DueReminderCard extends StatelessWidget {
     final reminder = slot.reminder;
     final color = ReminderText.color(reminder.category);
     final textTheme = Theme.of(context).textTheme;
+    final reminders = context.watch<ReminderViewModel>();
+    final canSnooze = reminders.canSnooze(slot);
 
     return Card(
       shape: RoundedRectangleBorder(
@@ -60,6 +63,14 @@ class DueReminderCard extends StatelessWidget {
                     : ReminderText.time(context, slot.scheduledAt),
                 style: textTheme.bodyLarge,
               ),
+              if (!canSnooze)
+                Text(
+                  ReminderText.late(context, reminders.lateBy(slot)),
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: AppTheme.sosRed,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               if (reminder.details != null)
                 Text(reminder.details!, style: textTheme.bodyMedium),
               const SizedBox(height: 12),
@@ -86,20 +97,22 @@ class DueReminderCard extends StatelessWidget {
                       label: Text(ReminderText.doneLabel(context, reminder)),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => ReminderActions.snooze(context, slot),
-                      icon: const Icon(Icons.snooze),
-                      label: Text(
-                        l10n.minutesLabel(reminder.snoozeMinutes),
-                        semanticsLabel: ReminderText.snoozeLabel(
-                          context,
-                          reminder,
+                  if (canSnooze) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => ReminderActions.snooze(context, slot),
+                        icon: const Icon(Icons.snooze),
+                        label: Text(
+                          l10n.minutesLabel(reminder.snoozeMinutes),
+                          semanticsLabel: ReminderText.snoozeLabel(
+                            context,
+                            reminder,
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ],

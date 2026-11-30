@@ -5731,4 +5731,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String stepsFromEarlierSync(String time) {
     return 'From the last update at $time (could not update now)';
   }
+
+  @override
+  String reminderLate(String time) {
+    return '$time late';
+  }
+
+  @override
+  String hoursLabel(int hours) {
+    return '$hours h';
+  }
 }

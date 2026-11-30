@@ -5752,4 +5752,14 @@ class AppLocalizationsMs extends AppLocalizations {
   String stepsFromEarlierSync(String time) {
     return 'Daripada kemas kini terakhir pada $time (tidak dapat dikemas kini sekarang)';
   }
+
+  @override
+  String reminderLate(String time) {
+    return 'Lewat $time';
+  }
+
+  @override
+  String hoursLabel(int hours) {
+    return '$hours j';
+  }
 }

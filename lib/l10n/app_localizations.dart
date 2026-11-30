@@ -9715,6 +9715,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From the last update at {time} (could not update now)'**
   String stepsFromEarlierSync(String time);
+
+  /// No description provided for @reminderLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} late'**
+  String reminderLate(String time);
+
+  /// No description provided for @hoursLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String hoursLabel(int hours);
 }
 
 class _AppLocalizationsDelegate

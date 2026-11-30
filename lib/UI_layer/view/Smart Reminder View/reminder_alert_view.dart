@@ -70,10 +70,8 @@ class _ReminderAlertViewState extends State<ReminderAlertView> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final slot = context.watch<ReminderViewModel>().slotFor(
-      widget.reminderId,
-      widget.scheduledAt,
-    );
+    final reminders = context.watch<ReminderViewModel>();
+    final slot = reminders.slotFor(widget.reminderId, widget.scheduledAt);
     final voice = context.watch<VoiceAssistanceViewModel>();
     final textTheme = Theme.of(context).textTheme;
 
@@ -87,6 +85,7 @@ class _ReminderAlertViewState extends State<ReminderAlertView> {
     final reminder = slot.reminder;
     final color = ReminderText.color(reminder.category);
     final isDone = slot.status.isDone;
+    final canSnooze = reminders.canSnooze(slot);
 
     return Scaffold(
       appBar: AppBar(title: Text(reminder.category.label(l10n))),
@@ -158,6 +157,21 @@ class _ReminderAlertViewState extends State<ReminderAlertView> {
                 textAlign: TextAlign.center,
               ),
             ],
+            // Well past its time: how late it is (and no Snooze below).
+            if (!isDone && !canSnooze) ...[
+              const SizedBox(height: 12),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  ReminderText.late(context, reminders.lateBy(slot)),
+                  style: textTheme.titleMedium?.copyWith(
+                    color: AppTheme.sosRed,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
             const SizedBox(height: 32),
             if (!isDone) ...[
               // A meal: the photo first; it is marked Done once saved.
@@ -185,16 +199,18 @@ class _ReminderAlertViewState extends State<ReminderAlertView> {
                 label: Text(ReminderText.doneLabel(context, reminder)),
               ),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(64),
+              if (canSnooze) ...[
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(64),
+                  ),
+                  onPressed: () =>
+                      _run(() => ReminderActions.snooze(context, slot)),
+                  icon: const Icon(Icons.snooze),
+                  label: Text(ReminderText.snoozeLabel(context, reminder)),
                 ),
-                onPressed: () =>
-                    _run(() => ReminderActions.snooze(context, slot)),
-                icon: const Icon(Icons.snooze),
-                label: Text(ReminderText.snoozeLabel(context, reminder)),
-              ),
-              const SizedBox(height: 12),
+                const SizedBox(height: 12),
+              ],
             ],
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
