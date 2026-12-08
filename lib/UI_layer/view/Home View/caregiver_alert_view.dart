@@ -206,7 +206,7 @@ class CaregiverAlertView extends StatelessWidget {
                   const SizedBox(height: 16),
                   // An emergency: the phone, which rings even when their
                   // app is closed or offline.
-                  CallElderlyButton(link: link, height: 72, phoneFirst: true),
+                  CallElderlyButton(link: link, height: 72),
                 ],
                 // Where they were and, after a Safe-Zone exit, the zone.
                 if (current.hasLocation) ...[

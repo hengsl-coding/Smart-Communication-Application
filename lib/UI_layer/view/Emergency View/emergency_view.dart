@@ -638,15 +638,15 @@ class _CallButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     Future<void> call() async {
-      // A PulseChat call when they have a linked account and there is
-      // internet (it rings in their app); a short ring, then the phone
-      // line by itself. Otherwise straight to the phone line.
-      final opened = await context.read<ContactListViewModel>().call(
-        contact,
-        emergency: true,
-      );
+      // A PulseChat call (it rings in their app) with a linked caregiver
+      // or a friend. Never the phone dialler.
+      final opened = await context.read<ContactListViewModel>().call(contact);
       if (!opened && context.mounted) {
-        showAppSnackBar(context, l10n.dialFailed, isError: true);
+        showAppSnackBar(
+          context,
+          l10n.callNotInApp(contact.name),
+          isError: true,
+        );
       }
     }
 

@@ -63,7 +63,7 @@ class DueReminderCard extends StatelessWidget {
                     : ReminderText.time(context, slot.scheduledAt),
                 style: textTheme.bodyLarge,
               ),
-              if (!canSnooze)
+              if (reminders.lateBy(slot) >= ReminderViewModel.snoozeAllowedFor)
                 Text(
                   ReminderText.late(context, reminders.lateBy(slot)),
                   style: textTheme.bodyLarge?.copyWith(

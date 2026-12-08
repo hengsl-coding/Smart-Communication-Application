@@ -13,7 +13,6 @@ import '../../../Data_layer/repository/Safety Event Repository/safety_event_mode
 import '../../../Data_layer/repository/Live Location Repository/live_location.dart';
 import '../Safe Zone ViewModel/outing_text.dart';
 import '../../../Data_layer/repository/Wellbeing Repository/wellbeing.dart';
-import '../../../Data_layer/service/Dialler Service/dialler.dart';
 import '../../../Data_layer/service/Local Database Service/local_database.dart';
 import '../../../Data_layer/service/Map Service/map.dart';
 import '../../../Data_layer/service/Notification Service/notification.dart';
@@ -30,7 +29,6 @@ class CaregiverHomeViewModel extends ChangeNotifier {
     required this._deviceRepository,
     required this._notificationService,
     required this._mapService,
-    required this._diallerService,
     this._wellbeingRepository,
     this._liveLocations,
     required this._strings,
@@ -85,7 +83,6 @@ class CaregiverHomeViewModel extends ChangeNotifier {
   final DeviceRepository? _deviceRepository;
   final NotificationService _notificationService;
   final MapService _mapService;
-  final DiallerService _diallerService;
 
   /// `null` in on-device mode.
   final WellbeingRepository? _wellbeingRepository;
@@ -275,14 +272,6 @@ class CaregiverHomeViewModel extends ChangeNotifier {
   CaregiverLink? linkById(String caregiverLinkId) =>
       linkedElderly.where((l) => l.linkId == caregiverLinkId).firstOrNull;
 
-  /// Opens the phone's dialler with the elderly user's number (the
-  /// caregiver presses call). `false` if they shared no number or the
-  /// phone cannot dial.
-  Future<bool> callElderly(CaregiverLink link) async {
-    if (link.elderlyPhone.isEmpty) return false;
-    return _diallerService.openDialler(link.elderlyPhone);
-  }
-
   /// Opens where [alert] happened in the phone's maps app; `false` if it
   /// has no location or no maps app could open it.
   /// Opens where they are now when their live location is still shared
@@ -422,6 +411,18 @@ class CaregiverHomeViewModel extends ChangeNotifier {
 
   Future<void> acknowledge(AlertDelivery alert) =>
       _deliveryRepository!.acknowledge(alert);
+
+  /// Stops looking after [link]'s person. `false` if it could not be done
+  /// (no internet).
+  Future<bool> removeElderly(CaregiverLink link) async {
+    try {
+      await _linkRepository!.removeByCaregiver(link);
+      return true;
+    } catch (e) {
+      debugPrint('Elderly user not removed: $e');
+      return false;
+    }
+  }
 
   Future<void> _registerDevice(String caregiverUserId) async {
     final registered = await _deviceRepository?.register(caregiverUserId);

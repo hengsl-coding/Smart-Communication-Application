@@ -157,6 +157,23 @@ void main() {
       );
     });
 
+    test('the caregiver removes the elderly user: the link ends on both '
+        'sides', () async {
+      final (elderly, caregiver) = await _linkedPair(firestore);
+      final home = caregiver.app.caregiverHomeViewModel;
+      expect(await home.removeElderly(home.linkedElderly.single), isTrue);
+      await settle();
+      expect(home.linkedElderly, isEmpty);
+      expect(caregiver.app.messagingViewModel.conversations, isEmpty);
+      expect(elderly.app.messagingViewModel.conversations, isEmpty);
+      expect(
+        elderly.app.caregiverLinkViewModel.links.where((l) => l.isAccepted),
+        isEmpty,
+      );
+      // Mei Ling stays in Ah Kow's contacts.
+      expect(elderly.app.contactListViewModel.contacts, hasLength(1));
+    });
+
     test('send → unread, spoken, stored as a ChatMessage → read', () async {
       final (elderly, caregiver) = await _linkedPair(firestore);
       final mine = ConversationViewModel(
@@ -1602,8 +1619,8 @@ void main() {
       await caregiver.app.authViewModel.logout();
     });
 
-    test('"Call" on a linked contact rings in the app; a failed call offers '
-        'the phone; others and emergencies use the phone', () async {
+    test('"Call" on a linked contact rings in the app; a failed call never '
+        'opens the phone; someone not linked cannot be called', () async {
       final (elderly, caregiver) = await _linkedPair(firestore);
       final contacts = elderly.app.contactListViewModel;
       final elder = elderly.app.callViewModel;
@@ -1614,9 +1631,8 @@ void main() {
       expect(elder.phase, CallPhase.outgoing);
       expect(elder.isVideo, isFalse);
       expect(caregiver.app.callViewModel.phase, CallPhase.incoming);
-      expect(elderly.dialler.dialled, isEmpty, reason: 'not the phone');
 
-      // She answers, but the connection fails: offer the phone.
+      // She answers, but the connection fails: no phone call offered.
       expect(
         await caregiver.app.callViewModel.accept(),
         CallStartResult.started,
@@ -1626,27 +1642,10 @@ void main() {
       await settle();
       expect(elder.phase, CallPhase.ended);
       expect(elder.endReason, CallEndReason.failed);
-      expect(elder.offersPhoneCall, isTrue);
-      // The phone app does not open: the number and Try again stay.
-      elderly.dialler.fail = true;
-      await elder.callByPhone();
-      expect(elder.phase, CallPhase.ended);
-      expect(elder.phoneCallFailed, isTrue);
-      expect(elder.fallbackPhone, '+60123456789');
-      elderly.dialler.fail = false;
-      await elder.callByPhone();
-      expect(elder.phase, CallPhase.idle);
-      expect(elderly.dialler.dialled, ['+60123456789']);
-
-      // "Call by phone" is always there (the SOS screen's other way).
-      await settle();
-      await Future<void>.delayed(const Duration(seconds: 2));
-      await contacts.callByPhone(meiLing);
-      expect(elderly.dialler.dialled, hasLength(2));
+      await Future<void>.delayed(const Duration(seconds: 4));
       expect(elder.phase, CallPhase.idle);
 
-      // Someone without a linked account: the phone. Only PulseChat users
-      // can be added, so Ah Seng has an (elderly) account.
+      // Someone without a link or friendship: no call at all.
       await firestore.doc('phone_directory/+60129998888').set({
         'userId': 'ah-seng',
         'name': 'Ah Seng',
@@ -1660,43 +1659,29 @@ void main() {
       await form.save();
       await settle();
       final ahSeng = contacts.contacts.firstWhere((c) => c.name == 'Ah Seng');
-      expect(await contacts.call(ahSeng), isTrue);
-      expect(elderly.dialler.dialled.last, '+60129998888');
+      expect(await contacts.call(ahSeng), isFalse);
+      expect(elder.phase, CallPhase.idle);
+      expect(elderly.dialler.dialled, isEmpty, reason: 'never the phone');
     });
 
-    test('SOS: the call rings in the caregiver\'s app first; declined or not '
-        'answered, the phone line opens by itself', () async {
+    test('SOS: the call rings in the caregiver\'s app; declined, the phone '
+        'line is never opened', () async {
       final (elderly, caregiver) = await _linkedPair(firestore);
       final contacts = elderly.app.contactListViewModel;
       final elder = elderly.app.callViewModel;
       final meiLing = contacts.contacts.single;
 
-      expect(await contacts.call(meiLing, emergency: true), isTrue);
+      expect(await contacts.call(meiLing), isTrue);
       await settle();
       expect(elder.phase, CallPhase.outgoing);
       expect(caregiver.app.callViewModel.phase, CallPhase.incoming);
-      expect(elderly.dialler.dialled, isEmpty, reason: 'in the app first');
 
       await caregiver.app.callViewModel.decline();
       await settle();
       expect(elder.endReason, CallEndReason.declined);
-      expect(elder.switchingToPhone, isTrue);
-      await Future<void>.delayed(
-        CallViewModel.emergencyPhoneAfter + const Duration(milliseconds: 500),
-      );
-      await settle();
-      expect(elderly.dialler.dialled, ['+60123456789']);
-      expect(elder.phase, CallPhase.idle);
-
-      // An ordinary call declined: no phone call by itself.
-      await Future<void>.delayed(const Duration(seconds: 2));
-      expect(await contacts.call(meiLing), isTrue);
-      await settle();
-      await caregiver.app.callViewModel.decline();
-      await settle();
-      expect(elder.offersPhoneCall, isFalse);
       await Future<void>.delayed(const Duration(seconds: 4));
-      expect(elderly.dialler.dialled, hasLength(1));
+      await settle();
+      expect(elderly.dialler.dialled, isEmpty, reason: 'never the phone');
     });
 
     test('declined, refused permission, and not answered', () async {

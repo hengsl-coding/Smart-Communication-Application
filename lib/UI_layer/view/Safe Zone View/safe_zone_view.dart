@@ -803,7 +803,6 @@ class OutingCard extends StatefulWidget {
 
 class _OutingCardState extends State<OutingCard> {
   OutingKind? _kind;
-  int _hours = 2;
 
   static IconData icon(OutingKind kind) => switch (kind) {
     OutingKind.shopping => Icons.shopping_basket_rounded,
@@ -820,14 +819,9 @@ class _OutingCardState extends State<OutingCard> {
     final l10n = context.l10n;
     final viewModel = context.watch<SafeZoneViewModel>();
     final out = viewModel.outing;
-    final until = viewModel.outingUntil;
     final radius = BorderRadius.circular(AppTheme.radiusLarge);
 
     if (out != null) {
-      final time = until == null
-          ? ''
-          : DateFormat.jm(Localizations.localeOf(context).languageCode)
-                .format(until);
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -858,49 +852,15 @@ class _OutingCardState extends State<OutingCard> {
               ],
             ),
             const SizedBox(height: 8),
-            if (time.isNotEmpty)
-              Text(
-                l10n.outingUntil(time),
-                style: const TextStyle(
-                  color: AppTheme.navy,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
             Text(
               viewModel.outingShared
                   ? l10n.outingSharing
                   : l10n.outingWaitingForLocation,
               style: const TextStyle(color: AppTheme.navy, fontSize: 16),
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppTheme.safeGreen,
-                      minimumSize: const Size.fromHeight(56),
-                    ),
-                    onPressed: viewModel.endOuting,
-                    icon: const Icon(Icons.home_rounded),
-                    label: Text(l10n.outingBack),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(56),
-                    ),
-                    onPressed: () =>
-                        viewModel.extendOuting(const Duration(hours: 1)),
-                    icon: const Icon(Icons.more_time_rounded),
-                    label: Text(l10n.outingExtend),
-                  ),
-                ),
-              ],
-            ),
+            // No "I'm back" button: it ends only when GPS shows the user
+            // back inside the Safe Zone, so the family keeps seeing where
+            // they are until they really are home.
           ],
         ),
       );
@@ -980,25 +940,6 @@ class _OutingCardState extends State<OutingCard> {
             ),
             if (_kind != null) ...[
               const SizedBox(height: 14),
-              Text(
-                l10n.outingForLabel,
-                style: const TextStyle(
-                  color: AppTheme.navy,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 6),
-              SegmentedButton<int>(
-                showSelectedIcon: false,
-                segments: [
-                  for (final h in const [1, 2, 3, 4])
-                    ButtonSegment(value: h, label: Text(l10n.outingHours(h))),
-                ],
-                selected: {_hours},
-                onSelectionChanged: (s) => setState(() => _hours = s.first),
-              ),
-              const SizedBox(height: 12),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
                   backgroundColor: AppTheme.orangeDark,
@@ -1007,7 +948,7 @@ class _OutingCardState extends State<OutingCard> {
                 onPressed: () {
                   final kind = _kind!;
                   setState(() => _kind = null);
-                  viewModel.startOuting(kind, Duration(hours: _hours));
+                  viewModel.startOuting(kind);
                 },
                 icon: const Icon(Icons.send_rounded),
                 label: Text(l10n.outingStart),

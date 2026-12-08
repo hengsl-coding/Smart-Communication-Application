@@ -268,6 +268,8 @@ class ReminderViewModel extends ChangeNotifier {
     _isLoading = elderlyUserId != null;
     notifyListeners();
     _syncLiveUpdate();
+    // Only this user's reminders ring on this phone.
+    unawaited(_reminderRepository.cancelOtherUsers(elderlyUserId));
     if (elderlyUserId == null) return;
 
     _remindersSubscription = _reminderRepository
@@ -454,13 +456,23 @@ class ReminderViewModel extends ChangeNotifier {
   }
 
   /// Whether Snooze still makes sense for [slot].
-  bool canSnooze(ReminderSlot slot) => lateBy(slot) <= snoozeAllowedFor;
+  bool canSnooze(ReminderSlot slot) {
+    if (!slot.reminder.isActive || slot.occurrence?.isDone == true) {
+      return false;
+    }
+    final now = _clock();
+    final from = slot.occurrence?.snoozedUntil ?? slot.scheduledAt;
+    return !now.isBefore(from) && now.isBefore(from.add(snoozeAllowedFor));
+  }
 
-  /// Too late to snooze (e.g. "Snooze" pressed on an old notification):
-  /// nothing happens; the reminder stays waiting for Taken.
   Future<ReminderError?> snooze(ReminderSlot slot) async {
-    if (!canSnooze(slot)) return null;
-    return _snooze(slot);
+    final current = slotFor(slot.reminder.reminderId, slot.scheduledAt);
+    if (current == null ||
+        !canSnooze(current) ||
+        _reminderRepository.isDone(current.reminder, current.scheduledAt)) {
+      return ReminderError.snoozeUnavailable;
+    }
+    return _snooze(current);
   }
 
   Future<ReminderError?> _snooze(ReminderSlot slot) => _guard(
@@ -563,7 +575,11 @@ class ReminderViewModel extends ChangeNotifier {
       case NotificationService.doneActionId:
         unawaited(markDone(slot));
       case NotificationService.snoozeActionId:
-        unawaited(snooze(slot));
+        if (canSnooze(slot)) {
+          unawaited(snooze(slot));
+        } else if (reminder.isActive && slot.occurrence?.isDone != true) {
+          _pendingAlert = slot;
+        }
       default:
         _pendingAlert = slot;
     }

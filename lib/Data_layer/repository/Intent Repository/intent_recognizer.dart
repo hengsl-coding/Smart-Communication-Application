@@ -256,11 +256,25 @@ class IntentRecognizer {
         final hours = _numbers(text.original).firstOrNull;
         return {'hours': ?hours};
       case 'SEND_MESSAGE':
-        final rest = text.textAfter(_sendMessagePrefixes) ?? '';
-        return rest.isEmpty ? const {} : {'messageText': rest};
+        return messageDetails(text.textAfter(_sendMessagePrefixes) ?? '');
       default:
         return const {};
     }
+  }
+
+  /// "my son saying I am home" → contactName "my son", messageText "i am
+  /// home". Without a word like "saying" or "that", all of it is the
+  /// message (and the user is asked who to send it to).
+  static Map<String, String> messageDetails(String rest) {
+    if (rest.isEmpty) return const {};
+    final split = RegExp(
+      r'^(.+?) (?:saying|say|that|to say|kata|cakap|bahawa|yang) (.+)$',
+    ).firstMatch(rest);
+    if (split == null) return {'messageText': rest};
+    var name = split.group(1)!.trim();
+    if (name.startsWith('to ')) name = name.substring(3);
+    if (name.startsWith('kepada ')) name = name.substring(7);
+    return {'contactName': name, 'messageText': split.group(2)!.trim()};
   }
 
   /// The numbers in [text]: "130/85" → 130, 85; "6,5" → 6.5.

@@ -45,4 +45,7 @@ class HealthConnectService {
       _external.bloodOxygen(from, to);
   Future<List<HcStage>> sleepStages(DateTime from, DateTime to) =>
       _external.sleepStages(from, to);
+
+  /// Debug builds only: a week of sample watch data, for presentations.
+  Future<int?> writeDemoWeek(DateTime now) => _external.writeDemoWeek(now);
 }

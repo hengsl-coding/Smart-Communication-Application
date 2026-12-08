@@ -63,13 +63,131 @@ class CaregiverLinkRepository {
 
   static const String _collection = 'caregiver_links';
 
-  /// Link requests and links of an elderly user, newest first.
+  /// Caregiver link requests and links of an elderly user, newest first
+  /// (never friends: see [watchFriends]).
   Stream<List<CaregiverLink>> watchForElderly(String elderlyUserId) =>
-      _watch('elderlyUserId', elderlyUserId);
+      _watch('elderlyUserId', elderlyUserId).map(_caregiversOnly);
 
   /// Requests sent and links of a caregiver account, newest first.
   Stream<List<CaregiverLink>> watchForCaregiver(String caregiverUserId) =>
-      _watch('caregiverUserId', caregiverUserId);
+      _watch('caregiverUserId', caregiverUserId).map(_caregiversOnly);
+
+  static List<CaregiverLink> _caregiversOnly(List<CaregiverLink> links) =>
+      links.where((l) => !l.isFriend).toList();
+
+  /// An elderly user's friends and friend requests, sent and received,
+  /// newest first.
+  Stream<List<CaregiverLink>> watchFriends(String userId) {
+    late final StreamController<List<CaregiverLink>> controller;
+    final subscriptions = <StreamSubscription<List<CaregiverLink>>>[];
+    List<CaregiverLink>? asked;
+    List<CaregiverLink>? sent;
+    void emit() {
+      // Both lists first, so a friend never briefly looks missing.
+      if (asked == null || sent == null) return;
+      controller.add(
+        [...asked!, ...sent!]
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+      );
+    }
+
+    List<CaregiverLink> friends(List<CaregiverLink> all) =>
+        all.where((l) => l.isFriend).toList();
+    controller = StreamController<List<CaregiverLink>>(
+      onListen: () {
+        subscriptions
+          ..add(
+            _watch('elderlyUserId', userId).listen((links) {
+              asked = friends(links);
+              emit();
+            }, onError: controller.addError),
+          )
+          ..add(
+            _watch('caregiverUserId', userId).listen((links) {
+              sent = friends(links);
+              emit();
+            }, onError: controller.addError),
+          );
+      },
+      onCancel: () async {
+        for (final s in subscriptions) {
+          await s.cancel();
+        }
+      },
+    );
+    return controller.stream;
+  }
+
+  /// [myUserId] asks the elderly account [other] to be friends. If [other]
+  /// had already asked, that request is accepted instead; if they are
+  /// friends or a request is waiting, nothing changes. Returns the link.
+  Future<CaregiverLink> requestFriend({
+    required String myUserId,
+    required String myName,
+    required String myPhone,
+    required String otherUserId,
+    required String otherName,
+    required String otherPhone,
+  }) async {
+    if (otherUserId == myUserId) {
+      throw const CaregiverLinkException(CaregiverLinkError.ownAccount);
+    }
+    // They asked first: accepting it connects both.
+    final theirs = await _get(CaregiverLink.idFor(myUserId, otherUserId));
+    if (theirs != null && theirs.isFriend) {
+      if (theirs.isAccepted) return theirs;
+      if (theirs.isPending) return acceptFriend(theirs, myPhone: myPhone);
+    }
+    final id = CaregiverLink.idFor(otherUserId, myUserId);
+    final existing = await _get(id);
+    if (existing != null && (existing.isPending || existing.isAccepted)) {
+      return existing;
+    }
+    final link = CaregiverLink(
+      elderlyUserId: otherUserId,
+      elderlyName: otherName,
+      caregiverUserId: myUserId,
+      caregiverName: myName,
+      caregiverEmail: '',
+      caregiverPhone: myPhone,
+      elderlyPhone: otherPhone,
+      trustedContactId: '',
+      relationshipType: 'Friend',
+      status: CaregiverLinkStatus.pending,
+      createdAt: _clock(),
+      emergencyAlertEnabled: false,
+      safeZoneAlertEnabled: false,
+      kind: CaregiverLink.friendKind,
+    );
+    await _save(link);
+    return link;
+  }
+
+  /// The elderly user who was asked accepts a friend request.
+  Future<CaregiverLink> acceptFriend(
+    CaregiverLink link, {
+    required String myPhone,
+  }) async {
+    final accepted = link.copyWith(
+      status: CaregiverLinkStatus.accepted,
+      acceptedAt: _clock(),
+      elderlyPhone: myPhone.isEmpty ? link.elderlyPhone : myPhone,
+    );
+    await cloudDatabaseService.updateDocument('$_collection/${link.linkId}', {
+      'status': accepted.status.name,
+      'acceptedAt': accepted.acceptedAt!.toIso8601String(),
+      'elderlyPhone': accepted.elderlyPhone,
+    });
+    return accepted;
+  }
+
+  /// Either friend ends the friendship, or the sender takes back a request
+  /// not yet answered.
+  Future<void> endFriend(CaregiverLink link) =>
+      cloudDatabaseService.updateDocument('$_collection/${link.linkId}', {
+        'status': CaregiverLinkStatus.revoked.name,
+        'revokedAt': _clock().toIso8601String(),
+      });
 
   /// Accepted links of an elderly user (alert recipients).
   Future<List<CaregiverLink>> acceptedLinks(String elderlyUserId) async {
@@ -80,7 +198,7 @@ class CaregiverLinkRepository {
     );
     return records
         .map(CaregiverLink.fromMap)
-        .where((l) => l.isAccepted)
+        .where((l) => l.isAccepted && !l.isFriend)
         .toList();
   }
 
@@ -248,6 +366,19 @@ class CaregiverLinkRepository {
     // Revoked: that is done. The second clean-up is retried on its own
     // and never reported as a failed unlink (the elderly user's app hides
     // questions of revoked links meanwhile).
+    unawaited(_closeQuestionLater(link));
+  }
+
+  /// The caregiver removes the elderly person they look after: the link
+  /// ends, with no more alerts, reports, chat or calls. Their "Are you OK?"
+  /// question is closed too. The elderly user keeps the caregiver as a
+  /// contact and either of them can ask to link again later.
+  Future<void> removeByCaregiver(CaregiverLink link) async {
+    await _closeQuestion(link);
+    await cloudDatabaseService.updateDocument('$_collection/${link.linkId}', {
+      'status': CaregiverLinkStatus.revoked.name,
+      'revokedAt': _clock().toIso8601String(),
+    });
     unawaited(_closeQuestionLater(link));
   }
 

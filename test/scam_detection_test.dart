@@ -305,6 +305,7 @@ void main() {
     late AppDependencies app;
     late FakeTextToSpeechExternal tts;
     late FakePhoneDiallerExternal dialler;
+    late FakeInAppCalls inApp;
     late ScamCheckViewModel scam;
 
     setUp(() async {
@@ -321,6 +322,7 @@ void main() {
         speechRecognitionExternal: FakeSpeechRecognitionExternal(),
         phoneDiallerExternal: dialler,
       );
+      inApp = FakeInAppCalls(app);
       await _registerWithContact(app);
       await settle();
       scam = app.scamCheckViewModel;
@@ -355,7 +357,8 @@ void main() {
       // FR04_14: the primary contact is offered.
       expect(scam.suggestedContact?.name, 'Mei Ling');
       expect(await scam.callSuggestedContact(), isTrue);
-      expect(dialler.dialled, ['+60123456789']);
+      expect(inApp.called, ['+60123456789']);
+      expect(dialler.dialled, isEmpty, reason: 'never the phone');
     });
 
     test('voice warning and caregiver offer follow the profile', () async {

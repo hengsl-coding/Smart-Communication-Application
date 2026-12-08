@@ -230,6 +230,23 @@ test("a revoked caregiver can no longer acknowledge", async () => {
     {deliveryStatus: "acknowledged", acknowledgedAt: "x", updatedAt: "x"}));
 });
 
+test("the caregiver can remove the elderly user, and nothing else", async () => {
+  await seed({[`caregiver_links/${LINK}`]: link("accepted")});
+  const ref = doc(db(CARER), `caregiver_links/${LINK}`);
+  // Not by changing anything else at the same time.
+  await assertFails(updateDoc(ref, {status: "revoked", revokedAt: "x", wellbeingSharingEnabled: true}));
+  // A stranger cannot.
+  await assertFails(updateDoc(doc(db(STRANGER), `caregiver_links/${LINK}`), {status: "revoked", revokedAt: "x"}));
+  await assertSucceeds(updateDoc(ref, {status: "revoked", revokedAt: "x"}));
+  // Removed: no more alerts to acknowledge.
+  await seed({
+    "safety_events/e1": {elderlyUserId: ELDER, eventType: "manualEmergency"},
+    [`safety_events/e1/deliveries/${LINK}`]: delivery(),
+  });
+  await assertFails(updateDoc(doc(db(CARER), `safety_events/e1/deliveries/${LINK}`),
+    {deliveryStatus: "acknowledged", acknowledgedAt: "x", updatedAt: "x"}));
+});
+
 function message(extra = {}) {
   return {
     messageId: "m1",
@@ -541,4 +558,118 @@ test("messages: reactions, replies and deleting for everyone", async () => {
     {deleted: true, messageText: "something else"}));
   await assertSucceeds(updateDoc(doc(db(ELDER), path),
     {deleted: true, messageText: "", attachmentData: null}));
+});
+
+// ---- Friends: two elderly users (chat and calls only) ----------------------
+const ELDER2 = "elder2";
+const FRIEND = `${ELDER2}_${ELDER}`; // elder1 asked elder2
+
+function friend(status, extra = {}) {
+  return {
+    linkId: FRIEND,
+    elderlyUserId: ELDER2,
+    elderlyName: "Ah Lan",
+    caregiverUserId: ELDER,
+    caregiverName: "Ah Kow",
+    caregiverEmail: "",
+    status,
+    kind: "friend",
+    invitedBy: "",
+    emergencyAlertEnabled: false,
+    safeZoneAlertEnabled: false,
+    wellbeingSharingEnabled: false,
+    ...extra,
+  };
+}
+
+async function seedUsers() {
+  await seed({
+    [`users/${ELDER}`]: {userId: ELDER, role: "elderly"},
+    [`users/${ELDER2}`]: {userId: ELDER2, role: "elderly"},
+    [`users/${CARER}`]: {userId: CARER, role: "caregiver"},
+  });
+}
+
+test("friends: an elderly user asks another; alerts and sharing stay off", async () => {
+  await seedUsers();
+  // A request with alerts or sharing on is refused.
+  await assertFails(setDoc(doc(db(ELDER), `caregiver_links/${FRIEND}`),
+    friend("pending", {emergencyAlertEnabled: true})));
+  await assertFails(setDoc(doc(db(ELDER), `caregiver_links/${FRIEND}`),
+    friend("pending", {wellbeingSharingEnabled: true})));
+  // It cannot start accepted, or be sent in someone else's name.
+  await assertFails(setDoc(doc(db(ELDER), `caregiver_links/${FRIEND}`), friend("accepted")));
+  await assertFails(setDoc(doc(db(STRANGER), `caregiver_links/${FRIEND}`), friend("pending")));
+  // A caregiver account cannot be asked, nor ask, as a friend.
+  await assertFails(setDoc(doc(db(ELDER), `caregiver_links/${CARER}_${ELDER}`),
+    friend("pending", {linkId: `${CARER}_${ELDER}`, elderlyUserId: CARER})));
+  await assertFails(setDoc(doc(db(CARER), `caregiver_links/${ELDER}_${CARER}`),
+    friend("pending", {linkId: `${ELDER}_${CARER}`, elderlyUserId: ELDER, caregiverUserId: CARER})));
+  await assertSucceeds(setDoc(doc(db(ELDER), `caregiver_links/${FRIEND}`), friend("pending")));
+  // The one who asked cannot accept for the other.
+  await assertFails(updateDoc(doc(db(ELDER), `caregiver_links/${FRIEND}`), {status: "accepted"}));
+  // The one asked accepts, but cannot turn sharing on.
+  await assertFails(updateDoc(doc(db(ELDER2), `caregiver_links/${FRIEND}`),
+    {status: "accepted", wellbeingSharingEnabled: true}));
+  await assertSucceeds(updateDoc(doc(db(ELDER2), `caregiver_links/${FRIEND}`),
+    {status: "accepted", acceptedAt: "2026-12-04T10:00:00.000"}));
+  // Neither can turn alerts on later.
+  await assertFails(updateDoc(doc(db(ELDER2), `caregiver_links/${FRIEND}`), {emergencyAlertEnabled: true}));
+  await assertFails(updateDoc(doc(db(ELDER), `caregiver_links/${FRIEND}`), {safeZoneAlertEnabled: true}));
+  await assertFails(updateDoc(doc(db(ELDER), `caregiver_links/${FRIEND}`), {kind: "caregiver"}));
+});
+
+test("friends: chat and calls, but no alerts, location, health or questions", async () => {
+  await seedUsers();
+  await seed({
+    [`caregiver_links/${FRIEND}`]: friend("accepted"),
+    [`live_locations/${ELDER2}`]: {elderlyUserId: ELDER2},
+    [`wellbeing_summaries/${ELDER2}`]: {elderlyUserId: ELDER2},
+    [`safety_events/e9`]: {eventId: "e9", elderlyUserId: ELDER2, eventType: "manualEmergency"},
+    [`profile_photos/${ELDER2}`]: {userId: ELDER2, photo: "x"},
+  });
+  // Both can chat and ring each other.
+  await assertSucceeds(setDoc(doc(db(ELDER), `caregiver_links/${FRIEND}/chat_messages/m1`), {
+    messageId: "m1", linkId: FRIEND, senderUserId: ELDER, receiverUserId: ELDER2,
+    isRead: false, messageText: "Hello!",
+  }));
+  await assertSucceeds(setDoc(doc(db(ELDER2), `caregiver_links/${FRIEND}/calls/c1`), {
+    callId: "c1", linkId: FRIEND, callerUserId: ELDER2, calleeUserId: ELDER,
+    status: "ringing", video: true,
+  }));
+  await assertSucceeds(getDoc(doc(db(ELDER), `profile_photos/${ELDER2}`)));
+  // The one who asked is in the "caregiver" fields, but is no caregiver.
+  await assertFails(getDoc(doc(db(ELDER), `live_locations/${ELDER2}`)));
+  await assertFails(getDoc(doc(db(ELDER), `wellbeing_summaries/${ELDER2}`)));
+  await assertFails(getDoc(doc(db(ELDER), `safety_events/e9`)));
+  await assertFails(setDoc(doc(db(ELDER), `check_requests/${FRIEND}`), {
+    caregiverUserId: ELDER, elderlyUserId: ELDER2, answer: null, requestedAt: "t",
+  }));
+  // The one asked cannot send alerts to the friend either.
+  await assertFails(setDoc(doc(db(ELDER2), `safety_events/e9/deliveries/${FRIEND}`), {
+    caregiverLinkId: FRIEND, caregiverUserId: ELDER, elderlyUserId: ELDER2, deliveryStatus: "pending",
+  }));
+});
+
+test("friends: either one ends it; the sender can take back a request", async () => {
+  await seedUsers();
+  await seed({[`caregiver_links/${FRIEND}`]: friend("pending")});
+  await assertSucceeds(updateDoc(doc(db(ELDER), `caregiver_links/${FRIEND}`),
+    {status: "revoked", revokedAt: "2026-12-04T10:00:00.000"}));
+  await seed({[`caregiver_links/${FRIEND}`]: friend("accepted")});
+  // Ending it changes nothing else.
+  await assertFails(updateDoc(doc(db(ELDER), `caregiver_links/${FRIEND}`),
+    {status: "revoked", caregiverName: "Someone else"}));
+  await assertSucceeds(updateDoc(doc(db(ELDER2), `caregiver_links/${FRIEND}`),
+    {status: "revoked", revokedAt: "2026-12-04T10:00:00.000"}));
+  // Asking again later: still no alerts.
+  await assertFails(setDoc(doc(db(ELDER), `caregiver_links/${FRIEND}`),
+    friend("pending", {emergencyAlertEnabled: true})));
+  await assertSucceeds(setDoc(doc(db(ELDER), `caregiver_links/${FRIEND}`), friend("pending")));
+  // Messages stop once it has ended.
+  await seed({[`caregiver_links/${FRIEND}`]: friend("revoked")});
+  await assertFails(setDoc(doc(db(ELDER), `caregiver_links/${FRIEND}/chat_messages/m2`), {
+    messageId: "m2", linkId: FRIEND, senderUserId: ELDER, receiverUserId: ELDER2,
+    isRead: false, messageText: "Still there?",
+  }));
 });

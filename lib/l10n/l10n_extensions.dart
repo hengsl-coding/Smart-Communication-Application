@@ -51,6 +51,7 @@ extension ReminderErrorText on ReminderError {
   String message(AppLocalizations l10n) => switch (this) {
     ReminderError.scheduleFailed => l10n.reminderScheduleFailed,
     ReminderError.notFound => l10n.reminderNotFound,
+    ReminderError.snoozeUnavailable => l10n.reminderSnoozeUnavailable,
   };
 }
 

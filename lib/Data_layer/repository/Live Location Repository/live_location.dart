@@ -118,6 +118,24 @@ class LiveLocationRepository {
     }, merge: true);
   }
 
+  /// An "I'm out" left shown to the family from before (the app was
+  /// closed while out, or its time ran out) is marked ended, unless this
+  /// phone is sharing an outing now.
+  Future<void> endStaleOuting(String elderlyUserId, DateTime at) async {
+    if (isSharingFor(LiveLocationReason.outing)) return;
+    final map = await cloudDatabaseService.getDocument(_path(elderlyUserId));
+    if (map == null || map['isActive'] != true || map['outing'] == null) {
+      return;
+    }
+    // Still sharing for an SOS or a Safe-Zone exit on this phone: kept.
+    if (_sharingFor.isNotEmpty) return;
+    await cloudDatabaseService.setDocument(_path(elderlyUserId), {
+      'elderlyUserId': elderlyUserId,
+      'isActive': false,
+      'updatedAt': at.toIso8601String(),
+    }, merge: true);
+  }
+
   Stream<LiveLocation?> watch(String elderlyUserId) => cloudDatabaseService
       .watchDocument(_path(elderlyUserId))
       .map(

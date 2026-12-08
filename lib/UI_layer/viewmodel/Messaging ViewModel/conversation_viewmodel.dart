@@ -143,8 +143,10 @@ class ConversationViewModel extends ChangeNotifier {
   String get myUserId => _messaging.userId ?? '';
   bool isMine(ChatMessage message) => message.senderUserId == myUserId;
 
-  /// The signed-in user is the elderly person of this chat.
-  bool get iAmElderly => conversation.link.elderlyUserId == myUserId;
+  /// The signed-in user is the elderly person of this chat (both are, in
+  /// a chat between friends).
+  bool get iAmElderly =>
+      conversation.link.isFriend || conversation.link.elderlyUserId == myUserId;
 
   /// Whether "Check for scam" is offered on [message]. A received text,
   /// for everyone; for the elderly user also any text in the chat (one

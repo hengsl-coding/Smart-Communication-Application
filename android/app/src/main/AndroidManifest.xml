@@ -105,6 +105,16 @@
         <receiver
             android:name=".LiveUpdateReceiver"
             android:exported="false"/>
+        <!-- The clock or time zone was changed: repeating reminders move to
+             their next time from the new clock. -->
+        <receiver
+            android:name=".ClockChangedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+            </intent-filter>
+        </receiver>
         <activity
             android:name=".MainActivity"
             android:exported="true"

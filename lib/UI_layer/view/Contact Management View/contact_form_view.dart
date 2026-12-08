@@ -15,6 +15,8 @@ import '../../../app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../../../Data_layer/repository/User Repository/user_account.dart';
 import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
+import '../../viewmodel/Friend ViewModel/friend_viewmodel.dart';
+import '../Caregiver Link View/link_caregiver_view.dart' show linkErrorText;
 import 'contact_detail_view.dart' show ContactDetailView, inviteCaregiver;
 import '../../../Data_layer/repository/Contact Repository/contact.dart';
 import '../../../Data_layer/repository/Contact Repository/phone_number.dart';
@@ -153,6 +155,29 @@ class _ContactFormViewState extends State<ContactFormView> {
           await inviteCaregiver(context, saved, account, saved.name);
           if (!mounted) return;
         }
+      }
+      // Another elderly user on PulseChat: they are asked to be friends,
+      // so the two can chat and call in the app once they accept.
+      final friends = context.read<FriendViewModel?>();
+      if (saved != null &&
+          account != null &&
+          account.role == UserRole.elderly &&
+          friends != null &&
+          friends.isAvailable &&
+          friends.friendWith(account.userId) == null) {
+        final error = await friends.request(
+          account,
+          phone: saved.phoneNumber,
+          name: saved.name,
+        );
+        if (!mounted) return;
+        showAppSnackBar(
+          context,
+          error == null
+              ? l10n.friendRequestSent(saved.name)
+              : linkErrorText(l10n, error),
+          isError: error != null,
+        );
       }
       Navigator.of(context).pop(true);
     } else {

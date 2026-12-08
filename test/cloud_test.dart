@@ -11,7 +11,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/phone_directory.dart';
 import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery.dart';
 import 'package:smart_communication_app/Data_layer/repository/Chatbot Repository/chatbot_engine.dart';
-import 'package:smart_communication_app/Data_layer/service/Dialler Service/dialler.dart';
 import 'package:smart_communication_app/Data_layer/service/Map Service/map.dart';
 import 'package:smart_communication_app/Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
@@ -514,13 +513,6 @@ void main() {
         final link = home.linkedElderly.single;
         expect(link.elderlyPhone, '+60127778888');
         expect(home.linkById(link.linkId), isNotNull);
-        expect(await home.callElderly(link), isTrue);
-        expect(caregiver.dialler.dialled, ['+60127778888']);
-        // Without a shared number there is nothing to call.
-        expect(
-          await home.callElderly(link.copyWith(elderlyPhone: '')),
-          isFalse,
-        );
 
         // A new number in Ah Kow's profile reaches Mei Ling too.
         await links.updateMyPhone('013-555 0000');
@@ -931,7 +923,6 @@ void main() {
 
     test('a failed delivery is announced (M4) once', () async {
       await link();
-      final home = caregiver.app.caregiverHomeViewModel;
 
       final emergency = elderly.app.emergencyViewModel;
       await emergency.triggerManualSos();
@@ -1138,7 +1129,6 @@ void caregiverNotificationTests() {
       deviceRepository: null,
       notificationService: NotificationService(notifications),
       mapService: const MapService(FakeMapLauncherExternal()),
-      diallerService: DiallerService(FakePhoneDiallerExternal()),
       strings: () => lookupAppLocalizations(const Locale('en')),
     )..attachUser('carer-1');
     await settle();

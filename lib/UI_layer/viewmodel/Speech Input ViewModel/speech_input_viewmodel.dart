@@ -13,13 +13,39 @@ enum SpeechInputState { idle, starting, listening }
 /// microphone button, the words as they are recognised, and the result or
 /// the retry message (M1 – M7).
 class SpeechInputViewModel extends ChangeNotifier {
-  SpeechInputViewModel(this._speech, this._languageCode) {
+  SpeechInputViewModel(
+    this._speech,
+    this._languageCode, {
+    this.keepListeningFor = Duration.zero,
+    this.maxListening = const Duration(seconds: 60),
+  }) {
     _subscription = _speech.events.listen(_onEvent);
   }
 
   final SpeechToTextService _speech;
   final String Function() _languageCode;
   late final StreamSubscription<SpeechEvent> _subscription;
+
+  /// Android's recogniser stops after only a second or two of silence, so
+  /// an older user who pauses to think was cut off. After it stops, it
+  /// listens again for this long; new words are added to what was said
+  /// before. Only a longer silence (or Stop, or [maxListening]) ends it.
+  /// [Duration.zero]: ends when the recogniser stops.
+  final Duration keepListeningFor;
+
+  /// The most one recording can last.
+  final Duration maxListening;
+
+  /// Words of the parts already finished (before a pause).
+  String _said = '';
+
+  /// The user pressed Stop: what was said is used, nothing more is heard.
+  bool _stopRequested = false;
+
+  /// Listening again after a pause: the old part's "stopped" is ignored.
+  bool _restarting = false;
+  Timer? _silence;
+  final Stopwatch _elapsed = Stopwatch();
 
   SpeechInputState _state = SpeechInputState.idle;
   String _words = '';
@@ -54,6 +80,13 @@ class SpeechInputViewModel extends ChangeNotifier {
     if (isListening) return;
     _onRecognised = onRecognised;
     _words = '';
+    _said = '';
+    _stopRequested = false;
+    _restarting = false;
+    _silence?.cancel();
+    _elapsed
+      ..reset()
+      ..start();
     _failure = null;
     _recognised = false;
     _state = SpeechInputState.starting;
@@ -79,7 +112,68 @@ class SpeechInputViewModel extends ChangeNotifier {
   }
 
   /// Stops listening; words heard so far are still processed.
-  Future<void> stop() => _speech.stop();
+  Future<void> stop() async {
+    _stopRequested = true;
+    // Waiting through a pause: nothing more is coming, so it ends now.
+    if (_restarting || _silence != null) {
+      _silence?.cancel();
+      _silence = null;
+      unawaited(_speech.cancel());
+      _endWithSaid();
+      return;
+    }
+    await _speech.stop();
+  }
+
+  static String _join(String a, String b) =>
+      [a.trim(), b.trim()].where((s) => s.isNotEmpty).join(' ');
+
+  /// One part ended with [words]: keep listening after the pause, or end.
+  void _partEnded(String words) {
+    _said = _join(_said, words);
+    _words = _said;
+    if (keepListeningFor == Duration.zero ||
+        _stopRequested ||
+        _said.isEmpty ||
+        _elapsed.elapsed >= maxListening) {
+      _endWithSaid();
+      return;
+    }
+    notifyListeners();
+    // Listen again: if nothing more is said for [keepListeningFor], what
+    // was said is used.
+    _restarting = true;
+    _silence?.cancel();
+    _silence = Timer(keepListeningFor, () {
+      _silence = null;
+      unawaited(_speech.cancel());
+      _endWithSaid();
+    });
+    unawaited(_listenAgain());
+  }
+
+  Future<void> _listenAgain() async {
+    // Lets the recogniser finish the previous part first.
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (_state == SpeechInputState.idle || !_restarting) return;
+    try {
+      await _speech.listen(_languageCode());
+    } catch (e) {
+      debugPrint('Listening again failed: $e');
+      _endWithSaid();
+      return;
+    }
+    _restarting = false;
+  }
+
+  void _endWithSaid() {
+    _silence?.cancel();
+    _silence = null;
+    _restarting = false;
+    _said.trim().isEmpty
+        ? _finish(failure: SpeechFailure.noSpeech)
+        : _finish(text: _said);
+  }
 
   void clearMessage() {
     if (_failure == null && !_recognised) return;
@@ -88,26 +182,42 @@ class SpeechInputViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Words of the part being heard now (not yet added to [_said]).
+  String _current = '';
+
   void _onEvent(SpeechEvent event) {
     if (_state == SpeechInputState.idle && !event.stopped) return;
     if (event.failure != null) {
-      _finish(failure: event.failure);
-      return;
-    }
-    if (event.stopped) {
-      // Stopped without a final result: use the words heard, if any.
-      if (_state != SpeechInputState.idle) {
-        _words.trim().isEmpty
-            ? _finish(failure: SpeechFailure.noSpeech)
-            : _finish(text: _words);
+      // Something was said before this part: it is used, not lost.
+      if (_said.isNotEmpty || _current.trim().isNotEmpty) {
+        _said = _join(_said, _current);
+        _current = '';
+        _endWithSaid();
+      } else {
+        _finish(failure: event.failure);
       }
       return;
     }
-    _words = event.text;
+    if (event.stopped) {
+      // The previous part's own "stopped" while listening again: ignored.
+      if (_restarting || _state == SpeechInputState.idle) return;
+      // Stopped without a final result: the words heard, if any.
+      final words = _current;
+      _current = '';
+      _partEnded(words);
+      return;
+    }
+    // New words: the pause is over.
+    if (event.text.trim().isNotEmpty) {
+      _silence?.cancel();
+      _silence = null;
+    }
+    _current = event.text;
+    _words = _join(_said, _current);
     if (event.isFinal) {
-      _words.trim().isEmpty
-          ? _finish(failure: SpeechFailure.noSpeech)
-          : _finish(text: _words);
+      final words = _current;
+      _current = '';
+      _partEnded(words);
     } else {
       notifyListeners();
     }
@@ -115,6 +225,11 @@ class SpeechInputViewModel extends ChangeNotifier {
 
   void _finish({String? text, SpeechFailure? failure}) {
     if (_state == SpeechInputState.idle) return;
+    _silence?.cancel();
+    _silence = null;
+    _restarting = false;
+    _current = '';
+    _elapsed.stop();
     _state = SpeechInputState.idle;
     _failure = failure;
     _recognised = text != null;
@@ -124,6 +239,7 @@ class SpeechInputViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _silence?.cancel();
     _subscription.cancel();
     super.dispose();
   }

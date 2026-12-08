@@ -8,7 +8,6 @@ import '../../../Data_layer/repository/Contact Repository/contact_matcher.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../../Data_layer/repository/User Repository/phone_directory.dart';
 import '../../../Data_layer/repository/User Repository/user_account.dart';
-import '../../../Data_layer/service/Dialler Service/dialler.dart';
 
 export '../../../Data_layer/repository/User Repository/phone_directory.dart'
     show DirectoryEntry;
@@ -40,7 +39,19 @@ class ContactEntry {
     this.deletedLink,
     this.accountMissing = false,
     this.invitation,
+    this.friend,
   }) : assert(contact != null || link != null);
+
+  /// The friend link with this elderly user (accepted, or a request
+  /// waiting either way), if any.
+  final CaregiverLink? friend;
+
+  /// Friends on PulseChat: they can chat and call each other.
+  bool get isFriend => friend?.isAccepted ?? false;
+
+  /// The link their PulseChat chat and calls go through: a caregiver's
+  /// link or an accepted friendship.
+  CaregiverLink? get chatLink => link ?? (isFriend ? friend : null);
 
   final TrustedContact? contact;
 
@@ -104,15 +115,12 @@ class ContactEntry {
 /// Also used by `AppGate` to decide whether initial safety setup is needed.
 class ContactListViewModel extends ChangeNotifier {
   final ContactRepository _contactRepository;
-  final DiallerService _diallerService;
 
   ContactListViewModel(
-    this._contactRepository,
-    this._diallerService, {
-    PhoneDirectoryRepository? directory,
-    Future<void> Function(String text)? share,
-  }) : _directory = directory,
-       _share = share;
+    this._contactRepository, {
+    this._directory,
+    this._share,
+  });
 
   /// `null` in on-device mode: contacts are not checked against accounts.
   final PhoneDirectoryRepository? _directory;
@@ -120,6 +128,9 @@ class ContactListViewModel extends ChangeNotifier {
 
   /// The accepted caregiver links (set by AppDependencies).
   List<CaregiverLink> Function() links = () => const [];
+
+  /// The friend link with an elderly account (set by AppDependencies).
+  CaregiverLink? Function(String userId) friendWith = (_) => null;
 
   /// Whether a linked caregiver's account cannot be found.
   bool Function(String linkId) accountMissing = (_) => false;
@@ -174,11 +185,15 @@ class ContactListViewModel extends ChangeNotifier {
           if (!used.contains(l.linkId)) l,
       ]);
       if (link != null) used.add(link.linkId);
+      final account = _accounts[contact.phoneNumber];
       result.add(
         ContactEntry(
           contact: contact,
           link: link,
-          account: _accounts[contact.phoneNumber],
+          account: account,
+          friend: link == null && account != null && account.isElderly
+              ? friendWith(account.userId)
+              : null,
           accountMissing: link != null && accountMissing(link.linkId),
           invitation: link != null
               ? null
@@ -282,9 +297,6 @@ class ContactListViewModel extends ChangeNotifier {
     }
   }
 
-  /// Opens the phone's dialler with [phone].
-  Future<bool> dial(String phone) => _diallerService.openDialler(phone);
-
   StreamSubscription<List<TrustedContact>>? _subscription;
   String? _elderlyUserId;
   List<TrustedContact> _contacts = const [];
@@ -376,30 +388,25 @@ class ContactListViewModel extends ChangeNotifier {
     }
   });
 
-  /// Starts a PulseChat voice call with [contact] when possible (a linked
-  /// account, online); `false` when it cannot, so the phone is used.
-  /// [emergency]: from the SOS screen (a short ring, then the phone line
-  /// by itself). Set by AppDependencies; `null` in on-device mode.
-  Future<bool> Function(TrustedContact contact, {bool emergency})? appCall;
+  /// Starts a PulseChat voice call with [contact] (a linked caregiver or
+  /// a friend, online); `false` when it cannot. Set by AppDependencies;
+  /// `null` in on-device mode.
+  Future<bool> Function(TrustedContact contact)? appCall;
 
-  /// Calls [contact]: in the app when possible, otherwise the phone
-  /// dialler opens with their number. [emergency]: from the SOS screen.
-  Future<bool> call(TrustedContact contact, {bool emergency = false}) async {
+  /// Calls [contact] in PulseChat, the same from Contacts, the AI
+  /// Assistant and the SOS screen. Never the phone dialler: `false` when
+  /// they cannot be called in the app (not a linked caregiver or friend,
+  /// or no internet).
+  Future<bool> call(TrustedContact contact) async {
     final inApp = appCall;
-    if (inApp != null) {
-      try {
-        if (await inApp(contact, emergency: emergency)) return true;
-      } catch (_) {
-        // Falls back to the phone.
-      }
+    if (inApp == null) return false;
+    try {
+      return await inApp(contact);
+    } catch (e) {
+      debugPrint('In-app call failed: $e');
+      return false;
     }
-    return callByPhone(contact);
   }
-
-  /// Always the phone line: it works without internet and does not need
-  /// the other person's app.
-  Future<bool> callByPhone(TrustedContact contact) =>
-      _diallerService.openDialler(contact.phoneNumber);
 
   /// Entry point for the `CALL_CONTACT` action from the AI subsystem.
   ContactMatch matchForCall(String contactName) =>

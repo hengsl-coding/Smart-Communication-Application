@@ -52,6 +52,7 @@ class AssistantHooks {
     this.checkIn,
     this.dailyPlan,
     this.messageRecipients,
+    this.messageFriends,
     this.sendMessage,
   });
 
@@ -75,8 +76,11 @@ class AssistantHooks {
   /// The day's plan (medicines, appointments, tasks), as spoken.
   final String Function()? dailyPlan;
 
-  /// The names of the caregivers the user can message.
+  /// The names of the caregivers and friends the user can message.
   final List<String> Function()? messageRecipients;
+
+  /// Which of [messageRecipients] are friends, not caregivers.
+  final List<String> Function()? messageFriends;
 
   /// Sends [text] to [name] (one of [messageRecipients]); `false` when it
   /// could not be sent.
@@ -948,8 +952,20 @@ class VoiceCommandViewModel extends ChangeNotifier {
     }
     final spoken = request.parameter(ActionParameter.contactName);
     var matching = names;
-    if (spoken != null && !_meansEveryone(spoken)) {
-      final query = spoken.toLowerCase();
+    final friends = _hooks.messageFriends?.call() ?? const <String>[];
+    if (spoken != null && _meansCaregivers(spoken)) {
+      // "my caregiver": the caregivers only.
+      matching = [for (final n in names) if (!friends.contains(n)) n];
+      if (matching.isEmpty) {
+        return _notFound(request, l10n.messageRecipientNotFoundVoice(spoken));
+      }
+    } else if (spoken != null && _meansFriends(spoken)) {
+      matching = [for (final n in names) if (friends.contains(n)) n];
+      if (matching.isEmpty) {
+        return _notFound(request, l10n.messageRecipientNotFoundVoice(spoken));
+      }
+    } else if (spoken != null && !_meansEveryone(spoken)) {
+      final query = spoken.toLowerCase().replaceFirst(RegExp(r'^my '), '');
       matching = [
         for (final n in names)
           if (n.toLowerCase().contains(query) ||
@@ -974,7 +990,8 @@ class VoiceCommandViewModel extends ChangeNotifier {
         return _notFound(request, l10n.messageRecipientNotFoundVoice(spoken));
       }
     }
-    if (matching.length == 1 || spoken == null || _meansEveryone(spoken)) {
+    // Everyone only when the user said so; otherwise ask who.
+    if (matching.length == 1 || (spoken != null && _meansEveryone(spoken))) {
       return _sendAll(request, matching, l10n);
     }
     _choiceRequest = request;
@@ -989,7 +1006,17 @@ class VoiceCommandViewModel extends ChangeNotifier {
   }
 
   static bool _meansEveryone(String spoken) => RegExp(
-    r'family|everyone|everybody|all|keluarga|semua',
+    r'\b(family|everyone|everybody|all|keluarga|semua)\b',
+    caseSensitive: false,
+  ).hasMatch(spoken);
+
+  static bool _meansCaregivers(String spoken) => RegExp(
+    r'\b(caregivers?|carers?|penjaga)\b',
+    caseSensitive: false,
+  ).hasMatch(spoken);
+
+  static bool _meansFriends(String spoken) => RegExp(
+    r'\b(friends?|kawan|rakan)\b',
     caseSensitive: false,
   ).hasMatch(spoken);
 
@@ -1074,7 +1101,7 @@ class VoiceCommandViewModel extends ChangeNotifier {
         : _result(
             request,
             ActionStatus.failure,
-            l10n.dialFailed,
+            l10n.callNotInApp(contact.name),
             reason: ActionReason.executionFailed,
           );
   }

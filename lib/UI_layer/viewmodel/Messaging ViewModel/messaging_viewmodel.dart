@@ -87,6 +87,11 @@ class MessagingViewModel extends ChangeNotifier {
 
   StreamSubscription<List<CaregiverLink>>? _linkSubscription;
 
+  /// An elderly user's friends (other elderly users), chatted with too.
+  StreamSubscription<List<CaregiverLink>>? _friendSubscription;
+  List<CaregiverLink> _caregiverLinks = const [];
+  List<CaregiverLink> _friendLinks = const [];
+
   /// One listener per accepted link's conversation (a user has few links).
   final Map<String, StreamSubscription<List<ChatMessage>>> _conversationSubs =
       {};
@@ -99,7 +104,6 @@ class MessagingViewModel extends ChangeNotifier {
   final Map<String, Set<String>> _seen = {};
   String? _userId;
   String _userName = '';
-  bool _isElderly = false;
   List<CaregiverLink> _accepted = const [];
 
   /// The conversation on screen, whose new messages are not announced.
@@ -118,7 +122,7 @@ class MessagingViewModel extends ChangeNotifier {
       Conversation(
         link: link,
         otherName: _otherName(link),
-        otherUserId: _isElderly ? link.caregiverUserId : link.elderlyUserId,
+        otherUserId: link.otherUserId(_userId ?? ''),
         unread: (_incoming[link.linkId] ?? const [])
             .where((m) => !m.isRead)
             .length,
@@ -137,17 +141,19 @@ class MessagingViewModel extends ChangeNotifier {
   Stream<ChatMessage> get newMessages => _newMessages.stream;
   final _newMessages = StreamController<ChatMessage>.broadcast();
 
-  String _otherName(CaregiverLink link) =>
-      _isElderly ? link.caregiverName : link.elderlyName;
+  String _otherName(CaregiverLink link) => link.otherName(_userId ?? '');
 
   void attachUser(String? userId, {bool isElderly = false, String name = ''}) {
     if (userId == _userId) return;
     _linkSubscription?.cancel();
+    _friendSubscription?.cancel();
+    _friendSubscription = null;
     _stopConversations();
     _userId = userId;
     _userName = name;
-    _isElderly = isElderly;
     _accepted = const [];
+    _caregiverLinks = const [];
+    _friendLinks = const [];
     notifyListeners();
     final links = _links;
     if (userId == null || links == null || _messages == null) return;
@@ -156,15 +162,27 @@ class MessagingViewModel extends ChangeNotifier {
                 ? links.watchForElderly(userId)
                 : links.watchForCaregiver(userId))
             .listen(
-              _onLinks,
+              (all) {
+                _caregiverLinks = all;
+                _onLinks();
+              },
               onError: (Object e) {
                 debugPrint('Links unavailable: $e');
               },
             );
+    if (isElderly) {
+      _friendSubscription = links.watchFriends(userId).listen((all) {
+        _friendLinks = all;
+        _onLinks();
+      }, onError: (Object e) => debugPrint('Friends unavailable: $e'));
+    }
   }
 
-  void _onLinks(List<CaregiverLink> all) {
-    _accepted = all.where((l) => l.isAccepted).toList();
+  void _onLinks() {
+    _accepted = [
+      ..._caregiverLinks,
+      ..._friendLinks,
+    ].where((l) => l.isAccepted).toList();
     final ids = {for (final l in _accepted) l.linkId};
     for (final id in _conversationSubs.keys.toList()) {
       if (!ids.contains(id)) {
@@ -220,6 +238,13 @@ class MessagingViewModel extends ChangeNotifier {
   /// The names of the people the user can message (voice SEND_MESSAGE).
   List<String> get recipientNames => [
     for (final link in _accepted) _otherName(link),
+  ];
+
+  /// The [recipientNames] who are friends (other elderly users), not
+  /// caregivers.
+  List<String> get friendNames => [
+    for (final link in _accepted)
+      if (link.isFriend) _otherName(link),
   ];
 
   /// Sends [text] to the linked person named [name]; `false` when there
@@ -314,6 +339,7 @@ class MessagingViewModel extends ChangeNotifier {
   void dispose() {
     _tapSubscription.cancel();
     _linkSubscription?.cancel();
+    _friendSubscription?.cancel();
     _stopConversations();
     _newMessages.close();
     super.dispose();

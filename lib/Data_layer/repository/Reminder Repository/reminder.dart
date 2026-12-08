@@ -1,13 +1,15 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+
 import '../../service/Local Database Service/local_database.dart';
 import '../../service/Notification Service/notification.dart';
 import 'reminder_model.dart';
 import 'reminder_occurrence.dart';
 import 'reminder_schedule.dart';
 
-enum ReminderError { scheduleFailed, notFound }
+enum ReminderError { scheduleFailed, notFound, snoozeUnavailable }
 
 class ReminderException implements Exception {
   const ReminderException(this.error);
@@ -112,6 +114,23 @@ class ReminderRepository {
       reminder.toMap(),
     ]);
     return reminder;
+  }
+
+  /// Cancels the notifications of every reminder that is not
+  /// [elderlyUserId]'s (all of them when `null`): after signing out, or
+  /// another account signing in on this phone, nobody else's reminders
+  /// ring here.
+  Future<void> cancelOtherUsers(String? elderlyUserId) async {
+    for (final r in _readReminders()) {
+      if (r.elderlyUserId == elderlyUserId) continue;
+      try {
+        await notificationService.cancel(r.mainNotificationId);
+        await notificationService.cancel(r.snoozeNotificationId);
+        await notificationService.cancel(r.leaveNotificationId);
+      } on Exception catch (e) {
+        debugPrint('Reminder notification not cancelled: $e');
+      }
+    }
   }
 
   Future<void> deleteReminder(Reminder reminder) async {

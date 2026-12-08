@@ -130,8 +130,10 @@ class AiAssistantService {
         'cancel a fall alarm or SOS because they are safe now ("I am OK", '
         '"false alarm")',
     'SEND_MESSAGE':
-        'send a chat message to a family caregiver (messageText; '
-        'contactName, or leave it out for all family)',
+        'send a chat message to a caregiver or friend (messageText; '
+        'contactName: who, as said, e.g. "my son", "my caregiver", "Cg1"; '
+        'contactName "everyone" only when the user says everyone or all '
+        'family)',
   };
 
   static const List<String> _parameterNames = [
@@ -179,6 +181,8 @@ they mean.
    - LOG_SLEEP: hours as a number ("tujuh jam setengah" -> 7.5).
    - SEND_MESSAGE: messageText is what to tell them, written as the user
      would ("I am home", "Saya dah sampai rumah"), not "tell her that...".
+     contactName is who they said ("my son", "my caregiver", a name);
+     never leave it out when they named someone.
    - "I am OK" with no emergency is DAILY_CHECK_IN; with a fall alarm or
      SOS on, or "false alarm", it is CANCEL_EMERGENCY.
    - Never invent a task. Feelings, stories and questions are not tasks.

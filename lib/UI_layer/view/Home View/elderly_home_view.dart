@@ -15,6 +15,7 @@ import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import '../../viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import '../../viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
 import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
+import '../Caregiver Link View/friend_request_card.dart';
 import '../Caregiver Link View/link_request_card.dart';
 import '../Chatbot View/chatbot_view.dart';
 import '../Contact Management View/contact_list_view.dart';
@@ -413,6 +414,7 @@ class _ChatsTab extends StatelessWidget {
               ],
               // Caregivers waiting for approval to link (UC-04 A10).
               const LinkRequestsSection(),
+              const FriendRequestsSection(),
               // A caregiver asks "Are you OK?".
               const CheckRequestCards(),
               // "I'm OK today" until checked in.

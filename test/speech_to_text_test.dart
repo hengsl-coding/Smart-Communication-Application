@@ -71,6 +71,65 @@ void main() {
     expect(speech.failure, SpeechFailure.unavailable);
   });
 
+  group('a pause does not cut the user off', () {
+    late SpeechInputViewModel patient;
+    setUp(() {
+      patient = SpeechInputViewModel(
+        SpeechToTextService(mic),
+        () => language,
+        keepListeningFor: const Duration(milliseconds: 400),
+      );
+    });
+    tearDown(() => patient.dispose());
+
+    test('words after a pause are added, not lost', () async {
+      final heard = <String>[];
+      await patient.start(heard.add);
+      mic.say('Remind me to take');
+      await settle();
+      // The recogniser stopped at the pause: still listening, nothing lost.
+      expect(patient.isListening, isTrue);
+      expect(patient.words, 'Remind me to take');
+      await Future<void>.delayed(const Duration(milliseconds: 320));
+      mic.say('my medicine at 8 pm');
+      await settle();
+      expect(patient.words, 'Remind me to take my medicine at 8 pm');
+      // Then a longer silence: what was said is used, in one piece.
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      await settle();
+      expect(heard, ['Remind me to take my medicine at 8 pm']);
+      expect(patient.isListening, isFalse);
+    });
+
+    test('Stop during the pause ends at once with what was said', () async {
+      final heard = <String>[];
+      await patient.start(heard.add);
+      mic.say('Call my daughter');
+      await settle();
+      await patient.stop();
+      await settle();
+      expect(heard, ['Call my daughter']);
+    });
+
+    test('nothing said at all is still "no speech"', () async {
+      await patient.start((_) => fail('nothing heard'));
+      mic.fail(SpeechFailure.noSpeech);
+      await settle();
+      expect(patient.failure, SpeechFailure.noSpeech);
+    });
+
+    test('a recogniser error after some words keeps those words', () async {
+      final heard = <String>[];
+      await patient.start(heard.add);
+      mic.say('I need');
+      await settle();
+      await Future<void>.delayed(const Duration(milliseconds: 320));
+      mic.fail(SpeechFailure.noSpeech);
+      await settle();
+      expect(heard, ['I need']);
+    });
+  });
+
   test('Android recogniser errors are mapped', () {
     expect(
       SpeechRecognitionExternal.failureFor('error_no_match'),
@@ -94,7 +153,9 @@ void main() {
     );
   });
 
-  testWidgets('saying "Call my daughter" opens the dialler', (tester) async {
+  testWidgets('saying "Call my daughter" rings her in PulseChat', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
@@ -110,6 +171,7 @@ void main() {
       speechRecognitionExternal: mic,
       phoneDiallerExternal: dialler,
     );
+    final inApp = FakeInAppCalls(app);
     await app.authViewModel.register(
       name: 'Ah Kow',
       age: 75,
@@ -141,10 +203,11 @@ void main() {
     mic.say('Call my daughter');
     await tester.pumpAndSettle();
     expect(onPage(find.text('Call Mei Ling?')), findsOneWidget);
-    expect(dialler.dialled, isEmpty);
+    expect(inApp.called, isEmpty);
     await tester.tap(find.text('Yes'));
     await tester.pumpAndSettle();
-    expect(dialler.dialled, ['+60123456789']);
+    expect(inApp.called, ['+60123456789']);
+    expect(dialler.dialled, isEmpty, reason: 'never the phone');
     expect(onPage(find.text('Calling Mei Ling.')), findsOneWidget);
     await app.authViewModel.logout();
     await tester.pumpAndSettle();

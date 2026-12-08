@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
-import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
 import '../../../Data_layer/repository/Contact Repository/phone_number.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../viewmodel/Call ViewModel/call_viewmodel.dart';
 import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
+import '../../viewmodel/Friend ViewModel/friend_viewmodel.dart';
+import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link.dart'
+    show CaregiverLinkError;
 import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import '../../viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
 import '../Messaging View/conversation_view.dart';
@@ -28,9 +30,9 @@ Future<void> openContactDetail(BuildContext context, ContactEntry entry) =>
     );
 
 /// The PulseChat conversation with [entry], when they are a linked
-/// caregiver (chats and app calls are between linked accounts).
+/// caregiver or a friend (chats and app calls are between linked accounts).
 Conversation? conversationFor(BuildContext context, ContactEntry entry) {
-  final link = entry.link;
+  final link = entry.chatLink;
   if (link == null) return null;
   return context
       .watch<MessagingViewModel>()
@@ -40,7 +42,7 @@ Conversation? conversationFor(BuildContext context, ContactEntry entry) {
 }
 
 Future<void> openChatWith(BuildContext context, ContactEntry entry) async {
-  final link = entry.link;
+  final link = entry.chatLink;
   if (link == null) return;
   final conversation = context
       .read<MessagingViewModel>()
@@ -54,14 +56,6 @@ Future<void> openChatWith(BuildContext context, ContactEntry entry) async {
   await openConversationView(Navigator.of(context), conversation);
 }
 
-/// The phone's own dialler, which works without internet.
-Future<void> dialContact(BuildContext context, ContactEntry entry) async {
-  final opened = await context.read<ContactListViewModel>().dial(entry.phone);
-  if (!opened && context.mounted) {
-    showAppSnackBar(context, context.l10n.dialFailed, isError: true);
-  }
-}
-
 /// A voice or video call in PulseChat, as from the chat.
 Future<void> appCall(
   BuildContext context,
@@ -69,7 +63,7 @@ Future<void> appCall(
   required bool video,
 }) async {
   final l10n = context.l10n;
-  final link = entry.link;
+  final link = entry.chatLink;
   final calls = context.read<CallViewModel?>();
   final conversation = link == null
       ? null
@@ -82,11 +76,7 @@ Future<void> appCall(
     showAppSnackBar(context, l10n.callConnectFailed, isError: true);
     return;
   }
-  final result = await calls.startCall(
-    conversation,
-    video: video,
-    fallbackPhone: entry.phone.isEmpty ? null : entry.phone,
-  );
+  final result = await calls.startCall(conversation, video: video);
   if (!context.mounted) return;
   switch (result) {
     case CallStartResult.permissionDenied:
@@ -108,7 +98,15 @@ String contactStatusText(AppLocalizations l10n, ContactEntry entry) {
   if (entry.invitation != null) return l10n.inviteSentBadge;
   if (entry.isLinked) return l10n.caregiverLinkedBadge;
   if (entry.accountDeleted) return l10n.contactAccountDeleted;
+  if (entry.isFriend) return l10n.friendBadge;
   final account = entry.account;
+  final friend = entry.friend;
+  if (friend != null && friend.isPending && account != null) {
+    // The friend link's "elderly" side is the one who was asked.
+    return friend.elderlyUserId == account.userId
+        ? l10n.friendRequestSentBadge
+        : l10n.friendRequestReceivedBadge;
+  }
   if (account != null) {
     return l10n.contactOnApp(
       account.isElderly ? l10n.roleElderly : l10n.roleCaregiver,
@@ -121,6 +119,8 @@ IconData contactStatusIcon(ContactEntry entry) => entry.accountMissing
     ? Icons.person_search_rounded
     : entry.isLinked
     ? Icons.link_rounded
+    : entry.isFriend
+    ? Icons.people_alt_rounded
     : entry.accountDeleted
     ? Icons.person_off_rounded
     : entry.account != null
@@ -162,12 +162,17 @@ class _InviteCard extends StatelessWidget {
     required this.action,
     required this.onPressed,
     this.primary = false,
+    this.icon,
   });
 
   final String text;
   final String action;
   final VoidCallback onPressed;
   final bool primary;
+
+  /// Shown beside [text]; a link (to invite) or an hourglass (waiting) when
+  /// not given.
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -184,7 +189,8 @@ class _InviteCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(
-              primary ? Icons.link_rounded : Icons.hourglass_top_rounded,
+              icon ??
+                  (primary ? Icons.link_rounded : Icons.hourglass_top_rounded),
               color: AppTheme.tealDark,
             ),
             const SizedBox(width: 10),
@@ -217,6 +223,97 @@ class _InviteCard extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Friends with another elderly user: send a request, wait for it (or
+/// take it back), answer theirs, or end the friendship.
+class _FriendCard extends StatelessWidget {
+  const _FriendCard({required this.entry});
+
+  final ContactEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final friends = context.watch<FriendViewModel>();
+    final account = entry.account!;
+    final friend = entry.friend;
+    final name = entry.name;
+
+    Future<void> run(
+      Future<CaregiverLinkError?> Function() action,
+      String done,
+    ) async {
+      final error = await action();
+      if (!context.mounted) return;
+      showAppSnackBar(
+        context,
+        error == null ? done : linkErrorText(l10n, error),
+        isError: error != null,
+      );
+    }
+
+    if (friend != null && friend.isAccepted) {
+      return _InviteCard(
+        icon: Icons.people_alt_rounded,
+        text: l10n.friendNote(name),
+        action: l10n.friendRemove,
+        onPressed: () async {
+          final sure = await showDialog<bool>(
+            context: context,
+            builder: (dialog) => AlertDialog(
+              title: Text(l10n.friendRemoveTitle(name)),
+              content: Text(l10n.friendRemoveBody),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialog).pop(false),
+                  child: Text(l10n.cancelButton),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(dialog).pop(true),
+                  child: Text(l10n.friendRemove),
+                ),
+              ],
+            ),
+          );
+          if (sure == true && context.mounted) {
+            await run(() => friends.remove(friend), l10n.friendRemoved(name));
+          }
+        },
+      );
+    }
+    if (friend != null && friend.isPending) {
+      // The friend link's "elderly" side is the one who was asked.
+      final sentByMe = friend.elderlyUserId == account.userId;
+      return sentByMe
+          ? _InviteCard(
+              text: l10n.friendSentNote(name),
+              action: l10n.friendCancel,
+              onPressed: () => run(
+                () => friends.remove(friend),
+                l10n.friendRequestCancelled,
+              ),
+            )
+          : _InviteCard(
+              icon: Icons.people_alt_rounded,
+              text: l10n.friendReceivedNote(name),
+              action: l10n.friendAccept,
+              primary: true,
+              onPressed: () =>
+                  run(() => friends.accept(friend), l10n.friendAccepted(name)),
+            );
+    }
+    return _InviteCard(
+      icon: Icons.people_alt_rounded,
+      text: l10n.friendOffer(name),
+      action: l10n.friendRequestButton,
+      primary: true,
+      onPressed: () => run(
+        () => friends.request(account, phone: entry.phone, name: name),
+        l10n.friendRequestSent(name),
+      ),
+    );
+  }
 }
 
 /// Avatar colour by kind: caregivers teal, elderly users orange, others navy.
@@ -276,6 +373,15 @@ class ContactDetailView extends StatelessWidget {
                 onPressed: () =>
                     inviteCaregiver(context, contact, account, entry.name),
               ),
+          // An elderly user on PulseChat: be friends, to chat and call in
+          // the app.
+          if (contact != null &&
+              link == null &&
+              entry.account != null &&
+              entry.account!.isElderly &&
+              context.watch<FriendViewModel?>() != null &&
+              context.read<FriendViewModel>().isAvailable)
+            _FriendCard(entry: entry),
           // Their account is gone: say so, and what still works.
           if (entry.accountDeleted || entry.accountMissing)
             Container(
@@ -330,13 +436,6 @@ class ContactDetailView extends StatelessWidget {
                   onTap: () => appCall(context, entry, video: true),
                 ),
               ],
-              if (entry.phone.isNotEmpty)
-                _RoundAction(
-                  icon: Icons.phone_in_talk_rounded,
-                  label: l10n.contactActionPhone,
-                  colour: AppTheme.safeGreen,
-                  onTap: () => dialContact(context, entry),
-                ),
               if (!entry.isOnApp)
                 _RoundAction(
                   icon: Icons.person_add_rounded,
@@ -434,6 +533,7 @@ class ContactDetailView extends StatelessWidget {
 
   String _howToReach(AppLocalizations l10n, ContactEntry entry) {
     if (entry.isLinked) return l10n.contactLinkedNote(entry.name);
+    if (entry.isFriend) return l10n.friendNote(entry.name);
     final account = entry.account;
     if (account == null) return l10n.contactNotOnAppNote(entry.name);
     return account.isElderly

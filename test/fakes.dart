@@ -26,6 +26,8 @@ import 'package:smart_communication_app/External_services/Text To Speech/tts.dar
 import 'package:smart_communication_app/External_services/Permissions/permissions.dart';
 import 'package:smart_communication_app/External_services/Ringtone/rt.dart';
 import 'package:smart_communication_app/External_services/WebRTC/webrtc.dart';
+import 'package:smart_communication_app/app_dependencies.dart'
+    show AppDependencies;
 
 typedef ScheduledNotification = ({
   DateTime at,
@@ -296,6 +298,20 @@ class FakePhoneDiallerExternal extends PhoneDiallerExternal {
     dialled.add(phoneNumber);
     return true;
   }
+}
+
+/// Stands in for PulseChat voice calls, which always connect here: the
+/// numbers called, in order. (People are never called on the phone
+/// dialler.)
+class FakeInAppCalls {
+  FakeInAppCalls(AppDependencies app) {
+    app.contactListViewModel.appCall = (contact) async {
+      called.add(contact.phoneNumber);
+      return true;
+    };
+  }
+
+  final List<String> called = [];
 }
 
 /// Records the foreground service instead of starting it.

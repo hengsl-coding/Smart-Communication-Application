@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
+import 'package:uuid/uuid.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/app_localizations.dart';
@@ -115,6 +116,7 @@ import 'UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
 import 'UI_layer/viewmodel/Emergency ViewModel/calibration_viewmodel.dart';
 import 'UI_layer/viewmodel/Voice Command ViewModel/voice_command_viewmodel.dart';
 import 'UI_layer/viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
+import 'UI_layer/viewmodel/Friend ViewModel/friend_viewmodel.dart';
 import 'UI_layer/viewmodel/Check In ViewModel/check_in_viewmodel.dart';
 import 'UI_layer/viewmodel/Check Request ViewModel/check_request_viewmodel.dart';
 import 'UI_layer/viewmodel/Health ViewModel/health_viewmodel.dart';
@@ -135,6 +137,8 @@ import 'UI_layer/viewmodel/Chatbot ViewModel/chatbot_viewmodel.dart';
 import 'UI_layer/viewmodel/Scam Check ViewModel/scam_check_viewmodel.dart';
 import 'UI_layer/viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import 'UI_layer/viewmodel/Messaging ViewModel/conversation_viewmodel.dart';
+
+part 'demo_data.dart';
 
 /// Wires the external services, data-layer services, repositories and the
 /// app-wide ViewModels:
@@ -196,6 +200,7 @@ class AppDependencies {
     final localStorageExternal = LocalStorageExternal(preferences);
 
     final localDatabaseService = LocalDatabaseService(localStorageExternal);
+    _localDb = localDatabaseService;
     _calibrationTrialRepository = CalibrationTrialRepository(
       localDatabaseService,
     );
@@ -281,7 +286,6 @@ class AppDependencies {
     );
     contactListViewModel = ContactListViewModel(
       _contactRepository,
-      diallerService,
       directory: _phoneDirectory,
       share: (text) => ShareExternal().shareText(text),
     );
@@ -311,6 +315,12 @@ class AppDependencies {
         speechRecognitionExternal ?? SpeechRecognitionExternal(),
       ),
       () => languageViewModel.language.code,
+      // On a phone, short pauses do not end what the user is saying (the
+      // recogniser itself stops after a second or two). A recogniser given
+      // here (tests) ends at once, as each test decides.
+      keepListeningFor: speechRecognitionExternal == null
+          ? const Duration(seconds: 4)
+          : Duration.zero,
     );
     final imagePicker = imagePickerExternal ?? ImagePickerExternal();
     _pickers = PickerService(
@@ -391,6 +401,7 @@ class AppDependencies {
         checkIn: () => checkInViewModel.checkIn(),
         dailyPlan: () => morningBriefingViewModel.briefingText(),
         messageRecipients: () => messagingViewModel.recipientNames,
+        messageFriends: () => messagingViewModel.friendNames,
         sendMessage: (name, text) => messagingViewModel.sendTo(name, text),
       ),
     );
@@ -417,23 +428,25 @@ class AppDependencies {
       ),
       permissions: permissionService,
       voice: voiceAssistanceViewModel,
-      phoneCall: diallerService.openDialler,
     );
-    // "Call" on a contact (and "call ..." in the AI Assistant): a PulseChat
-    // voice call when they have a linked account, otherwise the phone.
-    contactListViewModel.appCall = (contact, {emergency = false}) async {
-      final link = caregiverLinkViewModel.linkFor(contact);
+    // "Call" on a contact (SOS and "call ..." in the AI Assistant too):
+    // always a PulseChat voice call, with a linked caregiver or a friend.
+    // The phone dialler is never opened for a person.
+    contactListViewModel.appCall = (contact) async {
+      // A linked caregiver, or else a friend (another elderly user).
+      final caregiverLink = caregiverLinkViewModel.linkFor(contact);
+      final link = caregiverLink != null && caregiverLink.isAccepted
+          ? caregiverLink
+          : contactListViewModel.entries
+                .where((e) => e.contact?.contactId == contact.contactId)
+                .firstOrNull
+                ?.chatLink;
       if (link == null || !link.isAccepted) return false;
       final conversation = messagingViewModel.conversations
           .where((c) => c.link.linkId == link.linkId)
           .firstOrNull;
       if (conversation == null) return false;
-      final result = await callViewModel.startCall(
-        conversation,
-        video: false,
-        fallbackPhone: contact.phoneNumber,
-        emergency: emergency,
-      );
+      final result = await callViewModel.startCall(conversation, video: false);
       return result == CallStartResult.started;
     };
     final chatbotRepository = ChatbotRepository(
@@ -544,6 +557,12 @@ class AppDependencies {
     contactListViewModel.links = () => caregiverLinkViewModel.links;
     contactListViewModel.accountMissing = caregiverLinkViewModel.accountMissing;
     caregiverLinkViewModel.addListener(contactListViewModel.linksChanged);
+    friendViewModel = FriendViewModel(
+      caregiverLinkRepository,
+      contactRepository: _contactRepository,
+    );
+    contactListViewModel.friendWith = friendViewModel.linkWith;
+    friendViewModel.addListener(contactListViewModel.linksChanged);
     final wellbeingRepository = cloudDatabaseService == null
         ? null
         : WellbeingRepository(cloudDatabaseService);
@@ -553,7 +572,6 @@ class AppDependencies {
       deviceRepository: deviceRepository,
       notificationService: notificationService,
       mapService: MapService(mapLauncherExternal),
-      diallerService: diallerService,
       wellbeingRepository: wellbeingRepository,
       liveLocations: liveLocations,
       strings: () => lookupAppLocalizations(languageViewModel.locale),
@@ -888,6 +906,9 @@ class AppDependencies {
   late final EmergencyViewModel emergencyViewModel;
   late final VoiceCommandViewModel voiceCommandViewModel;
   late final CaregiverLinkViewModel caregiverLinkViewModel;
+
+  /// Friends between elderly users: chat and calls, no alerts.
+  late final FriendViewModel friendViewModel;
   late final CaregiverHomeViewModel caregiverHomeViewModel;
   late final CaregiverChatViewModel caregiverChatViewModel;
 
@@ -1231,6 +1252,9 @@ class AppDependencies {
 
   late final ContactRepository _contactRepository;
 
+  /// The on-device database (demo data writes to it directly).
+  late final LocalDatabaseService _localDb;
+
   /// Which numbers are PulseChat accounts; `null` in on-device mode.
   late final PhoneDirectoryRepository? _phoneDirectory;
   late final ReminderRepository _reminderRepository;
@@ -1346,6 +1370,11 @@ class AppDependencies {
       elderlyUserId,
       name: user?.name ?? '',
       phoneNumber: user?.phoneNumber ?? '',
+    );
+    friendViewModel.attachUser(
+      elderlyUserId,
+      name: user?.name ?? '',
+      phone: user?.phoneNumber ?? '',
     );
     caregiverChatViewModel.attachUser(
       user != null && !user.isElderly ? user.userId : null,

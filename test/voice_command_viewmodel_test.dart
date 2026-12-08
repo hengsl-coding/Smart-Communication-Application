@@ -22,6 +22,7 @@ class _App {
   final sensors = FakeMotionSensorsExternal();
   final dialler = FakePhoneDiallerExternal();
   late final AppDependencies dependencies;
+  late final FakeInAppCalls inApp;
 
   VoiceCommandViewModel get commands => dependencies.voiceCommandViewModel;
   String get userId => dependencies.authViewModel.currentUser!.userId;
@@ -41,6 +42,7 @@ class _App {
       motionSensorsExternal: sensors,
       phoneDiallerExternal: dialler,
     );
+    inApp = FakeInAppCalls(dependencies);
     await dependencies.authViewModel.register(
       name: 'Ah Kow',
       age: 75,
@@ -89,15 +91,27 @@ void main() {
   tearDown(() => app.dependencies.authViewModel.logout());
 
   group('CALL_CONTACT', () {
-    test('one match opens the dialler and the result is returned', () async {
+    test('one match rings in PulseChat and the result is returned', () async {
       final result = await app.send('CALL_CONTACT', {
         'contactName': 'my daughter',
       });
       expect(result.status, ActionStatus.success);
       expect(result.message, 'Calling Mei Ling.');
-      expect(app.dialler.dialled, ['+60123456789']);
+      expect(app.inApp.called, ['+60123456789']);
+      expect(app.dialler.dialled, isEmpty, reason: 'never the phone');
       expect(app.lastLog['result']['status'], 'success');
       expect(app.tts.spoken.last, 'Calling Mei Ling.');
+    });
+
+    test('someone who cannot be called in PulseChat: says so, and the phone '
+        'dialler never opens', () async {
+      app.dependencies.contactListViewModel.appCall = (_) async => false;
+      final result = await app.send('CALL_CONTACT', {
+        'contactName': 'my daughter',
+      });
+      expect(result.status, ActionStatus.failure);
+      expect(result.message, contains("can't be called in PulseChat"));
+      expect(app.dialler.dialled, isEmpty);
     });
 
     test('several matches ask which one, then call the choice', () async {
@@ -108,12 +122,12 @@ void main() {
       expect(result.status, ActionStatus.clarification);
       expect(result.reason, ActionReason.multipleMatches);
       expect(result.options, unorderedEquals(['Mei Ling', 'Mei Hua']));
-      expect(app.dialler.dialled, isEmpty, reason: 'never guess');
+      expect(app.inApp.called, isEmpty, reason: 'never guess');
 
       final index = result.options.indexOf('Mei Hua');
       final chosen = await app.commands.chooseOption(index);
       expect(chosen!.status, ActionStatus.success);
-      expect(app.dialler.dialled, ['+60198765432']);
+      expect(app.inApp.called, ['+60198765432']);
     });
 
     test('no match says the contact cannot be found', () async {

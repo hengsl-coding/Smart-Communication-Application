@@ -53,6 +53,9 @@ Future<void> main() async {
       unawaited(dependencies.morningBriefingViewModel.maybeBrief());
       // Fresh smart-watch readings (and their alerts) on coming back.
       unawaited(dependencies.dailyHealthViewModel.appResumed());
+      // The phone clock may have been changed meanwhile: reminders are
+      // set again from the time now, so none waits for the wrong day.
+      unawaited(dependencies.reminderViewModel.rescheduleNotifications());
       wakeWord.setAppVisible(true);
     },
     onInactive: () => wakeWord.setAppVisible(false),
@@ -120,6 +123,7 @@ class SmartCommunicationApp extends StatelessWidget {
         ChangeNotifierProvider.value(
           value: dependencies.caregiverLinkViewModel,
         ),
+        ChangeNotifierProvider.value(value: dependencies.friendViewModel),
         ChangeNotifierProvider.value(
           value: dependencies.caregiverHomeViewModel,
         ),

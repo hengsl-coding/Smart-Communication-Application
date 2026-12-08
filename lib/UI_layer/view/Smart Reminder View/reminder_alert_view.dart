@@ -158,7 +158,9 @@ class _ReminderAlertViewState extends State<ReminderAlertView> {
               ),
             ],
             // Well past its time: how late it is (and no Snooze below).
-            if (!isDone && !canSnooze) ...[
+            if (!isDone &&
+                reminders.lateBy(slot) >=
+                    ReminderViewModel.snoozeAllowedFor) ...[
               const SizedBox(height: 12),
               Semantics(
                 liveRegion: true,

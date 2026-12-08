@@ -55,6 +55,24 @@ class SafeZoneViewModel extends ChangeNotifier {
   /// The outing went outside the main zone (so coming back inside ends it).
   bool _outingLeft = false;
 
+  /// When the outing's user was first seen back inside the zone, since
+  /// the last reading outside it.
+  DateTime? _backInsideSince;
+
+  /// Back well inside the zone (even allowing for how inaccurate the
+  /// reading is, it is within this share of the radius): the outing ends
+  /// at once.
+  static const double wellInsideShare = 0.7;
+
+  /// Back inside but near the edge of the zone, where GPS often jumps
+  /// inside for one reading: the outing ends only after the user has
+  /// stayed inside this long.
+  static const Duration backHomeAfter = Duration(minutes: 1);
+
+  /// An exit alert at most this old, still open, is closed when the user
+  /// then says they are out.
+  static const Duration openExitClosedByOuting = Duration(hours: 3);
+
   /// Whether "I'm out" can be told to caregivers (needs the cloud).
   bool get canShareOuting => _liveLocations != null;
 
@@ -81,30 +99,39 @@ class SafeZoneViewModel extends ChangeNotifier {
   }
 
   /// "I'm out": tells linked caregivers what the user is doing, and shares
-  /// where they are (about once a minute) until they are back inside the
-  /// zone or [length] has passed. Leaving the zone meanwhile still records
-  /// the exit, with the reason, but does not warn the user out loud.
-  Future<void> startOuting(OutingKind kind, Duration length) async {
+  /// where they are (about every 5 seconds) until they are back inside the
+  /// zone (GPS only: there is no "I'm back" button). No time limit: the family sees
+  /// where they are for as long as they are out. Leaving the zone
+  /// meanwhile still records the exit, with the reason, but does not warn
+  /// the user out loud.
+  Future<void> startOuting(OutingKind kind) async {
     _outing = kind;
-    _outingUntil = _clock().add(length);
+    _outingUntil = null;
     _outingLeft = _status != SafeZoneStatus.inside || _placeName != null;
+    _backInsideSince = null;
     _liveSharedAt = null;
+    _saveOuting();
     notifyListeners();
+    // The family was already sent "left the Safe Zone" a moment ago: now
+    // they know why, so that alert is closed for them.
+    final now = _clock();
+    for (final exit in _exitEvents) {
+      if (exit.resolvedAt == null &&
+          now.difference(exit.triggeredAt) < openExitClosedByOuting) {
+        unawaited(
+          _safetyEventRepository
+              .resolveEvent(exit.eventId, now)
+              .then((_) {}, onError: (Object e) {
+                debugPrint('Exit alert not closed: $e');
+              }),
+        );
+      }
+    }
     if (_latitude == null) {
       await checkNow();
     } else {
       _shareOuting(_clock());
     }
-  }
-
-  /// One more hour out.
-  void extendOuting(Duration more) {
-    final until = _outingUntil;
-    if (!isOut || until == null) return;
-    _outingUntil = until.add(more);
-    _liveSharedAt = null;
-    _shareOuting(_clock());
-    notifyListeners();
   }
 
   /// "I'm back" (or back inside, or the time is up): sharing for the
@@ -114,8 +141,10 @@ class SafeZoneViewModel extends ChangeNotifier {
     _outing = null;
     _outingUntil = null;
     _outingLeft = false;
+    _backInsideSince = null;
     final repository = _liveLocations;
     final userId = _elderlyUserId;
+    if (userId != null) unawaited(_settingsRepository.clearOuting(userId));
     if (repository != null && userId != null) {
       unawaited(
         _shareSafely(
@@ -128,6 +157,50 @@ class SafeZoneViewModel extends ChangeNotifier {
       );
     }
     notifyListeners();
+  }
+
+  /// Keeps the outing on this phone, so closing the app does not lose it
+  /// (and leave the family seeing it with nobody able to end it).
+  void _saveOuting() {
+    final userId = _elderlyUserId;
+    final kind = _outing;
+    if (userId == null || kind == null) return;
+    unawaited(
+      _settingsRepository.saveOuting(
+        userId,
+        '${kind.name}|${_outingUntil?.toIso8601String() ?? ''}|$_outingLeft',
+      ),
+    );
+  }
+
+  /// The outing [userId] started before the app was closed, if it is still
+  /// running. Otherwise any outing still shown to the family is ended.
+  void _restoreOuting(String userId) {
+    final saved = _settingsRepository.savedOuting(userId);
+    final parts = saved?.split('|');
+    if (parts != null && parts.length == 3) {
+      final kind = OutingKind.values
+          .where((k) => k.name == parts[0])
+          .firstOrNull;
+      // No end time (until back home), or one still ahead (older saves).
+      final until = parts[1].isEmpty ? null : DateTime.tryParse(parts[1]);
+      final running = parts[1].isEmpty
+          ? true
+          : until != null && _clock().isBefore(until);
+      if (kind != null && running) {
+        _outing = kind;
+        _outingUntil = until;
+        _outingLeft = parts[2] == 'true';
+        return;
+      }
+    }
+    if (saved != null) unawaited(_settingsRepository.clearOuting(userId));
+    final repository = _liveLocations;
+    if (repository != null) {
+      unawaited(
+        _shareSafely(() => repository.endStaleOuting(userId, _clock())),
+      );
+    }
   }
 
   void _shareOuting(DateTime at) {
@@ -224,8 +297,11 @@ class SafeZoneViewModel extends ChangeNotifier {
   /// on-device mode.
   final LiveLocationRepository? _liveLocations;
 
-  /// How often the live location is shared while outside.
-  static const Duration liveInterval = Duration(minutes: 1);
+  /// How often the live location is shared while outside: every GPS
+  /// reading (about every 5 seconds, [LocationService.monitoringInterval]),
+  /// so the family sees the user move almost live. A little under 5 s, as
+  /// readings do not arrive exactly on time.
+  static const Duration liveInterval = Duration(seconds: 4);
   DateTime? _liveSharedAt;
   bool _liveActive = false;
 
@@ -444,6 +520,7 @@ class SafeZoneViewModel extends ChangeNotifier {
     _lastCheckedAt = null;
     _problem = null;
     _exitEvents = const [];
+    if (elderlyUserId != null) _restoreOuting(elderlyUserId);
     notifyListeners();
     if (elderlyUserId == null) return;
 
@@ -595,22 +672,41 @@ class SafeZoneViewModel extends ChangeNotifier {
     _stopLiveLocation(DateTime.now());
   }
 
-  /// After an exit alert, shares where the user is about once a minute
+  /// After an exit alert, shares where the user is about every 5 seconds
   /// until a valid reading shows them back inside.
   void _updateLiveLocation(LocationReading reading, SafeZoneStatus status) {
     final repository = _liveLocations;
     final userId = _elderlyUserId;
     if (repository == null || userId == null) return;
-    // "I'm out": its time is up, or the user is back inside the zone
-    // after being away; otherwise shared about once a minute.
+    // "I'm out": the user is back well inside the zone after being away,
+    // or has stayed inside near its edge for [backHomeAfter]; otherwise
+    // shared about every 5 seconds.
     if (_outing != null) {
+      final insideZone = status == SafeZoneStatus.inside && _placeName == null;
+      if (insideZone && _outingLeft) {
+        _backInsideSince ??= reading.timestamp;
+      } else {
+        _backInsideSince = null;
+      }
+      final since = _backInsideSince;
+      final distance = _distanceMetres;
+      final radius = _zone?.radiusMetres;
+      final wellInside =
+          since != null &&
+          distance != null &&
+          radius != null &&
+          distance + reading.accuracyMetres <= radius * wellInsideShare;
       final backHome =
-          status == SafeZoneStatus.inside && _placeName == null && _outingLeft;
+          wellInside ||
+          (since != null &&
+              reading.timestamp.difference(since) >= backHomeAfter);
       if (!isOut || backHome) {
         endOuting();
       } else {
-        if (status != SafeZoneStatus.inside || _placeName != null) {
+        if ((status != SafeZoneStatus.inside || _placeName != null) &&
+            !_outingLeft) {
           _outingLeft = true;
+          _saveOuting();
         }
         final last = _liveSharedAt;
         if (last == null ||
@@ -757,6 +853,12 @@ class SafeZoneViewModel extends ChangeNotifier {
     SafeZoneCheck check,
     SafeZoneMonitor monitor,
   ) async {
+    // The user told their family they are out: leaving is expected, so
+    // no exit alert is sent (the family already sees where they are).
+    if (isOut) {
+      monitor.exitRecorded();
+      return;
+    }
     final l10n = _strings();
     final key =
         '${zone.safeZoneId}-exit-'

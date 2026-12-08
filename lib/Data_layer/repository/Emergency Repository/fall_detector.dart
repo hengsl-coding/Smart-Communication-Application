@@ -23,6 +23,10 @@ class FallDetectionConfig {
     this.stillnessTolerance = 1.5,
     this.stillnessDuration = const Duration(seconds: 2),
     this.observationTimeout = const Duration(seconds: 6),
+    this.shakeThreshold = 20.0,
+    this.shakePeaks = 4,
+    this.shakeWindow = const Duration(milliseconds: 1500),
+    this.shakePeakGap = const Duration(milliseconds: 120),
   });
 
   /// Condition 1: acceleration magnitude (m/s²) treated as an impact
@@ -47,11 +51,28 @@ class FallDetectionConfig {
 
   /// Gives up when the conditions are not all met this long after impact.
   final Duration observationTimeout;
+
+  /// Shake rule: acceleration magnitude (m/s²) counted as one hard jolt
+  /// (20 m/s² ≈ 2 g; walking stays below about 15).
+  final double shakeThreshold;
+
+  /// This many separate jolts within [shakeWindow] is a hard shake.
+  final int shakePeaks;
+  final Duration shakeWindow;
+
+  /// Jolts closer together than this are the same jolt.
+  final Duration shakePeakGap;
 }
 
 /// Threshold-based possible-fall detector (Chapter 3 §3.1.1, FR1.3 – FR1.5).
 ///
-/// A possible fall is reported only when all three conditions are met:
+/// A **hard shake** of the phone (several strong jolts within a moment,
+/// [FallDetectionConfig.shakePeaks] within [FallDetectionConfig.shakeWindow])
+/// is reported at once: the phone being thrown about, as in a tumble, and
+/// an easy way for the user to ask for help.
+///
+/// Otherwise a possible fall is reported only when all three conditions are
+/// met:
 ///  1. an impact: acceleration magnitude ≥ [FallDetectionConfig.impactThreshold];
 ///  2. significant rotation within [FallDetectionConfig.rotationWindow] of it;
 ///  3. reduced movement for [FallDetectionConfig.stillnessDuration] afterwards.
@@ -72,11 +93,17 @@ class FallDetector {
   bool _rotationSeen = false;
   DateTime? _stillSince;
 
+  /// Recent strong jolts, for the shake rule.
+  final List<DateTime> _jolts = [];
+  bool _aboveShake = false;
+
   /// `true` while an impact is being checked for rotation and stillness.
   bool get isObserving => _impactAt != null;
 
   /// Clears any impact being observed (e.g. after a fall was handled).
   void reset() {
+    _jolts.clear();
+    _aboveShake = false;
     _recentRotations.clear();
     _impactAt = null;
     _rotationSeen = false;
@@ -102,6 +129,10 @@ class FallDetector {
   bool addAccelerometer(MotionSample sample) {
     final now = sample.timestamp;
     final magnitude = magnitudeOf(sample);
+    if (_isHardShake(now, magnitude)) {
+      reset();
+      return true;
+    }
     final impactAt = _impactAt;
 
     if (impactAt == null) {
@@ -130,6 +161,23 @@ class FallDetector {
       return true;
     }
     return false;
+  }
+
+  /// Counts a jolt each time the magnitude rises above the shake
+  /// threshold; `true` once there are enough of them close together.
+  bool _isHardShake(DateTime now, double magnitude) {
+    final above = magnitude >= config.shakeThreshold;
+    final rising = above && !_aboveShake;
+    _aboveShake = above;
+    if (!rising) return false;
+    final last = _jolts.lastOrNull;
+    if (last != null && now.difference(last) < config.shakePeakGap) {
+      return false;
+    }
+    _jolts
+      ..add(now)
+      ..removeWhere((t) => now.difference(t) > config.shakeWindow);
+    return _jolts.length >= config.shakePeaks;
   }
 
   void _startObserving(DateTime at) {

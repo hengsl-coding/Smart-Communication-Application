@@ -628,7 +628,11 @@ class _Safeguards extends StatelessWidget {
               onPressed: () async {
                 final opened = await chatbot.callSuggestedContact();
                 if (!opened && context.mounted) {
-                  showAppSnackBar(context, l10n.dialFailed, isError: true);
+                  showAppSnackBar(
+                    context,
+                    l10n.callNotInApp(contact.name),
+                    isError: true,
+                  );
                 }
               },
               icon: const Icon(Icons.call),

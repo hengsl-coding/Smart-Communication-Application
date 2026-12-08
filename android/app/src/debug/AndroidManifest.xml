@@ -4,6 +4,15 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Debug builds only: "Add demo data to Health Connect" (Settings)
+         writes a week of sample watch data for presentations. -->
+    <uses-permission android:name="android.permission.health.WRITE_STEPS"/>
+    <uses-permission android:name="android.permission.health.WRITE_SLEEP"/>
+    <uses-permission android:name="android.permission.health.WRITE_TOTAL_CALORIES_BURNED"/>
+    <uses-permission android:name="android.permission.health.WRITE_NUTRITION"/>
+    <uses-permission android:name="android.permission.health.WRITE_HEART_RATE"/>
+    <uses-permission android:name="android.permission.health.WRITE_RESTING_HEART_RATE"/>
+    <uses-permission android:name="android.permission.health.WRITE_OXYGEN_SATURATION"/>
     <!-- Debug builds only: lets the app reach the local Firebase emulators
          (plain HTTP on the development PC) when built with
          USE_FIREBASE_EMULATOR=true. Release builds keep HTTPS only. -->

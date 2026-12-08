@@ -104,7 +104,8 @@ void main() {
 
   test('more than 30 minutes late: no Snooze, and how late it is', () async {
     await attachWith([daily]);
-    // 9:30 for the 9:00 dose: still fine to snooze.
+    expect(viewModel.canSnooze(viewModel.dueNow.single), isFalse);
+    now = DateTime(2030, 1, 10, 9, 29);
     expect(viewModel.canSnooze(viewModel.dueNow.single), isTrue);
     // 11:45: a missed dose, not something to put off.
     now = DateTime(2030, 1, 10, 11, 45);
@@ -112,7 +113,7 @@ void main() {
     expect(viewModel.canSnooze(slot), isFalse);
     expect(viewModel.lateBy(slot), const Duration(hours: 2, minutes: 45));
     // "Snooze" on an old notification does nothing; it still waits.
-    await viewModel.snooze(slot);
+    expect(await viewModel.snooze(slot), ReminderError.snoozeUnavailable);
     await settle();
     expect(viewModel.dueNow.single.status, OccurrenceStatus.pending);
   });
@@ -126,6 +127,7 @@ void main() {
   });
 
   test('a snoozed reminder returns to Due now when the snooze ends', () async {
+    now = DateTime(2030, 1, 10, 9, 29);
     await attachWith([daily]);
     await viewModel.snooze(viewModel.dueNow.single);
     await settle();
@@ -190,6 +192,40 @@ void main() {
     expect(alert.reminder.reminderId, daily.reminderId);
     expect(alert.scheduledAt, DateTime(2030, 1, 10, 9));
     expect(viewModel.takePendingAlert(), isNull);
+  });
+
+  test(
+    'expired notification Snooze opens the reminder without snoozing',
+    () async {
+      now = DateTime(2030, 1, 10, 11, 45);
+      await attachWith([daily]);
+      notifications.tap(
+        NotificationTap(
+          payload: notifications.scheduled[daily.mainNotificationId]!.payload,
+          actionId: NotificationService.snoozeActionId,
+        ),
+      );
+      await settle();
+      expect(
+        viewModel.takePendingAlert()?.scheduledAt,
+        DateTime(2030, 1, 10, 9),
+      );
+      expect(
+        notifications.scheduled,
+        isNot(contains(daily.snoozeNotificationId)),
+      );
+    },
+  );
+
+  test('Snooze cannot reopen an already taken occurrence', () async {
+    now = DateTime(2030, 1, 10, 9, 10);
+    await attachWith([daily]);
+    final slot = viewModel.dueNow.single;
+    await viewModel.markDone(slot);
+    await settle();
+
+    expect(await viewModel.snooze(slot), ReminderError.snoozeUnavailable);
+    expect(viewModel.latestSlotOf(daily)!.status, OccurrenceStatus.taken);
   });
 
   test('the Taken button on a notification records it directly', () async {

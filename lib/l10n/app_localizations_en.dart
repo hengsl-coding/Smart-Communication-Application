@@ -13,9 +13,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'PulseChat';
 
   @override
-  String get chooseLanguageTitle => 'Choose your language';
-
-  @override
   String get chooseLanguageSubtitle => 'You can change this later in Settings.';
 
   @override
@@ -67,7 +64,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorInvalidEmail => 'Please enter a valid email address.';
 
   @override
-  String get errorWeakPassword => 'Password must be at least 6 characters.';
+  String get errorWeakPassword =>
+      'Use at least 8 characters, with a letter, a number and a symbol (for example @ or #).';
 
   @override
   String get errorInvalidAge => 'Please enter a valid age.';
@@ -100,11 +98,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addEmergencyContactButton => 'Add emergency contact';
 
   @override
-  String homeGreeting(String name) {
-    return 'Hello, $name';
-  }
-
-  @override
   String get sosLabel => 'SOS';
 
   @override
@@ -123,12 +116,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tileSafeZone => 'Safe Zone';
-
-  @override
-  String get tileVoice => 'Voice assistant';
-
-  @override
-  String get comingSoon => 'Coming soon';
 
   @override
   String get settingsTitle => 'Settings';
@@ -440,10 +427,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get caregiverHomeBody =>
-      'Linked elderly users and their safety alerts will appear here once cloud sync is enabled.';
-
-  @override
   String get contactsTitle => 'Trusted contacts';
 
   @override
@@ -463,9 +446,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneOnlyBadge => 'Phone only';
-
-  @override
-  String get callButton => 'Call';
 
   @override
   String get editButton => 'Edit';
@@ -582,9 +562,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderTitleLabel => 'What should I remind you about?';
 
   @override
-  String get reminderTitleHint => 'e.g. Blood pressure pill';
-
-  @override
   String get reminderDetailsLabel => 'Details (optional)';
 
   @override
@@ -598,9 +575,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repeatLabel => 'Repeat';
-
-  @override
-  String get repeatOnce => 'Once';
 
   @override
   String get repeatNone => 'Don\'t repeat';
@@ -676,9 +650,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarTitle => 'Appointments';
 
   @override
-  String get appointmentAdd => 'Add appointment';
-
-  @override
   String get routineTitle => 'Daily routine';
 
   @override
@@ -745,9 +716,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repeatDaily => 'Every day';
-
-  @override
-  String get repeatWeekly => 'Every week';
 
   @override
   String get snoozeLabel => 'Snooze for';
@@ -1010,7 +978,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get monitoringOnHint =>
-      'Checking your location every 15 seconds, also while you use other apps. It stops if you close the app from the recent-apps list.';
+      'Checking your location every 5 seconds, also while you use other apps. It stops if you close the app from the recent-apps list.';
 
   @override
   String get monitoringOffHint => 'Monitoring is off';
@@ -1056,11 +1024,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapShowAll => 'Show everything on the map';
-
-  @override
-  String zoneFromHome(Object distance, Object name) {
-    return '$distance from $name';
-  }
 
   @override
   String zoneCheckedAt(Object time) {
@@ -1153,14 +1116,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tell your family what you are doing. They will see where you are until you are back, so they do not worry.';
 
   @override
-  String get outingForLabel => 'For about';
-
-  @override
-  String outingHours(int hours) {
-    return '$hours h';
-  }
-
-  @override
   String get outingStart => 'Tell my family';
 
   @override
@@ -1176,12 +1131,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get outingSharing =>
       'Your family can see where you are until you are back.';
-
-  @override
-  String get outingBack => 'I\'m back';
-
-  @override
-  String get outingExtend => '1 more hour';
 
   @override
   String zoneAtPlace(Object name) {
@@ -1218,6 +1167,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String caregiverOutUntilBack(String updated) {
+    return 'Shared until they are back home · updated $updated';
+  }
+
+  @override
   String caregiverAlertSafeZoneOuting(Object name, Object what) {
     return '$name left the Safe Zone: $what';
   }
@@ -1225,11 +1179,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String distanceFromCentre(String distance) {
     return 'About $distance from the centre';
-  }
-
-  @override
-  String lastChecked(String time) {
-    return 'Last checked: $time';
   }
 
   @override
@@ -1377,7 +1326,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fallDetectionHint =>
-      'Uses the phone\'s motion sensors, also while you use other apps (a notification shows it is on). It stops if you close the app from the recent-apps list. If a possible fall is detected, you have 15 seconds to answer before help is requested.';
+      'Uses the phone\'s motion sensors, also while you use other apps (a notification shows it is on). It stops if you close the app from the recent-apps list. A fall, or shaking the phone hard, brings up an alert: you have 15 seconds to answer before help is requested.';
 
   @override
   String get fallDetectionDisclaimer =>
@@ -1391,8 +1340,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get motionCheckTitle => 'Motion check';
 
   @override
-  String get motionCheckHint =>
-      'Live sensor levels, used when calibrating fall detection.';
+  String get motionCheckHint => 'Live levels from the phone\'s motion sensors.';
 
   @override
   String accelerationLevel(String value) {
@@ -1529,67 +1477,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scamWarningAnnounced => 'Scam warning announced.';
 
   @override
-  String get voiceCommandButton => 'Voice command';
-
-  @override
-  String get voiceAssistantTitle => 'Voice assistant';
-
-  @override
-  String get voiceSimulatorNote =>
-      'Tap the microphone and say what you want to do, or type it below. The app only listens after you tap.';
-
-  @override
-  String get voiceCommandHint => 'What should I do for you?';
-
-  @override
   String get sendCommandButton => 'Send';
 
   @override
   String get tryExamplesTitle => 'Try saying';
 
   @override
-  String youSaid(String text) {
-    return 'You said: \"$text\"';
-  }
-
-  @override
-  String get yesGetHelpButton => 'Yes, get help';
-
-  @override
-  String get noCancelButton => 'No, cancel';
-
-  @override
-  String get integrationDetailsTitle => 'Integration details';
-
-  @override
-  String get requestFromAiLabel => 'Request from the AI subsystem';
-
-  @override
-  String get resultToAiLabel => 'Result returned';
-
-  @override
   String get exampleCallDaughter => 'Call my daughter';
-
-  @override
-  String get exampleCheckSafeZone => 'Am I in my safe zone?';
 
   @override
   String get exampleCreateReminder => 'Remind me to take my medicine at 8 pm';
 
   @override
   String get exampleNextReminder => 'Read my next reminder';
-
-  @override
-  String get exampleSpeakSlower => 'Speak slower';
-
-  @override
-  String get exampleRepeat => 'Repeat that';
-
-  @override
-  String get exampleOpenContacts => 'Open my contacts';
-
-  @override
-  String get exampleHelp => 'Help me';
 
   @override
   String reminderNamedNotFound(String name) {
@@ -1656,14 +1556,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notifications are off on this phone, so alerts only appear while the app is open.';
 
   @override
-  String invitationText(String name, String relationship) {
-    return '$name wants to link with you as their $relationship. You will receive their safety alerts.';
-  }
-
-  @override
-  String get acceptButton => 'Accept';
-
-  @override
   String get declineButton => 'Decline';
 
   @override
@@ -1674,10 +1566,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkedElderlyTitle => 'People you look after';
-
-  @override
-  String get noLinkedElderly =>
-      'No one is linked yet. Tap “Link an elderly user” and enter the email they registered with.';
 
   @override
   String get acknowledgeButton => 'Acknowledge';
@@ -1708,30 +1596,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get caregiverLinkedBadge => 'Caregiver app linked';
-
-  @override
-  String get invitationPendingBadge => 'Invitation pending';
-
-  @override
-  String get linkCaregiverButton => 'Link caregiver account';
-
-  @override
-  String linkCaregiverIntro(String name) {
-    return '$name needs a caregiver account in this app. Enter the email address they registered with. They will be asked to accept.';
-  }
-
-  @override
-  String get linkCaregiverPrivacy =>
-      'Once they accept, they receive your emergency and Safe-Zone alerts, including your location at that moment. You can remove the link at any time.';
-
-  @override
-  String get caregiverEmailLabel => 'Caregiver\'s email';
-
-  @override
-  String get sendInvitationButton => 'Send invitation';
-
-  @override
-  String get invitationSent => 'Invitation sent. Waiting for them to accept.';
 
   @override
   String get revokeLinkButton => 'Remove caregiver link';
@@ -1956,9 +1820,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileDetailsTitle => 'My profile';
-
-  @override
   String get preferredNameLabel => 'What should the chatbot call you?';
 
   @override
@@ -1967,10 +1828,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSaved => 'Your profile has been updated successfully.';
-
-  @override
-  String get profileInvalid =>
-      'Please check the profile information and correct the invalid or missing details.';
 
   @override
   String get profileSaveFailed =>
@@ -2113,9 +1970,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openingProfile => 'Opening your profile and settings.';
 
   @override
-  String get recognisedIntentLabel => 'Recognised intent (AI subsystem)';
-
-  @override
   String get tapToSpeak => 'Tap to speak';
 
   @override
@@ -2125,14 +1979,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listeningHint => 'Speak now…';
 
   @override
-  String get orTypeCommand => 'Or type what you want to do:';
-
-  @override
   String get speechRecognised => 'Speech recognised successfully.';
-
-  @override
-  String get micPermissionRequired =>
-      'Microphone permission is required to use voice input.';
 
   @override
   String get micPermissionDenied =>
@@ -2155,9 +2002,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatbotTitle => 'AI Assistant';
-
-  @override
-  String get chatbotFab => 'Chat with me';
 
   @override
   String get chatbotDisclaimer =>
@@ -2222,10 +2066,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scamCheckIntro =>
       'Check a chat for scams, or let the app watch your chats for you. The app only gives advice: it never replies, blocks or pays for you.';
-
-  @override
-  String get scamAnalysisCompleted =>
-      'Scam analysis completed. Please review the detected risk level.';
 
   @override
   String get scamRiskHigh => 'High risk';
@@ -2297,11 +2137,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scamReasonHidden => 'The number is hidden or unknown.';
 
   @override
-  String scamMatchedWords(String words) {
-    return 'Found: $words';
-  }
-
-  @override
   String scamTrustedSender(String name) {
     return '$name is one of your trusted contacts.';
   }
@@ -2325,9 +2160,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scamReasonPersonal =>
       'It asks for personal details such as your name, address or birth date.';
-
-  @override
-  String get tileMessages => 'Messages';
 
   @override
   String get messagesTitle => 'Messages';
@@ -2365,9 +2197,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get messageHint => 'Type or tap the microphone';
-
-  @override
   String get messageSendFailed =>
       'The message could not be sent. Please try again.';
 
@@ -2399,11 +2228,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scamReasonBlocked => 'You blocked this sender before.';
-
-  @override
-  String scamRiskScore(int score) {
-    return 'Risk score: $score / 100';
-  }
 
   @override
   String get scamActionsTitle => 'What would you like to do?';
@@ -2494,12 +2318,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This message may be a scam. Check before you act.';
 
   @override
-  String get homeActionsTitle => 'What would you like to do?';
-
-  @override
-  String get chatbotCardSubtitle => 'Talk about how you feel, any time';
-
-  @override
   String get loginSubtitle => 'Stay connected and safe, every day.';
 
   @override
@@ -2516,15 +2334,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactEmergencySection => 'In an emergency';
 
   @override
-  String get reminderWhatSection => 'What to remember';
-
-  @override
-  String get reminderWhenSection => 'When';
-
-  @override
-  String get reminderAlertSection => 'Alert';
-
-  @override
   String get safeZoneFormIntro =>
       'Stand at the centre of the area, for example inside your home, then tap \"Use my current location\".';
 
@@ -2533,7 +2342,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changePasswordIntro =>
-      'Enter your current password, then choose a new one with at least 6 characters.';
+      'Enter your current password, then choose a new one: at least 8 characters, with a letter, a number and a symbol.';
 
   @override
   String get chatbotMessageRequired => 'Please enter a message before sending.';
@@ -2568,25 +2377,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTagline => 'Communication and safety support';
 
   @override
-  String get distanceLabel => 'Distance';
-
-  @override
-  String get lastCheckedLabel => 'Last checked';
-
-  @override
-  String get detailPlaceLabel => 'Place';
-
-  @override
   String get detailSizeLabel => 'Area size';
-
-  @override
-  String get chatbotSubtitle => 'Talk, or ask me to call, remind or check';
-
-  @override
-  String get youSaidLabel => 'You said';
-
-  @override
-  String get profileSettingsTitle => 'Profile & settings';
 
   @override
   String get alertDetailTitle => 'Safety alert';
@@ -2708,9 +2499,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open your phone contacts. Please type the details.';
 
   @override
-  String get tapToSpeakSubtitle => 'Ask me to do a task';
-
-  @override
   String get wellbeingChatSubtitle => 'Talk, or ask me to do something';
 
   @override
@@ -2731,15 +2519,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertMapLegendCentre => 'Centre (home)';
-
-  @override
-  String get callFailed => 'Could not open the phone dialler.';
-
-  @override
-  String get voiceMessageButton => 'Record a voice message';
-
-  @override
-  String get dictateButton => 'Speak to type';
 
   @override
   String get recordingVoiceHint => 'Recording. Tap send when you finish.';
@@ -3111,6 +2890,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get callConnectFailed =>
       'The call could not connect. Check the internet and try again.';
+
+  @override
+  String careRemoveButton(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String careRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String careRemoveBody(String name) {
+    return 'You will stop getting $name\'s alerts, reports and location, and you can no longer chat or call in PulseChat. Either of you can ask to link again later.';
+  }
+
+  @override
+  String get careRemoveConfirm => 'Remove';
+
+  @override
+  String careRemoved(String name) {
+    return '$name was removed.';
+  }
+
+  @override
+  String callNotInApp(String name) {
+    return '$name can\'t be called in PulseChat. You can call your linked caregivers and PulseChat friends here.';
+  }
 
   @override
   String get callBusy => 'You are already on a call.';
@@ -3798,10 +3605,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthTitle => 'My health readings';
 
   @override
-  String get healthSettingsHint =>
-      'Blood pressure, blood sugar, heart rate and weight';
-
-  @override
   String get healthIntro =>
       'Write down your readings here. Your doctor and, if you share your well-being, your family can see how they change.';
 
@@ -4049,14 +3852,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'You are a backup caregiver: you are alerted if nobody else answers within 3 minutes.';
 
   @override
-  String get otherPlacesTitle => 'Other safe places';
-
-  @override
   String get otherPlacesHint =>
       'Like your daughter\'s home or the clinic. You are safe in any of them; caregivers are alerted only after you leave them all.';
-
-  @override
-  String get addPlaceHereButton => 'Add the place where I am now';
 
   @override
   String get placeNameLabel => 'Name of this place';
@@ -4427,20 +4224,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Agreed means the two were within 30% of each other.';
 
   @override
-  String foodReviewSave(Object kcal) {
-    return 'Save $kcal kcal';
-  }
-
-  @override
   String foodPhotoSaved(Object kcal) {
     return 'Added $kcal kcal.';
   }
 
   @override
   String get fromHealthConnect => 'from Health Connect';
-
-  @override
-  String get readingsSectionTitle => 'Blood pressure and more';
 
   @override
   String get hcTitle => 'Health Connect';
@@ -4583,10 +4372,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messageSelectText => 'Select part of the text';
-
-  @override
-  String get messageScamCheckDetail =>
-      'Not sure about this message? Check it now.';
 
   @override
   String get messageReply => 'Reply';
@@ -4732,9 +4517,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthReportShare => 'Share as PDF';
 
   @override
-  String get healthReportPdfName => 'Health report';
-
-  @override
   String get healthReportLast7 => 'Last 7 days';
 
   @override
@@ -4804,9 +4586,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String healthChartHighFrom(String value) {
     return 'High from $value';
   }
-
-  @override
-  String get summaryFood => 'Eaten';
 
   @override
   String get emptyChatsTitle => 'No chats yet';
@@ -4881,7 +4660,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'After a hard fall, the phone asks if you are OK. If you do not answer in 15 seconds, help is requested.';
 
   @override
-  String get monitoringOnShort => 'Checked every 15 seconds';
+  String get monitoringOnShort => 'Checked every 5 seconds';
 
   @override
   String get otherPlacesShort => 'You are safe in any of these places too.';
@@ -4904,9 +4683,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadingLabel => 'Loading';
-
-  @override
-  String get callByPhoneInstead => 'Call by phone instead';
 
   @override
   String get feedbackOfferTitle => 'Sorry it didn\'t work well';
@@ -4987,13 +4763,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactsSortAZ => 'A–Z';
 
   @override
-  String contactMessageTooltip(String name) {
-    return 'Message $name';
-  }
-
-  @override
   String contactPhoneTooltip(String name) {
-    return 'Call $name by phone';
+    return 'Call $name in PulseChat';
   }
 
   @override
@@ -5003,9 +4774,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactActionMessage => 'Message';
-
-  @override
-  String get contactActionPhone => 'Phone';
 
   @override
   String get contactActionInvite => 'Invite';
@@ -5020,12 +4788,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String contactNotOnAppNote(String name) {
-    return '$name is not on PulseChat yet, so calls use your phone line. Invite them to chat and video call.';
+    return '$name is not on PulseChat yet. Invite them to chat, call and video call in PulseChat.';
   }
 
   @override
   String contactElderlyOnAppNote(String name) {
-    return '$name also uses PulseChat. Calls use your phone line; chats and video calls in PulseChat are with family and caregivers who link to you.';
+    return '$name also uses PulseChat. Send a friend request to chat and call each other in PulseChat.';
   }
 
   @override
@@ -5225,38 +4993,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get micButton => 'Voice';
-
-  @override
-  String get micDictateHint =>
-      'Say your message: the words appear for you to check, then send.';
-
-  @override
-  String get micVoiceHint => 'Record your voice and send it as it is.';
-
-  @override
-  String get chatKeyboardMode => 'Keyboard';
-
-  @override
-  String get chatVoiceMode => 'Hold to talk mode';
-
-  @override
-  String get chatHoldToTalk => 'Hold to talk';
-
-  @override
-  String get chatHoldToTalkHint =>
-      'Hold to record a voice message, let go to send. Or tap once to record, then press Send.';
-
-  @override
-  String get chatReleaseToSend => 'Release to send';
-
-  @override
-  String get chatReleaseToCancel => 'Release to cancel';
-
-  @override
-  String get chatSlideUpToCancel => 'Slide up to cancel';
-
-  @override
-  String get chatMore => 'More';
 
   @override
   String get healthTipsTitle => 'Today\'s tips for you';
@@ -5691,23 +5427,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Steps and sleep are connected. Allow heart rate and blood oxygen too, to see them here and alert your family about worrying readings.';
 
   @override
-  String get callSwitchingToPhone => 'Not answered. Calling by phone now…';
-
-  @override
   String get appointmentGoingButton => 'OK, I\'m going';
 
   @override
   String appointmentLaterButton(int minutes) {
     return 'Remind me in $minutes min';
   }
-
-  @override
-  String callPhoneFailed(String number) {
-    return 'The phone app did not open. Please call $number.';
-  }
-
-  @override
-  String get callPhoneTryAgain => 'Try again';
 
   @override
   String get callSwitchFailed =>
@@ -5733,6 +5458,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get reminderSnoozeUnavailable =>
+      'Snooze is unavailable for this reminder.';
+
+  @override
   String reminderLate(String time) {
     return '$time late';
   }
@@ -5740,5 +5469,106 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String hoursLabel(int hours) {
     return '$hours h';
+  }
+
+  @override
+  String get wakeWordListening => 'Listening for \"Hi Po\" now.';
+
+  @override
+  String get wakeWordStarting => 'Starting…';
+
+  @override
+  String get wakeWordPausedHidden =>
+      'Paused while PulseChat is in the background.';
+
+  @override
+  String get wakeWordPausedChatOrCall =>
+      'Paused: the microphone is in use by a chat or a call.';
+
+  @override
+  String get wakeWordPausedSpeech => 'Paused while you are speaking to type.';
+
+  @override
+  String get wakeWordFailed => 'Could not start listening.';
+
+  @override
+  String get wakeWordRetry => 'Try again';
+
+  @override
+  String get friendRequestsTitle => 'Friend requests';
+
+  @override
+  String get friendBadge => 'Friends on PulseChat';
+
+  @override
+  String get friendRequestSentBadge => 'Friend request sent';
+
+  @override
+  String get friendRequestReceivedBadge => 'Wants to be your friend';
+
+  @override
+  String friendOffer(String name) {
+    return '$name is on PulseChat. Send a friend request: once they accept, you can chat and make voice or video calls in PulseChat.';
+  }
+
+  @override
+  String get friendRequestButton => 'Send friend request';
+
+  @override
+  String friendSentNote(String name) {
+    return 'Friend request sent to $name. Once they accept it, you can chat and call each other in PulseChat.';
+  }
+
+  @override
+  String get friendCancel => 'Cancel request';
+
+  @override
+  String get friendRequestCancelled => 'Friend request cancelled.';
+
+  @override
+  String friendReceivedNote(String name) {
+    return '$name wants to be your friend on PulseChat.';
+  }
+
+  @override
+  String get friendRequestExplain =>
+      'Friends can chat and make voice or video calls in PulseChat. They get no safety alerts and cannot see your health or location.';
+
+  @override
+  String get friendAccept => 'Accept';
+
+  @override
+  String friendAccepted(String name) {
+    return 'You and $name are now friends.';
+  }
+
+  @override
+  String get friendDeclined => 'Friend request declined.';
+
+  @override
+  String friendNote(String name) {
+    return 'You and $name are friends on PulseChat: chat, voice and video calls go through the app. Friends get no safety alerts.';
+  }
+
+  @override
+  String get friendRemove => 'Remove friend';
+
+  @override
+  String friendRemoveTitle(String name) {
+    return 'Remove $name as a friend?';
+  }
+
+  @override
+  String get friendRemoveBody =>
+      'You will no longer chat or call each other in PulseChat. Their phone number stays in your contacts.';
+
+  @override
+  String friendRemoved(String name) {
+    return '$name is no longer your friend on PulseChat.';
+  }
+
+  @override
+  String friendRequestSent(String name) {
+    return 'Friend request sent to $name.';
   }
 }

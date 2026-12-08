@@ -338,7 +338,7 @@ void main() {
     expect(await viewModel.setMonitoringEnabled(true), isTrue);
     gps.emit(readingNear(metresNorth: 20));
     await settle();
-    await viewModel.startOuting(OutingKind.meal, const Duration(hours: 2));
+    await viewModel.startOuting(OutingKind.meal);
     expect(viewModel.isOut, isTrue);
 
     // Someone else signs in on this phone.
@@ -652,18 +652,19 @@ void main() {
       expect((await shared())!['isActive'], isTrue);
       final first = (await shared())!['updatedAt'];
 
-      // Within a minute: not shared again; after a minute: the new position.
+      // A second later: not shared again; at the next GPS reading
+      // (about 5 s): the new position.
       gps.emit(
-        readingNear(metresNorth: 700, at: DateTime(2030, 1, 1, 9, 0, 30)),
+        readingNear(metresNorth: 700, at: DateTime(2030, 1, 1, 9, 0, 3)),
       );
       await settle();
       expect((await shared())!['updatedAt'], first);
       gps.emit(
-        readingNear(metresNorth: 800, at: DateTime(2030, 1, 1, 9, 1, 5)),
+        readingNear(metresNorth: 800, at: DateTime(2030, 1, 1, 9, 0, 7)),
       );
       await settle();
       final moved = LiveLocation.fromMap((await shared())!);
-      expect(moved.updatedAt, DateTime(2030, 1, 1, 9, 1, 5));
+      expect(moved.updatedAt, DateTime(2030, 1, 1, 9, 0, 7));
       expect(moved.latitude, closeTo(3.1390 + 800 / 111320, 1e-9));
 
       // Back inside: sharing ends, marked inactive.
@@ -706,16 +707,16 @@ void main() {
     // At home, then "Eating with friends" for 2 hours: shared at once.
     gps.emit(readingNear(metresNorth: 20, at: now));
     await settle();
-    await viewModel.startOuting(OutingKind.meal, const Duration(hours: 2));
+    await viewModel.startOuting(OutingKind.meal);
     await settle();
     expect(viewModel.outing, OutingKind.meal);
-    expect(viewModel.outingUntil, DateTime(2030, 1, 1, 11));
+    expect(viewModel.outingUntil, isNull, reason: 'until back home');
     var location = await shared();
     expect(location!.isActive, isTrue);
     expect(location.outing, OutingKind.meal);
-    expect(location.outingUntil, DateTime(2030, 1, 1, 11));
+    expect(location.outingUntil, isNull);
 
-    // Leaving: the exit is recorded with the reason, but no spoken or
+    // Leaving: expected, so no exit alert for the family and no spoken or
     // shown warning on the user's own phone.
     final spokenBefore = tts.spoken.length;
     for (var i = 0; i < 3; i++) {
@@ -724,9 +725,7 @@ void main() {
       await settle();
     }
     expect(viewModel.status, SafeZoneStatus.outsideAlerted);
-    final exit = (await events.watchEvents('elder-1').first).single;
-    expect(exit.eventType, SafetyEventType.safeZoneExit);
-    expect(exit.detail, 'outing:meal');
+    expect(await events.watchEvents('elder-1').first, isEmpty);
     expect(tts.spoken.length, spokenBefore);
     expect(notifications.safetyAlerts, isEmpty);
     // Where they are now, for the family; Home is the nearest safe place.
@@ -737,19 +736,259 @@ void main() {
     expect(viewModel.nearestSafePlace!.metres, closeTo(600, 5));
     expect(viewModel.accuracyMetres, isNotNull);
 
-    // One more hour.
-    viewModel.extendOuting(const Duration(hours: 1));
-    expect(viewModel.outingUntil, DateTime(2030, 1, 1, 12));
+    // Hours later, still out and still shared.
+    now = DateTime(2030, 1, 1, 15);
+    gps.emit(readingNear(metresNorth: 650, at: now));
+    await settle();
+    expect(viewModel.isOut, isTrue);
+    expect((await shared())!.isActive, isTrue);
 
-    // Back inside: the outing ends and sharing stops.
-    now = DateTime(2030, 1, 1, 10, 30);
-    gps.emit(readingNear(metresNorth: 10, at: now));
+    // One GPS jump back inside (near the edge of the zone) does not end
+    // it: the card still says "out", and it is still shared.
+    now = DateTime(2030, 1, 1, 15, 20);
+    gps.emit(readingNear(metresNorth: 185, at: now));
+    await settle();
+    expect(viewModel.outing, OutingKind.meal);
+    expect(viewModel.showOutingCard, isTrue);
+    now = DateTime(2030, 1, 1, 15, 21);
+    gps.emit(readingNear(metresNorth: 600, at: now));
+    await settle();
+    expect(viewModel.outing, OutingKind.meal);
+    expect((await shared())!.isActive, isTrue);
+
+    // Inside near the edge for a minute: the outing ends and sharing
+    // stops.
+    now = DateTime(2030, 1, 1, 15, 30);
+    gps.emit(readingNear(metresNorth: 185, at: now));
+    await settle();
+    expect(viewModel.outing, OutingKind.meal, reason: 'only just back');
+    now = DateTime(2030, 1, 1, 15, 31);
+    gps.emit(readingNear(metresNorth: 180, at: now));
     await settle();
     expect(viewModel.outing, isNull);
     expect((await shared())!.isActive, isFalse);
   });
 
-  test('an outing ends when its time is up, or with "I\'m back"', () async {
+  test('an exit alert sent just before "Tell my family" is closed for the '
+      'family', () async {
+    var now = DateTime(2030, 1, 1, 9);
+    viewModel.dispose();
+    viewModel = SafeZoneViewModel(
+      safeZoneRepository: zones,
+      safetyEventRepository: events,
+      settingsRepository: SettingsRepository(await createTestDatabase()),
+      locationService: locationService,
+      notificationService: NotificationService(notifications),
+      voiceAssistanceService: VoiceAssistanceService(tts),
+      strings: () => lookupAppLocalizations(const Locale('en')),
+      liveLocations: LiveLocationRepository(
+        CloudDatabaseService(
+          FirebaseExternal(
+            auth: MockFirebaseAuth(),
+            firestore: FakeFirebaseFirestore(),
+          ),
+        ),
+      ),
+      clock: () => now,
+    )..attachUser('elder-1');
+    await settle();
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    for (var i = 0; i < 3; i++) {
+      now = DateTime(2030, 1, 1, 9, 0, i * 5);
+      gps.emit(readingNear(metresNorth: 600, at: now));
+      await settle();
+    }
+    var exit = (await events.watchEvents('elder-1').first).single;
+    expect(exit.resolvedAt, isNull);
+
+    now = DateTime(2030, 1, 1, 9, 1);
+    await viewModel.startOuting(OutingKind.shopping);
+    await settle();
+    exit = (await events.watchEvents('elder-1').first).single;
+    expect(exit.resolvedAt, DateTime(2030, 1, 1, 9, 1));
+  });
+
+  test('back well inside the zone: the outing ends at once', () async {
+    final firestore = FakeFirebaseFirestore();
+    var now = DateTime(2030, 1, 1, 9);
+    viewModel.dispose();
+    viewModel = SafeZoneViewModel(
+      safeZoneRepository: zones,
+      safetyEventRepository: events,
+      settingsRepository: SettingsRepository(await createTestDatabase()),
+      locationService: locationService,
+      notificationService: NotificationService(notifications),
+      voiceAssistanceService: VoiceAssistanceService(tts),
+      strings: () => lookupAppLocalizations(const Locale('en')),
+      liveLocations: LiveLocationRepository(
+        CloudDatabaseService(
+          FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore),
+        ),
+      ),
+      clock: () => now,
+    )..attachUser('elder-1');
+    await settle();
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    gps.emit(readingNear(metresNorth: 600, at: now));
+    await settle();
+    await viewModel.startOuting(OutingKind.shopping);
+    await settle();
+
+    // Home, 20 m from the centre of a 200 m zone: ended, and the family
+    // no longer sees "is out".
+    now = DateTime(2030, 1, 1, 9, 30);
+    gps.emit(readingNear(metresNorth: 20, at: now));
+    await settle();
+    expect(viewModel.outing, isNull);
+    expect(viewModel.showOutingCard, isFalse);
+    final map = (await firestore.doc('live_locations/elder-1').get()).data();
+    expect(map!['isActive'], isFalse);
+  });
+
+  test('"Tell my family" while leaving: the outing stays when GPS jumps '
+      'back inside at the edge of the zone', () async {
+    final firestore = FakeFirebaseFirestore();
+    final live = LiveLocationRepository(
+      CloudDatabaseService(
+        FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore),
+      ),
+    );
+    var now = DateTime(2030, 1, 1, 9);
+    viewModel.dispose();
+    viewModel = SafeZoneViewModel(
+      safeZoneRepository: zones,
+      safetyEventRepository: events,
+      settingsRepository: SettingsRepository(await createTestDatabase()),
+      locationService: locationService,
+      notificationService: NotificationService(notifications),
+      voiceAssistanceService: VoiceAssistanceService(tts),
+      strings: () => lookupAppLocalizations(const Locale('en')),
+      liveLocations: live,
+      clock: () => now,
+    )..attachUser('elder-1');
+    await settle();
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+
+    // Just outside: "Going out?" is offered.
+    gps.emit(readingNear(metresNorth: 600, at: now));
+    await settle();
+    expect(viewModel.status, SafeZoneStatus.leaving);
+    expect(viewModel.showOutingCard, isTrue);
+    expect(viewModel.outing, isNull);
+
+    // Buying things, 1 hour, "Tell my family".
+    await viewModel.startOuting(OutingKind.shopping);
+    await settle();
+    expect(viewModel.outing, OutingKind.shopping);
+
+    // The next reading lands inside, then outside again: still out, so
+    // the card keeps showing "out now", not the choices again.
+    now = DateTime(2030, 1, 1, 9, 0, 30);
+    gps.emit(readingNear(metresNorth: 185, at: now));
+    await settle();
+    expect(viewModel.outing, OutingKind.shopping);
+    expect(viewModel.showOutingCard, isTrue);
+    now = DateTime(2030, 1, 1, 9, 1);
+    gps.emit(readingNear(metresNorth: 600, at: now));
+    await settle();
+    expect(viewModel.outing, OutingKind.shopping);
+    expect(viewModel.showOutingCard, isTrue);
+  });
+
+  test('the app closed while out: the outing comes back; one from before '
+      'that ended stays ended', () async {
+    final firestore = FakeFirebaseFirestore();
+    LiveLocationRepository live() => LiveLocationRepository(
+      CloudDatabaseService(
+        FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore),
+      ),
+    );
+    final database = await createTestDatabase();
+    var now = DateTime(2030, 1, 1, 9);
+    SafeZoneViewModel open() => SafeZoneViewModel(
+      safeZoneRepository: zones,
+      safetyEventRepository: events,
+      settingsRepository: SettingsRepository(database),
+      locationService: locationService,
+      notificationService: NotificationService(notifications),
+      voiceAssistanceService: VoiceAssistanceService(tts),
+      strings: () => lookupAppLocalizations(const Locale('en')),
+      liveLocations: live(),
+      clock: () => now,
+    )..attachUser('elder-1');
+    Future<bool?> sharedActive() async =>
+        (await firestore.doc('live_locations/elder-1').get())
+            .data()?['isActive'] as bool?;
+
+    viewModel.dispose();
+    viewModel = open();
+    await settle();
+    await createHome();
+    expect(await viewModel.setMonitoringEnabled(true), isTrue);
+    gps.emit(readingNear(metresNorth: 600, at: now));
+    await settle();
+    await viewModel.startOuting(OutingKind.shopping);
+    await settle();
+    expect(await sharedActive(), isTrue);
+
+    // The app is closed (e.g. updated) and opened again: still out.
+    viewModel.dispose();
+    now = DateTime(2030, 1, 1, 9, 20);
+    viewModel = open();
+    await settle();
+    expect(viewModel.outing, OutingKind.shopping);
+    expect(await sharedActive(), isTrue);
+
+    // "I'm back", then closed and opened again: not out any more.
+    viewModel.endOuting();
+    await settle();
+    viewModel.dispose();
+    now = DateTime(2030, 1, 1, 10, 5);
+    viewModel = open();
+    await settle();
+    expect(viewModel.outing, isNull);
+    expect(await sharedActive(), isFalse);
+  });
+
+  test('an outing from an older version of the app (not saved on the '
+      'phone) is no longer shown to the family', () async {
+    final firestore = FakeFirebaseFirestore();
+    await firestore.doc('live_locations/elder-1').set({
+      'elderlyUserId': 'elder-1',
+      'latitude': 3.2,
+      'longitude': 101.7,
+      'accuracyMetres': 10.0,
+      'updatedAt': DateTime(2030, 1, 1, 8).toIso8601String(),
+      'isActive': true,
+      'outing': 'shopping',
+      'outingUntil': DateTime(2030, 1, 1, 21).toIso8601String(),
+    });
+    viewModel.dispose();
+    viewModel = SafeZoneViewModel(
+      safeZoneRepository: zones,
+      safetyEventRepository: events,
+      settingsRepository: SettingsRepository(await createTestDatabase()),
+      locationService: locationService,
+      notificationService: NotificationService(notifications),
+      voiceAssistanceService: VoiceAssistanceService(tts),
+      strings: () => lookupAppLocalizations(const Locale('en')),
+      liveLocations: LiveLocationRepository(
+        CloudDatabaseService(
+          FirebaseExternal(auth: MockFirebaseAuth(), firestore: firestore),
+        ),
+      ),
+      clock: () => DateTime(2030, 1, 1, 9),
+    )..attachUser('elder-1');
+    await settle();
+    expect(viewModel.outing, isNull);
+    final map = (await firestore.doc('live_locations/elder-1').get()).data();
+    expect(map!['isActive'], isFalse);
+  });
+
+  test('an outing has no time limit; it ends with "I\'m back"', () async {
     final firestore = FakeFirebaseFirestore();
     final live = LiveLocationRepository(
       CloudDatabaseService(
@@ -775,13 +1014,16 @@ void main() {
     gps.emit(readingNear(metresNorth: 20, at: now));
     await settle();
 
-    await viewModel.startOuting(OutingKind.shopping, const Duration(hours: 1));
+    // No time limit: still out many hours later.
+    await viewModel.startOuting(OutingKind.shopping);
     expect(viewModel.isOut, isTrue);
-    now = DateTime(2030, 1, 1, 10, 1);
-    expect(viewModel.isOut, isFalse, reason: 'time is up');
+    now = DateTime(2030, 1, 1, 20);
+    expect(viewModel.isOut, isTrue);
+    expect(viewModel.outingUntil, isNull);
+    viewModel.endOuting();
     expect(viewModel.outing, isNull);
 
-    await viewModel.startOuting(OutingKind.clinic, const Duration(hours: 2));
+    await viewModel.startOuting(OutingKind.clinic);
     expect(viewModel.outing, OutingKind.clinic);
     viewModel.endOuting();
     await settle();

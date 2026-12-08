@@ -4,12 +4,10 @@ import 'package:smart_communication_app/Data_layer/repository/Contact Repository
 import 'package:smart_communication_app/Data_layer/repository/Contact Repository/phone_number.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/phone_directory.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
-import 'package:smart_communication_app/Data_layer/service/Dialler Service/dialler.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Contact Management ViewModel/contact_form_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/form_validators.dart';
 
-import 'fakes.dart';
 import 'test_helpers.dart';
 
 /// The phone directory, with a few known numbers.
@@ -110,7 +108,6 @@ void main() {
       });
       contacts = ContactListViewModel(
         repository,
-        DiallerService(FakePhoneDiallerExternal()),
         directory: directory,
       )..links = () => links;
       await repository.saveContact(

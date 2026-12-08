@@ -5,6 +5,7 @@ import '../../../app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
+import '../Caregiver Link View/friend_request_card.dart';
 import '../Caregiver Link View/link_request_card.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/empty_state.dart';
@@ -111,6 +112,7 @@ class _ContactListViewState extends State<ContactListView> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 150),
               children: [
                 const LinkRequestsSection(),
+                const FriendRequestsSection(),
                 if (!_searching) ...[
                   _TopActions(
                     onInvite: () => _invite(viewModel),
@@ -462,20 +464,13 @@ class ContactRow extends StatelessWidget {
                 ],
               ),
             ),
+            // A PulseChat voice call (video can be turned on during it).
             if (conversation != null)
-              IconButton(
-                tooltip: l10n.contactMessageTooltip(entry.name),
-                iconSize: 28,
-                color: AppTheme.tealDark,
-                onPressed: () => openChatWith(context, entry),
-                icon: const Icon(Icons.chat_rounded),
-              )
-            else if (entry.phone.isNotEmpty)
               IconButton(
                 tooltip: l10n.contactPhoneTooltip(entry.name),
                 iconSize: 28,
                 color: AppTheme.safeGreen,
-                onPressed: () => dialContact(context, entry),
+                onPressed: () => appCall(context, entry, video: false),
                 icon: const Icon(Icons.call_rounded),
               ),
           ],

@@ -13,6 +13,12 @@ enum CaregiverLinkStatus { pending, accepted, rejected, revoked }
 ///
 /// The id is `{elderlyUserId}_{caregiverUserId}`, so a pair has one link
 /// whose status changes over time, and security rules can find it directly.
+///
+/// A link of kind [friendKind] connects two elderly users instead: the one
+/// who sent the friend request is in the caregiver fields, the one asked
+/// in the elderly fields. Friends can chat and call in PulseChat, but get
+/// none of a caregiver's alerts or sharing (all off; security rules keep
+/// them off).
 class CaregiverLink {
   const CaregiverLink({
     required this.elderlyUserId,
@@ -34,7 +40,29 @@ class CaregiverLink {
     this.revokedAt,
     this.accountDeletedBy = '',
     this.invitedBy = '',
+    this.kind = caregiverKind,
   });
+
+  static const String caregiverKind = 'caregiver';
+  static const String friendKind = 'friend';
+
+  /// [caregiverKind] or [friendKind].
+  final String kind;
+
+  /// Two elderly users who are friends (chat and calls only).
+  bool get isFriend => kind == friendKind;
+
+  /// The other person of this link, seen by [myUserId].
+  String otherUserId(String myUserId) =>
+      myUserId == elderlyUserId ? caregiverUserId : elderlyUserId;
+  String otherName(String myUserId) =>
+      myUserId == elderlyUserId ? caregiverName : elderlyName;
+  String otherPhone(String myUserId) =>
+      myUserId == elderlyUserId ? caregiverPhone : elderlyPhone;
+
+  /// A friend request [myUserId] received and has not answered.
+  bool isFriendRequestFor(String myUserId) =>
+      isFriend && isPending && elderlyUserId == myUserId;
 
   /// Of the accepted [links] tied to [contactId], the caregiver the
   /// contact belongs to: the one with the contact's [contactName], or
@@ -164,6 +192,7 @@ class CaregiverLink {
     revokedAt: revokedAt ?? this.revokedAt,
     accountDeletedBy: accountDeletedBy ?? this.accountDeletedBy,
     invitedBy: invitedBy ?? this.invitedBy,
+    kind: kind,
   );
 
   Map<String, dynamic> toMap() => {
@@ -188,6 +217,8 @@ class CaregiverLink {
     'revokedAt': revokedAt?.toIso8601String(),
     'accountDeletedBy': accountDeletedBy,
     'invitedBy': invitedBy,
+    // Written only for friends, so caregiver links stay unchanged.
+    if (isFriend) 'kind': friendKind,
   };
 
   factory CaregiverLink.fromMap(Map<String, dynamic> map) => CaregiverLink(
@@ -210,6 +241,7 @@ class CaregiverLink {
     revokedAt: _date(map['revokedAt']),
     accountDeletedBy: map['accountDeletedBy'] as String? ?? '',
     invitedBy: map['invitedBy'] as String? ?? '',
+    kind: map['kind'] == friendKind ? friendKind : caregiverKind,
   );
 
   static DateTime? _date(Object? value) =>

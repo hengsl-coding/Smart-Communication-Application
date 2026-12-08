@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -513,7 +514,36 @@ class WakeWordSwitch extends StatelessWidget {
       secondary: const Icon(Icons.record_voice_over_rounded),
       title: Text(l10n.wakeWordSwitch),
       subtitle: wake.isAvailable
-          ? MoreInfo(summary: l10n.wakeWordShort, details: l10n.wakeWordDetail)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                MoreInfo(
+                  summary: l10n.wakeWordShort,
+                  details: l10n.wakeWordDetail,
+                ),
+                if (_statusText(l10n, wake) case final status?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      status,
+                      style: TextStyle(
+                        color: wake.status == WakeWordStatus.listening
+                            ? AppTheme.safeGreen
+                            : wake.status == WakeWordStatus.failed
+                            ? AppTheme.sosRed
+                            : AppTheme.mutedText,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                if (wake.status == WakeWordStatus.failed)
+                  TextButton(
+                    onPressed: wake.retry,
+                    child: Text(l10n.wakeWordRetry),
+                  ),
+              ],
+            )
           : Text(l10n.wakeWordNotSetUp),
       value: wake.isAvailable && wake.isEnabled,
       onChanged: wake.isAvailable
@@ -531,6 +561,21 @@ class WakeWordSwitch extends StatelessWidget {
     );
   }
 }
+
+/// What "Hi Po" is doing, under its switch (`null` when it is off).
+String? _statusText(AppLocalizations l10n, WakeWordViewModel wake) =>
+    switch (wake.status) {
+      WakeWordStatus.off => null,
+      WakeWordStatus.listening => l10n.wakeWordListening,
+      WakeWordStatus.starting => l10n.wakeWordStarting,
+      WakeWordStatus.appHidden => l10n.wakeWordPausedHidden,
+      WakeWordStatus.chatOrCall => l10n.wakeWordPausedChatOrCall,
+      WakeWordStatus.speechToText => l10n.wakeWordPausedSpeech,
+      WakeWordStatus.failed =>
+        kDebugMode
+            ? '${l10n.wakeWordFailed} (${wake.lastError})'
+            : l10n.wakeWordFailed,
+    };
 
 /// Daily check-in: on or off, and the time to check in by.
 class _CheckInSettings extends StatelessWidget {

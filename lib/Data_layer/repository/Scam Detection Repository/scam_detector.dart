@@ -269,6 +269,7 @@ class ScamDetector {
     ],
     ScamIndicator.urgencyOrThreat: [
       'urgent',
+      'urgently',
       'immediately',
       'right now',
       'act now',
@@ -364,6 +365,9 @@ class ScamDetector {
       'bungkusan',
       'kurier',
       'pegawai',
+      'pdrm',
+      'inspector',
+      'inspektor',
     ],
     ScamIndicator.verifyOrClick: [
       'click',
@@ -651,6 +655,14 @@ class ScamDetector {
         (has(ScamIndicator.moneyRequest) || has(ScamIndicator.link))) {
       score += 2;
     }
+    // - a known kind of scam (a parcel fee, "it's me, new number", ...)
+    //   that asks for money or a code.
+    final kind = scamTypeOf(text);
+    if (kind != null &&
+        (has(ScamIndicator.moneyRequest) ||
+            has(ScamIndicator.sensitiveDetails))) {
+      score += 1;
+    }
     if (trustedSender != null) score -= 3;
     if (score < 0) score = 0;
 
@@ -663,7 +675,7 @@ class ScamDetector {
       riskLevel: level,
       senderIsTrusted: trustedSender != null,
       trustedSenderName: trustedSender?.name,
-      scamType: level == ScamRiskLevel.low ? null : scamTypeOf(text),
+      scamType: level == ScamRiskLevel.low ? null : kind,
       numbersToCheck: numbersIn(content, text.phoneNumbers),
     );
   }

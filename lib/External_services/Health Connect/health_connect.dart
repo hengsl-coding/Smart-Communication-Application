@@ -198,9 +198,222 @@ class HealthConnectExternal {
     }
   }
 
+  /// Sleep periods. Records that touch or overlap (some apps save each
+  /// stage of a night as its own record) are joined into one night.
   Future<List<HcSleep>> sleep(DateTime from, DateTime to) async {
     final points = await _read(HealthDataType.SLEEP_SESSION, from, to);
-    return [for (final p in points) (from: p.dateFrom, to: p.dateTo)];
+    return mergeSleep([
+      for (final p in points) (from: p.dateFrom, to: p.dateTo),
+    ]);
+  }
+
+  /// Joins sleep periods less than 30 minutes apart into one.
+  static List<HcSleep> mergeSleep(List<HcSleep> periods) {
+    final sorted = [...periods]..sort((a, b) => a.from.compareTo(b.from));
+    final merged = <HcSleep>[];
+    for (final p in sorted) {
+      final last = merged.lastOrNull;
+      if (last != null &&
+          !p.from.isAfter(last.to.add(const Duration(minutes: 30)))) {
+        merged[merged.length - 1] = (
+          from: last.from,
+          to: p.to.isAfter(last.to) ? p.to : last.to,
+        );
+      } else {
+        merged.add(p);
+      }
+    }
+    return merged;
+  }
+
+  // ---------------------------------------------------------------------
+  // Debug builds only: demo data for presentations.
+
+  static const List<HealthDataType> _demoTypes = [
+    HealthDataType.STEPS,
+    HealthDataType.SLEEP_SESSION,
+    HealthDataType.SLEEP_AWAKE,
+    HealthDataType.SLEEP_LIGHT,
+    HealthDataType.SLEEP_DEEP,
+    HealthDataType.SLEEP_REM,
+    HealthDataType.HEART_RATE,
+    HealthDataType.RESTING_HEART_RATE,
+    HealthDataType.BLOOD_OXYGEN,
+    HealthDataType.TOTAL_CALORIES_BURNED,
+    HealthDataType.NUTRITION,
+  ];
+
+  /// Writes the last 7 days of sample data to Health Connect, as a smart
+  /// watch's app would: steps, sleep with its stages, heart rate, resting
+  /// heart rate, blood oxygen, calories burned and meals. All values are
+  /// normal for an older adult (no alerts). Running it again replaces the
+  /// same records instead of adding more. Returns how many records were
+  /// written, or `null` when writing was not allowed.
+  Future<int?> writeDemoWeek(DateTime now) async {
+    try {
+      await _configure();
+      final allowed = await _health.requestAuthorization(
+        [..._demoTypes],
+        permissions: [for (final _ in _demoTypes) HealthDataAccess.READ_WRITE],
+      );
+      if (!allowed) return null;
+    } catch (e) {
+      debugPrint('Health Connect demo access failed: $e');
+      return null;
+    }
+    var written = 0;
+    Future<void> put(
+      HealthDataType type,
+      double value,
+      DateTime from,
+      DateTime to,
+    ) async {
+      if (to.isAfter(now)) return;
+      try {
+        final ok = await _health.writeHealthData(
+          value: value,
+          type: type,
+          startTime: from,
+          endTime: to,
+          clientRecordId:
+              'pulsechat-demo-${type.name}-${from.millisecondsSinceEpoch}',
+          clientRecordVersion: 1,
+        );
+        if (ok) written++;
+      } catch (e) {
+        debugPrint('Health Connect demo ${type.name} not written: $e');
+      }
+    }
+
+    final today = DateTime(now.year, now.month, now.day);
+    const stepsPerDay = [4800, 6200, 3900, 5600, 7100, 5200, 6400];
+    const restingRates = [64, 63, 66, 62, 65, 63, 64];
+    const meals = [
+      ['Nasi lemak', 'Chicken rice', 'Fish soup with rice'],
+      ['Roti canai', 'Mee soup', 'Steamed fish and vegetables'],
+      ['Oats with banana', 'Nasi campur', 'Chicken porridge'],
+      ['Half-boiled eggs and toast', 'Wantan mee', 'Tofu and vegetables'],
+      ['Kaya toast', 'Vegetable fried rice', 'Herbal chicken soup'],
+      ['Thosai', 'Yong tau foo', 'Grilled fish with rice'],
+      ['Bread and milk', 'Economy rice', 'Lentil curry with rice'],
+    ];
+    const mealKcal = [420.0, 580.0, 480.0];
+    const mealHours = [8, 13, 19];
+    const mealTypes = [MealType.BREAKFAST, MealType.LUNCH, MealType.DINNER];
+
+    for (var ago = 6; ago >= 0; ago--) {
+      final day = today.subtract(Duration(days: ago));
+      DateTime at(int hour, [int minute = 0]) =>
+          day.add(Duration(hours: hour, minutes: minute));
+
+      // Steps, hour by hour from 8 am to 8 pm (more in the morning walk).
+      final total = stepsPerDay[ago];
+      for (var h = 8; h < 20; h++) {
+        final share = (h == 8 || h == 17 || h == 18) ? 2.0 : 2 / 3;
+        await put(
+          HealthDataType.STEPS,
+          (total * share / 12).roundToDouble(),
+          at(h),
+          at(h + 1),
+        );
+      }
+
+      // Last night's sleep (ending this morning), stage by stage.
+      final bed = at(-1, 15 + ago * 5); // about 11 pm
+      const stages = [
+        (HealthDataType.SLEEP_LIGHT, 80),
+        (HealthDataType.SLEEP_DEEP, 70),
+        (HealthDataType.SLEEP_REM, 40),
+        (HealthDataType.SLEEP_LIGHT, 85),
+        (HealthDataType.SLEEP_AWAKE, 10),
+        (HealthDataType.SLEEP_DEEP, 50),
+        (HealthDataType.SLEEP_REM, 45),
+        (HealthDataType.SLEEP_LIGHT, 30),
+      ];
+      var start = bed;
+      for (final (type, minutes) in stages) {
+        final end = start.add(Duration(minutes: minutes));
+        await put(type, 0, start, end);
+        start = end;
+      }
+
+      // Resting heart rate, in the morning.
+      await put(
+        HealthDataType.RESTING_HEART_RATE,
+        restingRates[ago].toDouble(),
+        at(6, 30),
+        at(6, 30),
+      );
+
+      // Heart rate every 30 minutes while awake (yesterday and today).
+      if (ago <= 1) {
+        for (var m = 7 * 60; m <= 22 * 60; m += 30) {
+          final hour = m / 60;
+          final active = (hour >= 8 && hour < 9) || (hour >= 17 && hour < 18);
+          final bpm = active ? 88 + (m % 7) : 68 + (m % 11);
+          await put(
+            HealthDataType.HEART_RATE,
+            bpm.toDouble(),
+            at(0, m),
+            at(0, m),
+          );
+        }
+        // Blood oxygen every 2 hours.
+        for (var h = 0; h < 24; h += 2) {
+          await put(
+            HealthDataType.BLOOD_OXYGEN,
+            (95 + (h % 4)).toDouble(),
+            at(h, 10),
+            at(h, 10),
+          );
+        }
+      }
+
+      // Calories burned: the whole day (today so far).
+      final dayEnd = ago == 0 ? now : at(23, 59);
+      final dayKcal = 1650 + total / 20;
+      final fraction = ago == 0
+          ? now.difference(day).inMinutes / (24 * 60)
+          : 1.0;
+      if (fraction > 0.05) {
+        try {
+          final ok = await _health.writeHealthData(
+            value: (dayKcal * fraction).roundToDouble(),
+            type: HealthDataType.TOTAL_CALORIES_BURNED,
+            startTime: day,
+            endTime: dayEnd,
+            clientRecordId:
+                'pulsechat-demo-kcal-${day.millisecondsSinceEpoch}-${ago == 0 ? now.hour : 24}',
+            clientRecordVersion: 1,
+          );
+          if (ok) written++;
+        } catch (e) {
+          debugPrint('Health Connect demo calories not written: $e');
+        }
+      }
+
+      // Meals.
+      for (var i = 0; i < 3; i++) {
+        final mealAt = at(mealHours[i]);
+        if (mealAt.isAfter(now)) continue;
+        try {
+          final ok = await _health.writeMeal(
+            mealType: mealTypes[i],
+            startTime: mealAt,
+            endTime: mealAt.add(const Duration(minutes: 30)),
+            caloriesConsumed: mealKcal[i] + ago * 10,
+            name: meals[ago][i],
+            clientRecordId:
+                'pulsechat-demo-meal-${mealAt.millisecondsSinceEpoch}',
+            clientRecordVersion: 1,
+          );
+          if (ok) written++;
+        } catch (e) {
+          debugPrint('Health Connect demo meal not written: $e');
+        }
+      }
+    }
+    return written;
   }
 
   /// Total calories burned (resting and active), in kcal.

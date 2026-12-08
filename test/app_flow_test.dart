@@ -18,6 +18,7 @@ void main() {
   late FakeLocationExternal gps;
   late FakeMotionSensorsExternal sensors;
   late FakePhoneDiallerExternal dialler;
+  late FakeInAppCalls inApp;
 
   Future<void> pumpApp(WidgetTester tester) async {
     // A typical phone screen (411 x 914 logical pixels).
@@ -38,6 +39,7 @@ void main() {
       motionSensorsExternal: sensors,
       phoneDiallerExternal: dialler,
     );
+    inApp = FakeInAppCalls(dependencies);
     await tester.pumpWidget(SmartCommunicationApp(dependencies: dependencies));
     await tester.pumpAndSettle();
   }
@@ -86,7 +88,7 @@ void main() {
     await tester.enterText(fields.at(1), '75');
     await tester.enterText(fields.at(2), 'ahkow@example.com');
     await tester.enterText(fields.at(3), '012-777 8888');
-    await tester.enterText(fields.at(4), 'secret1');
+    await tester.enterText(fields.at(4), 'Secret#12');
     await tester.ensureVisible(
       find.widgetWithText(FilledButton, 'Create account'),
     );
@@ -502,17 +504,18 @@ void main() {
     // A task waits for Yes; Cancel does nothing.
     await say('Call my daughter');
     expect(onPage(find.text('Call Mei Ling?')), findsOneWidget);
-    expect(dialler.dialled, isEmpty);
+    expect(inApp.called, isEmpty);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('Okay, I did not do it.'), findsOneWidget);
-    expect(dialler.dialled, isEmpty);
+    expect(inApp.called, isEmpty);
 
     await say('Call my daughter');
     await tester.tap(find.text('Yes'));
     await tester.pumpAndSettle();
     expect(onPage(find.text('Calling Mei Ling.')), findsOneWidget);
-    expect(dialler.dialled, ['+60123456789']);
+    expect(inApp.called, ['+60123456789']);
+    expect(dialler.dialled, isEmpty, reason: 'never the phone');
 
     // CREATE_REMINDER opens the reminder form prefilled, unsaved.
     await say('Remind me to take my medicine at 8 pm');

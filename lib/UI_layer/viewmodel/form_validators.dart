@@ -22,8 +22,13 @@ enum FieldError {
 abstract final class FormValidators {
   static final RegExp _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
-  /// Firebase Authentication requires passwords of at least 6 characters.
-  static const int minPasswordLength = 6;
+  /// A new password needs at least this many characters (Firebase's own
+  /// minimum is 6; 8 with a letter, a number and a symbol is the usual
+  /// rule for real accounts).
+  static const int minPasswordLength = 8;
+  static final RegExp _letter = RegExp(r'[A-Za-z]');
+  static final RegExp _digit = RegExp(r'[0-9]');
+  static final RegExp _symbol = RegExp(r'[^A-Za-z0-9\s]');
 
   static FieldError? required(String? value) =>
       (value == null || value.trim().isEmpty) ? FieldError.required : null;
@@ -33,9 +38,16 @@ abstract final class FormValidators {
     return _email.hasMatch(value!.trim()) ? null : FieldError.invalidEmail;
   }
 
+  /// A new password (sign-up, change password). Signing in only needs one
+  /// typed, so older, shorter passwords still sign in.
   static FieldError? password(String? value) {
     if (value == null || value.isEmpty) return FieldError.required;
-    return value.length < minPasswordLength ? FieldError.weakPassword : null;
+    final strong =
+        value.length >= minPasswordLength &&
+        _letter.hasMatch(value) &&
+        _digit.hasMatch(value) &&
+        _symbol.hasMatch(value);
+    return strong ? null : FieldError.weakPassword;
   }
 
   static FieldError? age(String? value) {

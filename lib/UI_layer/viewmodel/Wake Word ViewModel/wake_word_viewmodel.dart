@@ -14,6 +14,17 @@ import '../../../Data_layer/service/Wake Word Service/wake_word.dart';
 /// It listens only while the app is on screen, never in the background, and
 /// pauses whenever something else uses the microphone (speaking to type,
 /// recording a voice message). Off until the user turns it on.
+/// What "Hi Po" is doing now, shown under its switch.
+enum WakeWordStatus {
+  off,
+  listening,
+  starting,
+  appHidden,
+  chatOrCall,
+  speechToText,
+  failed,
+}
+
 class WakeWordViewModel extends ChangeNotifier {
   WakeWordViewModel(
     this._service,
@@ -55,6 +66,28 @@ class WakeWordViewModel extends ChangeNotifier {
 
   /// Listening for "Hi Po" right now.
   bool get isListening => _running;
+
+  /// The last reason "Hi Po" could not start (`null` when it started).
+  String? _lastError;
+  String? get lastError => _lastError;
+
+  /// Whether it is listening and, if not, why.
+  WakeWordStatus get status {
+    if (!_available || !isEnabled) return WakeWordStatus.off;
+    if (_running) return WakeWordStatus.listening;
+    if (!_appVisible) return WakeWordStatus.appHidden;
+    if (_micBusy) return WakeWordStatus.chatOrCall;
+    if (_speechListening || _handingOver) return WakeWordStatus.speechToText;
+    if (_lastError != null) return WakeWordStatus.failed;
+    return WakeWordStatus.starting;
+  }
+
+  /// Tries to start again now (e.g. after it failed).
+  void retry() {
+    _lastError = null;
+    notifyListeners();
+    _sync();
+  }
 
   Future<void> initialise() async {
     _available = await _service.isConfigured();
@@ -146,8 +179,10 @@ class WakeWordViewModel extends ChangeNotifier {
           await _service.stop();
         }
         _running = shouldRun;
+        if (shouldRun) _lastError = null;
       } catch (e) {
         debugPrint('Hi Po could not ${shouldRun ? 'start' : 'stop'}: $e');
+        if (shouldRun) _lastError = '$e';
         _running = false;
       }
       notifyListeners();

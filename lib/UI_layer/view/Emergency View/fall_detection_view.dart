@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
-import 'calibration_trials_view.dart';
 import '../../../app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../Shared Widgets/more_info.dart';
@@ -82,12 +81,6 @@ class FallDetectionView extends StatelessWidget {
             _MotionLevelsCard(levels: emergency.motionLevels)
           else
             Text(l10n.turnOnToSeeLevels, style: textTheme.bodyLarge),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: () => openCalibrationTrials(context),
-            icon: const Icon(Icons.science_outlined),
-            label: Text(l10n.calibrationTitle),
-          ),
         ],
       ),
     );

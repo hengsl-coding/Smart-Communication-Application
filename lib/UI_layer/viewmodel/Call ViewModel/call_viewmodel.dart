@@ -50,7 +50,6 @@ class CallViewModel extends ChangeNotifier {
     required this._service,
     required this._permissions,
     required this._voice,
-    this._phoneCall,
     this._now = DateTime.now,
     this._endedDelay = const Duration(seconds: 2),
     this._interruptedLimit = const Duration(seconds: 15),
@@ -60,71 +59,6 @@ class CallViewModel extends ChangeNotifier {
   }
 
   final MessagingViewModel _messaging;
-
-  /// Opens the phone dialler with a number ("Call by phone instead").
-  final Future<bool> Function(String phoneNumber)? _phoneCall;
-
-  /// The number to offer by phone if this call is not answered.
-  String? _fallbackPhone;
-  bool _offerPhone = false;
-
-  /// How long an unanswered call stays on screen with "Call by phone".
-  static const Duration phoneOfferFor = Duration(seconds: 12);
-
-  /// An emergency call (from the SOS screen) rings this long, not
-  /// [CallRecord.ringTimeout]: help should not wait.
-  static const Duration emergencyRingTimeout = Duration(seconds: 25);
-
-  /// After an unanswered emergency call, the phone line is dialled by
-  /// itself this soon (the screen says so meanwhile).
-  static const Duration emergencyPhoneAfter = Duration(seconds: 3);
-
-  /// This call was placed from the SOS screen.
-  bool _emergency = false;
-
-  /// An emergency call was not answered: the phone line opens by itself.
-  bool get switchingToPhone => offersPhoneCall && _emergency && !_phoneFailed;
-
-  /// The call was not answered or failed: "Call by phone instead".
-  bool get offersPhoneCall => _phase == CallPhase.ended && _offerPhone;
-
-  /// The phone app did not open: the screen keeps the number and "Try
-  /// again" (an elderly user must not lose the way to call for help).
-  bool _phoneFailed = false;
-  bool get phoneCallFailed => offersPhoneCall && _phoneFailed;
-
-  /// The number "Call by phone" dials, shown if the phone app fails.
-  String? get fallbackPhone => _fallbackPhone;
-
-  /// Calls the same person by phone. The call screen closes once the
-  /// phone app opened; if it did not, it stays with the number and a
-  /// "Try again" button.
-  Future<void> callByPhone() async {
-    final phone = _fallbackPhone;
-    final dial = _phoneCall;
-    if (phone == null || dial == null) {
-      _clear();
-      if (!_disposed) notifyListeners();
-      return;
-    }
-    // Not closed by its timer while the phone app is opening.
-    _endedTimer?.cancel();
-    _endedTimer = null;
-    var opened = false;
-    try {
-      opened = await dial(phone);
-    } catch (e) {
-      debugPrint('Phone app not opened: $e');
-    }
-    // Another call meanwhile: leave it alone.
-    if (_phase != CallPhase.ended || _fallbackPhone != phone) return;
-    if (opened) {
-      _clear();
-    } else {
-      _phoneFailed = true;
-    }
-    if (!_disposed) notifyListeners();
-  }
 
   /// Closes the ended call screen now.
   void closeEnded() {
@@ -307,20 +241,11 @@ class CallViewModel extends ChangeNotifier {
   // ---------------------------------------------------------------------
   // Placing, answering and ending a call.
 
-  /// Calls the other person of [conversation].
-  ///
-  /// [fallbackPhone]: offered as "Call by phone instead" if nobody
-  /// answers or the call fails.
-  ///
-  /// [emergency]: placed from the SOS screen. It rings for
-  /// [emergencyRingTimeout], and when nobody answers, the call is declined
-  /// or it cannot connect, the phone line to [fallbackPhone] opens by
-  /// itself.
+  /// Calls the other person of [conversation] in PulseChat (also from
+  /// the SOS screen). The phone dialler is never used.
   Future<CallStartResult> startCall(
     Conversation conversation, {
     required bool video,
-    String? fallbackPhone,
-    bool emergency = false,
   }) async {
     final calls = _calls;
     final userId = _messaging.userId;
@@ -339,8 +264,6 @@ class CallViewModel extends ChangeNotifier {
     _conversation = conversation;
     _ids = (linkId: conversation.link.linkId, callId: callId);
     _isCaller = true;
-    _emergency = emergency;
-    _fallbackPhone = fallbackPhone;
     _video = video;
     _speakerOn = video;
     _cameraOn = video;
@@ -375,15 +298,12 @@ class CallViewModel extends ChangeNotifier {
       }
       _call = record;
       _watchCall();
-      _ringTimer = Timer(
-        emergency ? emergencyRingTimeout : CallRecord.ringTimeout,
-        () {
-          if (_phase == CallPhase.outgoing) {
-            unawaited(_safely(() => calls.cancel(record)));
-            _finish(CallEndReason.noAnswer);
-          }
-        },
-      );
+      _ringTimer = Timer(CallRecord.ringTimeout, () {
+        if (_phase == CallPhase.outgoing) {
+          unawaited(_safely(() => calls.cancel(record)));
+          _finish(CallEndReason.noAnswer);
+        }
+      });
       notifyListeners();
       return CallStartResult.started;
     } catch (e) {
@@ -775,31 +695,12 @@ class CallViewModel extends ChangeNotifier {
     unawaited(_service.close());
     _endReason = reason;
     _phase = CallPhase.ended;
-    _offerPhone =
-        _isCaller &&
-        _fallbackPhone != null &&
-        _phoneCall != null &&
-        (reason == CallEndReason.noAnswer ||
-            reason == CallEndReason.failed ||
-            (_emergency && reason == CallEndReason.declined));
     if (_disposed) return;
     notifyListeners();
-    if (_offerPhone && _emergency) {
-      // Help first: the phone line opens by itself.
-      _endedTimer = Timer(emergencyPhoneAfter, () => unawaited(callByPhone()));
-      return;
-    }
-    _endedTimer = Timer(
-      quiet
-          ? Duration.zero
-          : _offerPhone
-          ? phoneOfferFor
-          : _endedDelay,
-      () {
-        _clear();
-        if (!_disposed) notifyListeners();
-      },
-    );
+    _endedTimer = Timer(quiet ? Duration.zero : _endedDelay, () {
+      _clear();
+      if (!_disposed) notifyListeners();
+    });
   }
 
   /// Back to no call.
@@ -810,11 +711,7 @@ class CallViewModel extends ChangeNotifier {
     _phase = CallPhase.idle;
     _conversation = null;
     _ids = null;
-    _offerPhone = false;
-    _phoneFailed = false;
     _answerSent = false;
-    _emergency = false;
-    _fallbackPhone = null;
     _call = null;
     _isCaller = false;
     _video = false;

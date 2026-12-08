@@ -19,9 +19,8 @@ class CaregiverLinkViewModel extends ChangeNotifier {
   CaregiverLinkViewModel(
     this._repository, {
     ContactRepository? contactRepository,
-    Uuid uuid = const Uuid(),
-  }) : _contacts = contactRepository,
-       _uuid = uuid;
+    this._uuid = const Uuid(),
+  }) : _contacts = contactRepository;
 
   /// `null` in on-device mode.
   final CaregiverLinkRepository? _repository;

@@ -85,6 +85,7 @@ class AccountDeletionRepository {
         for (final link in [
           ...await links.watchForElderly(userId).first,
           ...await links.watchForCaregiver(userId).first,
+          ...await links.watchFriends(userId).first,
         ]) {
           if (link.isAccepted || link.isPending) {
             await links.revoke(link, deletedBy: userId);

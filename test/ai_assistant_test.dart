@@ -128,6 +128,7 @@ void main() {
     late _ScriptedGemini gemini;
     late FakeTextToSpeechExternal tts;
     late FakePhoneDiallerExternal dialler;
+    late FakeInAppCalls inApp;
     AssistantViewModel assistant() => app.assistantViewModel;
 
     setUp(() async {
@@ -146,6 +147,7 @@ void main() {
         phoneDiallerExternal: dialler,
         geminiExternal: gemini,
       );
+      inApp = FakeInAppCalls(app);
       await app.authViewModel.register(
         name: 'Ah Kow',
         age: 75,
@@ -200,14 +202,15 @@ void main() {
         [ActionCode.callContact, ActionCode.createReminder],
       );
       expect(turns.every((t) => t.state == CommandTurnState.waiting), isTrue);
-      expect(dialler.dialled, isEmpty, reason: 'nothing runs before Yes');
+      expect(inApp.called, isEmpty, reason: 'nothing runs before Yes');
       expect(
         tts.spoken.last,
         'Call Mei Ling? Create a reminder: Take blood pressure pill?',
       );
 
       await assistant().confirm(turns[0]);
-      expect(dialler.dialled, ['+60123456789']);
+      expect(inApp.called, ['+60123456789']);
+      expect(dialler.dialled, isEmpty, reason: 'never the phone');
 
       final destination = await assistant().confirm(turns[1]);
       expect(destination, CommandDestination.newReminder);

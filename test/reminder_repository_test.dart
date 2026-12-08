@@ -48,6 +48,32 @@ void main() {
     },
   );
 
+  test('another account on this phone: only its own reminders ring', () async {
+    final mine = buildReminder(
+      start: future,
+      recurrence: ReminderRecurrence.daily,
+      notificationId: 3,
+    );
+    final theirs = buildReminder(
+      id: 'r2',
+      elderlyUserId: 'elder-2',
+      start: future,
+      recurrence: ReminderRecurrence.daily,
+      notificationId: 9,
+    );
+    await repository.saveReminder(mine, content);
+    await repository.saveReminder(theirs, content);
+
+    // elder-1 signs in: elder-2's reminder no longer rings here.
+    await repository.cancelOtherUsers('elder-1');
+    expect(notifications.scheduled.containsKey(theirs.mainNotificationId), isFalse);
+    expect(notifications.scheduled.containsKey(mine.mainNotificationId), isTrue);
+
+    // Signed out: none ring.
+    await repository.cancelOtherUsers(null);
+    expect(notifications.scheduled.containsKey(mine.mainNotificationId), isFalse);
+  });
+
   test('editing replaces the notification; deleting cancels it', () async {
     final reminder = buildReminder(start: future);
     await repository.saveReminder(reminder, content);

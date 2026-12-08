@@ -10,7 +10,6 @@ import 'package:smart_communication_app/Data_layer/repository/Caregiver Link Rep
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder_model.dart';
 import 'package:smart_communication_app/Data_layer/repository/Contact Repository/contact.dart';
 import 'package:smart_communication_app/Data_layer/repository/Reminder Repository/reminder.dart';
-import 'package:smart_communication_app/Data_layer/service/Dialler Service/dialler.dart';
 import 'package:smart_communication_app/Data_layer/service/Voice Assistance Service/voice_assistance.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Contact Management ViewModel/contact_list_viewmodel.dart';
 import 'package:smart_communication_app/Data_layer/repository/Safety Event Repository/safety_event.dart';
@@ -585,10 +584,7 @@ void main() {
       buildContact(id: 'a', phone: '+60111111111', isPrimary: true),
     );
     await contacts.saveContact(buildContact(id: 'b', phone: '+60122222222'));
-    final list = ContactListViewModel(
-      contacts,
-      DiallerService(FakePhoneDiallerExternal()),
-    );
+    final list = ContactListViewModel(contacts);
     final all = await contacts.getActiveContacts('elder-1');
     final a = all.firstWhere((c) => c.contactId == 'a');
     final b = all.firstWhere((c) => c.contactId == 'b');

@@ -595,6 +595,32 @@ class DailyHealthViewModel extends ChangeNotifier {
     }
   }
 
+  /// Debug builds only: writes a week of sample watch data to Health
+  /// Connect (for presentations), then connects and reads it back.
+  /// Returns how many records were written, or `null` if not allowed.
+  Future<int?> addHealthConnectDemoData() async {
+    _hcBusy = true;
+    notifyListeners();
+    try {
+      _hcStatus = await _healthConnect.status();
+      if (_hcStatus != HealthConnectStatus.available) return null;
+      final written = await _healthConnect.writeDemoWeek(_clock());
+      if (written == null) return null;
+      _hcConnected = await _healthConnect.hasAccess();
+      _watchLinked = await _healthConnect.hasWatchAccess();
+      if (_hcConnected) await refreshHealthConnect();
+      if (_watchLinked) {
+        await refreshWatch();
+        _startWatchSync();
+      }
+      return written;
+    } finally {
+      _hcBusy = false;
+      notifyListeners();
+      _publish();
+    }
+  }
+
   /// "Sync now": reads everything from Health Connect again.
   Future<void> syncHealthConnect() async {
     await refreshHealthConnect();

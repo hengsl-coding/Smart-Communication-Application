@@ -18,12 +18,36 @@ service cloud.firestore {
       return /databases/$(database)/documents/caregiver_links/$(linkId);
     }
 
+    // A caregiver link, not a friendship between two elderly users
+    // (friends only chat and call: no alerts, location or health).
+    function isCaregiverLink(data) {
+      return data.get('kind', 'caregiver') == 'caregiver';
+    }
+
+    function roleOf(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.get('role', '');
+    }
+
     // The signed-in user is an accepted caregiver of [elderlyUserId].
     function isAcceptedCaregiverOf(elderlyUserId) {
       let id = elderlyUserId + '_' + request.auth.uid;
       return signedIn()
         && exists(linkPath(id))
-        && get(linkPath(id)).data.status == 'accepted';
+        && get(linkPath(id)).data.status == 'accepted'
+        && isCaregiverLink(get(linkPath(id)).data);
+    }
+
+    // The signed-in user and [uid] are friends (either sent the request).
+    function isFriendOf(uid) {
+      let asked = uid + '_' + request.auth.uid;
+      let sent = request.auth.uid + '_' + uid;
+      return signedIn() && (
+        (exists(linkPath(asked))
+          && get(linkPath(asked)).data.status == 'accepted'
+          && get(linkPath(asked)).data.get('kind', '') == 'friend')
+        || (exists(linkPath(sent))
+          && get(linkPath(sent)).data.status == 'accepted'
+          && get(linkPath(sent)).data.get('kind', '') == 'friend'));
     }
 
     // [caregiverUserId] is an accepted caregiver of the signed-in user.
@@ -63,7 +87,8 @@ service cloud.firestore {
     match /profile_photos/{uid} {
       allow read: if isUser(uid)
         || isAcceptedCaregiverOf(uid)
-        || isAcceptedElderlyOf(uid);
+        || isAcceptedElderlyOf(uid)
+        || isFriendOf(uid);
       allow create, update: if isUser(uid)
         && request.resource.data.userId == uid
         && request.resource.data.photo is string
@@ -120,18 +145,36 @@ service cloud.firestore {
       allow create: if isUser(request.resource.data.caregiverUserId)
         && linkId == request.resource.data.elderlyUserId + '_' + request.resource.data.caregiverUserId
         && request.resource.data.status == 'pending'
-        && request.resource.data.get('invitedBy', '') == '';
+        && request.resource.data.get('invitedBy', '') == ''
+        && isCaregiverLink(request.resource.data);
+
+      // An elderly user asks another elderly user to be friends (the one
+      // asked is in the elderly fields). Friends get no alerts or sharing.
+      allow create: if isUser(request.resource.data.caregiverUserId)
+        && linkId == request.resource.data.elderlyUserId + '_' + request.resource.data.caregiverUserId
+        && request.resource.data.kind == 'friend'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.get('invitedBy', '') == ''
+        && request.resource.data.emergencyAlertEnabled == false
+        && request.resource.data.safeZoneAlertEnabled == false
+        && request.resource.data.wellbeingSharingEnabled == false
+        && request.resource.data.get('isBackup', false) == false
+        && request.resource.data.elderlyUserId != request.auth.uid
+        && roleOf(request.auth.uid) == 'elderly'
+        && roleOf(request.resource.data.elderlyUserId) == 'elderly';
 
       // The elderly user invites a caregiver account from their contacts
       // (marked invitedBy); only that caregiver can accept it.
       allow create: if isUser(request.resource.data.elderlyUserId)
         && linkId == request.resource.data.elderlyUserId + '_' + request.resource.data.caregiverUserId
         && request.resource.data.status == 'pending'
-        && request.resource.data.invitedBy == request.auth.uid;
+        && request.resource.data.invitedBy == request.auth.uid
+        && isCaregiverLink(request.resource.data);
 
       // ...and invites again after a decline or a removed link.
       allow update: if isUser(resource.data.elderlyUserId)
-        && unchanged(['elderlyUserId', 'caregiverUserId', 'linkId'])
+        && isCaregiverLink(resource.data)
+        && unchanged(['elderlyUserId', 'caregiverUserId', 'linkId', 'kind'])
         && resource.data.status in ['rejected', 'revoked']
         && request.resource.data.status == 'pending'
         && request.resource.data.invitedBy == request.auth.uid;
@@ -143,16 +186,38 @@ service cloud.firestore {
         && request.resource.data.status in ['accepted', 'rejected']
         && changesOnly(['status', 'acceptedAt', 'caregiverEmail']);
 
-      // The caregiver asks again after a decline or a removed link. They
-      // can never approve on the elderly user's behalf.
+      // The caregiver (or a friend) asks again after a decline or a
+      // removed link. They can never approve on the other's behalf, and a
+      // friend's request never turns on alerts or sharing.
       allow update: if isUser(resource.data.caregiverUserId)
-        && unchanged(['elderlyUserId', 'caregiverUserId', 'linkId'])
+        && unchanged(['elderlyUserId', 'caregiverUserId', 'linkId', 'kind'])
         && resource.data.status in ['rejected', 'revoked']
         && request.resource.data.status == 'pending'
-        && request.resource.data.get('invitedBy', '') == '';
+        && request.resource.data.get('invitedBy', '') == ''
+        && (isCaregiverLink(resource.data)
+          || (request.resource.data.emergencyAlertEnabled == false
+            && request.resource.data.safeZoneAlertEnabled == false
+            && request.resource.data.wellbeingSharingEnabled == false
+            && request.resource.data.get('isBackup', false) == false));
+
+      // Either friend ends the friendship, or the sender takes back a
+      // request not yet answered.
+      allow update: if isUser(resource.data.caregiverUserId)
+        && resource.data.get('kind', '') == 'friend'
+        && request.resource.data.status == 'revoked'
+        && changesOnly(['status', 'revokedAt']);
+
+      // The caregiver removes the person they look after (or takes back a
+      // request not answered yet). Nothing else changes.
+      allow update: if isUser(resource.data.caregiverUserId)
+        && isCaregiverLink(resource.data)
+        && resource.data.status in ['accepted', 'pending']
+        && request.resource.data.status == 'revoked'
+        && changesOnly(['status', 'revokedAt']);
 
       // The caregiver changes their alert preferences while accepted.
       allow update: if isUser(resource.data.caregiverUserId)
+        && isCaregiverLink(resource.data)
         && resource.data.status == 'accepted'
         && request.resource.data.status == 'accepted'
         && changesOnly(['emergencyAlertEnabled', 'safeZoneAlertEnabled']);
@@ -165,6 +230,8 @@ service cloud.firestore {
         && resource.data.get('invitedBy', '') == ''
         && request.resource.data.status in ['accepted', 'rejected']
         && changesOnly(['status', 'acceptedAt', 'trustedContactId', 'elderlyPhone', 'wellbeingSharingEnabled'])
+        && (isCaregiverLink(resource.data)
+            || request.resource.data.wellbeingSharingEnabled == false)
         && (!('elderlyPhone' in request.resource.data)
             || (request.resource.data.elderlyPhone is string
                 && request.resource.data.elderlyPhone.size() <= 20));
@@ -177,9 +244,10 @@ service cloud.firestore {
         && request.resource.data.accountDeletedBy == request.auth.uid
         && changesOnly(['status', 'revokedAt', 'accountDeletedBy']);
 
-      // The elderly user removes the link at any time.
+      // The elderly user removes the link at any time (a friend who was
+      // asked, too).
       allow update: if isUser(resource.data.elderlyUserId)
-        && unchanged(['elderlyUserId', 'caregiverUserId', 'linkId'])
+        && unchanged(['elderlyUserId', 'caregiverUserId', 'linkId', 'kind'])
         && request.resource.data.status == 'revoked';
 
       // The elderly user chooses which alerts an accepted caregiver gets
@@ -187,6 +255,8 @@ service cloud.firestore {
       allow update: if isUser(resource.data.elderlyUserId)
         && resource.data.status == 'accepted'
         && request.resource.data.status == 'accepted'
+        && (isCaregiverLink(resource.data)
+          || changesOnly(['elderlyPhone']))
         && changesOnly(['emergencyAlertEnabled', 'safeZoneAlertEnabled', 'wellbeingSharingEnabled', 'elderlyPhone', 'isBackup'])
         && (!('elderlyPhone' in request.resource.data)
             || (request.resource.data.elderlyPhone is string
@@ -205,6 +275,7 @@ service cloud.firestore {
         || resource.data.caregiverUserId == request.auth.uid);
       allow create, update: if signedIn()
         && get(linkPath(linkId)).data.status == 'accepted'
+        && isCaregiverLink(get(linkPath(linkId)).data)
         && get(linkPath(linkId)).data.caregiverUserId == request.auth.uid
         && request.resource.data.caregiverUserId == request.auth.uid
         && request.resource.data.elderlyUserId == get(linkPath(linkId)).data.elderlyUserId
@@ -261,7 +332,7 @@ service cloud.firestore {
     }
 
     // In-app messages (shared ChatMessage entity) between the two people of
-    // a caregiver link. Both can read the conversation; only an accepted
+    // a caregiver link (or two friends). Both can read the conversation; only an accepted
     // link can send; only the receiver can mark a message read; nobody can
     // change or delete what was sent.
     match /caregiver_links/{linkId}/chat_messages/{messageId} {
@@ -319,7 +390,8 @@ service cloud.firestore {
         && request.resource.data.get('attachmentData', null) == null;
     }
 
-    // Voice and video calls between the two people of a caregiver link.
+    // Voice and video calls between the two people of a caregiver link
+    // (or two friends).
     // The record carries the call's set-up (WebRTC offer and answer) and
     // stays as call history; sound and picture go directly between the
     // phones. Only an accepted link can ring; the callee answers or
@@ -403,6 +475,7 @@ service cloud.firestore {
           && request.resource.data.deliveryStatus == 'pending'
           && request.resource.data.caregiverLinkId == caregiverLinkId
           && get(linkPath(caregiverLinkId)).data.status == 'accepted'
+          && isCaregiverLink(get(linkPath(caregiverLinkId)).data)
           && get(linkPath(caregiverLinkId)).data.elderlyUserId == request.auth.uid
           && request.resource.data.caregiverUserId == get(linkPath(caregiverLinkId)).data.caregiverUserId;
 

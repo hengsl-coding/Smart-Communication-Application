@@ -186,6 +186,7 @@ void main() {
     late AppDependencies app;
     late FakeTextToSpeechExternal tts;
     late FakePhoneDiallerExternal dialler;
+    late FakeInAppCalls inApp;
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({'preferred_language': 'en'});
@@ -201,6 +202,7 @@ void main() {
         speechRecognitionExternal: FakeSpeechRecognitionExternal(),
         phoneDiallerExternal: dialler,
       );
+      inApp = FakeInAppCalls(app);
       await _registerWithContact(app);
       await settle();
     });
@@ -232,7 +234,8 @@ void main() {
       await app.chatbotViewModel.send('I feel lonely');
       expect(app.chatbotViewModel.suggestedContact?.name, 'Mei Ling');
       expect(await app.chatbotViewModel.callSuggestedContact(), isTrue);
-      expect(dialler.dialled, ['+60123456789']);
+      expect(inApp.called, ['+60123456789']);
+      expect(dialler.dialled, isEmpty, reason: 'never the phone');
     });
 
     test('empty messages are not processed (FR03_11)', () async {

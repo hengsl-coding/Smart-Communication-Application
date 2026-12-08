@@ -41,6 +41,17 @@ class SettingsRepository {
   Future<void> markSafeZoneSetupOffered(String userId) =>
       localDatabaseService.setValue('safe_zone_setup_offered_$userId', 'true');
 
+  /// An "I'm out" still running for this user (what, until when, and
+  /// whether they had left the zone), so it survives the app being closed.
+  String? savedOuting(String userId) =>
+      localDatabaseService.getValue('outing_$userId');
+
+  Future<void> saveOuting(String userId, String value) =>
+      localDatabaseService.setValue('outing_$userId', value);
+
+  Future<void> clearOuting(String userId) =>
+      localDatabaseService.removeValue('outing_$userId');
+
   /// Whether automatic possible-fall detection is on for this user. It stays
   /// off until the user turns it on (FR1.3).
   bool isFallDetectionEnabled(String userId) =>

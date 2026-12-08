@@ -1,7 +1,6 @@
 {
   "@@locale": "en",
   "appTitle": "PulseChat",
-  "chooseLanguageTitle": "Choose your language",
   "chooseLanguageSubtitle": "You can change this later in Settings.",
   "languageEnglish": "English",
   "languageMalay": "Bahasa Melayu",
@@ -19,7 +18,7 @@
   "registerButton": "Create account",
   "errorRequired": "This field is required.",
   "errorInvalidEmail": "Please enter a valid email address.",
-  "errorWeakPassword": "Password must be at least 6 characters.",
+  "errorWeakPassword": "Use at least 8 characters, with a letter, a number and a symbol (for example @ or #).",
   "errorInvalidAge": "Please enter a valid age.",
   "errorInvalidPhone": "Please enter a valid phone number, for example 012-345 6789.",
   "errorEmailInUse": "This email is already registered.",
@@ -29,14 +28,6 @@
   "safetySetupTitle": "Safety setup",
   "safetySetupIntro": "Add at least one trusted emergency contact. You can call them quickly when you need help.",
   "addEmergencyContactButton": "Add emergency contact",
-  "homeGreeting": "Hello, {name}",
-  "@homeGreeting": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "sosLabel": "SOS",
   "sosHoldHint": "Press and hold for 2 seconds",
   "callPrimaryButton": "Call {name}",
@@ -50,8 +41,6 @@
   "tileContacts": "Contacts",
   "tileReminders": "Reminders",
   "tileSafeZone": "Safe Zone",
-  "tileVoice": "Voice assistant",
-  "comingSoon": "Coming soon",
   "settingsTitle": "Settings",
   "languageSetting": "Language",
   "signOut": "Sign out",
@@ -160,7 +149,6 @@
   "careAlertSettings": "Which alerts you get",
   "careNotSharing": "{name} has not shared their well-being with you.",
   "@careNotSharing": {"placeholders":{"name":{"type":"String"}}},
-  "caregiverHomeBody": "Linked elderly users and their safety alerts will appear here once cloud sync is enabled.",
   "contactsTitle": "Trusted contacts",
   "addContact": "Add contact",
   "editContact": "Edit contact",
@@ -168,7 +156,6 @@
   "primaryBadge": "Primary",
   "emergencyBadge": "Emergency",
   "phoneOnlyBadge": "Phone only",
-  "callButton": "Call",
   "editButton": "Edit",
   "removeButton": "Remove",
   "setPrimaryButton": "Make primary",
@@ -218,13 +205,11 @@
   "categoryAppointment": "Appointment",
   "categoryDailyTask": "Daily task",
   "reminderTitleLabel": "What should I remind you about?",
-  "reminderTitleHint": "e.g. Blood pressure pill",
   "reminderDetailsLabel": "Details (optional)",
   "reminderDetailsHint": "e.g. 1 tablet after breakfast",
   "reminderDateLabel": "Date",
   "reminderTimeLabel": "Time",
   "repeatLabel": "Repeat",
-  "repeatOnce": "Once",
   "repeatNone": "Don't repeat",
   "repeatWeeklyOn": "Every week on {weekday}",
   "calendarToday": "Today",
@@ -248,7 +233,6 @@
   "appointmentNotesLabel": "Where, and notes",
   "appointmentNotesHint": "e.g. Klinik Kesihatan Cheras, bring IC",
   "calendarTitle": "Appointments",
-  "appointmentAdd": "Add appointment",
   "routineTitle": "Daily routine",
   "routineHint": "Medicine, meals, sleep time and anything else you do every day.",
   "routineProgress": "Today: {done} of {total} done",
@@ -269,7 +253,6 @@
   "calendarDayCount": "{count, plural, =0{no reminders} =1{1 reminder} other{{count} reminders}}",
   "@calendarDayCount": {"placeholders":{"count":{"type":"int"}}},
   "repeatDaily": "Every day",
-  "repeatWeekly": "Every week",
   "snoozeLabel": "Snooze for",
   "minutesLabel": "{minutes} min",
   "@minutesLabel": {
@@ -454,7 +437,7 @@
   "startMonitoringSwitch": "Start monitoring now",
   "safeZoneSaved": "Safe Zone saved successfully.",
   "monitoringSwitch": "Safe-Zone monitoring",
-  "monitoringOnHint": "Checking your location every 15 seconds, also while you use other apps. It stops if you close the app from the recent-apps list.",
+  "monitoringOnHint": "Checking your location every 5 seconds, also while you use other apps. It stops if you close the app from the recent-apps list.",
   "monitoringOffHint": "Monitoring is off",
   "statusInside": "You are inside {name}",
   "@statusInside": {
@@ -487,7 +470,6 @@
   "mapStatusChecking": "Checking…",
   "mapStatusOff": "Not watching",
   "mapShowAll": "Show everything on the map",
-  "zoneFromHome": "{distance} from {name}",
   "zoneCheckedAt": "Checked {time}",
   "zoneSizeOf": "Zone size {size}",
   "safePlacesTitle": "Safe places",
@@ -515,15 +497,10 @@
   "outingOther": "Out for something else",
   "outingTitle": "Going out?",
   "outingHint": "Tell your family what you are doing. They will see where you are until you are back, so they do not worry.",
-  "outingForLabel": "For about",
-  "outingHours": "{hours} h",
-  "@outingHours": {"placeholders":{"hours":{"type":"int"}}},
   "outingStart": "Tell my family",
   "outingNow": "You told your family: {what}",
   "outingUntil": "Until {time}",
   "outingSharing": "Your family can see where you are until you are back.",
-  "outingBack": "I'm back",
-  "outingExtend": "1 more hour",
   "zoneAtPlace": "At your safe place: {name}",
   "zoneNearest": "Nearest safe place: {name}, {distance} away",
   "@zoneNearest": {"placeholders":{"name":{"type":"String"},"distance":{"type":"String"}}},
@@ -533,19 +510,13 @@
   "zoneLocationCopied": "Location copied",
   "caregiverOutNow": "{name} is out: {what}",
   "caregiverOutDetail": "Until {until} · updated {updated}",
+  "caregiverOutUntilBack": "Shared until they are back home · updated {updated}",
+  "@caregiverOutUntilBack": {"placeholders":{"updated":{"type":"String"}}},
   "caregiverAlertSafeZoneOuting": "{name} left the Safe Zone: {what}",
   "distanceFromCentre": "About {distance} from the centre",
   "@distanceFromCentre": {
     "placeholders": {
       "distance": {
-        "type": "String"
-      }
-    }
-  },
-  "lastChecked": "Last checked: {time}",
-  "@lastChecked": {
-    "placeholders": {
-      "time": {
         "type": "String"
       }
     }
@@ -625,11 +596,11 @@
   "statusOff": "Off",
   "fallDetectionTitle": "Fall detection",
   "fallDetectionSwitch": "Detect possible falls",
-  "fallDetectionHint": "Uses the phone's motion sensors, also while you use other apps (a notification shows it is on). It stops if you close the app from the recent-apps list. If a possible fall is detected, you have 15 seconds to answer before help is requested.",
+  "fallDetectionHint": "Uses the phone's motion sensors, also while you use other apps (a notification shows it is on). It stops if you close the app from the recent-apps list. A fall, or shaking the phone hard, brings up an alert: you have 15 seconds to answer before help is requested.",
   "fallDetectionDisclaimer": "This is a safety aid, not a medical device. It may miss some falls or react to other movements.",
   "motionSensorsUnavailable": "Motion sensors are not available on this phone.",
   "motionCheckTitle": "Motion check",
-  "motionCheckHint": "Live sensor levels, used when calibrating fall detection.",
+  "motionCheckHint": "Live levels from the phone's motion sensors.",
   "accelerationLevel": "Movement: {value} m/s²",
   "@accelerationLevel": {
     "placeholders": {
@@ -729,33 +700,11 @@
     }
   },
   "scamWarningAnnounced": "Scam warning announced.",
-  "voiceCommandButton": "Voice command",
-  "voiceAssistantTitle": "Voice assistant",
-  "voiceSimulatorNote": "Tap the microphone and say what you want to do, or type it below. The app only listens after you tap.",
-  "voiceCommandHint": "What should I do for you?",
   "sendCommandButton": "Send",
   "tryExamplesTitle": "Try saying",
-  "youSaid": "You said: \"{text}\"",
-  "@youSaid": {
-    "placeholders": {
-      "text": {
-        "type": "String"
-      }
-    }
-  },
-  "yesGetHelpButton": "Yes, get help",
-  "noCancelButton": "No, cancel",
-  "integrationDetailsTitle": "Integration details",
-  "requestFromAiLabel": "Request from the AI subsystem",
-  "resultToAiLabel": "Result returned",
   "exampleCallDaughter": "Call my daughter",
-  "exampleCheckSafeZone": "Am I in my safe zone?",
   "exampleCreateReminder": "Remind me to take my medicine at 8 pm",
   "exampleNextReminder": "Read my next reminder",
-  "exampleSpeakSlower": "Speak slower",
-  "exampleRepeat": "Repeat that",
-  "exampleOpenContacts": "Open my contacts",
-  "exampleHelp": "Help me",
   "reminderNamedNotFound": "I cannot find a reminder called \"{name}\".",
   "@reminderNamedNotFound": {
     "placeholders": {
@@ -834,23 +783,10 @@
   "caregiverNeedsCloud": "Caregiver features need cloud sync (Firebase), which is not set up in this version of the app.",
   "pushNotRegistered": "Notifications are off on this phone, so alerts only appear while the app is open.",
   "invitationsTitle": "Invitations",
-  "invitationText": "{name} wants to link with you as their {relationship}. You will receive their safety alerts.",
-  "@invitationText": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "relationship": {
-        "type": "String"
-      }
-    }
-  },
-  "acceptButton": "Accept",
   "declineButton": "Decline",
   "safetyAlertsTitle": "Safety alerts",
   "noSafetyAlerts": "No safety alerts.",
   "linkedElderlyTitle": "People you look after",
-  "noLinkedElderly": "No one is linked yet. Tap “Link an elderly user” and enter the email they registered with.",
   "acknowledgeButton": "Acknowledge",
   "alertAcknowledgedSnack": "Alert acknowledged. Their app will show that you responded.",
   "acknowledgedAtLabel": "Acknowledged at {time}",
@@ -867,20 +803,6 @@
   "emergencyAlertsSwitch": "Emergency alerts",
   "safeZoneAlertsSwitch": "Safe-Zone alerts",
   "caregiverLinkedBadge": "Caregiver app linked",
-  "invitationPendingBadge": "Invitation pending",
-  "linkCaregiverButton": "Link caregiver account",
-  "linkCaregiverIntro": "{name} needs a caregiver account in this app. Enter the email address they registered with. They will be asked to accept.",
-  "@linkCaregiverIntro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "linkCaregiverPrivacy": "Once they accept, they receive your emergency and Safe-Zone alerts, including your location at that moment. You can remove the link at any time.",
-  "caregiverEmailLabel": "Caregiver's email",
-  "sendInvitationButton": "Send invitation",
-  "invitationSent": "Invitation sent. Waiting for them to accept.",
   "revokeLinkButton": "Remove caregiver link",
   "revokeLinkConfirm": "{name} will no longer receive your safety alerts. They stay in your contacts for calling.",
   "@revokeLinkConfirm": {
@@ -1055,11 +977,9 @@
       }
     }
   },
-  "profileDetailsTitle": "My profile",
   "preferredNameLabel": "What should the chatbot call you?",
   "preferredNameHint": "For example \"Uncle Kow\". Leave empty to use your name.",
   "profileSaved": "Your profile has been updated successfully.",
-  "profileInvalid": "Please check the profile information and correct the invalid or missing details.",
   "profileSaveFailed": "Unable to save the profile changes. Please try again.",
   "displaySettingsTitle": "Display",
   "textSizeLabel": "Text size",
@@ -1111,20 +1031,16 @@
   "openingChatbot": "Opening the well-being chat.",
   "openingScamCheck": "Opening the scam check.",
   "openingProfile": "Opening your profile and settings.",
-  "recognisedIntentLabel": "Recognised intent (AI subsystem)",
   "tapToSpeak": "Tap to speak",
   "listeningTapToStop": "Listening… tap to stop",
   "listeningHint": "Speak now…",
-  "orTypeCommand": "Or type what you want to do:",
   "speechRecognised": "Speech recognised successfully.",
-  "micPermissionRequired": "Microphone permission is required to use voice input.",
   "micPermissionDenied": "Microphone permission was denied. Please enable microphone access to continue.",
   "speechUnclear": "Speech could not be recognised clearly. Please try again.",
   "micCaptureFailed": "Unable to capture voice input. Please check your microphone and try again.",
   "speechUnavailable": "Speech recognition is currently unavailable. Please try again later.",
   "noSpeechDetected": "No speech was detected. Please try again.",
   "chatbotTitle": "AI Assistant",
-  "chatbotFab": "Chat with me",
   "chatbotDisclaimer": "Talk about how you feel, or ask me to do something, such as calling your family or setting a reminder. I always ask before doing it. I am not a doctor. In an emergency, press SOS or call 999.",
   "chatbotGreeting": "Hello! I'm here to chat or help. How are you feeling today?",
   "chatbotGreetingNamed": "Hello {name}! I'm here to chat or help. How are you feeling today?",
@@ -1151,7 +1067,6 @@
   "tileScamCheck": "Scam check",
   "scamCheckTitle": "Check for scams",
   "scamCheckIntro": "Check a chat for scams, or let the app watch your chats for you. The app only gives advice: it never replies, blocks or pays for you.",
-  "scamAnalysisCompleted": "Scam analysis completed. Please review the detected risk level.",
   "scamRiskHigh": "High risk",
   "scamRiskMedium": "Medium risk",
   "scamRiskLow": "Low risk",
@@ -1172,19 +1087,11 @@
   "scamReasonUnknownSender": "The sender or caller is not one of your trusted contacts.",
   "scamReasonForeign": "The number is from overseas.",
   "scamReasonHidden": "The number is hidden or unknown.",
-  "scamMatchedWords": "Found: {words}",
   "scamTrustedSender": "{name} is one of your trusted contacts.",
   "scamAskContact": "Ask {name} for help",
   "scamUnavailable": "Scam detection is currently unavailable. Please try again.",
   "scamInsufficient": "There is not enough information to analyse this communication. Please provide additional content.",
   "scamHistoryTitle": "Recent checks",
-  "@scamMatchedWords": {
-    "placeholders": {
-      "words": {
-        "type": "String"
-      }
-    }
-  },
   "@scamTrustedSender": {
     "placeholders": {
       "name": {
@@ -1200,7 +1107,6 @@
     }
   },
   "scamReasonPersonal": "It asks for personal details such as your name, address or birth date.",
-  "tileMessages": "Messages",
   "messagesTitle": "Messages",
   "unreadMessages": "{count, plural, =1{1 new message} other{{count} new messages}}",
   "messagesNeedCloud": "Messages need an online account. They are not available in on-device mode.",
@@ -1208,7 +1114,6 @@
   "messagesNoneCaregiver": "Once an elderly user approves your link request, you can message them here.",
   "messagesUnavailable": "Messages are currently unavailable. Please check your internet connection.",
   "conversationEmpty": "No messages yet. Say hello to {name}!",
-  "messageHint": "Type or tap the microphone",
   "messageSendFailed": "The message could not be sent. Please try again.",
   "messagesLinkEnded": "This link has ended, so you can no longer send messages.",
   "messageViaVoice": "Sent by voice",
@@ -1249,7 +1154,6 @@
     }
   },
   "scamReasonBlocked": "You blocked this sender before.",
-  "scamRiskScore": "Risk score: {score} / 100",
   "scamActionsTitle": "What would you like to do?",
   "scamExplainButton": "Explain this to me",
   "scamNotifyCaregiverButton": "Tell my family or caregiver",
@@ -1274,13 +1178,6 @@
   "scamTipNone": "No common scam signs were found, but stay careful with people you do not know.",
   "messageScamHigh": "Warning: this message looks like a scam. Do not share money or codes.",
   "messageScamMedium": "This message may be a scam. Check before you act.",
-  "@scamRiskScore": {
-    "placeholders": {
-      "score": {
-        "type": "int"
-      }
-    }
-  },
   "@scamCaregiverMessage": {
     "placeholders": {
       "level": {
@@ -1294,19 +1191,14 @@
       }
     }
   },
-  "homeActionsTitle": "What would you like to do?",
-  "chatbotCardSubtitle": "Talk about how you feel, any time",
   "loginSubtitle": "Stay connected and safe, every day.",
   "openAlertsLabel": "Open alerts",
   "contactFormIntro": "Add someone you trust. You can call them with one tap, and the primary contact is called first in an emergency.",
   "contactDetailsSection": "Details",
   "contactEmergencySection": "In an emergency",
-  "reminderWhatSection": "What to remember",
-  "reminderWhenSection": "When",
-  "reminderAlertSection": "Alert",
   "safeZoneFormIntro": "Stand at the centre of the area, for example inside your home, then tap \"Use my current location\".",
   "emergencyStatusTitle": "What has happened",
-  "changePasswordIntro": "Enter your current password, then choose a new one with at least 6 characters.",
+  "changePasswordIntro": "Enter your current password, then choose a new one: at least 8 characters, with a letter, a number and a symbol.",
   "chatbotMessageRequired": "Please enter a message before sending.",
   "fallWillNotify": "{relationship} · Primary contact will be notified",
   "@fallWillNotify": {
@@ -1324,13 +1216,7 @@
   "homeSafeZoneNotSet": "Set up your Safe Zone",
   "wellbeingChatLabel": "AI Assistant",
   "appTagline": "Communication and safety support",
-  "distanceLabel": "Distance",
-  "lastCheckedLabel": "Last checked",
-  "detailPlaceLabel": "Place",
   "detailSizeLabel": "Area size",
-  "chatbotSubtitle": "Talk, or ask me to call, remind or check",
-  "youSaidLabel": "You said",
-  "profileSettingsTitle": "Profile & settings",
   "alertDetailTitle": "Safety alert",
   "alertNeedsAttention": "Needs your attention now",
   "alertDetectedAtLabel": "Detected at",
@@ -1388,7 +1274,6 @@
   "pickFromPhoneContactsHint": "Pick one person from your phone. Only that person's name and number are used.",
   "pickedFromPhoneContacts": "Name and number filled in. Please choose the relationship.",
   "pickFromPhoneContactsFailed": "Could not open your phone contacts. Please type the details.",
-  "tapToSpeakSubtitle": "Ask me to do a task",
   "wellbeingChatSubtitle": "Talk, or ask me to do something",
   "chatbotSpeakTooltip": "Say your message",
   "alertMapTitle": "Where {name} was",
@@ -1409,9 +1294,6 @@
   },
   "alertMapLegendZone": "Safe Zone",
   "alertMapLegendCentre": "Centre (home)",
-  "callFailed": "Could not open the phone dialler.",
-  "voiceMessageButton": "Record a voice message",
-  "dictateButton": "Speak to type",
   "recordingVoiceHint": "Recording. Tap send when you finish.",
   "holdToTalk": "Hold to talk",
   "holdToTalkHint": "Hold down and speak. Let go to send. Slide left to cancel, or right to turn it into text.",
@@ -1655,6 +1537,17 @@
   "callNoAnswer": "No answer",
   "callMissed": "Missed call",
   "callConnectFailed": "The call could not connect. Check the internet and try again.",
+  "careRemoveButton": "Remove {name}",
+  "@careRemoveButton": {"placeholders":{"name":{"type":"String"}}},
+  "careRemoveTitle": "Remove {name}?",
+  "@careRemoveTitle": {"placeholders":{"name":{"type":"String"}}},
+  "careRemoveBody": "You will stop getting {name}'s alerts, reports and location, and you can no longer chat or call in PulseChat. Either of you can ask to link again later.",
+  "@careRemoveBody": {"placeholders":{"name":{"type":"String"}}},
+  "careRemoveConfirm": "Remove",
+  "careRemoved": "{name} was removed.",
+  "@careRemoved": {"placeholders":{"name":{"type":"String"}}},
+  "callNotInApp": "{name} can't be called in PulseChat. You can call your linked caregivers and PulseChat friends here.",
+  "@callNotInApp": {"placeholders":{"name":{"type":"String"}}},
   "callBusy": "You are already on a call.",
   "callPermissionNeeded": "Allow the microphone (and the camera for video calls) to make calls.",
   "callAccept": "Answer",
@@ -2138,7 +2031,6 @@
     }
   },
   "healthTitle": "My health readings",
-  "healthSettingsHint": "Blood pressure, blood sugar, heart rate and weight",
   "healthIntro": "Write down your readings here. Your doctor and, if you share your well-being, your family can see how they change.",
   "healthBloodPressure": "Blood pressure",
   "healthBloodSugar": "Blood sugar",
@@ -2302,9 +2194,7 @@
   "backupCaregiverSwitch": "Backup caregiver",
   "backupCaregiverDetail": "Only alerted if nobody answers an SOS or fall within 3 minutes.",
   "backupCaregiverNote": "You are a backup caregiver: you are alerted if nobody else answers within 3 minutes.",
-  "otherPlacesTitle": "Other safe places",
   "otherPlacesHint": "Like your daughter's home or the clinic. You are safe in any of them; caregivers are alerted only after you leave them all.",
-  "addPlaceHereButton": "Add the place where I am now",
   "placeNameLabel": "Name of this place",
   "removePlaceTooltip": "Remove {name}",
   "placeAdded": "{name} added as a safe place",
@@ -2413,10 +2303,8 @@
   "foodStatsKept": "You chose Gemini's value {count} times",
   "@foodStatsKept": {"placeholders":{"count":{"type":"int"}}},
   "foodStatsHint": "Agreed means the two were within 30% of each other.",
-  "foodReviewSave": "Save {kcal} kcal",
   "foodPhotoSaved": "Added {kcal} kcal.",
   "fromHealthConnect": "from Health Connect",
-  "readingsSectionTitle": "Blood pressure and more",
   "hcTitle": "Health Connect",
   "hcIntro": "PulseChat reads your health data from Health Connect, where your watch's app and other health apps save it. PulseChat only reads it.\n\nFor a Xiaomi watch (for example the Watch S4):\n1. Open Mi Fitness and make sure the watch is synced.\n2. In Mi Fitness, open Profile, then Third-party data, then Health Connect, and allow heart rate, sleep, blood oxygen and steps.\n3. Come back here, tap Connect Health Connect, and allow PulseChat to read them.\n\nSamsung Health, Fitbit, Google Fit and other apps work the same way. No watch? Type your readings in on this page, or tell the assistant, for example \"my blood pressure is 130 over 85\".",
   "hcConnect": "Connect Health Connect",
@@ -2460,7 +2348,6 @@
   "messageCopy": "Copy",
   "messageCopied": "Copied. To paste, press and hold the message box, then tap Paste.",
   "messageSelectText": "Select part of the text",
-  "messageScamCheckDetail": "Not sure about this message? Check it now.",
   "messageReply": "Reply",
   "messageForward": "Forward",
   "messageShare": "Share",
@@ -2506,7 +2393,6 @@
   "healthReportHighlights": "This week",
   "healthReportCharts": "Charts",
   "healthReportShare": "Share as PDF",
-  "healthReportPdfName": "Health report",
   "healthReportLast7": "Last 7 days",
   "healthReportLast14": "Last 14 days",
   "healthReportAvgSteps": "Average steps: {steps} a day",
@@ -2584,7 +2470,6 @@
       }
     }
   },
-  "summaryFood": "Eaten",
   "emptyChatsTitle": "No chats yet",
   "emptyChatsBody": "Ask your family to link with you in their PulseChat app. Their request will appear here to approve.",
   "emptyLinkedTitle": "No one linked yet",
@@ -2606,14 +2491,13 @@
   "linkPrivacyShort": "What you will receive once they approve.",
   "showLess": "Show less",
   "fallDetectionShort": "After a hard fall, the phone asks if you are OK. If you do not answer in 15 seconds, help is requested.",
-  "monitoringOnShort": "Checked every 15 seconds",
+  "monitoringOnShort": "Checked every 5 seconds",
   "otherPlacesShort": "You are safe in any of these places too.",
   "privacyWhatShort": "Your details, contacts, reminders and safety information.",
   "privacyWhoShort": "Only you and the family or caregivers you approve.",
   "privacyWhereShort": "On this phone, and in Google Firebase in Malaysia.",
   "privacyRightsShort": "See, correct or delete your information at any time.",
   "loadingLabel": "Loading",
-  "callByPhoneInstead": "Call by phone instead",
   "feedbackOfferTitle": "Sorry it didn't work well",
   "feedbackOfferBody": "Tell us what went wrong, and we will make PulseChat better.",
   "feedbackGive": "Give feedback",
@@ -2638,15 +2522,7 @@
   "contactsFilterCaregivers": "Caregivers",
   "contactsFilterElderly": "Elderly",
   "contactsSortAZ": "A–Z",
-  "contactMessageTooltip": "Message {name}",
-  "@contactMessageTooltip": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "contactPhoneTooltip": "Call {name} by phone",
+  "contactPhoneTooltip": "Call {name} in PulseChat",
   "@contactPhoneTooltip": {
     "placeholders": {
       "name": {
@@ -2663,7 +2539,6 @@
     }
   },
   "contactActionMessage": "Message",
-  "contactActionPhone": "Phone",
   "contactActionInvite": "Invite",
   "contactEmailLabel": "Email",
   "contactLinkedNote": "{name} linked their PulseChat account to yours: you can message, voice call and video call them here. “Phone” uses your phone line and works without internet.",
@@ -2674,7 +2549,7 @@
       }
     }
   },
-  "contactNotOnAppNote": "{name} is not on PulseChat yet, so calls use your phone line. Invite them to chat and video call.",
+  "contactNotOnAppNote": "{name} is not on PulseChat yet. Invite them to chat, call and video call in PulseChat.",
   "@contactNotOnAppNote": {
     "placeholders": {
       "name": {
@@ -2682,7 +2557,7 @@
       }
     }
   },
-  "contactElderlyOnAppNote": "{name} also uses PulseChat. Calls use your phone line; chats and video calls in PulseChat are with family and caregivers who link to you.",
+  "contactElderlyOnAppNote": "{name} also uses PulseChat. Send a friend request to chat and call each other in PulseChat.",
   "@contactElderlyOnAppNote": {
     "placeholders": {
       "name": {
@@ -2797,16 +2672,6 @@
   "formFixHighlighted": "Please fill in or correct the highlighted part first.",
   "phoneCountrySearch": "Search country or code",
   "micButton": "Voice",
-  "micDictateHint": "Say your message: the words appear for you to check, then send.",
-  "micVoiceHint": "Record your voice and send it as it is.",
-  "chatKeyboardMode": "Keyboard",
-  "chatVoiceMode": "Hold to talk mode",
-  "chatHoldToTalk": "Hold to talk",
-  "chatHoldToTalkHint": "Hold to record a voice message, let go to send. Or tap once to record, then press Send.",
-  "chatReleaseToSend": "Release to send",
-  "chatReleaseToCancel": "Release to cancel",
-  "chatSlideUpToCancel": "Slide up to cancel",
-  "chatMore": "More",
   "healthTipsTitle": "Today's tips for you",
   "healthAboutPrompt": "Add your height in Profile for goals that fit you",
   "healthAboutPrivacy": "For tips, Gemini AI gets these with your health records, but never your name.",
@@ -2950,13 +2815,9 @@
   "@confirmSendMessageTo": {"placeholders":{"text":{"type":"String"},"name":{"type":"String"}}},
   "confirmSendMessagePlain": "Send a message to your family?",
   "hcAllowReadings": "Steps and sleep are connected. Allow heart rate and blood oxygen too, to see them here and alert your family about worrying readings.",
-  "callSwitchingToPhone": "Not answered. Calling by phone now…",
   "appointmentGoingButton": "OK, I'm going",
   "appointmentLaterButton": "Remind me in {minutes} min",
   "@appointmentLaterButton": {"placeholders":{"minutes":{"type":"int"}}},
-  "callPhoneFailed": "The phone app did not open. Please call {number}.",
-  "@callPhoneFailed": {"placeholders":{"number":{"type":"String"}}},
-  "callPhoneTryAgain": "Try again",
   "callSwitchFailed": "Could not switch. Please check the internet and try again.",
   "checkAnswerSending": "Sending your answer…",
   "checkAnswerFailed": "Your answer was not sent. Please check the internet and try again.",
@@ -2964,8 +2825,44 @@
   "outingWaitingForLocation": "Finding your location to share with your family…",
   "stepsFromEarlierSync": "From the last update at {time} (could not update now)",
   "@stepsFromEarlierSync": {"placeholders":{"time":{"type":"String"}}},
+  "reminderSnoozeUnavailable": "Snooze is unavailable for this reminder.",
   "reminderLate": "{time} late",
   "hoursLabel": "{hours} h",
   "@reminderLate": {"placeholders":{"time":{"type":"String"}}},
-  "@hoursLabel": {"placeholders":{"hours":{"type":"int"}}}
+  "@hoursLabel": {"placeholders":{"hours":{"type":"int"}}},
+  "wakeWordListening": "Listening for \"Hi Po\" now.",
+  "wakeWordStarting": "Starting…",
+  "wakeWordPausedHidden": "Paused while PulseChat is in the background.",
+  "wakeWordPausedChatOrCall": "Paused: the microphone is in use by a chat or a call.",
+  "wakeWordPausedSpeech": "Paused while you are speaking to type.",
+  "wakeWordFailed": "Could not start listening.",
+  "wakeWordRetry": "Try again",
+  "friendRequestsTitle": "Friend requests",
+  "friendBadge": "Friends on PulseChat",
+  "friendRequestSentBadge": "Friend request sent",
+  "friendRequestReceivedBadge": "Wants to be your friend",
+  "friendOffer": "{name} is on PulseChat. Send a friend request: once they accept, you can chat and make voice or video calls in PulseChat.",
+  "@friendOffer": {"placeholders":{"name":{"type":"String"}}},
+  "friendRequestButton": "Send friend request",
+  "friendSentNote": "Friend request sent to {name}. Once they accept it, you can chat and call each other in PulseChat.",
+  "@friendSentNote": {"placeholders":{"name":{"type":"String"}}},
+  "friendCancel": "Cancel request",
+  "friendRequestCancelled": "Friend request cancelled.",
+  "friendReceivedNote": "{name} wants to be your friend on PulseChat.",
+  "@friendReceivedNote": {"placeholders":{"name":{"type":"String"}}},
+  "friendRequestExplain": "Friends can chat and make voice or video calls in PulseChat. They get no safety alerts and cannot see your health or location.",
+  "friendAccept": "Accept",
+  "friendAccepted": "You and {name} are now friends.",
+  "@friendAccepted": {"placeholders":{"name":{"type":"String"}}},
+  "friendDeclined": "Friend request declined.",
+  "friendNote": "You and {name} are friends on PulseChat: chat, voice and video calls go through the app. Friends get no safety alerts.",
+  "@friendNote": {"placeholders":{"name":{"type":"String"}}},
+  "friendRemove": "Remove friend",
+  "friendRemoveTitle": "Remove {name} as a friend?",
+  "@friendRemoveTitle": {"placeholders":{"name":{"type":"String"}}},
+  "friendRemoveBody": "You will no longer chat or call each other in PulseChat. Their phone number stays in your contacts.",
+  "friendRemoved": "{name} is no longer your friend on PulseChat.",
+  "@friendRemoved": {"placeholders":{"name":{"type":"String"}}},
+  "friendRequestSent": "Friend request sent to {name}.",
+  "@friendRequestSent": {"placeholders":{"name":{"type":"String"}}}
 }

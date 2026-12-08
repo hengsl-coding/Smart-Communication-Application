@@ -11,9 +11,10 @@ class LocationService {
 
   LocationService(this.locationExternal);
 
-  /// Readings are requested every 15 s, so three consecutive outside
-  /// readings confirm an exit well within the 60-second target.
-  static const Duration monitoringInterval = Duration(seconds: 15);
+  /// Readings are requested every 5 s, so three consecutive outside
+  /// readings confirm an exit in about 15 seconds (target: 60), and coming
+  /// back home is noticed within seconds.
+  static const Duration monitoringInterval = Duration(seconds: 5);
 
   Future<LocationAccess> checkAccess() =>
       locationExternal.ensurePermission(request: false);

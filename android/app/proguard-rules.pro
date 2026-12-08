@@ -11,3 +11,8 @@
 # Voice and video calls (flutter_webrtc) use JNI: keep the WebRTC classes.
 -keep class org.webrtc.** { *; }
 -keep class com.cloudwebrtc.webrtc.** { *; }
+
+# ClockChangedReceiver reschedules reminders through the notification
+# plugin's own (non-public) methods, by reflection.
+-keep class com.dexterous.flutterlocalnotifications.FlutterLocalNotificationsPlugin { *; }
+-keep class com.dexterous.flutterlocalnotifications.models.** { *; }

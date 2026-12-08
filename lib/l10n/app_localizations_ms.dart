@@ -13,9 +13,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get appTitle => 'PulseChat';
 
   @override
-  String get chooseLanguageTitle => 'Pilih bahasa anda';
-
-  @override
   String get chooseLanguageSubtitle =>
       'Anda boleh menukarnya kemudian dalam Tetapan.';
 
@@ -69,7 +66,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get errorWeakPassword =>
-      'Kata laluan mesti sekurang-kurangnya 6 aksara.';
+      'Gunakan sekurang-kurangnya 8 aksara, dengan huruf, nombor dan simbol (contohnya @ atau #).';
 
   @override
   String get errorInvalidAge => 'Sila masukkan umur yang sah.';
@@ -102,11 +99,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get addEmergencyContactButton => 'Tambah kenalan kecemasan';
 
   @override
-  String homeGreeting(String name) {
-    return 'Helo, $name';
-  }
-
-  @override
   String get sosLabel => 'SOS';
 
   @override
@@ -125,12 +117,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get tileSafeZone => 'Zon Selamat';
-
-  @override
-  String get tileVoice => 'Pembantu suara';
-
-  @override
-  String get comingSoon => 'Akan datang';
 
   @override
   String get settingsTitle => 'Tetapan';
@@ -443,10 +429,6 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get caregiverHomeBody =>
-      'Warga emas yang dipautkan dan amaran keselamatan mereka akan dipaparkan di sini selepas penyegerakan awan diaktifkan.';
-
-  @override
   String get contactsTitle => 'Kenalan dipercayai';
 
   @override
@@ -466,9 +448,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get phoneOnlyBadge => 'Telefon sahaja';
-
-  @override
-  String get callButton => 'Hubungi';
 
   @override
   String get editButton => 'Sunting';
@@ -584,9 +563,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get reminderTitleLabel => 'Apa yang perlu diingatkan?';
 
   @override
-  String get reminderTitleHint => 'cth. Pil darah tinggi';
-
-  @override
   String get reminderDetailsLabel => 'Butiran (pilihan)';
 
   @override
@@ -600,9 +576,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get repeatLabel => 'Ulang';
-
-  @override
-  String get repeatOnce => 'Sekali';
 
   @override
   String get repeatNone => 'Tidak berulang';
@@ -678,9 +651,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get calendarTitle => 'Temu janji';
 
   @override
-  String get appointmentAdd => 'Tambah temu janji';
-
-  @override
   String get routineTitle => 'Rutin harian';
 
   @override
@@ -747,9 +717,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get repeatDaily => 'Setiap hari';
-
-  @override
-  String get repeatWeekly => 'Setiap minggu';
 
   @override
   String get snoozeLabel => 'Tunda selama';
@@ -1012,7 +979,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get monitoringOnHint =>
-      'Menyemak lokasi anda setiap 15 saat, juga semasa anda menggunakan aplikasi lain. Ia berhenti jika anda menutup aplikasi daripada senarai aplikasi terkini.';
+      'Menyemak lokasi anda setiap 5 saat, juga semasa anda menggunakan aplikasi lain. Ia berhenti jika anda menutup aplikasi daripada senarai aplikasi terkini.';
 
   @override
   String get monitoringOffHint => 'Pemantauan dimatikan';
@@ -1058,11 +1025,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get mapShowAll => 'Tunjukkan semua pada peta';
-
-  @override
-  String zoneFromHome(Object distance, Object name) {
-    return '$distance dari $name';
-  }
 
   @override
   String zoneCheckedAt(Object time) {
@@ -1155,14 +1117,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Beritahu keluarga apa yang anda lakukan. Mereka boleh melihat lokasi anda sehingga anda pulang, supaya mereka tidak risau.';
 
   @override
-  String get outingForLabel => 'Selama kira-kira';
-
-  @override
-  String outingHours(int hours) {
-    return '$hours jam';
-  }
-
-  @override
   String get outingStart => 'Beritahu keluarga saya';
 
   @override
@@ -1178,12 +1132,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get outingSharing =>
       'Keluarga anda boleh melihat lokasi anda sehingga anda pulang.';
-
-  @override
-  String get outingBack => 'Saya sudah pulang';
-
-  @override
-  String get outingExtend => '1 jam lagi';
 
   @override
   String zoneAtPlace(Object name) {
@@ -1220,6 +1168,11 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
+  String caregiverOutUntilBack(String updated) {
+    return 'Dikongsi sehingga dia pulang · dikemas kini $updated';
+  }
+
+  @override
   String caregiverAlertSafeZoneOuting(Object name, Object what) {
     return '$name keluar dari Zon Selamat: $what';
   }
@@ -1227,11 +1180,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String distanceFromCentre(String distance) {
     return 'Kira-kira $distance dari pusat';
-  }
-
-  @override
-  String lastChecked(String time) {
-    return 'Kali terakhir diperiksa: $time';
   }
 
   @override
@@ -1378,7 +1326,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get fallDetectionHint =>
-      'Menggunakan penderia gerakan telefon, juga semasa anda menggunakan aplikasi lain (pemberitahuan menunjukkan ia dihidupkan). Ia berhenti jika anda menutup aplikasi daripada senarai aplikasi terkini. Jika kemungkinan jatuh dikesan, anda ada 15 saat untuk menjawab sebelum bantuan diminta.';
+      'Menggunakan penderia gerakan telefon, juga semasa anda menggunakan aplikasi lain (pemberitahuan menunjukkan ia dihidupkan). Ia berhenti jika anda menutup aplikasi daripada senarai aplikasi terkini. Jatuh, atau menggoncang telefon dengan kuat, akan memaparkan amaran: anda ada 15 saat untuk menjawab sebelum bantuan diminta.';
 
   @override
   String get fallDetectionDisclaimer =>
@@ -1393,7 +1341,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get motionCheckHint =>
-      'Tahap penderia secara langsung, digunakan semasa menentukur pengesanan jatuh.';
+      'Tahap penderia gerakan telefon secara langsung.';
 
   @override
   String accelerationLevel(String value) {
@@ -1531,67 +1479,19 @@ class AppLocalizationsMs extends AppLocalizations {
   String get scamWarningAnnounced => 'Amaran penipuan diumumkan.';
 
   @override
-  String get voiceCommandButton => 'Arahan suara';
-
-  @override
-  String get voiceAssistantTitle => 'Pembantu suara';
-
-  @override
-  String get voiceSimulatorNote =>
-      'Tekan mikrofon dan sebut apa yang anda mahu lakukan, atau taip di bawah. Aplikasi hanya mendengar selepas anda menekan.';
-
-  @override
-  String get voiceCommandHint => 'Apa yang perlu saya lakukan untuk anda?';
-
-  @override
   String get sendCommandButton => 'Hantar';
 
   @override
   String get tryExamplesTitle => 'Cuba sebut';
 
   @override
-  String youSaid(String text) {
-    return 'Anda berkata: \"$text\"';
-  }
-
-  @override
-  String get yesGetHelpButton => 'Ya, dapatkan bantuan';
-
-  @override
-  String get noCancelButton => 'Tidak, batal';
-
-  @override
-  String get integrationDetailsTitle => 'Butiran integrasi';
-
-  @override
-  String get requestFromAiLabel => 'Permintaan daripada subsistem AI';
-
-  @override
-  String get resultToAiLabel => 'Keputusan dihantar balik';
-
-  @override
   String get exampleCallDaughter => 'Telefon anak perempuan saya';
-
-  @override
-  String get exampleCheckSafeZone => 'Adakah saya di zon selamat?';
 
   @override
   String get exampleCreateReminder => 'Ingatkan saya makan ubat pukul 8 malam';
 
   @override
   String get exampleNextReminder => 'Baca peringatan seterusnya';
-
-  @override
-  String get exampleSpeakSlower => 'Cakap perlahan';
-
-  @override
-  String get exampleRepeat => 'Ulang semula';
-
-  @override
-  String get exampleOpenContacts => 'Buka kenalan saya';
-
-  @override
-  String get exampleHelp => 'Tolong saya';
 
   @override
   String reminderNamedNotFound(String name) {
@@ -1658,14 +1558,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Pemberitahuan dimatikan pada telefon ini, jadi amaran hanya muncul semasa aplikasi dibuka.';
 
   @override
-  String invitationText(String name, String relationship) {
-    return '$name mahu memautkan anda sebagai $relationship mereka. Anda akan menerima amaran keselamatan mereka.';
-  }
-
-  @override
-  String get acceptButton => 'Terima';
-
-  @override
   String get declineButton => 'Tolak';
 
   @override
@@ -1676,10 +1568,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get linkedElderlyTitle => 'Orang yang anda jaga';
-
-  @override
-  String get noLinkedElderly =>
-      'Belum ada sesiapa dipautkan. Tekan “Pautkan warga emas” dan masukkan e-mel yang mereka daftarkan.';
 
   @override
   String get acknowledgeButton => 'Akui';
@@ -1710,30 +1598,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get caregiverLinkedBadge => 'Aplikasi penjaga dipautkan';
-
-  @override
-  String get invitationPendingBadge => 'Jemputan belum dijawab';
-
-  @override
-  String get linkCaregiverButton => 'Pautkan akaun penjaga';
-
-  @override
-  String linkCaregiverIntro(String name) {
-    return '$name perlu mempunyai akaun penjaga dalam aplikasi ini. Masukkan alamat e-mel yang mereka daftarkan. Mereka akan diminta untuk menerima.';
-  }
-
-  @override
-  String get linkCaregiverPrivacy =>
-      'Selepas mereka menerima, mereka akan menerima amaran kecemasan dan Zon Selamat anda, termasuk lokasi anda pada masa itu. Anda boleh membuang pautan pada bila-bila masa.';
-
-  @override
-  String get caregiverEmailLabel => 'E-mel penjaga';
-
-  @override
-  String get sendInvitationButton => 'Hantar jemputan';
-
-  @override
-  String get invitationSent => 'Jemputan dihantar. Menunggu mereka menerima.';
 
   @override
   String get revokeLinkButton => 'Buang pautan penjaga';
@@ -1959,9 +1823,6 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get profileDetailsTitle => 'Profil saya';
-
-  @override
   String get preferredNameLabel => 'Apakah nama panggilan anda untuk chatbot?';
 
   @override
@@ -1970,10 +1831,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get profileSaved => 'Profil anda telah berjaya dikemas kini.';
-
-  @override
-  String get profileInvalid =>
-      'Sila semak maklumat profil dan betulkan butiran yang tidak sah atau tiada.';
 
   @override
   String get profileSaveFailed =>
@@ -2116,9 +1973,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get openingProfile => 'Membuka profil dan tetapan anda.';
 
   @override
-  String get recognisedIntentLabel => 'Niat yang dikenal pasti (subsistem AI)';
-
-  @override
   String get tapToSpeak => 'Tekan untuk bercakap';
 
   @override
@@ -2128,14 +1982,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get listeningHint => 'Sila bercakap sekarang…';
 
   @override
-  String get orTypeCommand => 'Atau taip apa yang anda mahu lakukan:';
-
-  @override
   String get speechRecognised => 'Pertuturan berjaya dikenal pasti.';
-
-  @override
-  String get micPermissionRequired =>
-      'Kebenaran mikrofon diperlukan untuk input suara.';
 
   @override
   String get micPermissionDenied =>
@@ -2158,9 +2005,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get chatbotTitle => 'Pembantu AI';
-
-  @override
-  String get chatbotFab => 'Sembang dengan saya';
 
   @override
   String get chatbotDisclaimer =>
@@ -2225,10 +2069,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get scamCheckIntro =>
       'Semak sembang untuk penipuan, atau biar aplikasi memantau sembang anda. Aplikasi hanya memberi nasihat: ia tidak membalas, menyekat atau membayar bagi pihak anda.';
-
-  @override
-  String get scamAnalysisCompleted =>
-      'Analisis penipuan selesai. Sila semak tahap risiko yang dikesan.';
 
   @override
   String get scamRiskHigh => 'Risiko tinggi';
@@ -2303,11 +2143,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get scamReasonHidden => 'Nombor itu tersembunyi atau tidak diketahui.';
 
   @override
-  String scamMatchedWords(String words) {
-    return 'Ditemui: $words';
-  }
-
-  @override
   String scamTrustedSender(String name) {
     return '$name ialah kenalan dipercayai anda.';
   }
@@ -2331,9 +2166,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get scamReasonPersonal =>
       'Ia meminta maklumat peribadi seperti nama, alamat atau tarikh lahir.';
-
-  @override
-  String get tileMessages => 'Mesej';
 
   @override
   String get messagesTitle => 'Mesej';
@@ -2371,9 +2203,6 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
-  String get messageHint => 'Taip atau tekan mikrofon';
-
-  @override
   String get messageSendFailed => 'Mesej tidak dapat dihantar. Sila cuba lagi.';
 
   @override
@@ -2405,11 +2234,6 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get scamReasonBlocked =>
       'Anda telah menyekat pengirim ini sebelum ini.';
-
-  @override
-  String scamRiskScore(int score) {
-    return 'Skor risiko: $score / 100';
-  }
 
   @override
   String get scamActionsTitle => 'Apa yang anda mahu lakukan?';
@@ -2502,13 +2326,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Mesej ini mungkin penipuan. Semak sebelum bertindak.';
 
   @override
-  String get homeActionsTitle => 'Apa yang anda mahu lakukan?';
-
-  @override
-  String get chatbotCardSubtitle =>
-      'Bercerita tentang perasaan anda, bila-bila masa';
-
-  @override
   String get loginSubtitle => 'Kekal berhubung dan selamat, setiap hari.';
 
   @override
@@ -2525,15 +2342,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get contactEmergencySection => 'Semasa kecemasan';
 
   @override
-  String get reminderWhatSection => 'Apa yang perlu diingat';
-
-  @override
-  String get reminderWhenSection => 'Bila';
-
-  @override
-  String get reminderAlertSection => 'Amaran';
-
-  @override
   String get safeZoneFormIntro =>
       'Berdiri di tengah kawasan, contohnya di dalam rumah anda, kemudian tekan \"Guna lokasi semasa saya\".';
 
@@ -2542,7 +2350,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get changePasswordIntro =>
-      'Masukkan kata laluan semasa anda, kemudian pilih kata laluan baharu dengan sekurang-kurangnya 6 aksara.';
+      'Masukkan kata laluan semasa anda, kemudian pilih kata laluan baharu: sekurang-kurangnya 8 aksara, dengan huruf, nombor dan simbol.';
 
   @override
   String get chatbotMessageRequired =>
@@ -2578,26 +2386,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get appTagline => 'Sokongan komunikasi dan keselamatan';
 
   @override
-  String get distanceLabel => 'Jarak';
-
-  @override
-  String get lastCheckedLabel => 'Terakhir disemak';
-
-  @override
-  String get detailPlaceLabel => 'Tempat';
-
-  @override
   String get detailSizeLabel => 'Saiz kawasan';
-
-  @override
-  String get chatbotSubtitle =>
-      'Berbual, atau minta saya telefon, ingatkan atau semak';
-
-  @override
-  String get youSaidLabel => 'Anda berkata';
-
-  @override
-  String get profileSettingsTitle => 'Profil & tetapan';
 
   @override
   String get alertDetailTitle => 'Amaran keselamatan';
@@ -2719,9 +2508,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'Kenalan telefon tidak dapat dibuka. Sila taip butiran.';
 
   @override
-  String get tapToSpeakSubtitle => 'Minta saya buat tugas';
-
-  @override
   String get wellbeingChatSubtitle => 'Berbual, atau minta saya buat sesuatu';
 
   @override
@@ -2742,15 +2528,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get alertMapLegendCentre => 'Pusat (rumah)';
-
-  @override
-  String get callFailed => 'Pendail telefon tidak dapat dibuka.';
-
-  @override
-  String get voiceMessageButton => 'Rakam mesej suara';
-
-  @override
-  String get dictateButton => 'Cakap untuk menaip';
 
   @override
   String get recordingVoiceHint =>
@@ -3118,6 +2895,34 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get callConnectFailed =>
       'Panggilan tidak dapat disambungkan. Semak internet dan cuba lagi.';
+
+  @override
+  String careRemoveButton(String name) {
+    return 'Buang $name';
+  }
+
+  @override
+  String careRemoveTitle(String name) {
+    return 'Buang $name?';
+  }
+
+  @override
+  String careRemoveBody(String name) {
+    return 'Anda tidak lagi menerima amaran, laporan dan lokasi $name, dan tidak boleh bersembang atau membuat panggilan dalam PulseChat. Sesiapa antara anda boleh meminta untuk dipautkan semula kemudian.';
+  }
+
+  @override
+  String get careRemoveConfirm => 'Buang';
+
+  @override
+  String careRemoved(String name) {
+    return '$name telah dibuang.';
+  }
+
+  @override
+  String callNotInApp(String name) {
+    return '$name tidak boleh dipanggil dalam PulseChat. Anda boleh memanggil penjaga yang dipautkan dan rakan PulseChat anda di sini.';
+  }
 
   @override
   String get callBusy => 'Anda sudah dalam panggilan.';
@@ -3806,10 +3611,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get healthTitle => 'Bacaan kesihatan saya';
 
   @override
-  String get healthSettingsHint =>
-      'Tekanan darah, gula darah, kadar jantung dan berat badan';
-
-  @override
   String get healthIntro =>
       'Catat bacaan anda di sini. Doktor dan, jika anda berkongsi kesejahteraan, keluarga anda boleh melihat perubahannya.';
 
@@ -4058,14 +3859,8 @@ class AppLocalizationsMs extends AppLocalizations {
       'Anda penjaga simpanan: anda dimaklumkan jika tiada orang lain menjawab dalam 3 minit.';
 
   @override
-  String get otherPlacesTitle => 'Tempat selamat lain';
-
-  @override
   String get otherPlacesHint =>
       'Seperti rumah anak perempuan anda atau klinik. Anda selamat di mana-mana tempat ini; penjaga dimaklumkan hanya selepas anda meninggalkan semuanya.';
-
-  @override
-  String get addPlaceHereButton => 'Tambah tempat saya berada sekarang';
 
   @override
   String get placeNameLabel => 'Nama tempat ini';
@@ -4436,20 +4231,12 @@ class AppLocalizationsMs extends AppLocalizations {
       'Sepadan bermaksud perbezaannya dalam lingkungan 30%.';
 
   @override
-  String foodReviewSave(Object kcal) {
-    return 'Simpan $kcal kcal';
-  }
-
-  @override
   String foodPhotoSaved(Object kcal) {
     return '$kcal kcal ditambah.';
   }
 
   @override
   String get fromHealthConnect => 'daripada Health Connect';
-
-  @override
-  String get readingsSectionTitle => 'Tekanan darah dan lain-lain';
 
   @override
   String get hcTitle => 'Health Connect';
@@ -4593,10 +4380,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get messageSelectText => 'Pilih sebahagian teks';
-
-  @override
-  String get messageScamCheckDetail =>
-      'Ragu-ragu tentang mesej ini? Semak sekarang.';
 
   @override
   String get messageReply => 'Balas';
@@ -4743,9 +4526,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get healthReportShare => 'Kongsi sebagai PDF';
 
   @override
-  String get healthReportPdfName => 'Laporan kesihatan';
-
-  @override
   String get healthReportLast7 => '7 hari lepas';
 
   @override
@@ -4815,9 +4595,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String healthChartHighFrom(String value) {
     return 'Tinggi dari $value';
   }
-
-  @override
-  String get summaryFood => 'Dimakan';
 
   @override
   String get emptyChatsTitle => 'Belum ada sembang';
@@ -4895,7 +4672,7 @@ class AppLocalizationsMs extends AppLocalizations {
       'Selepas jatuh dengan kuat, telefon bertanya sama ada anda OK. Jika anda tidak menjawab dalam 15 saat, bantuan diminta.';
 
   @override
-  String get monitoringOnShort => 'Disemak setiap 15 saat';
+  String get monitoringOnShort => 'Disemak setiap 5 saat';
 
   @override
   String get otherPlacesShort => 'Anda juga selamat di mana-mana tempat ini.';
@@ -4918,9 +4695,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get loadingLabel => 'Memuatkan';
-
-  @override
-  String get callByPhoneInstead => 'Telefon melalui talian biasa';
 
   @override
   String get feedbackOfferTitle => 'Maaf ia tidak berfungsi dengan baik';
@@ -5002,13 +4776,8 @@ class AppLocalizationsMs extends AppLocalizations {
   String get contactsSortAZ => 'A–Z';
 
   @override
-  String contactMessageTooltip(String name) {
-    return 'Hantar mesej kepada $name';
-  }
-
-  @override
   String contactPhoneTooltip(String name) {
-    return 'Telefon $name';
+    return 'Panggil $name dalam PulseChat';
   }
 
   @override
@@ -5018,9 +4787,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get contactActionMessage => 'Mesej';
-
-  @override
-  String get contactActionPhone => 'Telefon';
 
   @override
   String get contactActionInvite => 'Jemput';
@@ -5035,12 +4801,12 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String contactNotOnAppNote(String name) {
-    return '$name belum menggunakan PulseChat, jadi panggilan menggunakan talian telefon anda. Jemput mereka untuk bersembang dan panggilan video.';
+    return '$name belum menggunakan PulseChat. Jemput mereka untuk bersembang, membuat panggilan suara dan video dalam PulseChat.';
   }
 
   @override
   String contactElderlyOnAppNote(String name) {
-    return '$name juga menggunakan PulseChat. Panggilan menggunakan talian telefon anda; sembang dan panggilan video dalam PulseChat adalah dengan keluarga dan penjaga yang dipautkan kepada anda.';
+    return '$name juga menggunakan PulseChat. Hantar permintaan rakan untuk bersembang dan membuat panggilan dalam PulseChat.';
   }
 
   @override
@@ -5241,38 +5007,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get micButton => 'Suara';
-
-  @override
-  String get micDictateHint =>
-      'Sebut mesej anda: perkataan dipaparkan untuk disemak, kemudian hantar.';
-
-  @override
-  String get micVoiceHint => 'Rakam suara anda dan hantar seperti itu.';
-
-  @override
-  String get chatKeyboardMode => 'Papan kekunci';
-
-  @override
-  String get chatVoiceMode => 'Mod tekan untuk bercakap';
-
-  @override
-  String get chatHoldToTalk => 'Tekan dan tahan untuk bercakap';
-
-  @override
-  String get chatHoldToTalkHint =>
-      'Tahan untuk merakam mesej suara, lepaskan untuk menghantar. Atau ketik sekali untuk merakam, kemudian tekan Hantar.';
-
-  @override
-  String get chatReleaseToSend => 'Lepaskan untuk menghantar';
-
-  @override
-  String get chatReleaseToCancel => 'Lepaskan untuk membatalkan';
-
-  @override
-  String get chatSlideUpToCancel => 'Leret ke atas untuk membatalkan';
-
-  @override
-  String get chatMore => 'Lagi';
 
   @override
   String get healthTipsTitle => 'Tip untuk anda hari ini';
@@ -5711,24 +5445,12 @@ class AppLocalizationsMs extends AppLocalizations {
       'Langkah dan tidur telah disambung. Benarkan juga kadar jantung dan oksigen darah untuk melihatnya di sini dan memaklumkan keluarga tentang bacaan yang membimbangkan.';
 
   @override
-  String get callSwitchingToPhone =>
-      'Tidak dijawab. Memanggil melalui telefon sekarang…';
-
-  @override
   String get appointmentGoingButton => 'OK, saya pergi';
 
   @override
   String appointmentLaterButton(int minutes) {
     return 'Ingatkan dalam $minutes minit';
   }
-
-  @override
-  String callPhoneFailed(String number) {
-    return 'Aplikasi telefon tidak dibuka. Sila hubungi $number.';
-  }
-
-  @override
-  String get callPhoneTryAgain => 'Cuba lagi';
 
   @override
   String get callSwitchFailed =>
@@ -5754,6 +5476,10 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
+  String get reminderSnoozeUnavailable =>
+      'Tunda tidak tersedia untuk peringatan ini.';
+
+  @override
   String reminderLate(String time) {
     return 'Lewat $time';
   }
@@ -5761,5 +5487,107 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String hoursLabel(int hours) {
     return '$hours j';
+  }
+
+  @override
+  String get wakeWordListening => 'Sedang mendengar \"Hi Po\".';
+
+  @override
+  String get wakeWordStarting => 'Sedang bermula…';
+
+  @override
+  String get wakeWordPausedHidden =>
+      'Dijeda semasa PulseChat di latar belakang.';
+
+  @override
+  String get wakeWordPausedChatOrCall =>
+      'Dijeda: mikrofon sedang digunakan oleh sembang atau panggilan.';
+
+  @override
+  String get wakeWordPausedSpeech =>
+      'Dijeda semasa anda bercakap untuk menaip.';
+
+  @override
+  String get wakeWordFailed => 'Tidak dapat mula mendengar.';
+
+  @override
+  String get wakeWordRetry => 'Cuba lagi';
+
+  @override
+  String get friendRequestsTitle => 'Permintaan rakan';
+
+  @override
+  String get friendBadge => 'Rakan di PulseChat';
+
+  @override
+  String get friendRequestSentBadge => 'Permintaan rakan dihantar';
+
+  @override
+  String get friendRequestReceivedBadge => 'Mahu menjadi rakan anda';
+
+  @override
+  String friendOffer(String name) {
+    return '$name menggunakan PulseChat. Hantar permintaan rakan: setelah diterima, anda boleh bersembang dan membuat panggilan suara atau video di PulseChat.';
+  }
+
+  @override
+  String get friendRequestButton => 'Hantar permintaan rakan';
+
+  @override
+  String friendSentNote(String name) {
+    return 'Permintaan rakan dihantar kepada $name. Setelah diterima, anda boleh bersembang dan saling memanggil di PulseChat.';
+  }
+
+  @override
+  String get friendCancel => 'Batalkan permintaan';
+
+  @override
+  String get friendRequestCancelled => 'Permintaan rakan dibatalkan.';
+
+  @override
+  String friendReceivedNote(String name) {
+    return '$name mahu menjadi rakan anda di PulseChat.';
+  }
+
+  @override
+  String get friendRequestExplain =>
+      'Rakan boleh bersembang dan membuat panggilan suara atau video di PulseChat. Mereka tidak menerima amaran keselamatan dan tidak dapat melihat kesihatan atau lokasi anda.';
+
+  @override
+  String get friendAccept => 'Terima';
+
+  @override
+  String friendAccepted(String name) {
+    return 'Anda dan $name kini berkawan.';
+  }
+
+  @override
+  String get friendDeclined => 'Permintaan rakan ditolak.';
+
+  @override
+  String friendNote(String name) {
+    return 'Anda dan $name berkawan di PulseChat: sembang, panggilan suara dan video melalui aplikasi. Rakan tidak menerima amaran keselamatan.';
+  }
+
+  @override
+  String get friendRemove => 'Buang rakan';
+
+  @override
+  String friendRemoveTitle(String name) {
+    return 'Buang $name sebagai rakan?';
+  }
+
+  @override
+  String get friendRemoveBody =>
+      'Anda tidak lagi boleh bersembang atau saling memanggil di PulseChat. Nombor telefon mereka kekal dalam kenalan anda.';
+
+  @override
+  String friendRemoved(String name) {
+    return '$name bukan lagi rakan anda di PulseChat.';
+  }
+
+  @override
+  String friendRequestSent(String name) {
+    return 'Permintaan rakan dihantar kepada $name.';
   }
 }

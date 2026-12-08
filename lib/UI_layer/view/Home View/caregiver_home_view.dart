@@ -912,7 +912,7 @@ class _PersonCard extends StatelessWidget {
         .where((c) => c.link.linkId == link.linkId)
         .firstOrNull;
     // The app's voice call, as from the chat (video can be turned on
-    // during the call); a phone call without it.
+    // during the call). Never the phone dialler.
     final calls = context.watch<CallViewModel?>();
     final canAppCall =
         calls != null &&
@@ -1049,15 +1049,13 @@ class _PersonCard extends StatelessWidget {
                 // Quick actions, side by side.
                 Row(
                   children: [
-                    if (canAppCall || link.elderlyPhone.isNotEmpty) ...[
+                    if (canAppCall) ...[
                       Expanded(
                         child: _QuickAction(
                           icon: Icons.call_rounded,
                           label: l10n.careCall,
                           colour: AppTheme.safeGreen,
-                          onTap: () => canAppCall
-                              ? _appCall(context, calls, conversation)
-                              : _phoneCall(context, home, link),
+                          onTap: () => _appCall(context, calls, conversation),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -1096,20 +1094,14 @@ class _PersonCard extends StatelessWidget {
 }
 
 /// Rings [conversation]'s elderly person on the app's voice call (either
-/// of them can turn video on during it). If nobody answers, the call
-/// screen offers their phone number instead.
+/// of them can turn video on during it).
 Future<void> _appCall(
   BuildContext context,
   CallViewModel calls,
   Conversation conversation,
 ) async {
   final l10n = context.l10n;
-  final phone = conversation.link.elderlyPhone;
-  final result = await calls.startCall(
-    conversation,
-    video: false,
-    fallbackPhone: phone.isEmpty ? null : phone,
-  );
+  final result = await calls.startCall(conversation, video: false);
   if (!context.mounted) return;
   switch (result) {
     case CallStartResult.permissionDenied:
@@ -1124,9 +1116,8 @@ Future<void> _appCall(
   }
 }
 
-/// Calls [link]'s person: the app's voice (or [video]) call, with their
-/// number offered if they do not answer; a phone call when the app cannot
-/// call (a video call then says so instead).
+/// Calls [link]'s person on the app's voice (or [video]) call; says so
+/// when the app cannot call. Never the phone dialler.
 Future<void> callElderlyFromApp(
   BuildContext context,
   CaregiverLink link, {
@@ -1143,12 +1134,7 @@ Future<void> callElderlyFromApp(
       conversation != null &&
       conversation.link.isAccepted) {
     if (!video) return _appCall(context, calls, conversation);
-    final phone = link.elderlyPhone;
-    final result = await calls.startCall(
-      conversation,
-      video: true,
-      fallbackPhone: phone.isEmpty ? null : phone,
-    );
+    final result = await calls.startCall(conversation, video: true);
     if (!context.mounted || result == CallStartResult.started) return;
     showAppSnackBar(
       context,
@@ -1159,23 +1145,7 @@ Future<void> callElderlyFromApp(
     );
     return;
   }
-  if (video) {
-    showAppSnackBar(context, context.l10n.callConnectFailed, isError: true);
-    return;
-  }
-  await _phoneCall(context, context.read<CaregiverHomeViewModel>(), link);
-}
-
-/// A normal phone call, when the app cannot video call.
-Future<void> _phoneCall(
-  BuildContext context,
-  CaregiverHomeViewModel home,
-  CaregiverLink link,
-) async {
-  final opened = await home.callElderly(link);
-  if (!opened && context.mounted) {
-    showAppSnackBar(context, context.l10n.callFailed, isError: true);
-  }
+  showAppSnackBar(context, context.l10n.callConnectFailed, isError: true);
 }
 
 /// "Soon deleted their PulseChat account and is no longer linked", with
@@ -1440,36 +1410,74 @@ class _PersonDetailsView extends StatelessWidget {
               ],
             ),
           ),
+          // Stop looking after this person.
+          const SizedBox(height: 28),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppTheme.sosRed,
+              side: const BorderSide(color: AppTheme.sosRed, width: 1.5),
+              minimumSize: const Size.fromHeight(56),
+            ),
+            onPressed: () => _removeElderly(context, home, link),
+            icon: const Icon(Icons.person_remove_rounded),
+            label: Text(l10n.careRemoveButton(link.elderlyName)),
+          ),
         ],
       ),
     );
   }
 }
 
-/// Green "Call Ah Kow": opens the phone's dialler with the number the
-/// elderly user shared when approving.
-///
-/// It rings them on the app's voice call (video can be turned on during
-/// it), with their number offered if they do not answer; a phone call
-/// when the app cannot call. [phoneFirst] (the emergency alert page) uses
-/// the phone straight away: it rings even when their app is closed or
-/// offline.
+/// Asks first, then removes [link]'s person and goes back to the main page.
+Future<void> _removeElderly(
+  BuildContext context,
+  CaregiverHomeViewModel home,
+  CaregiverLink link,
+) async {
+  final l10n = context.l10n;
+  final name = link.elderlyName;
+  final sure = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: Text(l10n.careRemoveTitle(name)),
+      content: Text(l10n.careRemoveBody(name)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, false),
+          child: Text(l10n.cancelButton),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: AppTheme.sosRed),
+          onPressed: () => Navigator.pop(dialog, true),
+          child: Text(l10n.careRemoveConfirm),
+        ),
+      ],
+    ),
+  );
+  if (sure != true || !context.mounted) return;
+  final navigator = Navigator.of(context);
+  final removed = await home.removeElderly(link);
+  if (!context.mounted) return;
+  if (removed) {
+    showAppSnackBar(context, l10n.careRemoved(name));
+    navigator.pop();
+  } else {
+    showAppSnackBar(context, l10n.errorGeneric, isError: true);
+  }
+}
+
+/// Green "Call Ah Kow": rings them on the app's voice call (video can be
+/// turned on during it). Hidden when the app cannot call them; the phone
+/// dialler is never used.
 class CallElderlyButton extends StatelessWidget {
-  const CallElderlyButton({
-    super.key,
-    required this.link,
-    this.height = 56,
-    this.phoneFirst = false,
-  });
+  const CallElderlyButton({super.key, required this.link, this.height = 56});
 
   final CaregiverLink link;
   final double height;
-  final bool phoneFirst;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final home = context.read<CaregiverHomeViewModel>();
     final calls = context.watch<CallViewModel?>();
     final conversation = context
         .watch<MessagingViewModel>()
@@ -1477,20 +1485,17 @@ class CallElderlyButton extends StatelessWidget {
         .where((c) => c.link.linkId == link.linkId)
         .firstOrNull;
     final appCall =
-        !phoneFirst &&
         calls != null &&
         calls.isAvailable &&
         conversation != null &&
         conversation.link.isAccepted;
-    if (!appCall && link.elderlyPhone.isEmpty) return const SizedBox.shrink();
+    if (!appCall) return const SizedBox.shrink();
     return FilledButton.icon(
       style: FilledButton.styleFrom(
         backgroundColor: AppTheme.safeGreen,
         minimumSize: Size.fromHeight(height),
       ),
-      onPressed: () => appCall
-          ? _appCall(context, calls, conversation)
-          : _phoneCall(context, home, link),
+      onPressed: () => _appCall(context, calls, conversation),
       icon: const Icon(Icons.call_rounded),
       label: Text(l10n.callPrimaryButton(link.elderlyName)),
     );
@@ -1639,10 +1644,12 @@ class _OutingGlance extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            l10n.caregiverOutDetail(
-              until == null ? '-' : time.format(until),
-              time.format(live.updatedAt),
-            ),
+            until == null
+                ? l10n.caregiverOutUntilBack(time.format(live.updatedAt))
+                : l10n.caregiverOutDetail(
+                    time.format(until),
+                    time.format(live.updatedAt),
+                  ),
             style: const TextStyle(color: AppTheme.navy, fontSize: 15),
           ),
           if (live.placeName case final place? when place.isNotEmpty)

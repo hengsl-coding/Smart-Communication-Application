@@ -123,7 +123,7 @@ class _CallViewState extends State<CallView> {
           children: [
             if (showRemote)
               RTCVideoView(
-                remote!,
+                remote,
                 objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
               )
             else
@@ -204,64 +204,6 @@ class _CallViewState extends State<CallView> {
                     )
                   else if (live)
                     _CallButtons(call: call)
-                  else if (call.offersPhoneCall)
-                    // Not answered: the same person by phone.
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 32),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (call.phoneCallFailed)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Text(
-                                l10n.callPhoneFailed(call.fallbackPhone ?? ''),
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          if (call.switchingToPhone)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Text(
-                                l10n.callSwitchingToPhone,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFF2E7D32),
-                              minimumSize: const Size.fromHeight(60),
-                            ),
-                            onPressed: call.callByPhone,
-                            icon: const Icon(Icons.phone_rounded),
-                            label: Text(
-                              call.phoneCallFailed
-                                  ? l10n.callPhoneTryAgain
-                                  : l10n.callByPhoneInstead,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              minimumSize: const Size.fromHeight(52),
-                            ),
-                            onPressed: call.closeEnded,
-                            child: Text(l10n.closeButton),
-                          ),
-                        ],
-                      ),
-                    )
                   else
                     const SizedBox(height: 120),
                   const SizedBox(height: 32),
@@ -278,7 +220,7 @@ class _CallViewState extends State<CallView> {
                     width: 110,
                     height: 160,
                     child: RTCVideoView(
-                      local!,
+                      local,
                       mirror: call.isFrontCamera,
                       objectFit:
                           RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,

@@ -104,12 +104,6 @@ abstract class AppLocalizations {
   /// **'PulseChat'**
   String get appTitle;
 
-  /// No description provided for @chooseLanguageTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose your language'**
-  String get chooseLanguageTitle;
-
   /// No description provided for @chooseLanguageSubtitle.
   ///
   /// In en, this message translates to:
@@ -215,7 +209,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorWeakPassword.
   ///
   /// In en, this message translates to:
-  /// **'Password must be at least 6 characters.'**
+  /// **'Use at least 8 characters, with a letter, a number and a symbol (for example @ or #).'**
   String get errorWeakPassword;
 
   /// No description provided for @errorInvalidAge.
@@ -272,12 +266,6 @@ abstract class AppLocalizations {
   /// **'Add emergency contact'**
   String get addEmergencyContactButton;
 
-  /// No description provided for @homeGreeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Hello, {name}'**
-  String homeGreeting(String name);
-
   /// No description provided for @sosLabel.
   ///
   /// In en, this message translates to:
@@ -313,18 +301,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Safe Zone'**
   String get tileSafeZone;
-
-  /// No description provided for @tileVoice.
-  ///
-  /// In en, this message translates to:
-  /// **'Voice assistant'**
-  String get tileVoice;
-
-  /// No description provided for @comingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get comingSoon;
 
   /// No description provided for @settingsTitle.
   ///
@@ -800,12 +776,6 @@ abstract class AppLocalizations {
   /// **'{name} has not shared their well-being with you.'**
   String careNotSharing(String name);
 
-  /// No description provided for @caregiverHomeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Linked elderly users and their safety alerts will appear here once cloud sync is enabled.'**
-  String get caregiverHomeBody;
-
   /// No description provided for @contactsTitle.
   ///
   /// In en, this message translates to:
@@ -847,12 +817,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phone only'**
   String get phoneOnlyBadge;
-
-  /// No description provided for @callButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Call'**
-  String get callButton;
 
   /// No description provided for @editButton.
   ///
@@ -1064,12 +1028,6 @@ abstract class AppLocalizations {
   /// **'What should I remind you about?'**
   String get reminderTitleLabel;
 
-  /// No description provided for @reminderTitleHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Blood pressure pill'**
-  String get reminderTitleHint;
-
   /// No description provided for @reminderDetailsLabel.
   ///
   /// In en, this message translates to:
@@ -1099,12 +1057,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Repeat'**
   String get repeatLabel;
-
-  /// No description provided for @repeatOnce.
-  ///
-  /// In en, this message translates to:
-  /// **'Once'**
-  String get repeatOnce;
 
   /// No description provided for @repeatNone.
   ///
@@ -1244,12 +1196,6 @@ abstract class AppLocalizations {
   /// **'Appointments'**
   String get calendarTitle;
 
-  /// No description provided for @appointmentAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add appointment'**
-  String get appointmentAdd;
-
   /// No description provided for @routineTitle.
   ///
   /// In en, this message translates to:
@@ -1357,12 +1303,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every day'**
   String get repeatDaily;
-
-  /// No description provided for @repeatWeekly.
-  ///
-  /// In en, this message translates to:
-  /// **'Every week'**
-  String get repeatWeekly;
 
   /// No description provided for @snoozeLabel.
   ///
@@ -1817,7 +1757,7 @@ abstract class AppLocalizations {
   /// No description provided for @monitoringOnHint.
   ///
   /// In en, this message translates to:
-  /// **'Checking your location every 15 seconds, also while you use other apps. It stops if you close the app from the recent-apps list.'**
+  /// **'Checking your location every 5 seconds, also while you use other apps. It stops if you close the app from the recent-apps list.'**
   String get monitoringOnHint;
 
   /// No description provided for @monitoringOffHint.
@@ -1885,12 +1825,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show everything on the map'**
   String get mapShowAll;
-
-  /// No description provided for @zoneFromHome.
-  ///
-  /// In en, this message translates to:
-  /// **'{distance} from {name}'**
-  String zoneFromHome(Object distance, Object name);
 
   /// No description provided for @zoneCheckedAt.
   ///
@@ -2054,18 +1988,6 @@ abstract class AppLocalizations {
   /// **'Tell your family what you are doing. They will see where you are until you are back, so they do not worry.'**
   String get outingHint;
 
-  /// No description provided for @outingForLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'For about'**
-  String get outingForLabel;
-
-  /// No description provided for @outingHours.
-  ///
-  /// In en, this message translates to:
-  /// **'{hours} h'**
-  String outingHours(int hours);
-
   /// No description provided for @outingStart.
   ///
   /// In en, this message translates to:
@@ -2089,18 +2011,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your family can see where you are until you are back.'**
   String get outingSharing;
-
-  /// No description provided for @outingBack.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'m back'**
-  String get outingBack;
-
-  /// No description provided for @outingExtend.
-  ///
-  /// In en, this message translates to:
-  /// **'1 more hour'**
-  String get outingExtend;
 
   /// No description provided for @zoneAtPlace.
   ///
@@ -2150,6 +2060,12 @@ abstract class AppLocalizations {
   /// **'Until {until} · updated {updated}'**
   String caregiverOutDetail(Object until, Object updated);
 
+  /// No description provided for @caregiverOutUntilBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared until they are back home · updated {updated}'**
+  String caregiverOutUntilBack(String updated);
+
   /// No description provided for @caregiverAlertSafeZoneOuting.
   ///
   /// In en, this message translates to:
@@ -2161,12 +2077,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About {distance} from the centre'**
   String distanceFromCentre(String distance);
-
-  /// No description provided for @lastChecked.
-  ///
-  /// In en, this message translates to:
-  /// **'Last checked: {time}'**
-  String lastChecked(String time);
 
   /// No description provided for @checkNowButton.
   ///
@@ -2411,7 +2321,7 @@ abstract class AppLocalizations {
   /// No description provided for @fallDetectionHint.
   ///
   /// In en, this message translates to:
-  /// **'Uses the phone\'s motion sensors, also while you use other apps (a notification shows it is on). It stops if you close the app from the recent-apps list. If a possible fall is detected, you have 15 seconds to answer before help is requested.'**
+  /// **'Uses the phone\'s motion sensors, also while you use other apps (a notification shows it is on). It stops if you close the app from the recent-apps list. A fall, or shaking the phone hard, brings up an alert: you have 15 seconds to answer before help is requested.'**
   String get fallDetectionHint;
 
   /// No description provided for @fallDetectionDisclaimer.
@@ -2435,7 +2345,7 @@ abstract class AppLocalizations {
   /// No description provided for @motionCheckHint.
   ///
   /// In en, this message translates to:
-  /// **'Live sensor levels, used when calibrating fall detection.'**
+  /// **'Live levels from the phone\'s motion sensors.'**
   String get motionCheckHint;
 
   /// No description provided for @accelerationLevel.
@@ -2660,30 +2570,6 @@ abstract class AppLocalizations {
   /// **'Scam warning announced.'**
   String get scamWarningAnnounced;
 
-  /// No description provided for @voiceCommandButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Voice command'**
-  String get voiceCommandButton;
-
-  /// No description provided for @voiceAssistantTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Voice assistant'**
-  String get voiceAssistantTitle;
-
-  /// No description provided for @voiceSimulatorNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the microphone and say what you want to do, or type it below. The app only listens after you tap.'**
-  String get voiceSimulatorNote;
-
-  /// No description provided for @voiceCommandHint.
-  ///
-  /// In en, this message translates to:
-  /// **'What should I do for you?'**
-  String get voiceCommandHint;
-
   /// No description provided for @sendCommandButton.
   ///
   /// In en, this message translates to:
@@ -2696,53 +2582,11 @@ abstract class AppLocalizations {
   /// **'Try saying'**
   String get tryExamplesTitle;
 
-  /// No description provided for @youSaid.
-  ///
-  /// In en, this message translates to:
-  /// **'You said: \"{text}\"'**
-  String youSaid(String text);
-
-  /// No description provided for @yesGetHelpButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes, get help'**
-  String get yesGetHelpButton;
-
-  /// No description provided for @noCancelButton.
-  ///
-  /// In en, this message translates to:
-  /// **'No, cancel'**
-  String get noCancelButton;
-
-  /// No description provided for @integrationDetailsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Integration details'**
-  String get integrationDetailsTitle;
-
-  /// No description provided for @requestFromAiLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Request from the AI subsystem'**
-  String get requestFromAiLabel;
-
-  /// No description provided for @resultToAiLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Result returned'**
-  String get resultToAiLabel;
-
   /// No description provided for @exampleCallDaughter.
   ///
   /// In en, this message translates to:
   /// **'Call my daughter'**
   String get exampleCallDaughter;
-
-  /// No description provided for @exampleCheckSafeZone.
-  ///
-  /// In en, this message translates to:
-  /// **'Am I in my safe zone?'**
-  String get exampleCheckSafeZone;
 
   /// No description provided for @exampleCreateReminder.
   ///
@@ -2755,30 +2599,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read my next reminder'**
   String get exampleNextReminder;
-
-  /// No description provided for @exampleSpeakSlower.
-  ///
-  /// In en, this message translates to:
-  /// **'Speak slower'**
-  String get exampleSpeakSlower;
-
-  /// No description provided for @exampleRepeat.
-  ///
-  /// In en, this message translates to:
-  /// **'Repeat that'**
-  String get exampleRepeat;
-
-  /// No description provided for @exampleOpenContacts.
-  ///
-  /// In en, this message translates to:
-  /// **'Open my contacts'**
-  String get exampleOpenContacts;
-
-  /// No description provided for @exampleHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Help me'**
-  String get exampleHelp;
 
   /// No description provided for @reminderNamedNotFound.
   ///
@@ -2864,18 +2684,6 @@ abstract class AppLocalizations {
   /// **'Notifications are off on this phone, so alerts only appear while the app is open.'**
   String get pushNotRegistered;
 
-  /// No description provided for @invitationText.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} wants to link with you as their {relationship}. You will receive their safety alerts.'**
-  String invitationText(String name, String relationship);
-
-  /// No description provided for @acceptButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept'**
-  String get acceptButton;
-
   /// No description provided for @declineButton.
   ///
   /// In en, this message translates to:
@@ -2899,12 +2707,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'People you look after'**
   String get linkedElderlyTitle;
-
-  /// No description provided for @noLinkedElderly.
-  ///
-  /// In en, this message translates to:
-  /// **'No one is linked yet. Tap “Link an elderly user” and enter the email they registered with.'**
-  String get noLinkedElderly;
 
   /// No description provided for @acknowledgeButton.
   ///
@@ -2959,48 +2761,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Caregiver app linked'**
   String get caregiverLinkedBadge;
-
-  /// No description provided for @invitationPendingBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Invitation pending'**
-  String get invitationPendingBadge;
-
-  /// No description provided for @linkCaregiverButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Link caregiver account'**
-  String get linkCaregiverButton;
-
-  /// No description provided for @linkCaregiverIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} needs a caregiver account in this app. Enter the email address they registered with. They will be asked to accept.'**
-  String linkCaregiverIntro(String name);
-
-  /// No description provided for @linkCaregiverPrivacy.
-  ///
-  /// In en, this message translates to:
-  /// **'Once they accept, they receive your emergency and Safe-Zone alerts, including your location at that moment. You can remove the link at any time.'**
-  String get linkCaregiverPrivacy;
-
-  /// No description provided for @caregiverEmailLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Caregiver\'s email'**
-  String get caregiverEmailLabel;
-
-  /// No description provided for @sendInvitationButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Send invitation'**
-  String get sendInvitationButton;
-
-  /// No description provided for @invitationSent.
-  ///
-  /// In en, this message translates to:
-  /// **'Invitation sent. Waiting for them to accept.'**
-  String get invitationSent;
 
   /// No description provided for @revokeLinkButton.
   ///
@@ -3374,12 +3134,6 @@ abstract class AppLocalizations {
   /// **'If you leave, {names} will get an alert in their app.'**
   String safeZoneCaregiverAlerts(String names);
 
-  /// No description provided for @profileDetailsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'My profile'**
-  String get profileDetailsTitle;
-
   /// No description provided for @preferredNameLabel.
   ///
   /// In en, this message translates to:
@@ -3397,12 +3151,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your profile has been updated successfully.'**
   String get profileSaved;
-
-  /// No description provided for @profileInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Please check the profile information and correct the invalid or missing details.'**
-  String get profileInvalid;
 
   /// No description provided for @profileSaveFailed.
   ///
@@ -3668,12 +3416,6 @@ abstract class AppLocalizations {
   /// **'Opening your profile and settings.'**
   String get openingProfile;
 
-  /// No description provided for @recognisedIntentLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Recognised intent (AI subsystem)'**
-  String get recognisedIntentLabel;
-
   /// No description provided for @tapToSpeak.
   ///
   /// In en, this message translates to:
@@ -3692,23 +3434,11 @@ abstract class AppLocalizations {
   /// **'Speak now…'**
   String get listeningHint;
 
-  /// No description provided for @orTypeCommand.
-  ///
-  /// In en, this message translates to:
-  /// **'Or type what you want to do:'**
-  String get orTypeCommand;
-
   /// No description provided for @speechRecognised.
   ///
   /// In en, this message translates to:
   /// **'Speech recognised successfully.'**
   String get speechRecognised;
-
-  /// No description provided for @micPermissionRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Microphone permission is required to use voice input.'**
-  String get micPermissionRequired;
 
   /// No description provided for @micPermissionDenied.
   ///
@@ -3745,12 +3475,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI Assistant'**
   String get chatbotTitle;
-
-  /// No description provided for @chatbotFab.
-  ///
-  /// In en, this message translates to:
-  /// **'Chat with me'**
-  String get chatbotFab;
 
   /// No description provided for @chatbotDisclaimer.
   ///
@@ -3865,12 +3589,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check a chat for scams, or let the app watch your chats for you. The app only gives advice: it never replies, blocks or pays for you.'**
   String get scamCheckIntro;
-
-  /// No description provided for @scamAnalysisCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Scam analysis completed. Please review the detected risk level.'**
-  String get scamAnalysisCompleted;
 
   /// No description provided for @scamRiskHigh.
   ///
@@ -3992,12 +3710,6 @@ abstract class AppLocalizations {
   /// **'The number is hidden or unknown.'**
   String get scamReasonHidden;
 
-  /// No description provided for @scamMatchedWords.
-  ///
-  /// In en, this message translates to:
-  /// **'Found: {words}'**
-  String scamMatchedWords(String words);
-
   /// No description provided for @scamTrustedSender.
   ///
   /// In en, this message translates to:
@@ -4033,12 +3745,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It asks for personal details such as your name, address or birth date.'**
   String get scamReasonPersonal;
-
-  /// No description provided for @tileMessages.
-  ///
-  /// In en, this message translates to:
-  /// **'Messages'**
-  String get tileMessages;
 
   /// No description provided for @messagesTitle.
   ///
@@ -4081,12 +3787,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No messages yet. Say hello to {name}!'**
   String conversationEmpty(String name);
-
-  /// No description provided for @messageHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Type or tap the microphone'**
-  String get messageHint;
 
   /// No description provided for @messageSendFailed.
   ///
@@ -4141,12 +3841,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You blocked this sender before.'**
   String get scamReasonBlocked;
-
-  /// No description provided for @scamRiskScore.
-  ///
-  /// In en, this message translates to:
-  /// **'Risk score: {score} / 100'**
-  String scamRiskScore(int score);
 
   /// No description provided for @scamActionsTitle.
   ///
@@ -4292,18 +3986,6 @@ abstract class AppLocalizations {
   /// **'This message may be a scam. Check before you act.'**
   String get messageScamMedium;
 
-  /// No description provided for @homeActionsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What would you like to do?'**
-  String get homeActionsTitle;
-
-  /// No description provided for @chatbotCardSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Talk about how you feel, any time'**
-  String get chatbotCardSubtitle;
-
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
@@ -4334,24 +4016,6 @@ abstract class AppLocalizations {
   /// **'In an emergency'**
   String get contactEmergencySection;
 
-  /// No description provided for @reminderWhatSection.
-  ///
-  /// In en, this message translates to:
-  /// **'What to remember'**
-  String get reminderWhatSection;
-
-  /// No description provided for @reminderWhenSection.
-  ///
-  /// In en, this message translates to:
-  /// **'When'**
-  String get reminderWhenSection;
-
-  /// No description provided for @reminderAlertSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Alert'**
-  String get reminderAlertSection;
-
   /// No description provided for @safeZoneFormIntro.
   ///
   /// In en, this message translates to:
@@ -4367,7 +4031,7 @@ abstract class AppLocalizations {
   /// No description provided for @changePasswordIntro.
   ///
   /// In en, this message translates to:
-  /// **'Enter your current password, then choose a new one with at least 6 characters.'**
+  /// **'Enter your current password, then choose a new one: at least 8 characters, with a letter, a number and a symbol.'**
   String get changePasswordIntro;
 
   /// No description provided for @chatbotMessageRequired.
@@ -4430,47 +4094,11 @@ abstract class AppLocalizations {
   /// **'Communication and safety support'**
   String get appTagline;
 
-  /// No description provided for @distanceLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Distance'**
-  String get distanceLabel;
-
-  /// No description provided for @lastCheckedLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Last checked'**
-  String get lastCheckedLabel;
-
-  /// No description provided for @detailPlaceLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Place'**
-  String get detailPlaceLabel;
-
   /// No description provided for @detailSizeLabel.
   ///
   /// In en, this message translates to:
   /// **'Area size'**
   String get detailSizeLabel;
-
-  /// No description provided for @chatbotSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Talk, or ask me to call, remind or check'**
-  String get chatbotSubtitle;
-
-  /// No description provided for @youSaidLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'You said'**
-  String get youSaidLabel;
-
-  /// No description provided for @profileSettingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile & settings'**
-  String get profileSettingsTitle;
 
   /// No description provided for @alertDetailTitle.
   ///
@@ -4688,12 +4316,6 @@ abstract class AppLocalizations {
   /// **'Could not open your phone contacts. Please type the details.'**
   String get pickFromPhoneContactsFailed;
 
-  /// No description provided for @tapToSpeakSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask me to do a task'**
-  String get tapToSpeakSubtitle;
-
   /// No description provided for @wellbeingChatSubtitle.
   ///
   /// In en, this message translates to:
@@ -4729,24 +4351,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Centre (home)'**
   String get alertMapLegendCentre;
-
-  /// No description provided for @callFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not open the phone dialler.'**
-  String get callFailed;
-
-  /// No description provided for @voiceMessageButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Record a voice message'**
-  String get voiceMessageButton;
-
-  /// No description provided for @dictateButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Speak to type'**
-  String get dictateButton;
 
   /// No description provided for @recordingVoiceHint.
   ///
@@ -5383,6 +4987,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The call could not connect. Check the internet and try again.'**
   String get callConnectFailed;
+
+  /// No description provided for @careRemoveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String careRemoveButton(String name);
+
+  /// No description provided for @careRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String careRemoveTitle(String name);
+
+  /// No description provided for @careRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will stop getting {name}\'s alerts, reports and location, and you can no longer chat or call in PulseChat. Either of you can ask to link again later.'**
+  String careRemoveBody(String name);
+
+  /// No description provided for @careRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get careRemoveConfirm;
+
+  /// No description provided for @careRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was removed.'**
+  String careRemoved(String name);
+
+  /// No description provided for @callNotInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can\'t be called in PulseChat. You can call your linked caregivers and PulseChat friends here.'**
+  String callNotInApp(String name);
 
   /// No description provided for @callBusy.
   ///
@@ -6524,12 +6164,6 @@ abstract class AppLocalizations {
   /// **'My health readings'**
   String get healthTitle;
 
-  /// No description provided for @healthSettingsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Blood pressure, blood sugar, heart rate and weight'**
-  String get healthSettingsHint;
-
   /// No description provided for @healthIntro.
   ///
   /// In en, this message translates to:
@@ -6944,23 +6578,11 @@ abstract class AppLocalizations {
   /// **'You are a backup caregiver: you are alerted if nobody else answers within 3 minutes.'**
   String get backupCaregiverNote;
 
-  /// No description provided for @otherPlacesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Other safe places'**
-  String get otherPlacesTitle;
-
   /// No description provided for @otherPlacesHint.
   ///
   /// In en, this message translates to:
   /// **'Like your daughter\'s home or the clinic. You are safe in any of them; caregivers are alerted only after you leave them all.'**
   String get otherPlacesHint;
-
-  /// No description provided for @addPlaceHereButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Add the place where I am now'**
-  String get addPlaceHereButton;
 
   /// No description provided for @placeNameLabel.
   ///
@@ -7550,12 +7172,6 @@ abstract class AppLocalizations {
   /// **'Agreed means the two were within 30% of each other.'**
   String get foodStatsHint;
 
-  /// No description provided for @foodReviewSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save {kcal} kcal'**
-  String foodReviewSave(Object kcal);
-
   /// No description provided for @foodPhotoSaved.
   ///
   /// In en, this message translates to:
@@ -7567,12 +7183,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'from Health Connect'**
   String get fromHealthConnect;
-
-  /// No description provided for @readingsSectionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Blood pressure and more'**
-  String get readingsSectionTitle;
 
   /// No description provided for @hcTitle.
   ///
@@ -7819,12 +7429,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select part of the text'**
   String get messageSelectText;
-
-  /// No description provided for @messageScamCheckDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Not sure about this message? Check it now.'**
-  String get messageScamCheckDetail;
 
   /// No description provided for @messageReply.
   ///
@@ -8078,12 +7682,6 @@ abstract class AppLocalizations {
   /// **'Share as PDF'**
   String get healthReportShare;
 
-  /// No description provided for @healthReportPdfName.
-  ///
-  /// In en, this message translates to:
-  /// **'Health report'**
-  String get healthReportPdfName;
-
   /// No description provided for @healthReportLast7.
   ///
   /// In en, this message translates to:
@@ -8191,12 +7789,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'High from {value}'**
   String healthChartHighFrom(String value);
-
-  /// No description provided for @summaryFood.
-  ///
-  /// In en, this message translates to:
-  /// **'Eaten'**
-  String get summaryFood;
 
   /// No description provided for @emptyChatsTitle.
   ///
@@ -8327,7 +7919,7 @@ abstract class AppLocalizations {
   /// No description provided for @monitoringOnShort.
   ///
   /// In en, this message translates to:
-  /// **'Checked every 15 seconds'**
+  /// **'Checked every 5 seconds'**
   String get monitoringOnShort;
 
   /// No description provided for @otherPlacesShort.
@@ -8365,12 +7957,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading'**
   String get loadingLabel;
-
-  /// No description provided for @callByPhoneInstead.
-  ///
-  /// In en, this message translates to:
-  /// **'Call by phone instead'**
-  String get callByPhoneInstead;
 
   /// No description provided for @feedbackOfferTitle.
   ///
@@ -8516,16 +8102,10 @@ abstract class AppLocalizations {
   /// **'A–Z'**
   String get contactsSortAZ;
 
-  /// No description provided for @contactMessageTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Message {name}'**
-  String contactMessageTooltip(String name);
-
   /// No description provided for @contactPhoneTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Call {name} by phone'**
+  /// **'Call {name} in PulseChat'**
   String contactPhoneTooltip(String name);
 
   /// No description provided for @contactOnApp.
@@ -8539,12 +8119,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message'**
   String get contactActionMessage;
-
-  /// No description provided for @contactActionPhone.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone'**
-  String get contactActionPhone;
 
   /// No description provided for @contactActionInvite.
   ///
@@ -8567,13 +8141,13 @@ abstract class AppLocalizations {
   /// No description provided for @contactNotOnAppNote.
   ///
   /// In en, this message translates to:
-  /// **'{name} is not on PulseChat yet, so calls use your phone line. Invite them to chat and video call.'**
+  /// **'{name} is not on PulseChat yet. Invite them to chat, call and video call in PulseChat.'**
   String contactNotOnAppNote(String name);
 
   /// No description provided for @contactElderlyOnAppNote.
   ///
   /// In en, this message translates to:
-  /// **'{name} also uses PulseChat. Calls use your phone line; chats and video calls in PulseChat are with family and caregivers who link to you.'**
+  /// **'{name} also uses PulseChat. Send a friend request to chat and call each other in PulseChat.'**
   String contactElderlyOnAppNote(String name);
 
   /// No description provided for @contactCaregiverOnAppNote.
@@ -8899,66 +8473,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice'**
   String get micButton;
-
-  /// No description provided for @micDictateHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Say your message: the words appear for you to check, then send.'**
-  String get micDictateHint;
-
-  /// No description provided for @micVoiceHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Record your voice and send it as it is.'**
-  String get micVoiceHint;
-
-  /// No description provided for @chatKeyboardMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Keyboard'**
-  String get chatKeyboardMode;
-
-  /// No description provided for @chatVoiceMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold to talk mode'**
-  String get chatVoiceMode;
-
-  /// No description provided for @chatHoldToTalk.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold to talk'**
-  String get chatHoldToTalk;
-
-  /// No description provided for @chatHoldToTalkHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold to record a voice message, let go to send. Or tap once to record, then press Send.'**
-  String get chatHoldToTalkHint;
-
-  /// No description provided for @chatReleaseToSend.
-  ///
-  /// In en, this message translates to:
-  /// **'Release to send'**
-  String get chatReleaseToSend;
-
-  /// No description provided for @chatReleaseToCancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Release to cancel'**
-  String get chatReleaseToCancel;
-
-  /// No description provided for @chatSlideUpToCancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Slide up to cancel'**
-  String get chatSlideUpToCancel;
-
-  /// No description provided for @chatMore.
-  ///
-  /// In en, this message translates to:
-  /// **'More'**
-  String get chatMore;
 
   /// No description provided for @healthTipsTitle.
   ///
@@ -9650,12 +9164,6 @@ abstract class AppLocalizations {
   /// **'Steps and sleep are connected. Allow heart rate and blood oxygen too, to see them here and alert your family about worrying readings.'**
   String get hcAllowReadings;
 
-  /// No description provided for @callSwitchingToPhone.
-  ///
-  /// In en, this message translates to:
-  /// **'Not answered. Calling by phone now…'**
-  String get callSwitchingToPhone;
-
   /// No description provided for @appointmentGoingButton.
   ///
   /// In en, this message translates to:
@@ -9667,18 +9175,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remind me in {minutes} min'**
   String appointmentLaterButton(int minutes);
-
-  /// No description provided for @callPhoneFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'The phone app did not open. Please call {number}.'**
-  String callPhoneFailed(String number);
-
-  /// No description provided for @callPhoneTryAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Try again'**
-  String get callPhoneTryAgain;
 
   /// No description provided for @callSwitchFailed.
   ///
@@ -9716,6 +9212,12 @@ abstract class AppLocalizations {
   /// **'From the last update at {time} (could not update now)'**
   String stepsFromEarlierSync(String time);
 
+  /// No description provided for @reminderSnoozeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze is unavailable for this reminder.'**
+  String get reminderSnoozeUnavailable;
+
   /// No description provided for @reminderLate.
   ///
   /// In en, this message translates to:
@@ -9727,6 +9229,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{hours} h'**
   String hoursLabel(int hours);
+
+  /// No description provided for @wakeWordListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening for \"Hi Po\" now.'**
+  String get wakeWordListening;
+
+  /// No description provided for @wakeWordStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting…'**
+  String get wakeWordStarting;
+
+  /// No description provided for @wakeWordPausedHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused while PulseChat is in the background.'**
+  String get wakeWordPausedHidden;
+
+  /// No description provided for @wakeWordPausedChatOrCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: the microphone is in use by a chat or a call.'**
+  String get wakeWordPausedChatOrCall;
+
+  /// No description provided for @wakeWordPausedSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused while you are speaking to type.'**
+  String get wakeWordPausedSpeech;
+
+  /// No description provided for @wakeWordFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start listening.'**
+  String get wakeWordFailed;
+
+  /// No description provided for @wakeWordRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get wakeWordRetry;
+
+  /// No description provided for @friendRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend requests'**
+  String get friendRequestsTitle;
+
+  /// No description provided for @friendBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends on PulseChat'**
+  String get friendBadge;
+
+  /// No description provided for @friendRequestSentBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request sent'**
+  String get friendRequestSentBadge;
+
+  /// No description provided for @friendRequestReceivedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Wants to be your friend'**
+  String get friendRequestReceivedBadge;
+
+  /// No description provided for @friendOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on PulseChat. Send a friend request: once they accept, you can chat and make voice or video calls in PulseChat.'**
+  String friendOffer(String name);
+
+  /// No description provided for @friendRequestButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send friend request'**
+  String get friendRequestButton;
+
+  /// No description provided for @friendSentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request sent to {name}. Once they accept it, you can chat and call each other in PulseChat.'**
+  String friendSentNote(String name);
+
+  /// No description provided for @friendCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get friendCancel;
+
+  /// No description provided for @friendRequestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request cancelled.'**
+  String get friendRequestCancelled;
+
+  /// No description provided for @friendReceivedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to be your friend on PulseChat.'**
+  String friendReceivedNote(String name);
+
+  /// No description provided for @friendRequestExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends can chat and make voice or video calls in PulseChat. They get no safety alerts and cannot see your health or location.'**
+  String get friendRequestExplain;
+
+  /// No description provided for @friendAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get friendAccept;
+
+  /// No description provided for @friendAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'You and {name} are now friends.'**
+  String friendAccepted(String name);
+
+  /// No description provided for @friendDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request declined.'**
+  String get friendDeclined;
+
+  /// No description provided for @friendNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You and {name} are friends on PulseChat: chat, voice and video calls go through the app. Friends get no safety alerts.'**
+  String friendNote(String name);
+
+  /// No description provided for @friendRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove friend'**
+  String get friendRemove;
+
+  /// No description provided for @friendRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} as a friend?'**
+  String friendRemoveTitle(String name);
+
+  /// No description provided for @friendRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will no longer chat or call each other in PulseChat. Their phone number stays in your contacts.'**
+  String get friendRemoveBody;
+
+  /// No description provided for @friendRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is no longer your friend on PulseChat.'**
+  String friendRemoved(String name);
+
+  /// No description provided for @friendRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request sent to {name}.'**
+  String friendRequestSent(String name);
 }
 
 class _AppLocalizationsDelegate
