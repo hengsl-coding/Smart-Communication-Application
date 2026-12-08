@@ -28,7 +28,7 @@ test evidence: [docs/TEST_TRACEABILITY.md](docs/TEST_TRACEABILITY.md).
       detection from accelerometer + gyroscope, 15-second "I am OK" countdown,
       audible alarm, emergency contacts with primary first, location attempt that
       never blocks, SafetyEvent record, spoken status, one-tap call,
-      calibration trials)
+      shaking the phone hard also brings up the alert)
 - [x] Increment 5 — AI subsystem integration: all 15 agreed action codes
       (Table 3.1.6.1) validated, executed and reported back; persistent
       "Voice command" button; clarification instead of guessing; confirmed
@@ -285,7 +285,7 @@ lib/
       Reminder Repository/        #   Reminder, ReminderOccurrence, ReminderSchedule
       Safe Zone Repository/       #   SafeZone, SafeZoneMonitor (exit detection)
       Safety Event Repository/    #   SafetyEvent
-      Emergency Repository/       #   FallDetector, CalibrationTrial
+      Emergency Repository/       #   FallDetector
       Caregiver Link Repository/  #   CaregiverLink
       Alert Delivery Repository/  #   AlertDelivery (per caregiver)
       Device Repository/          #   RegisteredDevice (FCM)
@@ -420,13 +420,12 @@ they work offline and are covered by the accuracy tests.
   locations on Android 15/16 —
   [flutter-geolocator #1739](https://github.com/baseflow/flutter-geolocator/issues/1739) —
   hence the separate service.)
-- **Fall thresholds are starting values** (impact 24.5 m/s² ≈ 2.5 g, rotation
-  3 rad/s within 1 s, then 2 s of reduced movement). They are meant to be
-  calibrated with the controlled trials of Chapter 3 §3.1.1; the Fall detection
-  screen shows live and highest motion levels, and **Fall detection → Calibration
-  trials** records each trial (set, activity, placement, peaks, detected or
-  not), scores each set against the 90% / 10% targets and copies all trials as
-  CSV for the testing chapter. The values live in `FallDetectionConfig`.
+- **Fall thresholds** (impact 24.5 m/s² ≈ 2.5 g, rotation 3 rad/s within
+  1 s, then 2 s of reduced movement) come from common smartphone
+  fall-detection studies; shaking the phone hard (4 strong jolts within
+  1.5 s) also brings up the alert, for demonstrations. The Fall detection
+  screen shows live and highest motion levels. The values live in
+  `FallDetectionConfig`.
 - **Caregiver alerts** need Firebase and an accepted caregiver link. In
   on-device mode the emergency screen says that no remote alert was sent and
   offers one-tap calls to the emergency contacts instead. Events recorded

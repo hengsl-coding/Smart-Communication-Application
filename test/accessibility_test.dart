@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_communication_app/Data_layer/repository/User Repository/user_account.dart';
 import 'package:smart_communication_app/UI_layer/view/Contact Management View/contact_list_view.dart';
-import 'package:smart_communication_app/UI_layer/view/Emergency View/calibration_trials_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Emergency View/emergency_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Emergency View/fall_detection_view.dart';
 import 'package:smart_communication_app/UI_layer/view/Safe Zone View/safe_zone_view.dart';
@@ -147,12 +146,6 @@ void main() {
       unawaited(openReminderForm(navigator.context, elderlyUserId: uid));
       await tester.pumpAndSettle();
       await expectAccessible(tester, 'reminder form');
-      navigator.pop();
-      await tester.pumpAndSettle();
-
-      unawaited(openCalibrationTrials(navigator.context));
-      await tester.pumpAndSettle();
-      await expectAccessible(tester, 'calibration trials');
       navigator.pop();
       await tester.pumpAndSettle();
 

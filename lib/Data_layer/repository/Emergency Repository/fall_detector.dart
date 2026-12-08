@@ -10,10 +10,8 @@ const double standardGravity = 9.80665;
 double magnitudeOf(MotionSample sample) =>
     math.sqrt(sample.x * sample.x + sample.y * sample.y + sample.z * sample.z);
 
-/// Thresholds of the possible-fall rule. Chapter 3 §3.1.1 requires them to
-/// be calibrated from controlled simulated-fall and normal-activity trials;
-/// these defaults are starting values for that calibration, taken from
-/// common smartphone fall-detection studies.
+/// Thresholds of the possible-fall rule, taken from common smartphone
+/// fall-detection studies.
 class FallDetectionConfig {
   const FallDetectionConfig({
     this.impactThreshold = 24.5,

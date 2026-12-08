@@ -423,13 +423,13 @@ was already open.
 
 | Area | Evidence |
 |---|---|
-| Accessibility | `accessibility_test.dart`: 19 screen states (sign-in, register, elderly and caregiver home, contacts, reminders, reminder form, Safe Zone, fall detection, calibration, voice assistant, settings, messages, chat, scam check and result, possible fall, emergency status) at 100 %, 150 % and 200 % text, checked for layout overflow, tap targets of at least 48 dp, TalkBack labels and WCAG text contrast, plus a check that home cards are separate TalkBack items. The redesigns were checked the same way; they caught a low-contrast chip label, a 3-pixel overflow at 200 % text and low-contrast hint text (all fixed) |
+| Accessibility | `accessibility_test.dart`: 18 screen states (sign-in, register, elderly and caregiver home, contacts, reminders, reminder form, Safe Zone, fall detection, voice assistant, settings, messages, chat, scam check and result, possible fall, emergency status) at 100 %, 150 % and 200 % text, checked for layout overflow, tap targets of at least 48 dp, TalkBack labels and WCAG text contrast, plus a check that home cards are separate TalkBack items. The redesigns were checked the same way; they caught a low-contrast chip label, a 3-pixel overflow at 200 % text and low-contrast hint text (all fixed) |
 | UI design | Follows the team's Figma prototype ("Demo version"): navy headers, teal actions, Nunito and DM Sans fonts, bottom navigation for the elderly home, and the Live Island at the top of every screen. Colours darkened where needed for WCAG AA contrast, high-contrast mode with strong colours and outlines, large pill buttons, grouped cards. Checked on the emulator screen by screen after each redesign step |
 | Usability | To be measured with older adults using [USABILITY_TEST_KIT.md](USABILITY_TEST_KIT.md) (8 tasks, System Usability Scale) |
 | Security and privacy | `firestore-tests/rules.test.js` (11 tests at the time; 20 now): owner-only records, directory lookups only, link state changes, accepted-only caregiver access, caregiver-only acknowledgement, revocation, messages between linked people only |
 | Offline operation | Cloud: *without Firebase the emergency still works on the device*; events recorded offline are republished without duplicates |
 | Background operation | `background_monitoring_test.dart`, plus the background fall and Safe-Zone checks on the emulator. The app stops when it is swiped away from the recent-apps list. |
-| Fall-detection accuracy (≥ 90 % detection, ≤ 10 % false alarms) | **To be measured on a real phone** with Fall detection → Calibration trials (20 falls and 40 normal activities per set), then exported as CSV |
+| Fall-detection accuracy (≥ 90 % detection, ≤ 10 % false alarms) | **To be measured on a real phone** (controlled falls onto a mattress and normal activities), watching the live motion levels on the Fall detection screen |
 
 ## Emulator walkthrough
 

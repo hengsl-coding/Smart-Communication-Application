@@ -82,7 +82,7 @@ void main() {
     expect(lieStill(500, 2600), isTrue);
   });
 
-  test('thresholds can be calibrated', () {
+  test('thresholds can be changed', () {
     detector = FallDetector(
       const FallDetectionConfig(impactThreshold: 40, rotationThreshold: 1),
     );

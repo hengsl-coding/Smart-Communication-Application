@@ -8,8 +8,7 @@ import '../Shared Widgets/feature_widgets.dart';
 import '../Shared Widgets/more_info.dart';
 
 /// Turns automatic possible-fall detection on or off (FR1.3) and shows live
-/// motion levels, which support the threshold calibration trials of
-/// Chapter 3 §3.1.1.
+/// motion levels.
 class FallDetectionView extends StatelessWidget {
   const FallDetectionView({super.key});
 

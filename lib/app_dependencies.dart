@@ -101,7 +101,6 @@ import 'Data_layer/repository/Safety Event Repository/safety_event.dart';
 import 'Data_layer/repository/Caregiver Link Repository/caregiver_link.dart';
 import 'Data_layer/repository/Alert Delivery Repository/alert_delivery.dart';
 import 'Data_layer/repository/Device Repository/registered_device.dart';
-import 'Data_layer/repository/Emergency Repository/calibration_trial.dart';
 
 import 'UI_layer/viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import 'UI_layer/viewmodel/Language ViewModel/language_viewmodel.dart';
@@ -113,7 +112,6 @@ import 'UI_layer/viewmodel/Voice Assistance ViewModel/voice_assistance_viewmodel
 import 'UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_viewmodel.dart';
 import 'UI_layer/viewmodel/Safe Zone ViewModel/safe_zone_form_viewmodel.dart';
 import 'UI_layer/viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
-import 'UI_layer/viewmodel/Emergency ViewModel/calibration_viewmodel.dart';
 import 'UI_layer/viewmodel/Voice Command ViewModel/voice_command_viewmodel.dart';
 import 'UI_layer/viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
 import 'UI_layer/viewmodel/Friend ViewModel/friend_viewmodel.dart';
@@ -201,9 +199,6 @@ class AppDependencies {
 
     final localDatabaseService = LocalDatabaseService(localStorageExternal);
     _localDb = localDatabaseService;
-    _calibrationTrialRepository = CalibrationTrialRepository(
-      localDatabaseService,
-    );
     final firebase = firebaseExternal;
     final cloudDatabaseService = firebase == null
         ? null
@@ -1261,7 +1256,6 @@ class AppDependencies {
   late final SafeZoneRepository _safeZoneRepository;
   late final LocationService _locationService;
   late final SafetyEventRepository _safetyEventRepository;
-  late final CalibrationTrialRepository _calibrationTrialRepository;
   late final CloudSyncService? _cloudSyncService;
   late final BackgroundMonitoringService _backgroundMonitoringService;
   String? _attachedUserId;
@@ -1316,11 +1310,6 @@ class AppDependencies {
     transcribe: _voiceTranscription.isAvailable
         ? _voiceTranscription.transcribe
         : null,
-  );
-
-  CalibrationViewModel createCalibrationViewModel() => CalibrationViewModel(
-    repository: _calibrationTrialRepository,
-    emergency: emergencyViewModel,
   );
 
   /// Choosing a safe place on the map or by its address.
