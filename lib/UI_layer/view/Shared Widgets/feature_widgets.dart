@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app_theme.dart';
+import 'app_theme.dart';
 import '../../viewmodel/User Profile ViewModel/profile_photo_viewmodel.dart';
 import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 

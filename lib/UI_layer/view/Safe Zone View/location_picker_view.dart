@@ -3,8 +3,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app_dependencies.dart';
-import '../../../app_theme.dart';
+import '../../viewmodel/view_model_factory.dart';
+import '../Shared Widgets/app_theme.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Safe Zone ViewModel/location_picker_viewmodel.dart';
 import '../Home View/widgets/alert_location_map.dart';
@@ -20,7 +20,7 @@ Future<FoundPlace?> openLocationPicker(
   required int radiusMetres,
   FoundPlace? initial,
 }) {
-  final dependencies = context.read<AppDependencies>();
+  final dependencies = context.read<ViewModelFactory>();
   return Navigator.of(context).push<FoundPlace>(
     MaterialPageRoute(
       fullscreenDialog: true,

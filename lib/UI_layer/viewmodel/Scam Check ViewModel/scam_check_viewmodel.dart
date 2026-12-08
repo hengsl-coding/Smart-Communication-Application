@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Command Repository/action_request.dart';
-import '../../../External_services/Call Screening/call_screening.dart';
+import '../../../Data_layer/service/Call Screening Service/call_screening.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../../Data_layer/repository/Profile Repository/user_profile.dart';
 import '../../../Data_layer/repository/Scam Detection Repository/scam_detection_record.dart';
@@ -90,7 +90,7 @@ class ScamCheckViewModel extends ChangeNotifier {
   final Future<bool> Function(Uri uri)? _openWeb;
 
   /// Scam call warnings (Android call screening); `null` where unsupported.
-  final CallScreeningExternal? _calls;
+  final CallScreeningService? _calls;
   CallScreeningStatus _callStatus = (
     supported: false,
     hasRole: false,

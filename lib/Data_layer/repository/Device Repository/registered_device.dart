@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../External_services/Firebase/firebase.dart';
 import '../../service/Cloud Database Service/cloud_database.dart';
 import '../../service/Local Database Service/local_database.dart';
+import '../../service/Push Notification Service/push_notification.dart';
 
 /// Registers this phone's FCM token for a signed-in account at
 /// `users/{uid}/devices/{deviceId}` (`RegisteredDevice`, FR4.17), and keeps
@@ -13,13 +13,13 @@ import '../../service/Local Database Service/local_database.dart';
 /// active devices with notifications enabled.
 class DeviceRepository {
   DeviceRepository(
-    this.firebaseExternal,
+    this.pushNotificationService,
     this.cloudDatabaseService,
     this.localDatabaseService, {
     this._uuid = const Uuid(),
   });
 
-  final FirebaseExternal firebaseExternal;
+  final PushNotificationService pushNotificationService;
   final CloudDatabaseService cloudDatabaseService;
   final LocalDatabaseService localDatabaseService;
   final Uuid _uuid;
@@ -41,10 +41,10 @@ class DeviceRepository {
   /// available (e.g. notification permission denied).
   Future<bool> register(String userId) async {
     await _refreshes?.cancel();
-    _refreshes = firebaseExternal.pushTokenRefreshes.listen(
+    _refreshes = pushNotificationService.pushTokenRefreshes.listen(
       (token) => unawaited(_save(userId, token, notificationsEnabled: true)),
     );
-    final token = await firebaseExternal.pushToken();
+    final token = await pushNotificationService.pushToken();
     await _save(userId, token, notificationsEnabled: token != null);
     return token != null;
   }

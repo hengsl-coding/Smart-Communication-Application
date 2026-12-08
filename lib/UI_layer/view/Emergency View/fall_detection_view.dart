@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Emergency ViewModel/emergency_viewmodel.dart';
-import '../../../app_theme.dart';
+import '../Shared Widgets/app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../Shared Widgets/more_info.dart';
 

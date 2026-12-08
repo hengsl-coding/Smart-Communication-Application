@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app_theme.dart';
+import 'app_theme.dart';
 
 /// "Nothing here yet", said kindly: a large soft icon, a short title, one
 /// line on what happens next and, when there is one, the button to do it.

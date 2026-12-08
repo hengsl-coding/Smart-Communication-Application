@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app_dependencies.dart';
+import '../../viewmodel/view_model_factory.dart';
 import '../Shared Widgets/phone_number_field.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/form_reveal.dart';
@@ -11,7 +11,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../../Data_layer/repository/Contact Repository/trusted_contact.dart';
 import '../../viewmodel/Contact Management ViewModel/contact_form_viewmodel.dart';
-import '../../../app_theme.dart';
+import '../Shared Widgets/app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../../../Data_layer/repository/User Repository/user_account.dart';
 import '../../viewmodel/Caregiver Link ViewModel/caregiver_link_viewmodel.dart';
@@ -29,7 +29,7 @@ Future<bool> openContactForm(
   TrustedContact? existing,
   bool isInitialSetup = false,
 }) async {
-  final dependencies = context.read<AppDependencies>();
+  final dependencies = context.read<ViewModelFactory>();
   final saved = await Navigator.of(context).push<bool>(
     MaterialPageRoute(
       builder: (_) => ChangeNotifierProvider(

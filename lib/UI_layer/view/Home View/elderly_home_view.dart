@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'widgets/morning_briefing_card.dart';
 import '../Check In View/check_request_card.dart';
 import '../Check In View/check_in_card.dart';
-import '../../../app_theme.dart';
+import '../Shared Widgets/app_theme.dart';
 import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';

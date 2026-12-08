@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:smart_communication_app/External_services/Gemini/gemini.dart';
+import 'package:smart_communication_app/Data_layer/service/Health Suggestion Service/health_suggestion.dart';
 import 'package:smart_communication_app/Data_layer/repository/Profile Repository/user_profile.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Health Suggestion ViewModel/health_suggestion_viewmodel.dart';
 import 'package:smart_communication_app/UI_layer/viewmodel/Health ViewModel/health_viewmodel.dart';
@@ -59,9 +60,11 @@ const _answer = {
   ],
 };
 
-HealthSuggestionService _service(List<String> requests) =>
-    HealthSuggestionService(
-      GeminiExternal(client: _gemini(_answer, requests), apiKeys: ['key']),
+HealthSuggestionRepository _service(List<String> requests) =>
+    HealthSuggestionRepository(
+      HealthSuggestionService(
+        GeminiExternal(client: _gemini(_answer, requests), apiKeys: ['key']),
+      ),
     );
 
 void main() {
@@ -78,7 +81,7 @@ void main() {
         );
         expect(tips, isNotNull);
         expect(tips!.summary, 'You are doing well today.');
-        expect(tips.items, hasLength(HealthSuggestionService.maxItems));
+        expect(tips.items, hasLength(HealthSuggestionRepository.maxItems));
         expect(tips.items.first.kind, SuggestionKind.activity);
         expect(tips.items[3].kind, SuggestionKind.activity);
         expect(tips.fromAi, isTrue);
@@ -88,7 +91,7 @@ void main() {
     );
 
     test('the prompt has the records, conditions and allergies, no name', () {
-      final prompt = HealthSuggestionService.prompt(
+      final prompt = HealthSuggestionRepository.prompt(
         HealthSnapshot(
           now: _now,
           stepsToday: 1500,
@@ -113,7 +116,7 @@ void main() {
     });
 
     test('the instructions keep it gentle and safe for older people', () {
-      const system = HealthSuggestionService.system;
+      const system = HealthSuggestionRepository.system;
       expect(system, contains('older people'));
       expect(system, contains('Never suggest running'));
       expect(system, contains('Never suggest skipping meals'));
@@ -121,8 +124,8 @@ void main() {
     });
 
     test('no key: not available and no answer', () async {
-      final service = HealthSuggestionService(
-        GeminiExternal(apiKeys: const []),
+      final service = HealthSuggestionRepository(
+        HealthSuggestionService(GeminiExternal(apiKeys: const [])),
       );
       expect(service.isAvailable, isFalse);
       expect(await service.suggest(HealthSnapshot(now: _now)), isNull);
@@ -164,7 +167,7 @@ void main() {
             ? (s, {avoid = const []}) async {
                 calls++;
                 avoided.add(avoid);
-                return HealthSuggestionService.read(_answer, now: s.now);
+                return HealthSuggestionRepository.read(_answer, now: s.now);
               }
             : null,
       );
@@ -261,7 +264,7 @@ void main() {
     });
 
     test("Gemini's goals are kept within safe limits and rounded", () {
-      final read = HealthSuggestionService.read({
+      final read = HealthSuggestionRepository.read({
         ..._answer,
         'goals': {
           'steps': 25000,
@@ -283,7 +286,7 @@ void main() {
       // No goals in the answer: the app's own.
       final fallback = SuggestedGoals.basic(HealthSnapshot(now: _now));
       expect(
-        HealthSuggestionService.read(
+        HealthSuggestionRepository.read(
           _answer,
           now: _now,
           fallbackGoals: fallback,

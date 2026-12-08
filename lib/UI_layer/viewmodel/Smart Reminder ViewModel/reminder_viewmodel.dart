@@ -11,7 +11,7 @@ import '../../../Data_layer/repository/Safety Event Repository/safety_event.dart
 import '../../../Data_layer/repository/Safety Event Repository/safety_event_model.dart';
 import '../../../Data_layer/service/Live Update Service/live_update.dart';
 import '../../../Data_layer/service/Notification Service/notification.dart';
-import '../../../External_services/Lock Screen/lock_screen.dart';
+import '../../../Data_layer/service/Lock Screen Service/lock_screen.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
 
@@ -49,13 +49,13 @@ class ReminderViewModel extends ChangeNotifier {
     this.liveUpdates,
     this.safetyEvents,
     this.onMedicineTaken,
-    this.lockScreen = const LockScreenExternal(),
+    this.lockScreen = const LockScreenService(),
   }) : _clock = clock ?? DateTime.now {
     _tapSubscription = _notificationService.taps.listen(_onNotificationTap);
   }
 
   /// Puts the app back behind the lock screen after an alarm reminder.
-  final LockScreenExternal lockScreen;
+  final LockScreenService lockScreen;
 
   /// The reminder screen closed: an alarm reminder that opened over the
   /// lock screen goes back behind it, so the rest of the app needs the

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app_dependencies.dart';
+import '../../viewmodel/view_model_factory.dart';
 import '../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/l10n_extensions.dart';
@@ -11,7 +11,7 @@ import '../../viewmodel/Smart Reminder ViewModel/reminder_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import 'reminder_text.dart';
 import '../Shared Widgets/motion.dart';
-import '../../../app_theme.dart';
+import '../Shared Widgets/app_theme.dart';
 import '../Shared Widgets/more_info.dart';
 
 /// Opens the create/edit form. Resolves to `true` when a reminder was saved.
@@ -21,7 +21,7 @@ Future<bool> openReminderForm(
   Reminder? existing,
   ReminderDraft? draft,
 }) async {
-  final dependencies = context.read<AppDependencies>();
+  final dependencies = context.read<ViewModelFactory>();
   final saved = await Navigator.of(context).push<bool>(
     MaterialPageRoute(
       builder: (_) => ChangeNotifierProvider(

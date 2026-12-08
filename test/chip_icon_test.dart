@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_communication_app/app_theme.dart';
+import 'package:smart_communication_app/UI_layer/view/Shared Widgets/app_theme.dart';
 
 void main() {
   /// The colour an icon is drawn in (its glyph's text colour).

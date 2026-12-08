@@ -2,9 +2,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Wellbeing Repository/wellbeing_summary.dart';
-import '../../../External_services/Report/report_pdf.dart';
+import '../../../Data_layer/service/Report Service/report.dart';
 
-export '../../../External_services/Report/report_pdf.dart'
+export '../../../Data_layer/service/Report Service/report.dart'
     show ReportChart, ReportSection, ReportSeries;
 
 /// The elderly user's own health report: everything on the Health tab
@@ -13,12 +13,12 @@ export '../../../External_services/Report/report_pdf.dart'
 class HealthReportViewModel {
   HealthReportViewModel({
     required this._summary,
-    this._reports = const ReportPdfExternal(),
+    this._reports = const ReportService(),
   });
 
   /// The data as it would be shared with caregivers; `null` when signed out.
   final WellbeingSummary? Function() _summary;
-  final ReportPdfExternal _reports;
+  final ReportService _reports;
 
   WellbeingSummary? summary() => _summary();
 

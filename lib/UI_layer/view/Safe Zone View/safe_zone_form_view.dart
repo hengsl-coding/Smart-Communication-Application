@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app_dependencies.dart';
-import '../../../app_theme.dart';
+import '../../viewmodel/view_model_factory.dart';
+import '../Shared Widgets/app_theme.dart';
 import '../../../Data_layer/repository/Safe Zone Repository/safe_zone_model.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Safe Zone ViewModel/safe_zone_form_viewmodel.dart';
@@ -20,7 +20,7 @@ Future<bool> openSafeZoneForm(
   required String elderlyUserId,
   SafeZone? existing,
 }) async {
-  final dependencies = context.read<AppDependencies>();
+  final dependencies = context.read<ViewModelFactory>();
   final defaultName = context.l10n.safeZoneDefaultName;
   final saved = await Navigator.of(context).push<bool>(
     MaterialPageRoute(

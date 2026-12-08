@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import '../../../Data_layer/repository/Alert Delivery Repository/alert_delivery_model.dart';
 import '../../../Data_layer/repository/Caregiver Link Repository/caregiver_link_model.dart';
 import '../../../Data_layer/repository/Wellbeing Repository/wellbeing_summary.dart';
-import '../../../External_services/Report/report_pdf.dart';
+import '../../../Data_layer/service/Report Service/report.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../viewmodel/Caregiver Home ViewModel/caregiver_home_viewmodel.dart';
 import '../../viewmodel/Health ViewModel/health_viewmodel.dart';

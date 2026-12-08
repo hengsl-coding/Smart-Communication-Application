@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import '../../../Data_layer/repository/Settings Repository/settings.dart';
 import '../../../Data_layer/repository/Feedback Repository/complaint_detector.dart';
 import '../../../Data_layer/service/AI Assistant Service/ai_assistant.dart';
-import '../../../External_services/Gemini/gemini.dart';
 
 import '../../../Data_layer/repository/Command Repository/action_request.dart';
 import '../../../Data_layer/repository/Command Repository/action_result.dart';

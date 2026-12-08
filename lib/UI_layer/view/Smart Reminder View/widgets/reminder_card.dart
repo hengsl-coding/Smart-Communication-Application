@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app_theme.dart';
+import '../../Shared Widgets/app_theme.dart';
 import '../../../../Data_layer/repository/Reminder Repository/reminder_model.dart';
 import '../../../../l10n/l10n_extensions.dart';
 import '../reminder_text.dart';

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Call Repository/call.dart';
-import '../../../External_services/Share/share.dart';
+import '../../../Data_layer/service/Share Service/share.dart';
 import '../../../Data_layer/service/Picker Service/picker.dart';
 import '../../../Data_layer/service/Voice Message Service/voice_message.dart';
 import '../Voice Assistance ViewModel/voice_assistance_viewmodel.dart';
@@ -33,9 +33,9 @@ class ConversationViewModel extends ChangeNotifier {
     this._voiceMessages,
     this._calls,
     this._now = DateTime.now,
-    ShareExternal? share,
+    ShareService? share,
     this._transcribe,
-  }) : _share = share ?? ShareExternal() {
+  }) : _share = share ?? ShareService() {
     final repository = _messaging.repository!;
     _messaging.setOpenConversation(conversation.link.linkId);
     _subscription = repository
@@ -70,7 +70,7 @@ class ConversationViewModel extends ChangeNotifier {
   final CallRepository? _calls;
 
   /// The phone's share sheet.
-  final ShareExternal _share;
+  final ShareService _share;
 
   /// Writes out a recording ("Convert to text" when holding to talk):
   /// the words, an empty string when nothing was said, `null` when it

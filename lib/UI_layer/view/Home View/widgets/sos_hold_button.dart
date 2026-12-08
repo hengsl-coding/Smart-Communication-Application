@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app_theme.dart';
+import '../../Shared Widgets/app_theme.dart';
 import '../../Shared Widgets/haptics.dart';
 
 /// Large SOS control that only activates after being held for

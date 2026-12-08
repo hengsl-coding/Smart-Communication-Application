@@ -19,7 +19,7 @@ import 'widgets/medicine_stock_line.dart';
 import 'widgets/due_reminder_card.dart';
 import 'widgets/reminder_card.dart';
 import '../Shared Widgets/feature_widgets.dart';
-import '../../../app_theme.dart';
+import '../Shared Widgets/app_theme.dart';
 import '../Shared Widgets/skeleton.dart';
 
 /// Reminders in two parts:

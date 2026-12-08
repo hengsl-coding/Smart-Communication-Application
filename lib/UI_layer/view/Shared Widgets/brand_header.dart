@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app_theme.dart';
+import 'app_theme.dart';
 
 /// Gradient header with the app mark, used on the first screens (language
 /// choice, sign-in). The rest of the page scrolls under it in a rounded

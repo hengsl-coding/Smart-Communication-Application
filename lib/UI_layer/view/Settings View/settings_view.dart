@@ -24,7 +24,7 @@ import '../../viewmodel/User Profile ViewModel/user_profile_viewmodel.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/form_reveal.dart';
 import '../Voice Assistance View/voice_settings_section.dart';
-import '../../../app_theme.dart';
+import '../Shared Widgets/app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
 import '../Shared Widgets/more_info.dart';
 

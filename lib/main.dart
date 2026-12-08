@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'app_dependencies.dart';
-import 'app_theme.dart';
+import 'UI_layer/view/Shared Widgets/app_theme.dart';
 import 'l10n/app_localizations.dart';
 
 import 'Data_layer/repository/User Repository/user_account.dart';
@@ -38,6 +38,7 @@ import 'UI_layer/view/Safe Zone View/safe_zone_intro_view.dart';
 import 'UI_layer/view/Voice Assistance View/speaking_banner.dart';
 import 'UI_layer/view/Shared Widgets/skeleton.dart';
 import 'l10n/l10n_extensions.dart';
+import 'UI_layer/viewmodel/view_model_factory.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -53,6 +54,7 @@ Future<void> main() async {
       unawaited(dependencies.morningBriefingViewModel.maybeBrief());
       // Fresh smart-watch readings (and their alerts) on coming back.
       unawaited(dependencies.dailyHealthViewModel.appResumed());
+      dependencies.screenTimeViewModel.appResumed();
       // The phone clock may have been changed meanwhile: reminders are
       // set again from the time now, so none waits for the wrong day.
       unawaited(dependencies.reminderViewModel.rescheduleNotifications());
@@ -90,6 +92,7 @@ class SmartCommunicationApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider.value(value: dependencies),
+        Provider<ViewModelFactory>.value(value: dependencies),
         ChangeNotifierProvider.value(value: dependencies.languageViewModel),
         ChangeNotifierProvider.value(value: dependencies.authViewModel),
         ChangeNotifierProvider.value(value: dependencies.contactListViewModel),

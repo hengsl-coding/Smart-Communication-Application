@@ -6,7 +6,7 @@ import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/form_validators.dart';
 import '../Shared Widgets/app_snack_bar.dart';
 import '../Shared Widgets/password_field.dart';
-import '../../../app_theme.dart';
+import '../Shared Widgets/app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
 
 /// Change Password from Profile & Accessibility (as in MysteryMalaysia's

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Wellbeing Repository/wellbeing_summary.dart';
 import '../../../Data_layer/service/Screen Time Service/screen_time.dart';
@@ -33,7 +33,6 @@ class ScreenTimeViewModel extends ChangeNotifier {
   final void Function(List<ScreenTimeEntry> week)? _share;
 
   /// Reloads when the user comes back from the "Usage access" page.
-  AppLifecycleListener? _lifecycle;
 
   static const Duration highUse = Duration(hours: 4);
   static const Duration lateUse = Duration(minutes: 30);
@@ -67,8 +66,12 @@ class ScreenTimeViewModel extends ChangeNotifier {
   void start() {
     if (_started) return;
     _started = true;
-    _lifecycle ??= AppLifecycleListener(onResume: () => unawaited(refresh()));
     unawaited(refresh());
+  }
+
+  /// Back in the app: fresh numbers, once the Health tab has been opened.
+  void appResumed() {
+    if (_started) unawaited(refresh());
   }
 
   Future<void> refresh() async {
@@ -116,7 +119,6 @@ class ScreenTimeViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _lifecycle?.dispose();
     super.dispose();
   }
 }

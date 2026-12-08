@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../../../Data_layer/repository/Health Repository/health_reading.dart';
-import '../../../Data_layer/service/Health Suggestion Service/health_suggestion.dart';
+import '../../../Data_layer/repository/Health Repository/health_suggestion.dart';
 import '../../../Data_layer/service/Local Database Service/local_database.dart';
 import '../../../l10n/app_localizations.dart';
 
-export '../../../Data_layer/service/Health Suggestion Service/health_suggestion.dart';
+export '../../../Data_layer/repository/Health Repository/health_suggestion.dart';
 
 /// Gemini's suggestions for [snapshot], avoiding the titles in [avoid];
 /// `null` when it could not answer.

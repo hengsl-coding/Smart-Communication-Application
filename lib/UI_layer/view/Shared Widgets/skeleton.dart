@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app_theme.dart';
+import 'app_theme.dart';
 import 'motion.dart';
 
 /// Grey placeholder cards shaped like the list that is loading, gently

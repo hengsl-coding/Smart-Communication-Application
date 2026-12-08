@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app_theme.dart';
+import 'app_theme.dart';
 
 /// Shared look of the chat screens (family chat and AI Assistant), so they
 /// feel like one familiar chat app.

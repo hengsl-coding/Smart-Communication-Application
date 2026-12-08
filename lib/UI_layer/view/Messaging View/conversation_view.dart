@@ -5,8 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app_dependencies.dart';
-import '../../../app_theme.dart';
+import '../../viewmodel/view_model_factory.dart';
+import '../Shared Widgets/app_theme.dart';
 import '../../../Data_layer/repository/Scam Detection Repository/scam_detector.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../Shared Widgets/feature_widgets.dart';
@@ -27,7 +27,7 @@ Future<void> openConversationView(
   MaterialPageRoute<void>(
     builder: (context) => ChangeNotifierProvider(
       create: (_) => context
-          .read<AppDependencies>()
+          .read<ViewModelFactory>()
           .createConversationViewModel(conversation),
       child: const ConversationView(),
     ),

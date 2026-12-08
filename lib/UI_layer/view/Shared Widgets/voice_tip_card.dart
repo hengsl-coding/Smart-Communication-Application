@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app_theme.dart';
+import 'app_theme.dart';
 import '../../../l10n/l10n_extensions.dart';
 import '../Chatbot View/chatbot_view.dart';
 

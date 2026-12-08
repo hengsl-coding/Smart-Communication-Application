@@ -6,7 +6,7 @@ import '../../../l10n/l10n_extensions.dart';
 import '../../viewmodel/Authentication Login ViewModel/auth_viewmodel.dart';
 import '../../viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import 'conversation_view.dart';
-import '../../../app_theme.dart';
+import '../Shared Widgets/app_theme.dart';
 import '../Shared Widgets/feature_widgets.dart';
 
 Future<void> openMessagesView(NavigatorState navigator) => navigator.push(

@@ -21,7 +21,6 @@ import 'External_services/Local Notifications/ln.dart';
 import 'External_services/Location Services/gl.dart';
 import 'External_services/Motion Sensors/ms.dart';
 import 'External_services/Phone Dialler/pd.dart';
-import 'External_services/Share/share.dart';
 import 'External_services/Map Launcher/ml.dart';
 import 'External_services/Audio Player/ap.dart';
 import 'External_services/Audio Recorder/ar.dart';
@@ -135,6 +134,11 @@ import 'UI_layer/viewmodel/Chatbot ViewModel/chatbot_viewmodel.dart';
 import 'UI_layer/viewmodel/Scam Check ViewModel/scam_check_viewmodel.dart';
 import 'UI_layer/viewmodel/Messaging ViewModel/messaging_viewmodel.dart';
 import 'UI_layer/viewmodel/Messaging ViewModel/conversation_viewmodel.dart';
+import 'Data_layer/service/Push Notification Service/push_notification.dart';
+import 'Data_layer/service/Share Service/share.dart';
+import 'Data_layer/service/Call Screening Service/call_screening.dart';
+import 'Data_layer/service/Health Suggestion Service/health_suggestion.dart';
+import 'UI_layer/viewmodel/view_model_factory.dart';
 
 part 'demo_data.dart';
 
@@ -152,7 +156,7 @@ part 'demo_data.dart';
 /// Without it the app runs fully on the device (on-device mode).
 ///
 /// The device gateways can be replaced (e.g. by fakes in tests).
-class AppDependencies {
+class AppDependencies implements ViewModelFactory {
   AppDependencies(
     SharedPreferences preferences, {
     LocalNotificationsExternal? localNotificationsExternal,
@@ -248,7 +252,7 @@ class AppDependencies {
     final deviceRepository = firebase == null
         ? null
         : DeviceRepository(
-            firebase,
+            PushNotificationService(firebase),
             cloudDatabaseService!,
             localDatabaseService,
           );
@@ -282,7 +286,7 @@ class AppDependencies {
     contactListViewModel = ContactListViewModel(
       _contactRepository,
       directory: _phoneDirectory,
-      share: (text) => ShareExternal().shareText(text),
+      share: (text) => ShareService().shareText(text),
     );
     reminderViewModel = ReminderViewModel(
       _reminderRepository,
@@ -538,7 +542,9 @@ class AppDependencies {
         body: body,
       ),
       openWeb: mapLauncherExternal.openUrl,
-      calls: callScreeningExternal ?? CallScreeningExternal(),
+      calls: CallScreeningService(
+        callScreeningExternal ?? CallScreeningExternal(),
+      ),
     );
     // New or changed trusted contacts: no warning when they call.
     contactListViewModel.addListener(
@@ -704,9 +710,11 @@ class AppDependencies {
     );
     // "Today's tips for you": Gemini's health and exercise suggestions,
     // suited to an older person, from today's records.
-    final healthTips = geminiExternal == null
-        ? HealthSuggestionService.standard()
-        : HealthSuggestionService(geminiExternal);
+    final healthTips = HealthSuggestionRepository(
+      geminiExternal == null
+          ? HealthSuggestionService.standard()
+          : HealthSuggestionService(geminiExternal),
+    );
     // The caregiver's AI Assistant: a plain chat with Gemini.
     // Quick answers first: the Lite model, a short wait, few tries.
     final caregiverChat = CaregiverChatService(
@@ -1261,6 +1269,7 @@ class AppDependencies {
   String? _attachedUserId;
   AppLanguage? _syncedLanguage;
 
+  @override
   ContactFormViewModel createContactFormViewModel({
     required String elderlyUserId,
     TrustedContact? existing,
@@ -1273,12 +1282,13 @@ class AppDependencies {
       isInitialSetup: isInitialSetup,
       pickers: _pickers,
       directory: _phoneDirectory,
-      share: (text) => ShareExternal().shareText(text),
+      share: (text) => ShareService().shareText(text),
       // Never their own number.
       ownPhone: authViewModel.currentUser?.phoneNumber ?? '',
     );
   }
 
+  @override
   ReminderFormViewModel createReminderFormViewModel({
     required String elderlyUserId,
     Reminder? existing,
@@ -1294,6 +1304,7 @@ class AppDependencies {
     );
   }
 
+  @override
   ConversationViewModel createConversationViewModel(
     Conversation conversation,
   ) => ConversationViewModel(
@@ -1313,6 +1324,7 @@ class AppDependencies {
   );
 
   /// Choosing a safe place on the map or by its address.
+  @override
   LocationPickerViewModel createLocationPickerViewModel(FoundPlace? initial) =>
       LocationPickerViewModel(
         places: _placeSearch,
@@ -1320,6 +1332,7 @@ class AppDependencies {
         initial: initial,
       );
 
+  @override
   SafeZoneFormViewModel createSafeZoneFormViewModel({
     required String elderlyUserId,
     required String defaultName,

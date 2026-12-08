@@ -3,7 +3,6 @@
 //   flutter test tool/live_ai_assistant_check_test.dart --dart-define-from-file=secrets.json
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_communication_app/Data_layer/service/AI Assistant Service/ai_assistant.dart';
-import 'package:smart_communication_app/External_services/Gemini/gemini.dart';
 
 void main() {
   test('real Gemini', () async {

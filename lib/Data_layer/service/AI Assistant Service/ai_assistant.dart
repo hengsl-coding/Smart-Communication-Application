@@ -1,5 +1,7 @@
 import '../../../External_services/Gemini/gemini.dart';
 
+export '../../../External_services/Gemini/gemini.dart' show GeminiException;
+
 /// One action Gemini found in what the user said: an agreed action code
 /// and its parameters (only the ones given).
 class AiAction {
